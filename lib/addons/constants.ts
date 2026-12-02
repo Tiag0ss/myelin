@@ -5,12 +5,25 @@ export const KNOWN_CONTRIBUTION_TARGETS = [
   'task.detail',
 ] as const;
 
+/**
+ * Placement slots on Task Detail.
+ * Prefer `details.*` for form fields; `actions` / `tabs` / `footer` for chrome.
+ * Legacy aliases: `fields` → after description; `sidebar` → end of Details form.
+ */
 export const KNOWN_CONTRIBUTION_REGIONS = [
   'actions',
-  'fields',
   'tabs',
-  'sidebar',
   'footer',
+  'details.afterTitle',
+  'details.afterDescription',
+  'details.beforeStatus',
+  'details.afterAssignees',
+  'details.afterEffort',
+  'details.beforeCustomFields',
+  'details.end',
+  // Legacy aliases (still mounted)
+  'fields',
+  'sidebar',
 ] as const;
 
 export const KNOWN_CONTRIBUTION_TYPES = [

@@ -1482,7 +1482,11 @@ ZIP (or unpacked folder) root:
 
 ### Host SDK (`MyelinAddon`)
 
-- Events + contributions on Task Detail (`actions`, `fields`, `tabs`, `sidebar`, `footer`)
+- Events + contributions on Task Detail via **placement slots** (`region` on `contribute`):
+  - Chrome: `actions`, `tabs`, `footer`
+  - Details form: `details.afterTitle`, `details.afterDescription`, `details.beforeStatus`, `details.afterAssignees`, `details.afterEffort`, `details.beforeCustomFields`, `details.end`
+  - Legacy aliases still work: `fields` → after description; `sidebar` → end of Details
+- Empty slots render nothing (no empty “Extensions” block)
 - New pages at `/addons/<addonKey>/...` + **Extensions** sidebar section
 - `MyelinAddon.api` calls existing `/api/...` with the **current session JWT** (token never exposed to addon code)
 - `MyelinAddon.api.addonData` CRUD for that addon’s `Addon_*` tables only
@@ -1491,7 +1495,7 @@ ZIP (or unpacked folder) root:
 
 ### Sample
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — Task Detail button/textarea/tab, notes page + menu, persists to `Addon_SampleTaskPanel_Notes`.
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note field after description, help panel at Details end, notes tab/page + menu, persists to `Addon_SampleTaskPanel_Notes`.
 
 ---
 

@@ -32,7 +32,6 @@ import {
   productVersionHref,
 } from '@/lib/versionDeepLinks';
 import AddonContributionHost, {
-  useAddonContributions,
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
@@ -1943,11 +1942,6 @@ export default function TaskDetailModal({
       : null,
   };
   const addonTabs = useAddonTabContributions('task.detail', addonTaskContext);
-  const addonDetailExtensions = useAddonContributions(
-    'task.detail',
-    ['fields', 'sidebar'],
-    addonTaskContext
-  );
 
   useEffect(() => {
     setAddonHostContext(addonTaskContext);
@@ -2769,6 +2763,11 @@ export default function TaskDetailModal({
                 />
               </div>
 
+              <AddonContributionHost
+                target="task.detail"
+                region="details.afterTitle"
+                context={addonTaskContext}
+              />
 
               {isFieldVisible('description') && (
               <div>
@@ -2881,6 +2880,12 @@ export default function TaskDetailModal({
                 )}
               </div>
               )}
+
+              <AddonContributionHost
+                target="task.detail"
+                regions={['details.afterDescription', 'fields']}
+                context={addonTaskContext}
+              />
 
               {/* Ticket Reference */}
               {showSectionLabels && ((isFieldVisible('linkedTicketRefs') && (task?.TicketNumber || hasTicketJiraReference || hasJiraBoardImportReference))
@@ -3053,6 +3058,12 @@ export default function TaskDetailModal({
               </div>
               )}
 
+              <AddonContributionHost
+                target="task.detail"
+                region="details.beforeStatus"
+                context={addonTaskContext}
+              />
+
               {showSectionLabels && (
               <h3 className="text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-1.5 pt-1">
                 {t('lit.taskSetup')}
@@ -3214,6 +3225,12 @@ export default function TaskDetailModal({
                 )}
               </div>
 
+              <AddonContributionHost
+                target="task.detail"
+                region="details.afterAssignees"
+                context={addonTaskContext}
+              />
+
               {showSectionLabels && (isFieldVisible('dueDate') || isFieldVisible('dueDateMandatory') || isFieldVisible('unscheduledWork') || isFieldVisible('estimatedHours') || isFieldVisible('hourlyRate') || isFieldVisible('storyPoints')) && (
               <h3 className="text-sm font-semibold text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-1.5 pt-1">
                 {t('lit.effortCompletion')}
@@ -3324,6 +3341,18 @@ export default function TaskDetailModal({
                 )}
               </div>
 
+              <AddonContributionHost
+                target="task.detail"
+                region="details.afterEffort"
+                context={addonTaskContext}
+              />
+
+              <AddonContributionHost
+                target="task.detail"
+                region="details.beforeCustomFields"
+                context={addonTaskContext}
+              />
+
               {isFieldVisible('customFields') && (
                 <CustomFieldsFormSection
                   tableName="Tasks"
@@ -3333,22 +3362,11 @@ export default function TaskDetailModal({
                 />
               )}
 
-              {addonDetailExtensions.length > 0 && (
-                <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Extensions</h3>
-                  <AddonContributionHost
-                    target="task.detail"
-                    region="fields"
-                    context={addonTaskContext}
-                  />
-                  <AddonContributionHost
-                    target="task.detail"
-                    region="sidebar"
-                    context={addonTaskContext}
-                    className="mt-3 space-y-3"
-                  />
-                </div>
-              )}
+              <AddonContributionHost
+                target="task.detail"
+                regions={['details.end', 'sidebar']}
+                context={addonTaskContext}
+              />
 
             </form>
           )}

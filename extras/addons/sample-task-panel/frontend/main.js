@@ -2,7 +2,7 @@
  *
  * Demo:
  * - Sidebar → Extensions → Sample Notes (list page)
- * - Task Detail → Details → Extensions: note field
+ * - Task Detail → after description: note field
  * - Saving the task also saves a non-empty note (task:saved)
  * - Extra tab "Sample notes" lists rows from Addon_SampleTaskPanel_Notes
  */
@@ -43,7 +43,7 @@
         if (task && task.id) {
           MyelinAddon.ui.toast({
             type: 'info',
-            message: 'Sample addon: note field is under Details → Extensions. It saves when you save the task.',
+            message: 'Sample addon: note field sits under the description. It saves when you save the task.',
           });
         }
       });
@@ -72,10 +72,11 @@
         }
       });
 
+      // Place the note field right after the description (not in a dump at the bottom).
       MyelinAddon.contribute({
         id: FIELD_ID,
         target: 'task.detail',
-        region: 'fields',
+        region: 'details.afterDescription',
         type: 'textarea',
         order: 10,
         label: 'Sample note (addon)',
@@ -88,7 +89,7 @@
       MyelinAddon.contribute({
         id: 'sample-task-panel.help-panel',
         target: 'task.detail',
-        region: 'sidebar',
+        region: 'details.end',
         type: 'panel',
         order: 5,
         render: function (el) {
@@ -128,7 +129,7 @@
           el.innerHTML = '';
           MyelinAddon.ui.helpText(
             el,
-            'Notes created from Task Detail (Extensions field) when the task is saved.'
+            'Notes created from Task Detail (after description) when the task is saved.'
           );
           var list = document.createElement('ul');
           list.className = 'list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1 mt-3';

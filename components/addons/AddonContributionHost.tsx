@@ -14,7 +14,10 @@ import { runWithAddonKey } from '@/lib/addons/apiClient';
 
 type Props = {
   target: string;
-  region: string;
+  /** Single placement slot. Prefer `regions` when mounting aliases together. */
+  region?: string;
+  /** One or more placement slots (merged, deduped by contribution id, sorted by order). */
+  regions?: string[];
   context?: AddonContext;
   className?: string;
   /** When set, only render tab panels whose tabId/id matches. */
@@ -30,9 +33,24 @@ function isVisible(c: ContributionDef, ctx: AddonContext): boolean {
   }
 }
 
-export default function AddonContributionHost({ target, region, context, className, activeTabId }: Props) {
+function resolveRegionList(region?: string, regions?: string[]): string[] {
+  if (regions && regions.length > 0) return regions;
+  if (region) return [region];
+  return [];
+}
+
+export default function AddonContributionHost({
+  target,
+  region,
+  regions,
+  context,
+  className,
+  activeTabId,
+}: Props) {
   const [, bump] = useState(0);
   const panelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const regionList = resolveRegionList(region, regions);
+  const regionKey = regionList.join('|');
 
   useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
 
@@ -45,13 +63,23 @@ export default function AddonContributionHost({ target, region, context, classNa
     [context, bump]
   );
 
-  const items = listContributions(target, region)
-    .filter((c) => isVisible(c, ctx))
-    .filter((c) => {
-      if (region !== 'tabs' || c.type !== 'tab') return true;
-      if (!activeTabId) return true;
-      return (c.tabId || c.id) === activeTabId;
-    });
+  const items = useMemo(() => {
+    const byId = new Map<string, ContributionDef>();
+    for (const r of regionList) {
+      for (const c of listContributions(target, r)) {
+        if (!byId.has(c.id)) byId.set(c.id, c);
+      }
+    }
+    return Array.from(byId.values())
+      .filter((c) => isVisible(c, ctx))
+      .filter((c) => {
+        if (!regionList.includes('tabs') || c.type !== 'tab') return true;
+        if (!activeTabId) return true;
+        return (c.tabId || c.id) === activeTabId;
+      })
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, regionKey, ctx, activeTabId, bump]);
 
   useEffect(() => {
     const cleanups: Array<() => void> = [];
@@ -119,7 +147,11 @@ export default function AddonContributionHost({ target, region, context, classNa
                   {c.label}
                 </label>
               )}
-              {c.type === 'textarea' ? <textarea {...shared} className={shared.className + ' min-h-[80px]'} /> : <input type="text" {...shared} />}
+              {c.type === 'textarea' ? (
+                <textarea {...shared} className={shared.className + ' min-h-[80px]'} />
+              ) : (
+                <input type="text" {...shared} />
+              )}
             </div>
           );
         }
@@ -201,7 +233,5 @@ export function useAddonContributions(
   useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
   const ctx = { ...getAddonHostContext(), ...(context || {}) };
   const regionList = Array.isArray(regions) ? regions : [regions];
-  return regionList.flatMap((region) =>
-    listContributions(target, region).filter((c) => isVisible(c, ctx))
-  );
+  return regionList.flatMap((r) => listContributions(target, r).filter((c) => isVisible(c, ctx)));
 }
