@@ -4,9 +4,13 @@
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs } from '@/lib/addons/pageTabs';
+import PageTabs from '@/components/PageTabs';
 import { getApiUrl } from '@/lib/api/config';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext';
@@ -91,7 +95,14 @@ export default function UserDetailPage() {
   const [permissionGroups, setPermissionGroups] = useState<{ [orgId: number]: PermissionGroup[] }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'attachments' | 'history'>('overview');
+  const addonUserContext = useMemo(
+    () => ({
+      user: user ? { id: user.Id, username: user.Username } : null,
+    }),
+    [user]
+  );
+  const addonTabs = useAddonTabContributions('user.detail', addonUserContext);
+  const [activeTab, setActiveTab] = useState<string>('overview');
   const [attachments, setAttachments] = useState<any[]>([]);
   const [loadingAttachments, setLoadingAttachments] = useState(false);
 
@@ -530,7 +541,7 @@ export default function UserDetailPage() {
             </div>
           </div>
         </div>
-        <AddonPageChrome target="user.detail" className="mb-2" />
+        <AddonPageChrome target="user.detail" context={addonUserContext} className="mb-2" />
 
         {error && (
           <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-3">
@@ -598,63 +609,37 @@ export default function UserDetailPage() {
           </div>
         )}
 
-        {/* Tabs */}
-        <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
-          <nav className="-mb-px flex space-x-8" role="tablist">
-            <button
-              onClick={() => setActiveTab('overview')}
-              role="tab"
-              aria-selected={activeTab === 'overview'}
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-all ${
-                activeTab === 'overview'
-                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <span>📊</span> {t('lit.overview')}
-              </span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('attachments');
-                if (attachments.length === 0) {
-                  loadAttachments();
-                }
-              }}
-              role="tab"
-              aria-selected={activeTab === 'attachments'}
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-all ${
-                activeTab === 'attachments'
-                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <span>📎</span> Attachments
-                {attachments.length > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full">
-                    {attachments.length}
-                  </span>
-                )}
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab('history')}
-              role="tab"
-              aria-selected={activeTab === 'history'}
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-all ${
-                activeTab === 'history'
-                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <span>📜</span> {t('lit.history')}
-              </span>
-            </button>
-          </nav>
+        <div className="mb-6">
+          <PageTabs
+            tabs={mergePageTabs(
+              [
+                { id: 'overview', label: t('lit.overview') },
+                {
+                  id: 'attachments',
+                  label:
+                    attachments.length > 0
+                      ? `Attachments (${attachments.length})`
+                      : 'Attachments',
+                },
+                { id: 'history', label: t('lit.history') },
+              ],
+              addonTabs
+            )}
+            activeId={activeTab}
+            onChange={(id) => {
+              setActiveTab(id);
+              if (id === 'attachments' && attachments.length === 0) {
+                loadAttachments();
+              }
+            }}
+          />
         </div>
+
+        <AddonTabBodyHosts
+          target="user.detail"
+          activeTabId={activeTab}
+          context={addonUserContext}
+        />
 
         {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

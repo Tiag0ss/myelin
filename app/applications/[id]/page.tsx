@@ -30,6 +30,9 @@ import AgentDocsPanel from '@/components/mcp/AgentDocsPanel';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import {
   buildPatchNotesFromTasksAndCommits,
@@ -231,7 +234,20 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
   const [application, setApplication] = useState<Application | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useUrlTab<Tab>(APPLICATION_DETAIL_TABS, 'overview', {
+  const addonApplicationContext = useMemo(
+    () => ({
+      application: application
+        ? { id: application.Id, name: application.Name, organizationId: application.OrganizationId }
+        : null,
+    }),
+    [application]
+  );
+  const addonTabs = useAddonTabContributions('application.detail', addonApplicationContext);
+  const applicationTabAllowList = useMemo(
+    () => withAddonTabIds(APPLICATION_DETAIL_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(applicationTabAllowList, 'overview', {
     clearParamsOnChange: ['versionId'],
   });
   const scrollContainerRef = useRef<HTMLElement | null>(null);
@@ -1454,25 +1470,37 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
         </div>
 
         <PageTabs
-          tabs={[
-            { id: 'overview', label: t('lit.overview') },
-            {
-              id: 'versions',
-              label: `${t('lit.versions')} (${application.Versions?.length ?? 0})`,
-            },
-            { id: 'commits', label: t('lit.commits') },
-            { id: 'agent-docs', label: t('lit.mcpAgentDocsTab') },
-            ...(permissions?.canManageApplications
-              ? [{ id: 'settings' as const, label: t('pages.organizations.settings') }]
-              : []),
-          ]}
+          tabs={mergePageTabs(
+            [
+              { id: 'overview', label: t('lit.overview') },
+              {
+                id: 'versions',
+                label: `${t('lit.versions')} (${application.Versions?.length ?? 0})`,
+              },
+              { id: 'commits', label: t('lit.commits') },
+              { id: 'agent-docs', label: t('lit.mcpAgentDocsTab') },
+              ...(permissions?.canManageApplications
+                ? [{ id: 'settings', label: t('pages.organizations.settings') }]
+                : []),
+            ],
+            addonTabs
+          )}
           activeId={activeTab}
-          onChange={(id) => setActiveTab(id as Tab)}
+          onChange={(id) => setActiveTab(id)}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="application.detail" className="mb-2" />
+      <AddonPageChrome
+        target="application.detail"
+        context={addonApplicationContext}
+        className="mb-2"
+      />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
+        <AddonTabBodyHosts
+          target="application.detail"
+          activeTabId={activeTab}
+          context={addonApplicationContext}
+        />
         {/* ── OVERVIEW TAB ──────────────────────────────────────────────── */}
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

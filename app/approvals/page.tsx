@@ -18,6 +18,9 @@ import PageTabs from '@/components/PageTabs';
 import { NavModuleIcon } from '@/lib/navIcons';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs } from '@/lib/addons/pageTabs';
 
 interface PendingEntry {
   Id: number;
@@ -114,7 +117,8 @@ export default function ApprovalsPage() {
   const router = useRouter();
   const [initialTabFromQuery, setInitialTabFromQuery] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'time' | 'vacations' | 'outOfOffice' | 'expenses'>('time');
+  const addonTabs = useAddonTabContributions('approvals.page');
+  const [activeTab, setActiveTab] = useState<string>('time');
   const [canApproveTime, setCanApproveTime] = useState(false);
   const [canApproveVacations, setCanApproveVacations] = useState(false);
   const [canApproveOutOfOffice, setCanApproveOutOfOffice] = useState(false);
@@ -729,41 +733,46 @@ export default function ApprovalsPage() {
         </div>
 
         <PageTabs
-          tabs={[
-            { id: 'time', label: t('lit.timeEntries'), disabled: !canApproveTime },
-            {
-              id: 'vacations',
-              label: t('lit.vacations'),
-              disabled: !canApproveVacations && !user?.isAdmin,
-            },
-            {
-              id: 'outOfOffice',
-              label: t('lit.outOfOffice'),
-              disabled: !canApproveOutOfOffice && !user?.isAdmin,
-            },
-            ...(expensesEnabled
-              ? [{ id: 'expenses', label: t('lit.expenses'), disabled: !canApproveExpenses }]
-              : []),
-          ]}
+          tabs={mergePageTabs(
+            [
+              { id: 'time', label: t('lit.timeEntries'), disabled: !canApproveTime },
+              {
+                id: 'vacations',
+                label: t('lit.vacations'),
+                disabled: !canApproveVacations && !user?.isAdmin,
+              },
+              {
+                id: 'outOfOffice',
+                label: t('lit.outOfOffice'),
+                disabled: !canApproveOutOfOffice && !user?.isAdmin,
+              },
+              ...(expensesEnabled
+                ? [{ id: 'expenses', label: t('lit.expenses'), disabled: !canApproveExpenses }]
+                : []),
+            ],
+            addonTabs
+          )}
           activeId={activeTab}
           onChange={(id) => {
-            const next = id as typeof activeTab;
-            setActiveTab(next);
+            setActiveTab(id);
             const query =
-              next === 'outOfOffice'
+              id === 'outOfOffice'
                 ? 'out-of-office'
-                : next === 'vacations'
+                : id === 'vacations'
                   ? 'vacations'
-                  : next === 'expenses'
+                  : id === 'expenses'
                     ? 'expenses'
                     : 'time';
-            router.replace(`/approvals?tab=${query}`);
+            if (['time', 'vacations', 'outOfOffice', 'expenses'].includes(id)) {
+              router.replace(`/approvals?tab=${query}`);
+            }
           }}
         />
       </PageStickyChrome>
       <AddonPageChrome target="approvals.page" className="mb-2" />
 
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
+        <AddonTabBodyHosts target="approvals.page" activeTabId={activeTab} />
         {!canApproveTime && !canApproveVacations && !canApproveOutOfOffice && !canApproveExpenses && (
           <div className="mb-6 p-4 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-400 text-yellow-700 dark:text-yellow-300 rounded-lg">
             {t('lit.youDontCurrentlyHaveApprovalScopeForTimeEntriesVacationsOutOfOfficeOrExp')}

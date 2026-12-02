@@ -6,7 +6,7 @@ import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { getApiUrl } from '@/lib/api/config';
 import { parseCsv } from '@/lib/csv';
 
-import React, { useState, useEffect, useRef, use, Suspense } from 'react';
+import React, { useState, useEffect, useRef, use, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +23,9 @@ import PageStickyActions, { pageActionButtonClass } from '@/components/PageStick
 import TaskDetailModal from '@/components/TaskDetailModal';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import { recordRecentNavAccess } from '@/lib/recentNavAccess';
 import { readPinnedListIds } from '@/lib/pinnedListItems';
@@ -91,7 +94,24 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
   const [tickets, setTickets] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useUrlTab<ProjectDetailTab>(PROJECT_DETAIL_TABS, 'overview', {
+  const addonProjectContext = useMemo(
+    () => ({
+      project: project
+        ? {
+            id: project.Id,
+            name: project.ProjectName,
+            organizationId: project.OrganizationId,
+          }
+        : null,
+    }),
+    [project]
+  );
+  const addonTabs = useAddonTabContributions('project.detail', addonProjectContext);
+  const projectTabAllowList = useMemo(
+    () => withAddonTabIds(PROJECT_DETAIL_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(projectTabAllowList, 'overview', {
     clearParamsOnChange: ['taskId', 'task'],
   });
   const [settingsSaving, setSettingsSaving] = useState(false);
@@ -2589,24 +2609,27 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
 
   if (!user || !project) return null;
 
-  const projectTabs = [
-    { id: 'overview' as const, label: t('lit.overview') },
-    { id: 'tasks' as const, label: t('pages.projects.tasksTab') },
-    { id: 'kanban' as const, label: t('lit.kanbanBoard') },
-    { id: 'gantt' as const, label: t('lit.ganttChart') },
-    ...(permissions?.canViewReports ? [{ id: 'reporting' as const, label: t('pages.projects.reportingTab') }] : []),
-    { id: 'burndown' as const, label: t('lit.burndown') },
-    { id: 'sprints' as const, label: t('lit.sprints') },
-    { id: 'milestones' as const, label: t('lit.milestones') },
-    { id: 'attachments' as const, label: t('lit.attachments') },
-    { id: 'dependencies' as const, label: t('pages.projects.dependenciesTab') },
-    { id: 'utilities' as const, label: t('lit.utilities') },
-    ...(permissions?.canManageProjects ? [{ id: 'settings' as const, label: t('pages.projects.settingsTab') }] : []),
-    ...(permissions?.canManageProjects && jiraIntegration?.IsEnabled && jiraIntegration?.JiraProjectsUrl
-      ? [{ id: 'mappings' as const, label: t('lit.mappings') }]
-      : []),
-    { id: 'history' as const, label: t('lit.history') },
-  ];
+  const projectTabs = mergePageTabs(
+    [
+      { id: 'overview', label: t('lit.overview') },
+      { id: 'tasks', label: t('pages.projects.tasksTab') },
+      { id: 'kanban', label: t('lit.kanbanBoard') },
+      { id: 'gantt', label: t('lit.ganttChart') },
+      ...(permissions?.canViewReports ? [{ id: 'reporting', label: t('pages.projects.reportingTab') }] : []),
+      { id: 'burndown', label: t('lit.burndown') },
+      { id: 'sprints', label: t('lit.sprints') },
+      { id: 'milestones', label: t('lit.milestones') },
+      { id: 'attachments', label: t('lit.attachments') },
+      { id: 'dependencies', label: t('pages.projects.dependenciesTab') },
+      { id: 'utilities', label: t('lit.utilities') },
+      ...(permissions?.canManageProjects ? [{ id: 'settings', label: t('pages.projects.settingsTab') }] : []),
+      ...(permissions?.canManageProjects && jiraIntegration?.IsEnabled && jiraIntegration?.JiraProjectsUrl
+        ? [{ id: 'mappings', label: t('lit.mappings') }]
+        : []),
+      { id: 'history', label: t('lit.history') },
+    ],
+    addonTabs
+  );
 
   return (
     <CustomerUserGuard>
@@ -2654,12 +2677,12 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
           tabs={projectTabs}
           activeId={activeTab}
           onChange={(id) => {
-            setActiveTab(id as ProjectDetailTab);
+            setActiveTab(id);
             if (id === 'attachments') loadProjectAttachments();
           }}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="project.detail" className="mb-2" />
+      <AddonPageChrome target="project.detail" context={addonProjectContext} className="mb-2" />
 
       <div
         className={
@@ -2682,6 +2705,12 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
               </button>
             </div>
           )}
+
+          <AddonTabBodyHosts
+            target="project.detail"
+            activeTabId={activeTab}
+            context={addonProjectContext}
+          />
 
           {activeTab === 'overview' && (
             <OverviewTab

@@ -10,6 +10,9 @@ import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import UsersManagement from '@/components/admin/UsersManagement';
 import RolePermissionsManagement, {
@@ -90,7 +93,12 @@ function AdministrationPageContent() {
     [t]
   );
   const scrollContainerRef = useRef<HTMLElement | null>(null);
-  const [activeTab, setActiveTab] = useUrlTab<AdminTab>(ADMIN_TABS, 'users');
+  const addonTabs = useAddonTabContributions('administration.page');
+  const adminTabAllowList = useMemo(
+    () => withAddonTabIds(ADMIN_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(adminTabAllowList, 'users');
   const [taskFormActions, setTaskFormActions] = useState<TaskFormVisibilityActionsState | null>(null);
   const [rolePermissionsActions, setRolePermissionsActions] =
     useState<RolePermissionsActionsState | null>(null);
@@ -122,14 +130,15 @@ function AdministrationPageContent() {
         </div>
 
         <PageTabs
-          tabs={adminTabLabels}
+          tabs={mergePageTabs(adminTabLabels, addonTabs)}
           activeId={activeTab}
-          onChange={(id) => setActiveTab(id as AdminTab)}
+          onChange={(id) => setActiveTab(id)}
         />
       </PageStickyChrome>
       <AddonPageChrome target="administration.page" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
+        <AddonTabBodyHosts target="administration.page" activeTabId={activeTab} />
         <div className="rounded-lg border border-[var(--pm-border)] bg-[var(--pm-panel)] shadow-sm">
           {activeTab === 'users' && <UsersManagement />}
           {activeTab === 'organizations' && <OrganizationsManagement />}

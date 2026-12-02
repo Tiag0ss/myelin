@@ -50,6 +50,9 @@ import {
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import ProductReleaseWizardModal from './_components/ProductReleaseWizardModal';
 
@@ -97,7 +100,20 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
   const [versions, setVersions] = useState<ProductVersion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useUrlTab<Tab>(PRODUCT_DETAIL_TABS, 'overview', {
+  const addonProductContext = useMemo(
+    () => ({
+      product: product
+        ? { id: product.Id, name: product.Name, organizationId: product.OrganizationId }
+        : null,
+    }),
+    [product]
+  );
+  const addonTabs = useAddonTabContributions('product.detail', addonProductContext);
+  const productTabAllowList = useMemo(
+    () => withAddonTabIds(PRODUCT_DETAIL_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(productTabAllowList, 'overview', {
     clearParamsOnChange: ['versionId'],
   });
 
@@ -764,18 +780,21 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
         </div>
 
         <PageTabs
-          tabs={[
-            { id: 'overview', label: t('lit.overview') },
-            { id: 'versions', label: `${t('lit.versions')} (${versions.length})` },
-            ...(permissions?.canManageProducts
-              ? [{ id: 'settings' as const, label: t('pages.organizations.settings') }]
-              : []),
-          ]}
+          tabs={mergePageTabs(
+            [
+              { id: 'overview', label: t('lit.overview') },
+              { id: 'versions', label: `${t('lit.versions')} (${versions.length})` },
+              ...(permissions?.canManageProducts
+                ? [{ id: 'settings', label: t('pages.organizations.settings') }]
+                : []),
+            ],
+            addonTabs
+          )}
           activeId={activeTab}
-          onChange={(tabId) => setActiveTab(tabId as Tab)}
+          onChange={(tabId) => setActiveTab(tabId)}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="product.detail" className="mb-2" />
+      <AddonPageChrome target="product.detail" context={addonProductContext} className="mb-2" />
 
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3 px-4 pb-8">
         {error && (
@@ -783,6 +802,12 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
             {error}
           </div>
         )}
+
+        <AddonTabBodyHosts
+          target="product.detail"
+          activeTabId={activeTab}
+          context={addonProductContext}
+        />
 
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -180,7 +180,9 @@ Empty regions render **nothing** (no empty “Extensions” block on the form).
 | `header` | Banner / help text under page title |
 | `actions` | Buttons near page actions |
 | `footer` | Footer actions (Task/Ticket) |
-| `tabs` | Extra `PageTabs` / ticket tab entries (`type: 'tab'`) |
+| `tabs` | Extra tab entries (`type: 'tab'`) merged into PageTabs / ticket nav |
+| `tab.body` | Top of **whichever** tab is active (`ctx.activeTab`) |
+| `tab.<tabId>` | Top of one built-in tab only (e.g. `tab.overview`, `tab.checklist`) |
 | `sidebar` | Ticket detail right column / legacy task end |
 | `details.afterTitle` | Task Detail after title |
 | `details.afterDescription` | Task Detail after description |
@@ -191,7 +193,43 @@ Empty regions render **nothing** (no empty “Extensions” block on the form).
 | `details.end` | End of Details form |
 | `fields` | Legacy alias → after description (Task Detail) |
 
-Source of truth: `KNOWN_CONTRIBUTION_TARGETS` / `KNOWN_CONTRIBUTION_REGIONS` in `lib/addons/constants.ts`.
+Source of truth: `KNOWN_CONTRIBUTION_TARGETS` / `KNOWN_CONTRIBUTION_REGIONS` / `isKnownContributionRegion()` in `lib/addons/constants.ts`.  
+Dynamic `tab.*` regions are allowed by the region validator (not only the fixed list).
+
+### Tabbed screens (extra tabs + per-tab bodies)
+
+Hosts that merge addon `type: 'tab'` into PageTabs **and** mount `AddonTabBodyHosts` (`tab.body`, `tab.<id>`, addon tab panels):
+
+| Target | Notes |
+|--------|--------|
+| `task.detail` | Also has rich `details.*` slots on the Details tab |
+| `ticket.detail` | Custom tab nav + addon tabs |
+| `project.detail` / `customer.detail` / `application.detail` / `product.detail` / `organization.detail` / `user.detail` | Detail PageTabs |
+| `profile.page` / `administration.page` / `approvals.page` | Settings-style PageTabs |
+
+**Still thinner coverage (page chrome only, or nested tabs not merged):** Dashboard / Planning / Reporting top tabs; nested version pickers inside Application/Product Versions; Task Detail **hours** sub-tabs; Organization Integrations / Expense taxonomy inner PageTabs. Prefer `header`/`actions` there, or contribute `tab.<id>` only where `AddonTabBodyHosts` is mounted.
+
+```js
+// Extra tab
+MyelinAddon.contribute({
+  id: 'my.tab',
+  target: 'project.detail',
+  region: 'tabs',
+  type: 'tab',
+  tabId: 'my-notes',
+  label: 'My notes',
+  render: (el) => { /* … */ },
+});
+
+// Only on Overview
+MyelinAddon.contribute({
+  id: 'my.overview',
+  target: 'project.detail',
+  region: 'tab.overview',
+  type: 'panel',
+  render: (el) => { /* … */ },
+});
+```
 
 ---
 
@@ -311,12 +349,13 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 
 ## Sample package
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.3.1`)
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.3.2`)
 
-- **Note composer** (recent notes for that host + textarea + **Save note**) on **every** known host target (pages + domain modals).
-- Rows store `HostTarget`, optional `EntityRef` (URL / task / ticket), optional `TaskId`, and `Note`.
-- Task Detail: extra field that also saves with the task + **Sample notes** tab.
-- Ticket Detail: composer in the sidebar.
+- **Note composer** on every known host target (pages + domain modals).
+- Rows store `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note`.
+- Task Detail: save-with-task field + **Sample notes** tab + `tab.checklist` panel.
+- Project Detail: **Sample notes** extra tab + `tab.overview` panel.
+- Ticket Detail: sidebar composer + **Sample notes** tab.
 - Menus: **Sample Notes**, **Sample Status** under AppShell **Extensions**.
 - Backend logs `task:saved` / `ticket:saved`.
 - Table: `Addon_SampleTaskPanel_Notes`.
@@ -367,7 +406,8 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 | Targets / regions | `lib/addons/constants.ts` |
 | Host SDK | `lib/addons/host.ts`, `apiClient.ts`, `contributionRegistry.ts`, `uiKit.ts` |
 | Runtime loader | `components/addons/AddonRuntimeLoader.tsx` |
-| Slot hosts | `components/addons/AddonContributionHost.tsx`, `AddonPageChrome.tsx`, `AddonModalChrome.tsx` |
+| Slot hosts | `components/addons/AddonContributionHost.tsx`, `AddonPageChrome.tsx`, `AddonModalChrome.tsx`, `AddonTabBodyHosts.tsx` |
+| PageTabs helpers | `lib/addons/pageTabs.ts` |
 | AppShell menus | `components/AppShell.tsx` (Extensions section) |
 | Server module | `server/modules/addons/` |
 | Backend VM | `server/modules/addons/backendRuntime.ts` |

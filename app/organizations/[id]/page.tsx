@@ -21,6 +21,9 @@ import PageStickyChrome from '@/components/PageStickyChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import ChangeHistory from '@/components/ChangeHistory';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -74,7 +77,20 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
   const orgId = parseInt(resolvedParams.id);
   
   const [organization, setOrganization] = useState<Organization | null>(null);
-  const [activeTab, setActiveTab] = useUrlTab<OrganizationDetailTab>(ORGANIZATION_DETAIL_TABS, 'overview');
+  const addonOrganizationContext = useMemo(
+    () => ({
+      organization: organization
+        ? { id: organization.Id, name: organization.Name }
+        : null,
+    }),
+    [organization]
+  );
+  const addonTabs = useAddonTabContributions('organization.detail', addonOrganizationContext);
+  const organizationTabAllowList = useMemo(
+    () => withAddonTabIds(ORGANIZATION_DETAIL_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(organizationTabAllowList, 'overview');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const { user, token, isLoading: authLoading } = useAuth();
@@ -356,27 +372,30 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
     organization.Role === 'Admin' ||
     Number(organization.CanManageSettings || 0) === 1;
 
-  const organizationTabs = [
-    { id: 'overview' as const, label: t('lit.overview') },
-    { id: 'members' as const, label: t('lit.members') },
-    { id: 'projects' as const, label: t('lit.projects') },
-    { id: 'permissions' as const, label: t('lit.permissionGroups') },
-    { id: 'statuses' as const, label: t('lit.statusPriorities') },
-    { id: 'expense-categories' as const, label: t('lit.expenseCategories') },
-    { id: 'tags' as const, label: t('lit.tags') },
-    ...(canManageSettings
-      ? [
-          { id: 'integrations' as const, label: t('lit.integrations') },
-          { id: 'sla' as const, label: t('lit.slaRules') },
-          { id: 'workflow-policies' as const, label: t('lit.workflowTransitionPoliciesDorDod') },
-          { id: 'task-form' as const, label: t('lit.taskForm') },
-          { id: 'settings' as const, label: t('pages.organizations.settings') },
-        ]
-      : []),
-    { id: 'agent-docs' as const, label: t('lit.mcpAgentDocsTab') },
-    { id: 'attachments' as const, label: t('lit.attachments') },
-    { id: 'history' as const, label: t('lit.history') },
-  ];
+  const organizationTabs = mergePageTabs(
+    [
+      { id: 'overview', label: t('lit.overview') },
+      { id: 'members', label: t('lit.members') },
+      { id: 'projects', label: t('lit.projects') },
+      { id: 'permissions', label: t('lit.permissionGroups') },
+      { id: 'statuses', label: t('lit.statusPriorities') },
+      { id: 'expense-categories', label: t('lit.expenseCategories') },
+      { id: 'tags', label: t('lit.tags') },
+      ...(canManageSettings
+        ? [
+            { id: 'integrations', label: t('lit.integrations') },
+            { id: 'sla', label: t('lit.slaRules') },
+            { id: 'workflow-policies', label: t('lit.workflowTransitionPoliciesDorDod') },
+            { id: 'task-form', label: t('lit.taskForm') },
+            { id: 'settings', label: t('pages.organizations.settings') },
+          ]
+        : []),
+      { id: 'agent-docs', label: t('lit.mcpAgentDocsTab') },
+      { id: 'attachments', label: t('lit.attachments') },
+      { id: 'history', label: t('lit.history') },
+    ],
+    addonTabs
+  );
 
   return (
     <CustomerUserGuard>
@@ -398,12 +417,16 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
           tabs={organizationTabs}
           activeId={activeTab}
           onChange={(id) => {
-            setActiveTab(id as OrganizationDetailTab);
+            setActiveTab(id);
             if (id === 'attachments') loadAttachments();
           }}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="organization.detail" className="mb-2" />
+      <AddonPageChrome
+        target="organization.detail"
+        context={addonOrganizationContext}
+        className="mb-2"
+      />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
           {error && (
@@ -411,6 +434,12 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
               {error}
             </div>
           )}
+
+          <AddonTabBodyHosts
+            target="organization.detail"
+            activeTabId={activeTab}
+            context={addonOrganizationContext}
+          />
 
           <div>
             {activeTab === 'overview' && <OverviewTab organization={organization} orgId={orgId} token={token!} internalTicketsEnabled={internalTicketsEnabled} />}

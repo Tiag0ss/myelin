@@ -10,7 +10,7 @@ import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { getApiUrl } from '@/lib/api/config';
 import { recurringAllocationsApi, RecurringAllocation } from '@/lib/api/recurringAllocations';
 
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
@@ -22,6 +22,9 @@ import McpPreferencesPanel from '@/components/mcp/McpPreferencesPanel';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import type { TaskFormVisibilityActionsState } from '@/components/admin/TaskFormVisibilitySettingsPanel';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -160,7 +163,12 @@ function ProfilePageContent() {
   const scrollContainerRef = useRef<HTMLElement | null>(null);
   const { user, token, isLoading: authLoading, isCustomerUser, updateUser } = useAuth();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useUrlTab<ProfileTab>(PROFILE_TABS, 'info');
+  const addonTabs = useAddonTabContributions('profile.page');
+  const profileTabAllowList = useMemo(
+    () => withAddonTabIds(PROFILE_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(profileTabAllowList, 'info');
   const [attachments, setAttachments] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [taskFormActions, setTaskFormActions] = useState<TaskFormVisibilityActionsState | null>(null);
@@ -314,7 +322,7 @@ function ProfilePageContent() {
       'taskForm',
       'apiTokens',
     ];
-    if (customerHidden.includes(activeTab)) {
+    if ((customerHidden as readonly string[]).includes(activeTab)) {
       setActiveTab('info');
     }
   }, [isCustomerUser, activeTab, setActiveTab]);
@@ -1201,31 +1209,33 @@ function ProfilePageContent() {
     );
   }
 
-  const profileTabs = [
-    { id: 'info', label: t('lit.profileInfo') },
-    ...(!isCustomerUser
-      ? [
-          { id: 'vacations', label: t('lit.vacations') },
-          { id: 'outOfOffice', label: t('lit.outOfOffice') },
-          { id: 'workHours', label: t('lit.workHours') },
-          { id: 'recurringTasks', label: t('lit.recurringTasks') },
-        ]
-      : []),
-    { id: 'attachments', label: `${t('lit.myAttachments')} (${attachments.length})` },
-    { id: 'security', label: t('lit.security') },
-    ...(!isCustomerUser ? [{ id: 'apiTokens', label: t('pages.profile.apiTokens') }] : []),
-    { id: 'emailAlerts', label: t('pages.profile.emailPreferences') },
-    ...(!isCustomerUser ? [{ id: 'taskForm', label: t('pages.profile.taskFormVisibility') }] : []),
-  ];
+  const profileTabs = mergePageTabs(
+    [
+      { id: 'info', label: t('lit.profileInfo') },
+      ...(!isCustomerUser
+        ? [
+            { id: 'vacations', label: t('lit.vacations') },
+            { id: 'outOfOffice', label: t('lit.outOfOffice') },
+            { id: 'workHours', label: t('lit.workHours') },
+            { id: 'recurringTasks', label: t('lit.recurringTasks') },
+          ]
+        : []),
+      { id: 'attachments', label: `${t('lit.myAttachments')} (${attachments.length})` },
+      { id: 'security', label: t('lit.security') },
+      ...(!isCustomerUser ? [{ id: 'apiTokens', label: t('pages.profile.apiTokens') }] : []),
+      { id: 'emailAlerts', label: t('pages.profile.emailPreferences') },
+      ...(!isCustomerUser ? [{ id: 'taskForm', label: t('pages.profile.taskFormVisibility') }] : []),
+    ],
+    addonTabs
+  );
 
   const handleProfileTabChange = (id: string) => {
-    const next = id as ProfileTab;
-    setActiveTab(next);
-    if (next === 'vacations') loadVacationData();
-    if (next === 'outOfOffice') loadOutOfOfficeData();
-    if (next === 'emailAlerts') loadEmailPreferences();
-    if (next === 'attachments') loadAttachments();
-    if (next === 'recurringTasks') loadRecurringAllocations();
+    setActiveTab(id);
+    if (id === 'vacations') loadVacationData();
+    if (id === 'outOfOffice') loadOutOfOfficeData();
+    if (id === 'emailAlerts') loadEmailPreferences();
+    if (id === 'attachments') loadAttachments();
+    if (id === 'recurringTasks') loadRecurringAllocations();
   };
 
   return (
@@ -1243,6 +1253,7 @@ function ProfilePageContent() {
       <AddonPageChrome target="profile.page" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
+        <AddonTabBodyHosts target="profile.page" activeTabId={activeTab} />
         <div className="rounded-lg border border-[var(--pm-border)] bg-[var(--pm-panel)] p-4 shadow-sm">
               {message && (
                 <div className={`mb-3 rounded px-3 py-2 text-sm ${

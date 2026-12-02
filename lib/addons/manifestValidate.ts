@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   HOST_API_VERSION,
-  KNOWN_CONTRIBUTION_REGIONS,
+  isKnownContributionRegion,
   KNOWN_CONTRIBUTION_TARGETS,
   KNOWN_CONTRIBUTION_TYPES,
 } from './constants';
@@ -106,7 +106,7 @@ export function parseAddonManifest(raw: unknown): { ok: true; manifest: AddonMan
       if (!(KNOWN_CONTRIBUTION_TARGETS as readonly string[]).includes(c.target)) {
         return { ok: false, message: `Unknown contribution target: ${c.target}` };
       }
-      if (c.region && !(KNOWN_CONTRIBUTION_REGIONS as readonly string[]).includes(c.region)) {
+      if (c.region && !isKnownContributionRegion(c.region)) {
         return { ok: false, message: `Unknown contribution region: ${c.region}` };
       }
       if (c.type && !(KNOWN_CONTRIBUTION_TYPES as readonly string[]).includes(c.type)) {

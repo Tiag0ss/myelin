@@ -8,8 +8,9 @@ Demo addon for validating Myelin’s Addon SDK hosts — **add a note on every s
 |---------|------------------|
 | AppShell sidebar **Extensions** | **Sample Notes**, **Sample Status** |
 | Every major page / detail / domain modal | Note composer (recent notes + textarea + **Save note**) |
-| Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab |
-| Ticket Detail | Note composer in the sidebar |
+| Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab, `tab.checklist` panel |
+| Project Detail | **Sample notes** extra tab + Overview-only panel |
+| Ticket Detail | Note composer in the sidebar + **Sample notes** tab |
 | `/addons/sample-task-panel/notes` | Composer + full notes list |
 | `/addons/sample-task-panel/status` | Status ping page |
 | Server logs | `task:saved` / `ticket:saved` from `backend/main.js` |

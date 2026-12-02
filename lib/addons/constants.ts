@@ -74,7 +74,18 @@ export const KNOWN_CONTRIBUTION_REGIONS = [
   'sidebar',
   // Legacy aliases (still mounted on task.detail)
   'fields',
+  /** Shown at the top of whichever tab is active (`ctx.activeTab`). */
+  'tab.body',
 ] as const;
+
+/** Dynamic per-tab regions: `tab.<tabId>` (e.g. `tab.overview`, `tab.tasks`). */
+export const TAB_REGION_PREFIX = 'tab.';
+
+export function isKnownContributionRegion(region: string): boolean {
+  if ((KNOWN_CONTRIBUTION_REGIONS as readonly string[]).includes(region)) return true;
+  // tab.<id> except the reserved tab.body already listed above
+  return /^tab\.[a-z0-9][a-z0-9._-]*$/i.test(region);
+}
 
 export const KNOWN_CONTRIBUTION_TYPES = [
   'button',

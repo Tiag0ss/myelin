@@ -303,6 +303,83 @@
         },
       });
 
+      // Extra tab + per-tab body on project detail (validates PageTabs merge + tab.* regions)
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.project-extra-tab',
+        target: 'project.detail',
+        region: 'tabs',
+        type: 'tab',
+        tabId: 'sample-project-notes',
+        label: 'Sample notes',
+        order: 80,
+        render: function (el, ctx) {
+          el.innerHTML = '';
+          MyelinAddon.ui.helpText(
+            el,
+            'Sample project tab — host target project.detail / tabs. Project: ' +
+              ((ctx && ctx.project && (ctx.project.id || ctx.project.Id)) || '—')
+          );
+          var list = document.createElement('ul');
+          list.className = 'list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1';
+          el.appendChild(list);
+          loadNotesInto(list, { hostTarget: 'project.detail', limit: 20 }).catch(function (err) {
+            list.innerHTML =
+              '<li>Failed: ' + escapeHtml(err && err.message ? err.message : err) + '</li>';
+          });
+        },
+      });
+
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.project-overview-body',
+        target: 'project.detail',
+        region: 'tab.overview',
+        type: 'panel',
+        order: 1,
+        render: function (el) {
+          el.innerHTML = '';
+          MyelinAddon.ui.helpText(
+            el,
+            'Sample · tab.overview — only visible on the project Overview tab.'
+          );
+        },
+      });
+
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.task-checklist-body',
+        target: 'task.detail',
+        region: 'tab.checklist',
+        type: 'panel',
+        order: 1,
+        render: function (el) {
+          el.innerHTML = '';
+          MyelinAddon.ui.helpText(
+            el,
+            'Sample · tab.checklist — only visible on the Checklist tab.'
+          );
+        },
+      });
+
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.ticket-extra-tab',
+        target: 'ticket.detail',
+        region: 'tabs',
+        type: 'tab',
+        tabId: 'sample-ticket-notes',
+        label: 'Sample notes',
+        order: 60,
+        render: function (el) {
+          el.innerHTML = '';
+          MyelinAddon.ui.helpText(el, 'Sample ticket tab — notes for ticket.detail');
+          var list = document.createElement('ul');
+          list.className = 'list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1';
+          el.appendChild(list);
+          loadNotesInto(list, { hostTarget: 'ticket.detail', limit: 20 }).catch(function (err) {
+            list.innerHTML =
+              '<li>Failed: ' + escapeHtml(err && err.message ? err.message : err) + '</li>';
+          });
+        },
+      });
+
       MyelinAddon.registerPage({
         path: 'notes',
         title: 'Sample Notes',

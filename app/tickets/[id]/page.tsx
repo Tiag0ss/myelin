@@ -34,6 +34,7 @@ import TaskDetailModal from '@/components/TaskDetailModal';
 import AddonContributionHost, {
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 
 interface Ticket {
@@ -1239,6 +1240,12 @@ export default function TicketDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
+            <AddonTabBodyHosts
+              target="ticket.detail"
+              activeTabId={activeTab}
+              context={addonTicketContext}
+            />
+
             {/* Details Tab */}
             {activeTab === 'details' && (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
@@ -1268,17 +1275,6 @@ export default function TicketDetailPage() {
                 regions={['details.end']}
                 context={addonTicketContext}
               />
-              </div>
-            )}
-
-            {addonTabs.some((tab) => (tab.tabId || tab.id) === activeTab) && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <AddonContributionHost
-                  target="ticket.detail"
-                  region="tabs"
-                  context={addonTicketContext}
-                  activeTabId={activeTab}
-                />
               </div>
             )}
 

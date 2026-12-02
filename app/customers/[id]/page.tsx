@@ -18,6 +18,9 @@ import PageStickyChrome from '@/components/PageStickyChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import ChangeHistory from '@/components/ChangeHistory';
 import TaskDetailModal from '@/components/TaskDetailModal';
 import { getCustomer, Customer } from '@/lib/api/customers';
@@ -271,7 +274,20 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useUrlTab<TabType>(CUSTOMER_DETAIL_TABS, 'overview');
+  const addonCustomerContext = useMemo(
+    () => ({
+      customer: customer
+        ? { id: customer.Id, name: customer.Name }
+        : null,
+    }),
+    [customer]
+  );
+  const addonTabs = useAddonTabContributions('customer.detail', addonCustomerContext);
+  const customerTabAllowList = useMemo(
+    () => withAddonTabIds(CUSTOMER_DETAIL_TABS, addonTabs),
+    [addonTabs]
+  );
+  const [activeTab, setActiveTab] = useUrlTab(customerTabAllowList, 'overview');
   
   // Attachments state
   const [attachments, setAttachments] = useState<any[]>([]);
@@ -1114,14 +1130,17 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
     );
   }
 
-  const customerTabs = [
-    { id: 'overview' as const, label: t('lit.overview') },
-    { id: 'tasks' as const, label: t('lit.tasks') },
-    { id: 'users' as const, label: t('nav.users') },
-    { id: 'settings' as const, label: t('pages.organizations.settings') },
-    { id: 'attachments' as const, label: t('lit.attachments') },
-    { id: 'history' as const, label: t('lit.history') },
-  ];
+  const customerTabs = mergePageTabs(
+    [
+      { id: 'overview', label: t('lit.overview') },
+      { id: 'tasks', label: t('lit.tasks') },
+      { id: 'users', label: t('nav.users') },
+      { id: 'settings', label: t('pages.organizations.settings') },
+      { id: 'attachments', label: t('lit.attachments') },
+      { id: 'history', label: t('lit.history') },
+    ],
+    addonTabs
+  );
 
   return (
     <CustomerUserGuard>
@@ -1148,13 +1167,13 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
           tabs={customerTabs}
           activeId={activeTab}
           onChange={(id) => {
-            setActiveTab(id as TabType);
+            setActiveTab(id);
             if (id === 'attachments') loadAttachments();
             if (id === 'tasks' && !customerTasksLoaded) void loadCustomerTasks();
           }}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="customer.detail" className="mb-2" />
+      <AddonPageChrome target="customer.detail" context={addonCustomerContext} className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
           {error && (
@@ -1163,6 +1182,12 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
               <button onClick={() => setError('')} className="ml-2 font-bold">×</button>
             </div>
           )}
+
+          <AddonTabBodyHosts
+            target="customer.detail"
+            activeTabId={activeTab}
+            context={addonCustomerContext}
+          />
 
           {activeTab === 'overview' && (
           <div className="space-y-6">

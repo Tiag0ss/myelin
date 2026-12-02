@@ -34,6 +34,7 @@ import {
 import AddonContributionHost, {
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
+import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { getAddonFieldValues } from '@/lib/addons/contributionRegistry';
 
@@ -2740,6 +2741,12 @@ export default function TaskDetailModal({
             </div>
           )}
 
+          <AddonTabBodyHosts
+            target="task.detail"
+            activeTabId={activeTab}
+            context={addonTaskContext}
+          />
+
           {/* Details Tab (Edit Form) */}
           {activeTab === 'details' && (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -3369,15 +3376,6 @@ export default function TaskDetailModal({
               />
 
             </form>
-          )}
-
-          {addonTabs.some((tab) => (tab.tabId || tab.id) === activeTab) && (
-            <AddonContributionHost
-              target="task.detail"
-              region="tabs"
-              context={addonTaskContext}
-              activeTabId={activeTab}
-            />
           )}
 
           {/* Checklist Tab */}
