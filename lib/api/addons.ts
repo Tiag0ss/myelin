@@ -26,6 +26,7 @@ export async function listAddons(token: string) {
       activeVersion: string | null;
       versions: Array<{ id: number; version: string; createdAt?: string }>;
       source: string;
+      hasDevOverlay?: boolean;
       overriddenByDev: boolean;
       tableCount: number;
     }>;
@@ -65,7 +66,7 @@ export async function activateAddonVersion(token: string, addonId: number, versi
     body: JSON.stringify({ versionId }),
   });
   const json = await parseJson(res);
-  if (!res.ok || !json.success) throw new Error(json.message || 'Activate failed');
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to select version');
   return json;
 }
 
@@ -76,7 +77,7 @@ export async function enableAddon(token: string, addonId: number) {
     credentials: 'include',
   });
   const json = await parseJson(res);
-  if (!res.ok || !json.success) throw new Error(json.message || 'Enable failed');
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to turn Active on');
   return json;
 }
 
@@ -87,7 +88,29 @@ export async function disableAddon(token: string, addonId: number) {
     credentials: 'include',
   });
   const json = await parseJson(res);
-  if (!res.ok || !json.success) throw new Error(json.message || 'Disable failed');
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to turn Active off');
+  return json;
+}
+
+export async function enableAddonByKey(token: string, addonKey: string) {
+  const res = await fetch(`${getApiUrl()}/api/addons/by-key/${encodeURIComponent(addonKey)}/enable`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+  });
+  const json = await parseJson(res);
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to turn Active on');
+  return json;
+}
+
+export async function disableAddonByKey(token: string, addonKey: string) {
+  const res = await fetch(`${getApiUrl()}/api/addons/by-key/${encodeURIComponent(addonKey)}/disable`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+  });
+  const json = await parseJson(res);
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to turn Active off');
   return json;
 }
 

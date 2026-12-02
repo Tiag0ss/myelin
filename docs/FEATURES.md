@@ -1467,15 +1467,17 @@ ZIP (or unpacked folder) root:
 
 ### Install & admin
 
-- **Administration → Addons** (`?tab=addons`): upload ZIP, activate version, enable/disable, delete non-active versions
+- **Administration → Addons** (`?tab=addons`): upload ZIP (installs **inactive**), select package version, toggle **Active**, delete non-selected versions
+- **Install ≠ Active**: upload / “Use version” only stores the package; turn **Active** on to load scripts, UI contributions, and sync addon tables
 - Installed packages live under `data/addons/<addonKey>/<version>/`
-- Disable unloads runtime but **does not DROP** addon tables
+- Turning Active off unloads runtime but **does not DROP** addon tables
 
 ### Dev mode (no reinstall)
 
 - Enabled when `ADDONS_DEV=1` or `NODE_ENV=development`
 - Scans `extras/addons/<addonKey>/` (and optional `ADDONS_DEV_PATH`)
-- Dev overlay wins over an installed package with the same `id`
+- Dev packages appear in the admin list as **Inactive** until Active is turned on (same gate as installed packages)
+- When Active, a matching dev folder overrides the installed package with the same `id`
 - **Reload dev addons** re-syncs tables and cache-busts frontend scripts
 
 ### Host SDK (`MyelinAddon`)

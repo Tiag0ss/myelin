@@ -190,3 +190,18 @@ export function useAddonTabContributions(target: string, context?: AddonContext)
   const ctx = { ...getAddonHostContext(), ...(context || {}) };
   return listContributions(target, 'tabs').filter((c) => c.type === 'tab' && isVisible(c, ctx));
 }
+
+/** Visible contributions for one or more regions (for conditional host chrome). */
+export function useAddonContributions(
+  target: string,
+  regions: string | string[],
+  context?: AddonContext
+) {
+  const [, bump] = useState(0);
+  useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
+  const ctx = { ...getAddonHostContext(), ...(context || {}) };
+  const regionList = Array.isArray(regions) ? regions : [regions];
+  return regionList.flatMap((region) =>
+    listContributions(target, region).filter((c) => isVisible(c, ctx))
+  );
+}

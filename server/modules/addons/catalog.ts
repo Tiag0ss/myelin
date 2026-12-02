@@ -87,13 +87,15 @@ export function collectInstalledTableNames(
 
 export async function resolveActiveAddons(): Promise<ActiveAddonDescriptor[]> {
   const rows = await loadInstalledEnabledRows();
-  const installedTables = collectInstalledTableNames(rows.filter((r) => r.IsEnabled));
+  const enabledRows = rows.filter((r) => r.IsEnabled);
+  const enabledKeys = new Set(enabledRows.map((r) => r.AddonKey));
+  const installedTables = collectInstalledTableNames(enabledRows);
   const dev = isAddonsDevModeEnabled() ? scanDevAddons(installedTables) : getCachedDevAddons();
   const reloadToken = getAddonsReloadToken();
   const byKey = new Map<string, ActiveAddonDescriptor>();
 
-  for (const row of rows) {
-    if (!row.IsEnabled || !row.ActiveVersionId || !row.PackagePath || !row.Version) continue;
+  for (const row of enabledRows) {
+    if (!row.ActiveVersionId || !row.PackagePath || !row.Version) continue;
     const packageDir = path.isAbsolute(row.PackagePath)
       ? row.PackagePath
       : path.join(getRepoRoot(), row.PackagePath);
@@ -119,8 +121,11 @@ export async function resolveActiveAddons(): Promise<ActiveAddonDescriptor[]> {
     });
   }
 
+  // Dev overlays load only when Active (IsEnabled) is on for that key — never auto-active.
   for (const d of dev) {
+    if (!enabledKeys.has(d.addonKey)) continue;
     const existing = byKey.get(d.addonKey);
+    const dbRow = enabledRows.find((r) => r.AddonKey === d.addonKey);
     byKey.set(d.addonKey, {
       addonKey: d.addonKey,
       name: d.validated.manifest.name,
@@ -135,7 +140,8 @@ export async function resolveActiveAddons(): Promise<ActiveAddonDescriptor[]> {
         `dev-${Math.floor(d.mtimeMs)}-${reloadToken}`
       ),
       tables: d.validated.tables.map((t) => t.TableName),
-      overriddenByDev: !!existing,
+      overriddenByDev: !!existing && existing.source === 'installed',
+      dbId: dbRow?.Id ?? existing?.dbId,
       isEnabled: true,
     });
   }

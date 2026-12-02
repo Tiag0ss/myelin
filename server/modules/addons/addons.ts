@@ -22,6 +22,7 @@ import {
   bumpAddonsReloadToken,
   getAddonsReloadToken,
   reloadDevAddons,
+  scanDevAddons,
 } from './devLoader';
 import {
   getRepoRoot,
@@ -94,8 +95,30 @@ router.get('/', authenticateToken, requireAdmin, async (_req: AuthRequest, res: 
     }
     const active = await resolveActiveAddons();
     const activeByKey = new Map(active.map((a) => [a.addonKey, a]));
+    const scannedDev = isAddonsDevModeEnabled()
+      ? scanDevAddons(collectInstalledTableNames(rows.filter((r) => r.IsEnabled)))
+      : [];
+    const scannedDevByKey = new Map(scannedDev.map((d) => [d.addonKey, d]));
+
     const data = rows.map((row) => {
       const activeDesc = activeByKey.get(row.AddonKey);
+      const dev = scannedDevByKey.get(row.AddonKey);
+      const hasInstalledPackage = !!(row.PackagePath || (versionsByAddon.get(row.Id) || []).length > 0);
+      // Prefer installed label when a package exists; Dev badge is separate so Active toggle does not reshuffle columns.
+      const source = hasInstalledPackage ? 'installed' : 'dev';
+      let tableCount = activeDesc?.tables.length ?? 0;
+      if (!tableCount && dev) tableCount = dev.validated.tables.length;
+      if (!tableCount && row.PackagePath) {
+        try {
+          const abs = path.isAbsolute(row.PackagePath)
+            ? row.PackagePath
+            : path.join(getRepoRoot(), row.PackagePath);
+          const validated = validateExtractedPackageDir(abs);
+          if (validated.ok) tableCount = validated.data.tables.length;
+        } catch {
+          // ignore
+        }
+      }
       return {
         id: row.Id,
         addonKey: row.AddonKey,
@@ -103,7 +126,7 @@ router.get('/', authenticateToken, requireAdmin, async (_req: AuthRequest, res: 
         description: row.Description,
         isEnabled: !!row.IsEnabled,
         activeVersionId: row.ActiveVersionId,
-        activeVersion: row.Version,
+        activeVersion: row.Version || (dev ? dev.validated.manifest.version : null),
         versions: (versionsByAddon.get(row.Id) || []).map((v) => ({
           id: v.Id,
           version: v.Version,
@@ -112,28 +135,29 @@ router.get('/', authenticateToken, requireAdmin, async (_req: AuthRequest, res: 
           uploadedByUserId: v.UploadedByUserId,
           createdAt: v.CreatedAt,
         })),
-        source: activeDesc?.source || 'installed',
-        overriddenByDev: !!activeDesc?.overriddenByDev || activeDesc?.source === 'dev',
-        tableCount: activeDesc?.tables.length ?? 0,
+        source,
+        hasDevOverlay: !!dev,
+        overriddenByDev: !!dev && hasInstalledPackage,
+        tableCount,
       };
     });
 
-    // Include pure-dev addons not in DB
-    for (const a of active) {
-      if (a.source !== 'dev') continue;
-      if (data.some((d) => d.addonKey === a.addonKey)) continue;
+    // Include pure-dev packages not yet registered in Addons (inactive until Active is turned on)
+    for (const d of scannedDev) {
+      if (data.some((row) => row.addonKey === d.addonKey)) continue;
       data.push({
         id: 0,
-        addonKey: a.addonKey,
-        name: a.name,
-        description: a.description || null,
-        isEnabled: true,
+        addonKey: d.addonKey,
+        name: d.validated.manifest.name,
+        description: d.validated.manifest.description || null,
+        isEnabled: false,
         activeVersionId: null,
-        activeVersion: a.version,
+        activeVersion: d.validated.manifest.version,
         versions: [],
         source: 'dev',
+        hasDevOverlay: true,
         overriddenByDev: false,
-        tableCount: a.tables.length,
+        tableCount: d.validated.tables.length,
       });
     }
 
@@ -331,6 +355,18 @@ router.post(
         ]
       );
 
+      // Select this version as the package version when none is selected yet — do NOT enable (Active stays off).
+      const [cur] = await pool.execute<RowDataPacket[]>(
+        `SELECT ActiveVersionId FROM Addons WHERE Id = ?`,
+        [addonId]
+      );
+      if (!cur[0]?.ActiveVersionId) {
+        await pool.execute(
+          `UPDATE Addons SET ActiveVersionId = ?, IsEnabled = 0, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`,
+          [ver.insertId, addonId]
+        );
+      }
+
       bumpAddonsReloadToken();
       res.status(201).json({
         success: true,
@@ -339,8 +375,9 @@ router.post(
           versionId: ver.insertId,
           addonKey: manifest.id,
           version: manifest.version,
+          isEnabled: false,
         },
-        message: 'Addon package uploaded',
+        message: 'Addon package installed (inactive). Turn Active on to load it.',
       });
     } catch (error) {
       logger.error('Failed to upload addon', { error: error instanceof Error ? error.message : error });
@@ -375,38 +412,132 @@ router.post(
       if (!validated.ok) {
         return res.status(400).json({ success: false, message: validated.message });
       }
+      const [cur] = await pool.execute<RowDataPacket[]>(
+        `SELECT IsEnabled FROM Addons WHERE Id = ?`,
+        [addonId]
+      );
+      // Set selected package version only — runtime load requires IsEnabled (Active).
       await pool.execute(
-        `UPDATE Addons SET ActiveVersionId = ?, IsEnabled = 1, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`,
+        `UPDATE Addons SET ActiveVersionId = ?, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`,
         [versionId, addonId]
       );
-      await syncActiveAddonTables();
+      if (cur[0]?.IsEnabled) {
+        await syncActiveAddonTables();
+      }
       bumpAddonsReloadToken();
-      res.json({ success: true, message: 'Addon version activated' });
+      res.json({
+        success: true,
+        message: 'Package version selected. Turn Active on to load the addon at runtime.',
+      });
     } catch (error) {
       logger.error('Failed to activate addon', { error: error instanceof Error ? error.message : error });
-      res.status(500).json({ success: false, message: 'Failed to activate addon' });
+      res.status(500).json({ success: false, message: 'Failed to set addon version' });
     }
   }
 );
+
+/**
+ * POST /api/addons/by-key/:addonKey/enable|disable
+ * Toggle Active for installed addons or pure-dev overlays (creates Addons row when needed).
+ */
+router.post('/by-key/:addonKey/enable', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const addonKey = String(req.params.addonKey || '');
+    if (!addonKey) return res.status(400).json({ success: false, message: 'addonKey required' });
+
+    const [existing] = await pool.execute<RowDataPacket[]>(
+      `SELECT Id, ActiveVersionId FROM Addons WHERE AddonKey = ?`,
+      [addonKey]
+    );
+
+    if (existing[0]) {
+      const hasVersion = !!existing[0].ActiveVersionId;
+      const hasDev = scanDevAddons(new Set()).some((d) => d.addonKey === addonKey);
+      if (!hasVersion && !hasDev) {
+        return res.status(400).json({
+          success: false,
+          message: 'Select a package version before turning Active on',
+        });
+      }
+      await pool.execute(`UPDATE Addons SET IsEnabled = 1, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`, [
+        existing[0].Id,
+      ]);
+    } else {
+      const rows = await loadInstalledEnabledRows();
+      const installedTables = collectInstalledTableNames(rows.filter((r) => r.IsEnabled));
+      const dev = scanDevAddons(installedTables).find((d) => d.addonKey === addonKey);
+      if (!dev) {
+        return res.status(404).json({ success: false, message: 'Addon not found' });
+      }
+      await pool.execute(
+        `INSERT INTO Addons (AddonKey, Name, Description, IsEnabled) VALUES (?, ?, ?, 1)`,
+        [addonKey, dev.validated.manifest.name, dev.validated.manifest.description || null]
+      );
+    }
+
+    await syncActiveAddonTables();
+    bumpAddonsReloadToken();
+    res.json({ success: true, message: 'Addon is now active' });
+  } catch (error) {
+    logger.error('Failed to enable addon by key', { error: error instanceof Error ? error.message : error });
+    res.status(500).json({ success: false, message: 'Failed to activate addon' });
+  }
+});
+
+router.post('/by-key/:addonKey/disable', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const addonKey = String(req.params.addonKey || '');
+    if (!addonKey) return res.status(400).json({ success: false, message: 'addonKey required' });
+    const [existing] = await pool.execute<RowDataPacket[]>(
+      `SELECT Id FROM Addons WHERE AddonKey = ?`,
+      [addonKey]
+    );
+    if (existing[0]) {
+      await pool.execute(`UPDATE Addons SET IsEnabled = 0, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`, [
+        existing[0].Id,
+      ]);
+    } else {
+      const rows = await loadInstalledEnabledRows();
+      const installedTables = collectInstalledTableNames(rows.filter((r) => r.IsEnabled));
+      const dev = scanDevAddons(installedTables).find((d) => d.addonKey === addonKey);
+      if (!dev) {
+        return res.status(404).json({ success: false, message: 'Addon not found' });
+      }
+      await pool.execute(
+        `INSERT INTO Addons (AddonKey, Name, Description, IsEnabled) VALUES (?, ?, ?, 0)`,
+        [addonKey, dev.validated.manifest.name, dev.validated.manifest.description || null]
+      );
+    }
+    bumpAddonsReloadToken();
+    res.json({ success: true, message: 'Addon is now inactive' });
+  } catch (error) {
+    logger.error('Failed to disable addon by key', { error: error instanceof Error ? error.message : error });
+    res.status(500).json({ success: false, message: 'Failed to deactivate addon' });
+  }
+});
 
 router.post('/:id/enable', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
     const addonId = Number(req.params.id);
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT Id, ActiveVersionId FROM Addons WHERE Id = ?`,
+      `SELECT Id, AddonKey, ActiveVersionId FROM Addons WHERE Id = ?`,
       [addonId]
     );
     if (!rows[0]) return res.status(404).json({ success: false, message: 'Addon not found' });
-    if (!rows[0].ActiveVersionId) {
-      return res.status(400).json({ success: false, message: 'Activate a version before enabling' });
+    const hasDev = scanDevAddons(new Set()).some((d) => d.addonKey === rows[0].AddonKey);
+    if (!rows[0].ActiveVersionId && !hasDev) {
+      return res.status(400).json({
+        success: false,
+        message: 'Select a package version before turning Active on',
+      });
     }
     await pool.execute(`UPDATE Addons SET IsEnabled = 1, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`, [addonId]);
     await syncActiveAddonTables();
     bumpAddonsReloadToken();
-    res.json({ success: true, message: 'Addon enabled' });
+    res.json({ success: true, message: 'Addon is now active' });
   } catch (error) {
     logger.error('Failed to enable addon', { error: error instanceof Error ? error.message : error });
-    res.status(500).json({ success: false, message: 'Failed to enable addon' });
+    res.status(500).json({ success: false, message: 'Failed to activate addon' });
   }
 });
 
@@ -415,10 +546,10 @@ router.post('/:id/disable', authenticateToken, requireAdmin, async (req: AuthReq
     const addonId = Number(req.params.id);
     await pool.execute(`UPDATE Addons SET IsEnabled = 0, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`, [addonId]);
     bumpAddonsReloadToken();
-    res.json({ success: true, message: 'Addon disabled' });
+    res.json({ success: true, message: 'Addon is now inactive' });
   } catch (error) {
     logger.error('Failed to disable addon', { error: error instanceof Error ? error.message : error });
-    res.status(500).json({ success: false, message: 'Failed to disable addon' });
+    res.status(500).json({ success: false, message: 'Failed to deactivate addon' });
   }
 });
 
@@ -436,7 +567,10 @@ router.delete(
       );
       if (!addons[0]) return res.status(404).json({ success: false, message: 'Addon not found' });
       if (Number(addons[0].ActiveVersionId) === versionId) {
-        return res.status(400).json({ success: false, message: 'Cannot delete the active version' });
+        return res.status(400).json({
+          success: false,
+          message: 'Cannot delete the selected package version',
+        });
       }
       const [versions] = await pool.execute<RowDataPacket[]>(
         `SELECT Id, PackagePath FROM AddonVersions WHERE Id = ? AND AddonId = ?`,

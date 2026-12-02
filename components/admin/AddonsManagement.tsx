@@ -7,7 +7,9 @@ import {
   activateAddonVersion,
   deleteAddonVersion,
   disableAddon,
+  disableAddonByKey,
   enableAddon,
+  enableAddonByKey,
   listAddons,
   reloadDevAddons,
   uploadAddonZip,
@@ -20,6 +22,7 @@ export default function AddonsManagement() {
   const [addons, setAddons] = useState<AddonRow[]>([]);
   const [devMode, setDevMode] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{
     type: 'confirm' | 'alert';
@@ -28,20 +31,23 @@ export default function AddonsManagement() {
     onConfirm?: () => void;
   } | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!token) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await listAddons(token);
-      setAddons(data.addons);
-      setDevMode(data.devMode);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load addons');
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
+  const refresh = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!token) return;
+      if (!opts?.silent) setLoading(true);
+      setError(null);
+      try {
+        const data = await listAddons(token);
+        setAddons(data.addons);
+        setDevMode(data.devMode);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load addons');
+      } finally {
+        if (!opts?.silent) setLoading(false);
+      }
+    },
+    [token]
+  );
 
   useEffect(() => {
     void refresh();
@@ -51,13 +57,46 @@ export default function AddonsManagement() {
     if (!token || !file) return;
     try {
       await uploadAddonZip(token, file);
-      await refresh();
+      await refresh({ silent: true });
     } catch (err) {
       setDialog({
         type: 'alert',
         title: 'Upload failed',
         message: err instanceof Error ? err.message : 'Upload failed',
       });
+    }
+  };
+
+  const setActive = async (addon: AddonRow, next: boolean) => {
+    if (!token) return;
+    setBusyKey(addon.addonKey);
+    setAddons((prev) =>
+      prev.map((row) => (row.addonKey === addon.addonKey ? { ...row, isEnabled: next } : row))
+    );
+    try {
+      if (next) {
+        if (addon.id > 0) await enableAddon(token, addon.id);
+        else await enableAddonByKey(token, addon.addonKey);
+      } else if (addon.id > 0) {
+        await disableAddon(token, addon.id);
+      } else {
+        await disableAddonByKey(token, addon.addonKey);
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('myelin-addons-reload'));
+      }
+      await refresh({ silent: true });
+    } catch (err) {
+      setAddons((prev) =>
+        prev.map((row) => (row.addonKey === addon.addonKey ? { ...row, isEnabled: !next } : row))
+      );
+      setDialog({
+        type: 'alert',
+        title: next ? 'Could not turn Active on' : 'Could not turn Active off',
+        message: err instanceof Error ? err.message : 'Update failed',
+      });
+    } finally {
+      setBusyKey(null);
     }
   };
 
@@ -72,6 +111,11 @@ export default function AddonsManagement() {
           {error}
         </div>
       )}
+
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Upload installs a package without loading it. Turn <span className="font-medium">Active</span> on when you
+        want the addon to run. Selecting a package version does not turn Active on.
+      </p>
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700">
@@ -94,7 +138,7 @@ export default function AddonsManagement() {
             onClick={() => {
               if (!token) return;
               void reloadDevAddons(token)
-                .then(() => refresh())
+                .then(() => refresh({ silent: true }))
                 .catch((err) =>
                   setDialog({
                     type: 'alert',
@@ -115,158 +159,149 @@ export default function AddonsManagement() {
       </div>
 
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800">
-        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <table className="w-full table-fixed divide-y divide-gray-200 dark:divide-gray-700">
+          <colgroup>
+            <col className="w-[44%]" />
+            <col className="w-[40%]" />
+            <col className="w-[16%]" />
+          </colgroup>
           <thead className="bg-gray-50 dark:bg-gray-900">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Addon</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Version</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                <span className="sr-only">Actions</span>
-              </th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Active</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
             {addons.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                <td colSpan={3} className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
                   No addons installed. Upload a ZIP or place a package under extras/addons/ in development.
                 </td>
               </tr>
             ) : (
               addons.map((addon) => (
-                <tr key={`${addon.addonKey}-${addon.id}`}>
+                <tr key={addon.addonKey}>
                   <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                    <div className="font-medium">{addon.name}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">{addon.addonKey}</div>
-                    {addon.source === 'dev' && (
-                      <span className="mt-1 inline-block rounded bg-amber-100 px-1.5 text-[10px] font-semibold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                        Dev
-                      </span>
-                    )}
-                    {addon.overriddenByDev && addon.source !== 'dev' && (
-                      <span className="mt-1 inline-block rounded bg-purple-100 px-1.5 text-[10px] font-semibold uppercase text-purple-800 dark:bg-purple-900/40 dark:text-purple-200">
-                        Overridden by dev
-                      </span>
-                    )}
-                    <div className="text-xs text-gray-500 dark:text-gray-400">{addon.tableCount} table(s)</div>
+                    <div className="truncate font-medium" title={addon.name}>
+                      {addon.name}
+                    </div>
+                    <div className="truncate text-xs text-gray-500 dark:text-gray-400" title={addon.addonKey}>
+                      {addon.addonKey}
+                    </div>
+                    <div className="mt-1 flex h-5 items-center gap-1">
+                      {addon.source === 'dev' ? (
+                        <span className="inline-block rounded bg-amber-100 px-1.5 text-[10px] font-semibold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+                          Dev
+                        </span>
+                      ) : addon.hasDevOverlay || addon.overriddenByDev ? (
+                        <span className="inline-block rounded bg-purple-100 px-1.5 text-[10px] font-semibold uppercase text-purple-800 dark:bg-purple-900/40 dark:text-purple-200">
+                          Dev overlay
+                        </span>
+                      ) : null}
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{addon.tableCount} table(s)</span>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-                    <div>{addon.activeVersion || '—'}</div>
+                    <div className="truncate">
+                      {addon.activeVersion || '—'}
+                      {addon.activeVersionId ? (
+                        <span className="ml-1 text-xs text-gray-500">(selected)</span>
+                      ) : null}
+                    </div>
                     {addon.versions.length > 0 && (
                       <div className="mt-2 space-y-1">
                         {addon.versions.map((v) => (
-                          <div key={v.id} className="flex items-center gap-2 text-xs">
-                            <span>{v.version}</span>
-                            {addon.id > 0 && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="text-blue-600 hover:underline dark:text-blue-400"
-                                  title="Activate"
-                                  aria-label={`Activate ${v.version}`}
-                                  onClick={() => {
-                                    if (!token) return;
-                                    void activateAddonVersion(token, addon.id, v.id)
-                                      .then(() => refresh())
-                                      .catch((err) =>
-                                        setDialog({
-                                          type: 'alert',
-                                          title: 'Activate failed',
-                                          message: err instanceof Error ? err.message : 'Activate failed',
-                                        })
-                                      );
-                                  }}
-                                >
-                                  Activate
-                                </button>
-                                <button
-                                  type="button"
-                                  className="text-red-600 hover:underline dark:text-red-400"
-                                  title="Delete version"
-                                  aria-label={`Delete ${v.version}`}
-                                  onClick={() => {
-                                    setDialog({
-                                      type: 'confirm',
-                                      title: 'Delete version',
-                                      message: `Delete version ${v.version}?`,
-                                      onConfirm: () => {
-                                        if (!token) return;
-                                        void deleteAddonVersion(token, addon.id, v.id)
-                                          .then(() => refresh())
-                                          .catch((err) =>
-                                            setDialog({
-                                              type: 'alert',
-                                              title: 'Delete failed',
-                                              message: err instanceof Error ? err.message : 'Delete failed',
-                                            })
-                                          );
-                                      },
-                                    });
-                                  }}
-                                >
-                                  Delete
-                                </button>
-                              </>
-                            )}
+                          <div key={v.id} className="flex h-5 items-center gap-2 text-xs">
+                            <span
+                              className={`min-w-0 truncate ${
+                                addon.activeVersionId === v.id ? 'font-semibold' : ''
+                              }`}
+                            >
+                              {v.version}
+                            </span>
+                            <span className="inline-flex min-w-[9.5rem] shrink-0 items-center gap-2">
+                              {addon.id > 0 && addon.activeVersionId !== v.id ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="text-blue-600 hover:underline dark:text-blue-400"
+                                    title="Use this package version"
+                                    aria-label={`Use version ${v.version}`}
+                                    onClick={() => {
+                                      if (!token) return;
+                                      void activateAddonVersion(token, addon.id, v.id)
+                                        .then(() => refresh({ silent: true }))
+                                        .catch((err) =>
+                                          setDialog({
+                                            type: 'alert',
+                                            title: 'Could not select version',
+                                            message:
+                                              err instanceof Error ? err.message : 'Could not select version',
+                                          })
+                                        );
+                                    }}
+                                  >
+                                    Use version
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="text-red-600 hover:underline dark:text-red-400"
+                                    title="Delete version"
+                                    aria-label={`Delete ${v.version}`}
+                                    onClick={() => {
+                                      setDialog({
+                                        type: 'confirm',
+                                        title: 'Delete version',
+                                        message: `Delete version ${v.version}?`,
+                                        onConfirm: () => {
+                                          if (!token) return;
+                                          void deleteAddonVersion(token, addon.id, v.id)
+                                            .then(() => refresh({ silent: true }))
+                                            .catch((err) =>
+                                              setDialog({
+                                                type: 'alert',
+                                                title: 'Delete failed',
+                                                message:
+                                                  err instanceof Error ? err.message : 'Delete failed',
+                                              })
+                                            );
+                                        },
+                                      });
+                                    }}
+                                  >
+                                    Delete
+                                  </button>
+                                </>
+                              ) : null}
+                            </span>
                           </div>
                         ))}
                       </div>
                     )}
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    {addon.source === 'dev' ? (
-                      <span className="text-amber-700 dark:text-amber-300">Dev overlay</span>
-                    ) : addon.isEnabled ? (
-                      <span className="text-green-700 dark:text-green-300">Enabled</span>
-                    ) : (
-                      <span className="text-gray-500">Disabled</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-right text-sm">
-                    {addon.id > 0 && (
-                      <div className="inline-flex gap-1">
-                        {addon.isEnabled ? (
-                          <button
-                            type="button"
-                            className="rounded p-1.5 text-gray-400 hover:text-red-600"
-                            title="Disable"
-                            aria-label="Disable addon"
-                            onClick={() => {
-                              if (!token) return;
-                              void disableAddon(token, addon.id).then(() => refresh());
-                            }}
-                          >
-                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="rounded p-1.5 text-gray-400 hover:text-blue-600"
-                            title="Enable"
-                            aria-label="Enable addon"
-                            onClick={() => {
-                              if (!token) return;
-                              void enableAddon(token, addon.id)
-                                .then(() => refresh())
-                                .catch((err) =>
-                                  setDialog({
-                                    type: 'alert',
-                                    title: 'Enable failed',
-                                    message: err instanceof Error ? err.message : 'Enable failed',
-                                  })
-                                );
-                            }}
-                          >
-                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-                    )}
+                    <label
+                      className="inline-flex h-8 w-full items-center gap-2"
+                      title={addon.isEnabled ? 'Active — loaded at runtime' : 'Inactive — installed but not loaded'}
+                    >
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        checked={addon.isEnabled}
+                        disabled={busyKey === addon.addonKey}
+                        onChange={(e) => {
+                          void setActive(addon, e.target.checked);
+                        }}
+                      />
+                      <span
+                        className={`w-16 shrink-0 tabular-nums ${
+                          addon.isEnabled ? 'text-green-700 dark:text-green-300' : 'text-gray-500'
+                        }`}
+                      >
+                        {addon.isEnabled ? 'On' : 'Off'}
+                      </span>
+                    </label>
                   </td>
                 </tr>
               ))

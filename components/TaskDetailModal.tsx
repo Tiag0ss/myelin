@@ -32,6 +32,7 @@ import {
   productVersionHref,
 } from '@/lib/versionDeepLinks';
 import AddonContributionHost, {
+  useAddonContributions,
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
@@ -1942,6 +1943,11 @@ export default function TaskDetailModal({
       : null,
   };
   const addonTabs = useAddonTabContributions('task.detail', addonTaskContext);
+  const addonDetailExtensions = useAddonContributions(
+    'task.detail',
+    ['fields', 'sidebar'],
+    addonTaskContext
+  );
 
   useEffect(() => {
     setAddonHostContext(addonTaskContext);
@@ -3327,20 +3333,22 @@ export default function TaskDetailModal({
                 />
               )}
 
-              <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Extensions</h3>
-                <AddonContributionHost
-                  target="task.detail"
-                  region="fields"
-                  context={addonTaskContext}
-                />
-                <AddonContributionHost
-                  target="task.detail"
-                  region="sidebar"
-                  context={addonTaskContext}
-                  className="mt-3 space-y-3"
-                />
-              </div>
+              {addonDetailExtensions.length > 0 && (
+                <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Extensions</h3>
+                  <AddonContributionHost
+                    target="task.detail"
+                    region="fields"
+                    context={addonTaskContext}
+                  />
+                  <AddonContributionHost
+                    target="task.detail"
+                    region="sidebar"
+                    context={addonTaskContext}
+                    className="mt-3 space-y-3"
+                  />
+                </div>
+              )}
 
             </form>
           )}
