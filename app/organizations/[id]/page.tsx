@@ -20,6 +20,7 @@ import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import ChangeHistory from '@/components/ChangeHistory';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -402,6 +403,7 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
           }}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="organization.detail" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
           {error && (

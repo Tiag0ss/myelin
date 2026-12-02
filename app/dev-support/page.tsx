@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation'
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import { useAuth } from '@/contexts/AuthContext';
 import { getApiUrl } from '@/lib/api/config';
 
@@ -218,6 +219,7 @@ export default function DevSupportManagementPage() {
   return (
     <div className="w-full">
       <main className="w-full space-y-3 p-4 sm:p-6">
+        <AddonPageChrome target="dev-support.page" className="mb-2" />
         <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-2xl text-xs text-[var(--pm-muted)]">
             Schedule informational dev support days for your team. Visible in planning and calendar; does not

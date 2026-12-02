@@ -13,6 +13,7 @@ Cursor agents: read **`.cursor/rules/myelin.mdc`** (always on) plus scoped rules
 | Need | Read |
 |------|------|
 | Feature reference | [docs/FEATURES.md](docs/FEATURES.md) |
+| Addons SDK (developer) | [docs/ADDONS.md](docs/ADDONS.md) |
 | Permissions | [docs/ROLE_PERMISSIONS.md](docs/ROLE_PERMISSIONS.md) |
 | Manual test catalog | [TESTING_SCENARIOS.md](TESTING_SCENARIOS.md) |
 | End-user manual | `/docs` in app |
@@ -28,6 +29,7 @@ Cursor agents: read **`.cursor/rules/myelin.mdc`** (always on) plus scoped rules
 | `server/database/` | Shared JSON schema SOT |
 | `old/` | **Dead archive** (`old/frontend`, `old/backend`) — not mounted, not imported |
 | `extras/` | ide-extensions, cloudflare, desktop, release |
+| `extras/addons/` | Unpacked Addon SDK packages (dev); see [docs/ADDONS.md](docs/ADDONS.md) |
 | `__tests__/unit/` | Unit tests (required for new domain logic) |
 | `.cursor/skills/` | Task skills (Cursor-only) |
 | `.github/workflows/` | CI only |

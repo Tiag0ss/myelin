@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import CallRecordFormModal, { CallRecordFormValues } from '@/components/CallRecordFormModal';
 import { extractCustomFieldValues } from '@/lib/customFields';
 import { NavModuleIcon } from '@/lib/navIcons';
@@ -410,6 +411,7 @@ export default function CallRecordsPage() {
             </button>
           </div>
         </div>
+        <AddonPageChrome target="call-records.page" className="mb-2" />
 
         {/* Messages */}
         {message && (

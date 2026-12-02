@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 
 /** Organizations list lives under Administration; keep detail routes at /organizations/[id]. */
 export default function OrganizationsPage() {
@@ -11,5 +12,10 @@ export default function OrganizationsPage() {
     router.replace('/administration?tab=organizations');
   }, [router]);
 
-  return <PageLoadingSkeleton />;
+  return (
+    <>
+      <AddonPageChrome target="organizations.page" className="mb-2" />
+      <PageLoadingSkeleton />
+    </>
+  );
 }

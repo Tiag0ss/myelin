@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation'
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import TaskDetailModal from '@/components/TaskDetailModal';
 import { projectsApi, Project } from '@/lib/api/projects';
 import { tasksApi, Task } from '@/lib/api/tasks';
@@ -266,6 +267,7 @@ export default function NotificationsPage() {
               </button>
             )}
           </div>
+          <AddonPageChrome target="notifications.page" className="mb-2" />
 
           {/* Filters */}
           <div className="flex flex-wrap gap-2">

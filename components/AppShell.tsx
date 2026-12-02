@@ -10,11 +10,14 @@ import {
   ListFilter,
   Pin,
   PinOff,
+  Puzzle,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePermissions } from '@/contexts/PermissionsContext';
 import AppChromeTools from '@/components/AppChromeTools';
 import { getApiUrl } from '@/lib/api/config';
+import { listMenus, subscribeRegistry } from '@/lib/addons/contributionRegistry';
+import { getAddonHostContext } from '@/lib/addons/host';
 import { useRecentNavAccess } from '@/hooks/useRecentNavAccess';
 import { useRecentNavExpanded } from '@/hooks/useRecentNavExpanded';
 import { useNavMenuVisibility } from '@/hooks/useNavMenuVisibility';
@@ -320,6 +323,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const { t } = useI18n();
   const NAV = useMemo(() => buildNav(featureFlags, t), [featureFlags, t]);
+  const [addonMenusVersion, setAddonMenusVersion] = useState(0);
+  useEffect(() => subscribeRegistry(() => setAddonMenusVersion((n) => n + 1)), []);
 
   const roleAllowedNav = useMemo(
     () =>
@@ -367,6 +372,32 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     } else {
       groups.push({ section, items: [item] });
     }
+  }
+
+  // Addon menus → Extensions section (AppShell is the live sidebar; AppChromeTools left rail is unused in toolsOnly mode).
+  void addonMenusVersion;
+  const addonMenuItems = listMenus().filter((m) => {
+    if (isCustomerUser) return false;
+    if (!m.when) return true;
+    try {
+      return !!m.when(getAddonHostContext());
+    } catch {
+      return false;
+    }
+  });
+  if (addonMenuItems.length > 0) {
+    groups.push({
+      section: 'Extensions',
+      items: addonMenuItems
+        .slice()
+        .sort((a, b) => (a.order || 0) - (b.order || 0) || a.label.localeCompare(b.label))
+        .map((m) => ({
+          href: m.href,
+          label: m.label,
+          icon: Puzzle,
+          section: 'Extensions',
+        })),
+    });
   }
 
   return (

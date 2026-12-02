@@ -17,6 +17,7 @@ import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import ChangeHistory from '@/components/ChangeHistory';
 import TaskDetailModal from '@/components/TaskDetailModal';
 import { getCustomer, Customer } from '@/lib/api/customers';
@@ -1153,6 +1154,7 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
           }}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="customer.detail" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
           {error && (

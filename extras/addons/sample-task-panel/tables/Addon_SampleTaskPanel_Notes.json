@@ -10,10 +10,22 @@
       "Comment": "Primary key"
     },
     {
+      "FieldName": "HostTarget",
+      "DataType": "varchar(100)",
+      "NotNullable": false,
+      "Comment": "Contribution target where the note was created (e.g. projects.page)"
+    },
+    {
+      "FieldName": "EntityRef",
+      "DataType": "varchar(255)",
+      "NotNullable": false,
+      "Comment": "Optional entity / path context (e.g. project:12, /timesheet)"
+    },
+    {
       "FieldName": "TaskId",
       "DataType": "int",
       "NotNullable": false,
-      "Comment": "Optional linked task id"
+      "Comment": "Optional linked task id (task.detail save-with-task)"
     },
     {
       "FieldName": "Note",

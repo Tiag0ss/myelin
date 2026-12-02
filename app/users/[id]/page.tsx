@@ -3,6 +3,7 @@
 
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import { getApiUrl } from '@/lib/api/config';
 
 import { useState, useEffect } from 'react';
@@ -529,6 +530,7 @@ export default function UserDetailPage() {
             </div>
           </div>
         </div>
+        <AddonPageChrome target="user.detail" className="mb-2" />
 
         {error && (
           <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-3">

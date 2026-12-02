@@ -17,6 +17,7 @@ import ExpenseApprovalsPanel from '@/components/ExpenseApprovalsPanel';
 import PageTabs from '@/components/PageTabs';
 import { NavModuleIcon } from '@/lib/navIcons';
 import PageStickyChrome from '@/components/PageStickyChrome';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 
 interface PendingEntry {
   Id: number;
@@ -760,6 +761,7 @@ export default function ApprovalsPage() {
           }}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="approvals.page" className="mb-2" />
 
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
         {!canApproveTime && !canApproveVacations && !canApproveOutOfOffice && !canApproveExpenses && (

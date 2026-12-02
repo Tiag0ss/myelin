@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { usePersistedFilters } from '@/hooks/usePersistedFilters';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -601,6 +602,7 @@ export default function ExpensesPage() {
             </button>
           )}
         </div>
+        <AddonPageChrome target="expenses.page" className="mb-2" />
 
         <CollapsibleFilterPanel
           className="mb-2"

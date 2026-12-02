@@ -9,6 +9,7 @@ import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import UsersManagement from '@/components/admin/UsersManagement';
 import RolePermissionsManagement, {
@@ -126,6 +127,7 @@ function AdministrationPageContent() {
           onChange={(id) => setActiveTab(id as AdminTab)}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="administration.page" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
         <div className="rounded-lg border border-[var(--pm-border)] bg-[var(--pm-panel)] shadow-sm">

@@ -14,6 +14,7 @@ import { downloadTablePdf } from '@/lib/api/pdfExport';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import RichTextEditor from '@/components/RichTextEditor';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import ApprovalStatusBadge from '@/components/ApprovalStatusBadge';
@@ -978,6 +979,7 @@ export default function TimesheetPage() {
                 {t('lit.trackYourHoursAndReviewYourTimeEntries')}
               </p>
             </div>
+            <AddonPageChrome target="timesheet.page" className="mb-2" />
 
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden border border-gray-200 dark:border-gray-700">
               <div className="border-b border-gray-200 dark:border-gray-700 px-3 sm:px-6 overflow-x-auto">

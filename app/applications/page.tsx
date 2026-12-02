@@ -9,6 +9,7 @@ import { usePermissions } from '@/contexts/PermissionsContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useRouter } from 'next/navigation'
 import ScrollToTopButton from '@/components/ScrollToTopButton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import EmptyState from '@/components/EmptyState';
@@ -960,6 +961,7 @@ export default function ApplicationsPage() {
             )}
           </div>
         </div>
+        <AddonPageChrome target="applications.page" className="mb-2" />
 
         {/* Filters */}
         {applications.length > 0 && (

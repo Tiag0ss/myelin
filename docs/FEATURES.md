@@ -3,6 +3,7 @@
 Comprehensive documentation of all features available in the application. Use this as the primary reference when implementing new features, writing tests, or onboarding new team members.
 
 **End-user manual (in-app):** `/docs` — step-by-step workflows, playbooks, and permission matrices.  
+**Addon SDK (developers):** [ADDONS.md](ADDONS.md)  
 **Test scenarios:** [TESTING_SCENARIOS.md](../TESTING_SCENARIOS.md)  
 **Deploy/ops:** [README.md](../README.md), [DEPLOYMENT.md](../DEPLOYMENT.md)
 
@@ -1455,58 +1456,21 @@ Planning remains desktop-first for editing.
 
 ## 28. Addons SDK
 
-System-wide, admin-managed packages that extend the UI and optionally add database tables.
+System-wide, admin-managed packages that extend the UI and optionally add `Addon_*` tables.
 
-### Package layout
+**Full developer guide (targets, regions, APIs, sample validation):** [docs/ADDONS.md](ADDONS.md).
 
-ZIP (or unpacked folder) root:
+### Behaviour (product)
 
-- `manifest.json` — required `id`, `name`, `version` (semver), `hostApi` (must be `1`)
-- `frontend/main.js` — registers contributions / pages / menus via `window.MyelinAddon`
-- `tables/*.json` — optional schema files in the same shape as `server/database/structure/systemtables/*.json`; table names must start with `Addon_` and include the addon key (e.g. `Addon_SampleTaskPanel_Notes`)
-
-### Install & admin
-
-- **Administration → Addons** (`?tab=addons`): upload ZIP (installs **inactive**), select package version, toggle **Active**, delete non-selected versions
-- **Install ≠ Active**: upload / “Use version” only stores the package; turn **Active** on to load scripts, UI contributions, and sync addon tables
-- Installed packages live under `data/addons/<addonKey>/<version>/`
-- Turning Active off unloads runtime but **does not DROP** addon tables
-
-### Dev mode (no reinstall)
-
-- Enabled when `ADDONS_DEV=1` or `NODE_ENV=development`
-- Scans `extras/addons/<addonKey>/` (and optional `ADDONS_DEV_PATH`)
-- Dev packages appear in the admin list as **Inactive** until Active is turned on (same gate as installed packages)
-- When Active, a matching dev folder overrides the installed package with the same `id`
-- **Reload dev addons** re-syncs tables and cache-busts frontend scripts
-
-### Host SDK (`MyelinAddon`)
-
-- Events + contributions via **placement slots** (`region` on `contribute`) on:
-  - `task.detail` — chrome (`actions`, `tabs`, `footer`) + Details slots (`details.afterTitle`, `details.afterDescription`, `details.beforeStatus`, `details.afterAssignees`, `details.afterEffort`, `details.beforeCustomFields`, `details.end`); legacy `fields` / `sidebar`
-  - `ticket.detail` — `actions`, `tabs`, `footer`, `sidebar`, `details.afterDescription`, `details.end`
-  - `planning.page` / `reporting.page` — `header`, `actions`
-- Empty slots render nothing
-- New pages at `/addons/<addonKey>/...` + **Extensions** sidebar section
-- `MyelinAddon.api` calls existing `/api/...` with the **current session JWT** (token never exposed to addon code)
-- Optional manifest `permissions[]`: `/api/...` path prefixes the addon may call (empty = unrestricted); own `addonData` routes always allowed
-- `MyelinAddon.api.addonData` CRUD for that addon’s `Addon_*` tables only
-- `MyelinAddon.ui.toast` / `confirm` (no `alert`/`confirm`)
-- Lifecycle unload on disable/reload; load errors isolated from the app shell
-
-### Backend scripts (optional)
-
-- `backend/main.js` (or `manifest.backend.entry`) loads in a **constrained VM** with `MyelinAddonBackend` only (`register`, `onServerEvent`, `log`) — no `require` / `process`
-- Server emits `task:saved` and `ticket:saved` after successful create/update
-- Dev mode watches `extras/addons` (and `ADDONS_DEV_PATH`) and reloads packages after edits
+- **Install ≠ Active** — ZIP upload stores a version Inactive; turn **Active** on in Administration → Addons to load runtime
+- Contributions mount into named **screen targets** + **regions** (empty slots render nothing)
+- `registerMenu` → AppShell left sidebar **Extensions** section
+- Optional `backend/main.js` (constrained VM) + `permissions[]` for frontend API prefixes
+- Dev: unpacked `extras/addons/<id>/` with Reload / filesystem watch
 
 ### Sample
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note field after description, help panel, notes tab/page + menu, backend event logging, `permissions[]`, persists to `Addon_SampleTaskPanel_Notes`.
-
-### Intentionally not in scope
-
-Org-scoped addons, free Express mounts, React component federation, auto-DROP of addon tables, signed third-party marketplace.
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note composer on every host screen + Extensions menus (Notes / Status).
 
 ---
 

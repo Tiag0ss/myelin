@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import { getPage, subscribeRegistry } from '@/lib/addons/contributionRegistry';
 import { getAddonHostContext } from '@/lib/addons/host';
 import { runWithAddonKey } from '@/lib/addons/apiClient';
@@ -44,7 +45,8 @@ function AddonPageContent() {
 
   if (!page) {
     return (
-      <div className="w-full p-6">
+      <div className="w-full p-6 space-y-3">
+        <AddonPageChrome target="addons.host" />
         <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Addon page</h1>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           No page registered for <code>/addons/{addonKey}{subPath ? `/${subPath}` : ''}</code>. Enable the addon or reload
@@ -55,7 +57,8 @@ function AddonPageContent() {
   }
 
   return (
-    <div className="w-full p-4 sm:p-6">
+    <div className="w-full p-4 sm:p-6 space-y-3">
+      <AddonPageChrome target="addons.host" />
       <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">{page.title}</h1>
       <div ref={hostRef} className="w-full" />
     </div>

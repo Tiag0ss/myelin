@@ -49,6 +49,7 @@ import {
 } from '@/lib/versionDeepLinks';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import ProductReleaseWizardModal from './_components/ProductReleaseWizardModal';
 
@@ -774,6 +775,7 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
           onChange={(tabId) => setActiveTab(tabId as Tab)}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="product.detail" className="mb-2" />
 
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3 px-4 pb-8">
         {error && (

@@ -1,0 +1,363 @@
+# Addons SDK (developer guide)
+
+System-wide packages that extend Myelin UI and (optionally) add `Addon_*` database tables.  
+Admin-managed. Constrained host API — not free RCE / Express mounts / React federation.
+
+| Related | Link |
+|---------|------|
+| Product summary | [FEATURES.md §28](FEATURES.md#28-addons-sdk) |
+| Sample package | [`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) |
+| Dev folders | [`extras/addons/README.md`](../extras/addons/README.md) |
+| Manual test cases | [TESTING_SCENARIOS.md § Addons](../TESTING_SCENARIOS.md#addons-sdk) |
+
+---
+
+## Concepts
+
+| Concept | Meaning |
+|--------|---------|
+| **Install** | ZIP uploaded (or package on disk). Stored under `data/addons/<id>/<version>/`. Does **not** run. |
+| **Active** (`IsEnabled`) | Runtime load: frontend script, UI contributions, menus, pages, table sync, backend script. |
+| **Selected version** (`ActiveVersionId`) | Which installed package version is used when Active is on. Selecting a version does **not** turn Active on. |
+| **hostApi** | Manifest integer. Must be `1` (see `HOST_API_VERSION` in `lib/addons/constants.ts`). |
+| **Contribution** | Declarative UI injected into a **target** (screen) + **region** (slot). |
+| **Dev overlay** | Unpacked folder under `extras/addons/<id>/` (or `ADDONS_DEV_PATH`). When Active, overrides same-key installed ZIP. |
+
+**Install ≠ Active.** Upload and “Use version” only store / select packages. The **Active** checkbox is the only gate that loads scripts and syncs tables.
+
+---
+
+## Package layout
+
+```text
+manifest.json                 # required
+frontend/main.js              # typical frontend entry
+backend/main.js               # optional server hooks (VM)
+tables/*.json                 # optional Addon_* schemas (systemtables shape)
+assets/**                     # optional (served via /api/addons/assets/...)
+```
+
+### `manifest.json`
+
+Required:
+
+| Field | Rules |
+|-------|--------|
+| `id` | Lowercase slug (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), e.g. `sample-task-panel` |
+| `name` | Display name |
+| `version` | Semver string |
+| `hostApi` | Must be `1` |
+
+Optional:
+
+| Field | Purpose |
+|-------|---------|
+| `description` | Admin list blurb |
+| `frontend.entry` | Default `frontend/main.js` |
+| `backend.entry` | Default `backend/main.js` when present |
+| `tables[]` | Declared table names (files still live in `tables/*.json`) |
+| `pages[]` | Declare-only paths/titles (runtime uses `registerPage`) |
+| `menus[]` | Declare-only (runtime uses `registerMenu`) |
+| `permissions[]` | `/api/...` path **prefixes** for frontend `MyelinAddon.api` |
+| `contributions[]` | Declare-only validation of targets/regions |
+| `events[]` | Declare-only event names |
+
+### Table rules
+
+- `TableName` must start with `Addon_` **and** include a token derived from the addon key  
+  (e.g. `Addon_SampleTaskPanel_Notes` for `sample-task-panel`).
+- Same JSON conventions as `server/database/structure/systemtables/*.json`.
+- Synced when the addon becomes Active; **never DROP** on disable.
+
+### `permissions[]`
+
+List of `/api/...` path **prefixes** the frontend `MyelinAddon.api` may call.
+
+- Empty / omitted → no extra restriction (session authz still applies).
+- Own `/api/addons/<id>/data/...` is always allowed.
+- Invalid entries are rejected at upload / validate.
+
+---
+
+## Environment
+
+| Variable | Effect |
+|----------|--------|
+| `NODE_ENV=development` | Enables unpacked addon discovery under `extras/addons/` |
+| `ADDONS_DEV=1` (or `true`) | Same as above even when not in development |
+| `ADDONS_DEV_PATH` | Extra roots (colon- or semicolon-separated) scanned like `extras/addons` |
+
+Production without `ADDONS_DEV` does **not** load unpacked folders — only installed packages under `data/addons/`.
+
+---
+
+## Admin UI
+
+**Administration → Addons** (`?tab=addons`):
+
+1. **Upload ZIP** → installs **Inactive** (may select first version automatically).
+2. **Use version** → sets selected package only.
+3. **Active** checkbox → loads / unloads runtime.
+4. **Reload dev addons** (dev mode) → re-scan, re-sync tables, bump cache-bust token.
+
+Packages also appear from `extras/addons/` in development as Inactive until Active is turned on.
+
+---
+
+## Dev workflow
+
+1. Place package under `extras/addons/<addonKey>/` (same layout as ZIP).
+2. Ensure `ADDONS_DEV=1` or `NODE_ENV=development`.
+3. Administration → Addons → turn **Active** on for that key.
+4. Edit `frontend/main.js` / `tables/*.json` → **Reload dev addons** (or wait for filesystem watch debounce).
+5. Ship: zip the folder → Upload → select version → Active.
+
+---
+
+## Frontend host (`window.MyelinAddon`)
+
+Created by `AddonRuntimeLoader` inside the authenticated shell.
+
+```js
+MyelinAddon.register({
+  id: 'my-addon',
+  setup() {
+    MyelinAddon.contribute({ /* … */ });
+    MyelinAddon.registerPage({ /* … */ });
+    MyelinAddon.registerMenu({ /* … */ });
+    MyelinAddon.on('task:saved', (payload) => { /* … */ });
+  },
+});
+```
+
+### API surface
+
+| Member | Purpose |
+|--------|---------|
+| `hostApi` | `1` |
+| `register({ id, setup })` | Run setup with addon context bound |
+| `contribute(def)` | UI contribution (returns unsubscribe) |
+| `registerPage({ path, title, render })` | Page at `/addons/<id>/<path>` |
+| `registerMenu({ id, label, href, order?, when? })` | Sidebar **Extensions** (+ top-nav Extensions when legacy top menu is used) |
+| `on(event, handler)` | Client event bus |
+| `api.get/post/put/patch/delete` | Session JWT `/api/...` (honours `permissions[]`) |
+| `api.addonData.*` | CRUD for this addon’s `Addon_*` tables |
+| `ui.toast` / `ui.confirm` / `ui.button` / fields / `helpText` | Host UI kit (no `alert`/`confirm`) |
+| `getContext()` | Snapshot context (user, org, open task/ticket, …) |
+
+**Menus:** AppShell is the live left sidebar. `registerMenu` hrefs must stay under `/addons/<id>/...`.  
+The **Extensions** section is shown only when at least one menu contribution is registered (tools-only / empty host is hidden).
+
+---
+
+## Contribution model
+
+```js
+MyelinAddon.contribute({
+  id: 'my-addon.widget-1',       // unique
+  target: 'projects.page',       // screen (see matrix below)
+  region: 'header',              // slot
+  type: 'panel' | 'button' | 'text' | 'textarea' | 'select' | 'checkbox' | 'tab',
+  order: 10,
+  label: '…',
+  when: (ctx) => !ctx.isCustomerUser,  // optional
+  onClick / onChange / render: …,
+});
+```
+
+Host components:
+
+- `AddonPageChrome` — mounts `header` + `actions` for list/detail pages.
+- `AddonContributionHost` — mounts one or more regions (Task/Ticket detail use many slots).
+
+Empty regions render **nothing** (no empty “Extensions” block on the form).
+
+### Known regions
+
+| Region | Typical use |
+|--------|-------------|
+| `header` | Banner / help text under page title |
+| `actions` | Buttons near page actions |
+| `footer` | Footer actions (Task/Ticket) |
+| `tabs` | Extra `PageTabs` / ticket tab entries (`type: 'tab'`) |
+| `sidebar` | Ticket detail right column / legacy task end |
+| `details.afterTitle` | Task Detail after title |
+| `details.afterDescription` | Task Detail after description |
+| `details.beforeStatus` | Before status/priority |
+| `details.afterAssignees` | After assignees |
+| `details.afterEffort` | After effort fields |
+| `details.beforeCustomFields` | Before custom fields |
+| `details.end` | End of Details form |
+| `fields` | Legacy alias → after description (Task Detail) |
+
+Source of truth: `KNOWN_CONTRIBUTION_TARGETS` / `KNOWN_CONTRIBUTION_REGIONS` in `lib/addons/constants.ts`.
+
+---
+
+## Host coverage matrix
+
+Every product screen that mounts slots. Auth / install / SSO / password recovery are **intentionally not** instrumented.
+
+| Target | Route / surface | Mount |
+|--------|-----------------|-------|
+| `dashboard.page` | `/dashboard` (internal) | `AddonPageChrome` |
+| `portal.dashboard` | Customer portal dashboard widget | `AddonPageChrome` in `CustomerPortalDashboard` |
+| `projects.page` | `/projects` | `AddonPageChrome` |
+| `project.detail` | `/projects/[id]` | `AddonPageChrome` |
+| `planning.page` | `/planning` | `AddonContributionHost` (`header`, `actions`) |
+| `timesheet.page` | `/timesheet` | `AddonPageChrome` |
+| `expenses.page` | `/expenses` | `AddonPageChrome` |
+| `call-records.page` | `/call-records` | `AddonPageChrome` |
+| `work-summary.page` | `/work-summary` | `AddonPageChrome` |
+| `tickets.page` | `/tickets` | `AddonPageChrome` |
+| `ticket.detail` | `/tickets/[id]` | Multi-region `AddonContributionHost` |
+| `task.detail` | Task Detail modal | Multi-region `AddonContributionHost` |
+| `memos.page` | `/memos` | `AddonPageChrome` |
+| `customers.page` | `/customers` | `AddonPageChrome` |
+| `customer.detail` | `/customers/[id]` | `AddonPageChrome` |
+| `applications.page` | `/applications` | `AddonPageChrome` |
+| `application.detail` | `/applications/[id]` | `AddonPageChrome` |
+| `products.page` | `/products` | `AddonPageChrome` |
+| `product.detail` | `/products/[id]` | `AddonPageChrome` |
+| `organizations.page` | `/organizations` | `AddonPageChrome` |
+| `organization.detail` | `/organizations/[id]` | `AddonPageChrome` |
+| `users.page` | `/users` | `AddonPageChrome` |
+| `user.detail` | `/users/[id]` | `AddonPageChrome` |
+| `reporting.page` | `/reporting` | `AddonContributionHost` (`header`, `actions`) |
+| `web-reports.page` | `/web-reports` | `AddonPageChrome` |
+| `reports.page` | `/reports` (legacy redirect) | `AddonPageChrome` |
+| `administration.page` | `/administration` | `AddonPageChrome` |
+| `profile.page` | `/profile` | `AddonPageChrome` |
+| `notifications.page` | `/notifications` | `AddonPageChrome` |
+| `approvals.page` | `/approvals` | `AddonPageChrome` |
+| `vacation-approvals.page` | `/vacation-approvals` (redirect) | `AddonPageChrome` |
+| `out-of-office-approvals.page` | `/out-of-office-approvals` (redirect) | `AddonPageChrome` |
+| `dev-support.page` | `/dev-support` | `AddonPageChrome` |
+| `docs.page` | `/docs` | `AddonPageChrome` |
+| `addons.host` | `/addons/[addonKey]/…` | `AddonPageChrome` |
+
+**Not hosted (by design):** `/login`, `/register`, `/install`, `/forgot-password`, `/reset-password`, `/sso/authorize`, root `/`, `/portal` redirect.
+
+**Form modals** (expense/call-record/customer create, timer start, etc.) are not contribution hosts — contribute on the parent list/detail page or Task/Ticket detail instead.
+
+---
+
+## Client events (examples)
+
+Emitted by hosts (not exhaustive):
+
+- `task:opened` / `task:closed` / `task:tabChanged` / `task:saved` (frontend save path; includes `addonFieldValues`)
+- `ticket:opened` / `ticket:closed` / `ticket:tabChanged`
+- `planning:opened` / `planning:closed`
+- `reporting:opened` / `reporting:closed`
+
+Prefer persisting field contributions on `task:saved` rather than a separate Save button.
+
+---
+
+## Backend scripts (`MyelinAddonBackend`)
+
+Optional `backend/main.js` runs in a **Node `vm` sandbox** (no `require` / `process`).
+
+```js
+MyelinAddonBackend.register({
+  id: 'my-addon',
+  setup() {
+    MyelinAddonBackend.onServerEvent('task:saved', (payload) => {
+      MyelinAddonBackend.log.info('saved', { taskId: payload.taskId });
+    });
+  },
+});
+```
+
+Server emits:
+
+- `task:saved` — after successful task create/update API
+- `ticket:saved` — after successful ticket create/update API
+
+Data access from backend scripts should prefer HTTP/`addonData` patterns designed for the frontend, not raw SQL handles.
+
+---
+
+## HTTP API (admin / runtime)
+
+| Method | Path | Notes |
+|--------|------|--------|
+| GET | `/api/addons` | Admin catalog |
+| GET | `/api/addons/active` | Loader catalog (permissions, entry URLs) |
+| POST | `/api/addons/upload` | Install ZIP (inactive) |
+| POST | `/api/addons/:id/activate` | Select version only |
+| POST | `/api/addons/:id/enable` / `disable` | Active toggle |
+| POST | `/api/addons/by-key/:addonKey/enable` / `disable` | Dev / by-key Active |
+| POST | `/api/addons/dev/reload` | Dev reload |
+| GET | `/api/addons/assets/:addonKey?path=` | Frontend assets |
+| * | `/api/addons/:addonKey/data/:table` | Scoped CRUD |
+
+---
+
+## Sample package
+
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.3.0`)
+
+- **Note composer** (recent notes for that host + textarea + **Save note**) on **every** known host target.
+- Rows store `HostTarget`, optional `EntityRef` (URL / task / ticket), optional `TaskId`, and `Note`.
+- Task Detail: extra field that also saves with the task + **Sample notes** tab.
+- Ticket Detail: composer in the sidebar.
+- Menus: **Sample Notes**, **Sample Status** under AppShell **Extensions**.
+- Backend logs `task:saved` / `ticket:saved`.
+- Table: `Addon_SampleTaskPanel_Notes`.
+
+### Quick validation checklist
+
+1. Dev server running (`NODE_ENV=development` or `ADDONS_DEV=1`).
+2. Administration → Addons → **Active** on for `sample-task-panel` (or **Reload dev addons** after pulling changes).
+3. Left sidebar shows **Extensions** → Sample Notes / Sample Status.
+4. Open `/addons/sample-task-panel/status` → Ping toast works.
+5. On Dashboard, Projects, Planning, etc.: type a note → **Save note** → toast; recent list updates.
+6. Open a task → Sample note field → Save task → toast; and/or use **Save note** at the bottom of Details.
+7. Sample Notes page lists notes with host + entity context.
+8. Server log shows backend `task:saved` / `ticket:saved` lines after saves.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---------|----------------|
+| Addon listed but no UI | **Active** is off (Install ≠ Active) |
+| No **Extensions** in sidebar | No menus registered, or addon not Active / not loaded |
+| “No active addon context” | Contribute/API called outside `register({ setup })` or before load |
+| Dev edits not applied | Need **Reload dev addons** (or watch debounce); confirm Active |
+| Contribution never appears | Wrong `target`/`region`, or `when(ctx)` false; check constants list |
+| Empty grey Extensions block on a form | Should not happen — empty slots render nothing; refresh / check host version |
+| `addonData` 403 / wrong table | Table name must match `Addon_<KeyToken>_…` for this addon |
+| Backend script silent | Check VM errors in server logs; no `require`/`process` |
+
+---
+
+## Intentionally out of scope
+
+- Org-scoped addons  
+- Free Express route mounting / arbitrary `require`  
+- React component federation / mutating core JSX trees  
+- Auto-DROP of addon tables  
+- Signed third-party marketplace  
+- Contribution hosts on auth pages or every small form modal  
+
+---
+
+## Code map
+
+| Area | Path |
+|------|------|
+| Targets / regions | `lib/addons/constants.ts` |
+| Host SDK | `lib/addons/host.ts`, `apiClient.ts`, `contributionRegistry.ts`, `uiKit.ts` |
+| Runtime loader | `components/addons/AddonRuntimeLoader.tsx` |
+| Slot hosts | `components/addons/AddonContributionHost.tsx`, `AddonPageChrome.tsx` |
+| AppShell menus | `components/AppShell.tsx` (Extensions section) |
+| Server module | `server/modules/addons/` |
+| Backend VM | `server/modules/addons/backendRuntime.ts` |
+| Paths / dev discovery | `server/modules/addons/paths.ts` |
+| Permissions helper | `lib/addons/apiPermissions.ts` |
+| Unit tests | `__tests__/unit/addonsManifest.test.ts` |
+| Sample | `extras/addons/sample-task-panel/` |

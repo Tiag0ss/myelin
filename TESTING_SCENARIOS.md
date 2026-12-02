@@ -33,6 +33,7 @@ This document contains comprehensive test scenarios to verify all functionality 
 27. [Backup & Recovery](#backup--recovery)
 28. [Edge Cases & Error Handling](#edge-cases--error-handling)
 29. [Browser Compatibility](#browser-compatibility)
+30. [Addons SDK](#addons-sdk)
 
 ---
 
@@ -2635,8 +2636,9 @@ This document contains comprehensive test scenarios to verify all functionality 
 - [ ] All E2E scenarios passed
 - [ ] All Security tests passed
 - [ ] Browser compatibility verified
+- [ ] All Addons SDK tests passed (TC-ADDON-*)
 
-**Estimated Testing Time:** 10-14 hours for complete coverage (add 1-2h if testing Redis + Cloudflare queue)
+**Estimated Testing Time:** 10-14 hours for complete coverage (add 1-2h if testing Redis + Cloudflare queue; add ~30m for Addons SDK)
 
 **Priority Levels:**
 - **P0 (Critical)**: Authentication, Authorization, Data Integrity, Cache invalidation (if Redis on)
@@ -2655,4 +2657,74 @@ This document contains comprehensive test scenarios to verify all functionality 
 4. Clear all rates → Reporting Portfolio shows hours-without-rate warning; cost treats rate as 0.
 5. Clear project Budget → task HourlyRate field is hidden; saving task clears task HourlyRate.
 6. Portfolio budget spent for monetary projects matches Projects list/detail spend (typed cost, not raw hours).
+
+---
+
+## Addons SDK
+
+Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample-task-panel/`.
+
+### TC-ADDON-001: Install stays Inactive
+**Prerequisites:** Admin user; ZIP of a valid addon (or use sample folder in development).
+
+**Steps:**
+1. Open Administration → Addons.
+2. Upload a ZIP (or confirm sample appears from `extras/addons/` in development).
+3. Do **not** turn Active on.
+
+**Expected:**
+- Package listed; Active off.
+- No Extensions menus; no Sample chrome on screens.
+- Tables for the addon are not required to exist yet (sync happens on Active).
+
+### TC-ADDON-002: Active loads runtime and Extensions
+**Prerequisites:** Sample addon present; `NODE_ENV=development` or `ADDONS_DEV=1`.
+
+**Steps:**
+1. Turn **Active** on for `sample-task-panel`.
+2. Open the left AppShell sidebar.
+3. Open Extensions → Sample Status → Ping toast.
+4. Open Extensions → Sample Notes.
+
+**Expected:**
+- Extensions section visible with Sample Notes and Sample Status.
+- Status page toast works; Notes page loads (may be empty).
+
+### TC-ADDON-003: Note composer on major screens
+**Prerequisites:** Sample Active.
+
+**Steps:**
+1. Visit Dashboard, Projects, Planning, Timesheet, Tickets, Customers, Reporting, Administration, Docs, Profile.
+2. On each screen, type a short note in the Sample note panel and click **Save note**.
+3. Open a project detail, customer detail, ticket detail, and a task (Task Detail modal); save a note there too.
+
+**Expected:**
+- Each screen shows a Sample note composer (recent notes + textarea + Save note).
+- Toast confirms save; recent list for that host updates.
+- Task Detail: “Sample note (saves with task)” field, composer at end of Details, Sample notes tab.
+- Ticket Detail: composer in the sidebar.
+- Empty contribution slots do not leave blank chrome when no contribution matches.
+
+### TC-ADDON-004: Task save persists addon data
+**Prerequisites:** Sample Active.
+
+**Steps:**
+1. Open a task → Details.
+2. Enter text in “Sample note (saves with task)”.
+3. Save the task.
+4. Open Sample Notes page or the Sample notes tab.
+
+**Expected:**
+- Success toast for the sample note.
+- Note listed with `task.detail` / `task:<id>` context.
+- Server log may show backend `task:saved` from the sample backend script.
+
+### TC-ADDON-005: Disable unloads UI (tables retained)
+**Steps:**
+1. Turn Active **off** for the sample.
+2. Refresh and browse screens / sidebar.
+
+**Expected:**
+- Extensions menus gone; Sample chrome gone.
+- Addon tables are **not** dropped.
 

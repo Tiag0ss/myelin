@@ -13,6 +13,7 @@ import { usePersistedFilters } from '@/hooks/usePersistedFilters';
 import { useRouter, useSearchParams } from 'next/navigation'
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { Pin, PinOff } from 'lucide-react';
 
@@ -398,6 +399,7 @@ function MemosPageContent() {
             <span>{t('pages.memos.newMemo')}</span>
           </button>
         </div>
+        <AddonPageChrome target="memos.page" className="mb-2" />
 
         {error && (
           <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded">

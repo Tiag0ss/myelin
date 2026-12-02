@@ -12,6 +12,7 @@ import { usePermissions } from '@/contexts/PermissionsContext';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import { useColorVision } from '@/hooks/useColorVision';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import DynamicQueryBuilder from '@/components/DynamicQueryBuilder';
 import * as savedReportsApi from '@/lib/api/savedReports';
 import { downloadTablePdf } from '@/lib/api/pdfExport';
@@ -1416,6 +1417,7 @@ export function WebReportsExplorer({ embedded = false }: { embedded?: boolean })
               </div>
             </div>
             )}
+            {!embed && <AddonPageChrome target="web-reports.page" className="mb-2" />}
 
             {error && (
               <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded">

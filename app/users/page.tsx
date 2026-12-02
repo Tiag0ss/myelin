@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 
 export default function UsersPage() {
   const router = useRouter();
@@ -12,5 +13,10 @@ export default function UsersPage() {
     router.replace('/administration');
   }, [router]);
 
-  return <PageLoadingSkeleton />;
+  return (
+    <>
+      <AddonPageChrome target="users.page" className="mb-2" />
+      <PageLoadingSkeleton />
+    </>
+  );
 }

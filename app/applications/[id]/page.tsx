@@ -29,6 +29,7 @@ import { decorateLaneHeadBranchNames } from '@/lib/git/commitLaneHeadLabels';
 import AgentDocsPanel from '@/components/mcp/AgentDocsPanel';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import {
   buildPatchNotesFromTasksAndCommits,
@@ -1469,6 +1470,7 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
           onChange={(id) => setActiveTab(id as Tab)}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="application.detail" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
         {/* ── OVERVIEW TAB ──────────────────────────────────────────────── */}

@@ -37,9 +37,10 @@ server/shared/          # Shared middleware, logger, validation, cache (as extra
 server/database/structure/systemtables/*.json   # Schema SOT (shared)
 old/                    # Dead archive (frontend/ + backend/) — never import/mount
 extras/                 # ide-extensions, cloudflare, desktop, release
+extras/addons/          # Unpacked Addon SDK packages (dev); see docs/ADDONS.md
 __tests__/unit/         # Unit tests (required for new domain logic)
 .cursor/skills/         # Task skills
-docs/                   # FEATURES, ROLE_PERMISSIONS, etc.
+docs/                   # FEATURES, ADDONS, ROLE_PERMISSIONS, etc.
 ```
 
 ## Non-negotiables (never violate)
@@ -114,5 +115,6 @@ docs/                   # FEATURES, ROLE_PERMISSIONS, etc.
 
 - [AGENTS.md](../../AGENTS.md)
 - [docs/FEATURES.md](../../docs/FEATURES.md)
+- [docs/ADDONS.md](../../docs/ADDONS.md) — Addon SDK targets, regions, APIs, sample
 - [docs/ROLE_PERMISSIONS.md](../../docs/ROLE_PERMISSIONS.md)
 - [TESTING_SCENARIOS.md](../../TESTING_SCENARIOS.md)

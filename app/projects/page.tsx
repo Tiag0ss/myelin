@@ -14,6 +14,7 @@ import { organizationsApi } from '@/lib/api/organizations';
 import { getCustomers, Customer } from '@/lib/api/customers';
 import { downloadCsv, parseBooleanLike, parseCsv, parseNumberLike, toCsv } from '@/lib/csv';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import EmptyState from '@/components/EmptyState';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import ProjectFormModal from '@/components/ProjectFormModal';
@@ -807,6 +808,7 @@ export default function ProjectsPage() {
               )}
             </div>
           </div>
+          <AddonPageChrome target="projects.page" className="mb-2" />
 
           {/* Error ProjectsMessage */}
           {error && (

@@ -3,6 +3,7 @@
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 
 import { getApiUrl } from '@/lib/api/config';
 
@@ -854,6 +855,7 @@ export default function TicketsPage() {
             </button>
           )}
         </div>
+        <AddonPageChrome target="tickets.page" className="mb-2" />
 
         <CollapsibleFilterPanel
           className="mb-2"

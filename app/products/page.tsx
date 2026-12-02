@@ -15,6 +15,7 @@ import { usePermissions } from '@/contexts/PermissionsContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useRouter } from 'next/navigation';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import EmptyState from '@/components/EmptyState';
@@ -408,6 +409,7 @@ export default function ProductsPage() {
             )}
           </div>
         </div>
+        <AddonPageChrome target="products.page" className="mb-2" />
 
         {error && !showModal && (
           <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded text-sm">

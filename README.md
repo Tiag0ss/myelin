@@ -53,7 +53,7 @@
 ## Additional Notes
 
 - This README is intentionally concise to comply with Docker Hub overview size limits.
-- For feature walkthroughs and conventions, see [AGENTS.md](AGENTS.md), [docs/FEATURES.md](docs/FEATURES.md), and the in-app user manual at `/docs`.
+- For feature walkthroughs and conventions, see [AGENTS.md](AGENTS.md), [docs/FEATURES.md](docs/FEATURES.md), the Addon SDK guide [docs/ADDONS.md](docs/ADDONS.md), and the in-app user manual at `/docs`.
 - Legacy `/reports` redirects to **Reporting → Extract**; manager analytics live under `/reporting`.
 - API documentation (Swagger): `http://localhost:3000/api-docs` when the server is running.
 

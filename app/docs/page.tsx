@@ -2,6 +2,7 @@
 
 import DocsChrome from '@/components/DocsChrome';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -2077,6 +2078,7 @@ export default function DocsPage() {
       <DocsChrome />
 
       <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <AddonPageChrome target="docs.page" className="mb-2" />
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">User Manual</h1>
           <p className="mt-2 text-gray-600 dark:text-gray-300">

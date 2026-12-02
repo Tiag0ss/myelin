@@ -22,6 +22,7 @@ import PageStickyChrome from '@/components/PageStickyChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import TaskDetailModal from '@/components/TaskDetailModal';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import { recordRecentNavAccess } from '@/lib/recentNavAccess';
 import { readPinnedListIds } from '@/lib/pinnedListItems';
@@ -2658,6 +2659,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
           }}
         />
       </PageStickyChrome>
+      <AddonPageChrome target="project.detail" className="mb-2" />
 
       <div
         className={

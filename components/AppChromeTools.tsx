@@ -137,12 +137,15 @@ export default function AppChromeTools({
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
   const [workLogsMenuOpen, setWorkLogsMenuOpen] = useState(false);
   const [managementMenuOpen, setManagementMenuOpen] = useState(false);
+  const [extensionsMenuOpen, setExtensionsMenuOpen] = useState(false);
   const workMenuRef = useRef<HTMLDivElement>(null);
   const workLogsMenuRef = useRef<HTMLDivElement>(null);
   const managementMenuRef = useRef<HTMLDivElement>(null);
+  const extensionsMenuRef = useRef<HTMLDivElement>(null);
   const workMenuCloseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const workLogsMenuCloseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const managementMenuCloseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const extensionsMenuCloseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Global Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -2473,6 +2476,33 @@ export default function AppChromeTools({
                     📊 Reporting
                   </Link>
                 )}
+
+                {showExtensionsSection && (
+                  <NavDropdownMenu
+                    menuRef={extensionsMenuRef}
+                    isOpen={extensionsMenuOpen}
+                    title="🧩 Extensions"
+                    onToggle={() => setExtensionsMenuOpen(!extensionsMenuOpen)}
+                    onMouseEnter={() => {
+                      if (extensionsMenuCloseTimeoutRef.current) {
+                        clearTimeout(extensionsMenuCloseTimeoutRef.current);
+                        extensionsMenuCloseTimeoutRef.current = null;
+                      }
+                      setExtensionsMenuOpen(true);
+                    }}
+                    onMouseLeave={() => {
+                      extensionsMenuCloseTimeoutRef.current = setTimeout(() => {
+                        setExtensionsMenuOpen(false);
+                      }, 150);
+                    }}
+                    items={addonMenuItems.map((item) => ({
+                      label: `🧩 ${item.label}`,
+                      href: item.href,
+                      visible: true,
+                      onClick: () => setExtensionsMenuOpen(false),
+                    }))}
+                  />
+                )}
               </div>
               )}
             </div>
@@ -3138,6 +3168,17 @@ export default function AppChromeTools({
                   <span>📊</span><span>{t('nav.sectionReporting')}</span>
                 </Link>
               )}
+              {addonMenuItems.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={topMobileNavItemClass}
+                  onClick={closeTopMobileNav}
+                >
+                  <span>🧩</span>
+                  <span>{item.label}</span>
+                </Link>
+              ))}
               {canShowDocsLink && (
                 <Link href="/docs" className={topMobileNavItemClass} onClick={closeTopMobileNav}>
                   <span>📘</span><span>{t('chrome.userManual')}</span>

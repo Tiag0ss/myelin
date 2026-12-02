@@ -1,6 +1,21 @@
-/* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
-import { redirect } from 'next/navigation';
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 
 export default function OutOfOfficeApprovalsRedirectPage() {
-  redirect('/approvals?tab=out-of-office');
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/approvals?tab=out-of-office');
+  }, [router]);
+
+  return (
+    <>
+      <AddonPageChrome target="out-of-office-approvals.page" className="mb-2" />
+      <PageLoadingSkeleton />
+    </>
+  );
 }

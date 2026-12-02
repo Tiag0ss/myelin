@@ -46,6 +46,7 @@ import { TaskAnalyticsCharts } from '@/components/reporting/TaskAnalyticsCharts'
 import type { TaskAnalyticsData } from '@/lib/reporting/taskAnalytics';
 import SegmentedTagBadge from '@/components/tags/SegmentedTagBadge';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import CustomerPortalDashboard, {
   type CustomerPortalData,
 } from '@/components/dashboard/CustomerPortalDashboard';
@@ -3244,6 +3245,7 @@ function DashboardContent() {
             }}
           />
           </PageStickyChrome>
+          <AddonPageChrome target="dashboard.page" className="mb-2" />
 
           <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
             <InstallAppPrompt className="mb-4" />

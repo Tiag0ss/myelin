@@ -269,6 +269,17 @@
         "From a task, or between product and application versions, you land on the version you clicked",
         "Refreshing the page keeps the same version open"
       ]
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-12-02",
+      "title": "Addon SDK",
+      "items": [
+        "Install ZIP or unpacked addons that extend screens with contribution slots, sidebar Extensions menus, and optional Addon_* tables",
+        "Install stays inactive until you turn Active on in Administration → Addons",
+        "Optional constrained backend scripts and API path permissions for addon packages",
+        "Developer guide at docs/ADDONS.md with host coverage matrix and sample-task-panel demo"
+      ]
     }
   ]
 }

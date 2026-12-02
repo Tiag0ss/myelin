@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import { useColorVision } from '@/hooks/useColorVision';
 import { formatTicketCreatorLabel, formatTicketRef } from '@/lib/customerPortal';
 
@@ -92,6 +93,7 @@ export default function CustomerPortalDashboard({
   return (
     <main className="min-h-0 flex-1 overflow-y-auto max-w-7xl mx-auto py-6 sm:px-6 lg:px-8 w-full">
       <div className="px-4 py-6 sm:px-0 space-y-4">
+        <AddonPageChrome target="portal.dashboard" className="mb-2" />
         <InstallAppPrompt />
         {portalLoading ? (
           <div className="space-y-5 animate-pulse">

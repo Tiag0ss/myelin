@@ -21,6 +21,7 @@ import ApiTokensManagement from '@/components/admin/ApiTokensManagement';
 import McpPreferencesPanel from '@/components/mcp/McpPreferencesPanel';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import type { TaskFormVisibilityActionsState } from '@/components/admin/TaskFormVisibilitySettingsPanel';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -1239,6 +1240,7 @@ function ProfilePageContent() {
 
         <PageTabs tabs={profileTabs} activeId={activeTab} onChange={handleProfileTabChange} />
       </PageStickyChrome>
+      <AddonPageChrome target="profile.page" className="mb-2" />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
         <div className="rounded-lg border border-[var(--pm-border)] bg-[var(--pm-panel)] p-4 shadow-sm">

@@ -12,6 +12,7 @@ import { useToast } from '@/contexts/ToastContext';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import CustomerUserGuard from '@/components/CustomerUserGuard';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import CustomerFormModal, { CustomerFormValues } from '@/components/CustomerFormModal';
 import EmptyState from '@/components/EmptyState';
 import { NavModuleIcon } from '@/lib/navIcons';
@@ -859,6 +860,7 @@ export default function CustomersPage() {
             )}
           </div>
         </div>
+        <AddonPageChrome target="customers.page" className="mb-2" />
 
         {/* Filters */}
         <CollapsibleFilterPanel

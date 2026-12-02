@@ -112,10 +112,17 @@ export default function AddonsManagement() {
         </div>
       )}
 
-      <p className="text-sm text-gray-600 dark:text-gray-400">
-        Upload installs a package without loading it. Turn <span className="font-medium">Active</span> on when you
-        want the addon to run. Selecting a package version does not turn Active on.
-      </p>
+      <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+        <p>
+          Upload installs a package without loading it. Turn <span className="font-medium">Active</span> on when you
+          want the addon to run (scripts, UI slots, Extensions menus, table sync). Selecting a package version does not
+          turn Active on.
+        </p>
+        <p>
+          Developer packages can live under <code className="text-xs">extras/addons/</code> in development. Full SDK
+          guide: <code className="text-xs">docs/ADDONS.md</code>.
+        </p>
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700">

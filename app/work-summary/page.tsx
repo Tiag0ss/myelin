@@ -3,6 +3,7 @@
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 
 import { useEffect, useMemo, useState } from 'react';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
@@ -549,6 +550,7 @@ export default function WorkSummaryPage() {
                 {t('lit.combinedViewOfTimeEntriesAndCallRecords')}
               </p>
             </div>
+            <AddonPageChrome target="work-summary.page" className="mb-2" />
 
             {error && (
               <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded">

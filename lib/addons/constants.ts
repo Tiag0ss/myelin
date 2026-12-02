@@ -1,11 +1,43 @@
 /** Host SDK major version — must match manifest.hostApi for load. */
 export const HOST_API_VERSION = 1;
 
+/** Screens that mount AddonContributionHost slots. */
 export const KNOWN_CONTRIBUTION_TARGETS = [
   'task.detail',
   'ticket.detail',
+  'project.detail',
+  'customer.detail',
+  'application.detail',
+  'product.detail',
+  'organization.detail',
+  'user.detail',
+  'dashboard.page',
+  'projects.page',
   'planning.page',
+  'timesheet.page',
+  'expenses.page',
+  'call-records.page',
+  'work-summary.page',
+  'tickets.page',
+  'memos.page',
+  'customers.page',
+  'applications.page',
+  'products.page',
+  'organizations.page',
+  'users.page',
   'reporting.page',
+  'web-reports.page',
+  'administration.page',
+  'profile.page',
+  'notifications.page',
+  'approvals.page',
+  'vacation-approvals.page',
+  'out-of-office-approvals.page',
+  'dev-support.page',
+  'docs.page',
+  'portal.dashboard',
+  'reports.page',
+  'addons.host',
 ] as const;
 
 /**
