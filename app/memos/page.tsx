@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { Pin, PinOff } from 'lucide-react';
 
@@ -810,6 +811,14 @@ function MemosPageContent() {
                   </svg>
                 </button>
               </div>
+
+              <AddonModalChrome
+                target="memo.form"
+                context={{
+                  memo: selectedMemo ? { id: selectedMemo.Id, title: selectedMemo.Title } : null,
+                  mode: selectedMemo ? 'edit' : 'create',
+                }}
+              />
 
               <div className="space-y-4">
                 {/* Title */}

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import SearchableSelect from './SearchableSelect';
 import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsFormSection';
 import { CustomFieldValues } from '@/lib/customFields';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 export interface CustomerFormValues {
   Name: string;
@@ -102,6 +103,11 @@ export default function CustomerFormModal({
               </svg>
             </button>
           </div>
+
+          <AddonModalChrome
+            target="customer.form"
+            context={{ customerForm: { mode, name: values.Name || null } }}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded text-sm">

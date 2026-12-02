@@ -3,6 +3,7 @@
 
 import { useI18n } from '@/lib/i18n/provider';
 import SearchableSelect from './SearchableSelect';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 export type TimerMode = 'task' | 'callRecord';
 
@@ -111,6 +112,17 @@ export default function TimerStartModal({
               </svg>
             </button>
           </div>
+
+          <AddonModalChrome
+            target="timer.start"
+            context={{
+              timer: {
+                mode: timerMode,
+                taskId: selectedTaskId,
+                startTime,
+              },
+            }}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded text-sm">

@@ -2697,9 +2697,10 @@ Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample
 1. Visit Dashboard, Projects, Planning, Timesheet, Tickets, Customers, Reporting, Administration, Docs, Profile.
 2. On each screen, type a short note in the Sample note panel and click **Save note**.
 3. Open a project detail, customer detail, ticket detail, and a task (Task Detail modal); save a note there too.
+4. Open domain modals (time entry, call record, expense, memo, create ticket, start timer) and save a note in each.
 
 **Expected:**
-- Each screen shows a Sample note composer (recent notes + textarea + Save note).
+- Each screen/modal shows a Sample note composer (recent notes + textarea + Save note).
 - Toast confirms save; recent list for that host updates.
 - Task Detail: “Sample note (saves with task)” field, composer at end of Details, Sample notes tab.
 - Ticket Detail: composer in the sidebar.

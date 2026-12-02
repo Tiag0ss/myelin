@@ -7,7 +7,7 @@ Demo addon for validating Myelin’s Addon SDK hosts — **add a note on every s
 | Surface | What to look for |
 |---------|------------------|
 | AppShell sidebar **Extensions** | **Sample Notes**, **Sample Status** |
-| Every major page / detail | Note composer (recent notes + textarea + **Save note**) |
+| Every major page / detail / domain modal | Note composer (recent notes + textarea + **Save note**) |
 | Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab |
 | Ticket Detail | Note composer in the sidebar |
 | `/addons/sample-task-panel/notes` | Composer + full notes list |

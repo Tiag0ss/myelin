@@ -13,6 +13,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields';
 import { useToast } from '@/contexts/ToastContext';
 import { usePermissions } from '@/contexts/PermissionsContext';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 const canCreateProjectsInOrganization = (org: Organization): boolean => {
   if (org.Role === 'Owner' || org.Role === 'Admin') {
@@ -243,6 +244,16 @@ export default function ProjectFormModal({
               ×
             </button>
           </div>
+
+          <AddonModalChrome
+            target="project.form"
+            context={{
+              project: project
+                ? { id: project.Id, name: project.ProjectName, organizationId: project.OrganizationId }
+                : null,
+              mode: project ? 'edit' : 'create',
+            }}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 rounded">

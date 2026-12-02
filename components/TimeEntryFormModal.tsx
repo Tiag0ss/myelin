@@ -9,6 +9,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import { CustomFieldValues } from '@/lib/customFields';
 import RichTextEditor from '@/components/RichTextEditor';
 import { useToast } from '@/contexts/ToastContext';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 interface Organization {
   Id: number;
@@ -333,6 +334,18 @@ export default function TimeEntryFormModal({
               ✕
             </button>
           </div>
+
+          <AddonModalChrome
+            target="time-entry.form"
+            context={{
+              timeEntry: {
+                taskId: formData.taskId || null,
+                projectId: formData.projectId || null,
+                organizationId: formData.organizationId || null,
+                workDate: formData.workDate || null,
+              },
+            }}
+          />
 
           {dateInfo && (
             <div className="mb-4 p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">

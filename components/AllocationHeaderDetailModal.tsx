@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFormatHours } from '@/lib/useFormatHours';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 interface AllocationDayRow {
   date: string;
@@ -291,6 +292,21 @@ export default function AllocationHeaderDetailModal({
         </div>
 
         <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+          <AddonModalChrome
+            target="allocation.detail"
+            context={{
+              allocation: header
+                ? {
+                    headerId: header.Id,
+                    taskId: header.TaskId,
+                    userId: header.UserId,
+                  }
+                : { headerId: normalizedHeaderId },
+              task: taskInfo,
+              user: userInfo,
+            }}
+          />
+
           {error && (
             <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-300 rounded-lg text-sm">
               {error}

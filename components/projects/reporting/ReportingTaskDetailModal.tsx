@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
 import { getTaskAttachment } from '@/lib/api/taskAttachments';
 import { stripHtml } from '@/lib/stripHtml';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 type HoursFmt = (hours: number) => string;
 type PillStyle = (
@@ -481,6 +482,17 @@ selectedTask,
       <div className="flex justify-between items-start mb-6">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{selectedTask.TaskName}</h2>
+          <AddonModalChrome
+            target="reporting.task"
+            context={{
+              task: {
+                id: selectedTask.Id,
+                name: selectedTask.TaskName,
+                projectId: selectedTask.ProjectId,
+              },
+              organizationId,
+            }}
+          />
           <div className="flex items-center gap-3 mt-2">
             <span className="px-2 py-1 text-xs font-semibold rounded-full"
               style={pillStyle(selectedTask.StatusColor, { alpha: '20' })}

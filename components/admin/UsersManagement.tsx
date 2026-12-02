@@ -14,6 +14,7 @@ import SearchableSelect from '@/components/SearchableSelect';
 import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsFormSection';
 import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 interface CustomerOption {
   Id: number;
@@ -666,6 +667,8 @@ function CreateUserModal({
             </button>
           </div>
 
+          <AddonModalChrome target="user.form" context={{ mode: 'create' }} />
+
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 rounded">
               {error}
@@ -1108,6 +1111,11 @@ function EditUserModal({
               ×
             </button>
           </div>
+
+          <AddonModalChrome
+            target="user.form"
+            context={{ mode: 'edit', user: { id: user.Id, username: user.Username } }}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 rounded">

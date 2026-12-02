@@ -51,6 +51,20 @@
     { target: 'portal.dashboard', region: 'header', title: 'Customer portal dashboard' },
     { target: 'reports.page', region: 'header', title: 'Legacy reports redirect' },
     { target: 'addons.host', region: 'header', title: 'Addon host page' },
+    // Domain form / detail modals
+    { target: 'time-entry.form', region: 'header', title: 'Time entry form' },
+    { target: 'call-record.form', region: 'header', title: 'Call record form' },
+    { target: 'customer.form', region: 'header', title: 'Customer form' },
+    { target: 'project.form', region: 'header', title: 'Project form' },
+    { target: 'project.edit', region: 'header', title: 'Project edit modal' },
+    { target: 'timer.start', region: 'header', title: 'Start timer' },
+    { target: 'allocation.detail', region: 'header', title: 'Allocation detail' },
+    { target: 'reporting.task', region: 'header', title: 'Reporting task detail' },
+    { target: 'expense.form', region: 'header', title: 'Expense form' },
+    { target: 'memo.form', region: 'header', title: 'Memo form' },
+    { target: 'ticket.form', region: 'header', title: 'Create ticket' },
+    { target: 'user.form', region: 'header', title: 'User form' },
+    { target: 'organization.form', region: 'header', title: 'Organization form' },
   ];
 
   function escapeHtml(s) {

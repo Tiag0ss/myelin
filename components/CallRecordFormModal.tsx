@@ -9,6 +9,7 @@ import SearchableSelect from '@/components/SearchableSelect';
 import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsFormSection';
 import { CustomFieldValues } from '@/lib/customFields';
 import { useToast } from '@/contexts/ToastContext';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 interface Organization {
   Id: number;
@@ -286,6 +287,18 @@ export default function CallRecordFormModal({
               ✕
             </button>
           </div>
+
+          <AddonModalChrome
+            target="call-record.form"
+            context={{
+              callRecord: {
+                organizationId: formData.organizationId || null,
+                projectId: formData.projectId || null,
+                taskId: formData.taskId || null,
+                callDate: formData.callDate || null,
+              },
+            }}
+          />
 
           {dateInfo && (
             <div className="mb-4 p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">

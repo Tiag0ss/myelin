@@ -168,6 +168,7 @@ MyelinAddon.contribute({
 Host components:
 
 - `AddonPageChrome` — mounts `header` + `actions` for list/detail pages.
+- `AddonModalChrome` — mounts `header` + `actions` + `details.end` for domain form/detail modals.
 - `AddonContributionHost` — mounts one or more regions (Task/Ticket detail use many slots).
 
 Empty regions render **nothing** (no empty “Extensions” block on the form).
@@ -235,10 +236,23 @@ Every product screen that mounts slots. Auth / install / SSO / password recovery
 | `dev-support.page` | `/dev-support` | `AddonPageChrome` |
 | `docs.page` | `/docs` | `AddonPageChrome` |
 | `addons.host` | `/addons/[addonKey]/…` | `AddonPageChrome` |
+| `time-entry.form` | Time entry create/edit modal | `AddonModalChrome` |
+| `call-record.form` | Call record create/edit modal | `AddonModalChrome` |
+| `customer.form` | Customer create/edit modal | `AddonModalChrome` |
+| `project.form` | Project create/edit modal (list) | `AddonModalChrome` |
+| `project.edit` | Project edit modal (project page) | `AddonModalChrome` |
+| `timer.start` | Start timer modal | `AddonModalChrome` |
+| `allocation.detail` | Planning allocation header detail | `AddonModalChrome` |
+| `reporting.task` | Reporting task detail modal | `AddonModalChrome` |
+| `expense.form` | Expense create/edit modal | `AddonModalChrome` |
+| `memo.form` | Memo create/edit modal | `AddonModalChrome` |
+| `ticket.form` | Create ticket modal | `AddonModalChrome` |
+| `user.form` | Admin create/edit user modal | `AddonModalChrome` |
+| `organization.form` | Admin create/edit organization modal | `AddonModalChrome` |
 
 **Not hosted (by design):** `/login`, `/register`, `/install`, `/forgot-password`, `/reset-password`, `/sso/authorize`, root `/`, `/portal` redirect.
 
-**Form modals** (expense/call-record/customer create, timer start, etc.) are not contribution hosts — contribute on the parent list/detail page or Task/Ticket detail instead.
+**Modals intentionally without hosts:** `ConfirmAlertModal`, `WhatsNewModal`, task drag/template modals, release/version picker wizards, password-reset-only admin dialog — too ephemeral or system-owned. Prefer page hosts or the domain form targets above.
 
 ---
 
@@ -297,9 +311,9 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 
 ## Sample package
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.3.0`)
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.3.1`)
 
-- **Note composer** (recent notes for that host + textarea + **Save note**) on **every** known host target.
+- **Note composer** (recent notes for that host + textarea + **Save note**) on **every** known host target (pages + domain modals).
 - Rows store `HostTarget`, optional `EntityRef` (URL / task / ticket), optional `TaskId`, and `Note`.
 - Task Detail: extra field that also saves with the task + **Sample notes** tab.
 - Ticket Detail: composer in the sidebar.
@@ -342,7 +356,7 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 - React component federation / mutating core JSX trees  
 - Auto-DROP of addon tables  
 - Signed third-party marketplace  
-- Contribution hosts on auth pages or every small form modal  
+- Contribution hosts on auth pages or system/ephemeral modals (confirm, what’s new, pickers)  
 
 ---
 
@@ -353,7 +367,7 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 | Targets / regions | `lib/addons/constants.ts` |
 | Host SDK | `lib/addons/host.ts`, `apiClient.ts`, `contributionRegistry.ts`, `uiKit.ts` |
 | Runtime loader | `components/addons/AddonRuntimeLoader.tsx` |
-| Slot hosts | `components/addons/AddonContributionHost.tsx`, `AddonPageChrome.tsx` |
+| Slot hosts | `components/addons/AddonContributionHost.tsx`, `AddonPageChrome.tsx`, `AddonModalChrome.tsx` |
 | AppShell menus | `components/AppShell.tsx` (Extensions section) |
 | Server module | `server/modules/addons/` |
 | Backend VM | `server/modules/addons/backendRuntime.ts` |

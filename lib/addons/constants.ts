@@ -1,7 +1,7 @@
 /** Host SDK major version — must match manifest.hostApi for load. */
 export const HOST_API_VERSION = 1;
 
-/** Screens that mount AddonContributionHost slots. */
+/** Screens / modals that mount AddonContributionHost slots. */
 export const KNOWN_CONTRIBUTION_TARGETS = [
   'task.detail',
   'ticket.detail',
@@ -38,6 +38,20 @@ export const KNOWN_CONTRIBUTION_TARGETS = [
   'portal.dashboard',
   'reports.page',
   'addons.host',
+  // Domain form / detail modals
+  'time-entry.form',
+  'call-record.form',
+  'customer.form',
+  'project.form',
+  'project.edit',
+  'timer.start',
+  'allocation.detail',
+  'reporting.task',
+  'expense.form',
+  'memo.form',
+  'ticket.form',
+  'user.form',
+  'organization.form',
 ] as const;
 
 /**

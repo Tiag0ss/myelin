@@ -10,6 +10,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { getApiUrl } from '@/lib/api/config';
 import { SearchableSelect } from '@/components/projects/ProjectInlineFields';
+import AddonModalChrome from '@/components/addons/AddonModalChrome';
 
 export function EditProjectModal({
 project,
@@ -208,6 +209,18 @@ project,
               ×
             </button>
           </div>
+
+          <AddonModalChrome
+            target="project.edit"
+            context={{
+              project: {
+                id: project.Id,
+                name: project.ProjectName,
+                organizationId: project.OrganizationId,
+              },
+              mode: 'edit',
+            }}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 rounded">
