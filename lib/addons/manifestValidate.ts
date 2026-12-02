@@ -5,6 +5,7 @@ import {
   KNOWN_CONTRIBUTION_TARGETS,
   KNOWN_CONTRIBUTION_TYPES,
 } from './constants';
+import { normalizePermissionPrefix } from './apiPermissions';
 import { isValidSemver } from './semver';
 import { isSafeSqlIdent, isValidAddonTableName } from './tableNames';
 import { isSafeZipEntryPath } from './zipPaths';
@@ -70,7 +71,10 @@ export const addonManifestSchema = z
       )
       .optional(),
     events: z.array(z.string()).optional(),
-    permissions: z.array(z.string()).optional(),
+    permissions: z
+      .array(z.string().min(1).max(200))
+      .max(50)
+      .optional(),
   })
   .passthrough();
 
@@ -123,6 +127,16 @@ export function parseAddonManifest(raw: unknown): { ok: true; manifest: AddonMan
   }
   if (manifest.backend?.entry && !isSafeZipEntryPath(manifest.backend.entry)) {
     return { ok: false, message: 'Unsafe backend.entry path' };
+  }
+  if (manifest.permissions) {
+    for (const p of manifest.permissions) {
+      if (!normalizePermissionPrefix(p)) {
+        return {
+          ok: false,
+          message: `Invalid permissions entry (must be an /api/... path prefix): ${p}`,
+        };
+      }
+    }
   }
   return { ok: true, manifest };
 }

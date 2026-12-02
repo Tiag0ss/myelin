@@ -1482,20 +1482,31 @@ ZIP (or unpacked folder) root:
 
 ### Host SDK (`MyelinAddon`)
 
-- Events + contributions on Task Detail via **placement slots** (`region` on `contribute`):
-  - Chrome: `actions`, `tabs`, `footer`
-  - Details form: `details.afterTitle`, `details.afterDescription`, `details.beforeStatus`, `details.afterAssignees`, `details.afterEffort`, `details.beforeCustomFields`, `details.end`
-  - Legacy aliases still work: `fields` → after description; `sidebar` → end of Details
-- Empty slots render nothing (no empty “Extensions” block)
+- Events + contributions via **placement slots** (`region` on `contribute`) on:
+  - `task.detail` — chrome (`actions`, `tabs`, `footer`) + Details slots (`details.afterTitle`, `details.afterDescription`, `details.beforeStatus`, `details.afterAssignees`, `details.afterEffort`, `details.beforeCustomFields`, `details.end`); legacy `fields` / `sidebar`
+  - `ticket.detail` — `actions`, `tabs`, `footer`, `sidebar`, `details.afterDescription`, `details.end`
+  - `planning.page` / `reporting.page` — `header`, `actions`
+- Empty slots render nothing
 - New pages at `/addons/<addonKey>/...` + **Extensions** sidebar section
 - `MyelinAddon.api` calls existing `/api/...` with the **current session JWT** (token never exposed to addon code)
+- Optional manifest `permissions[]`: `/api/...` path prefixes the addon may call (empty = unrestricted); own `addonData` routes always allowed
 - `MyelinAddon.api.addonData` CRUD for that addon’s `Addon_*` tables only
 - `MyelinAddon.ui.toast` / `confirm` (no `alert`/`confirm`)
 - Lifecycle unload on disable/reload; load errors isolated from the app shell
 
+### Backend scripts (optional)
+
+- `backend/main.js` (or `manifest.backend.entry`) loads in a **constrained VM** with `MyelinAddonBackend` only (`register`, `onServerEvent`, `log`) — no `require` / `process`
+- Server emits `task:saved` and `ticket:saved` after successful create/update
+- Dev mode watches `extras/addons` (and `ADDONS_DEV_PATH`) and reloads packages after edits
+
 ### Sample
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note field after description, help panel at Details end, notes tab/page + menu, persists to `Addon_SampleTaskPanel_Notes`.
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note field after description, help panel, notes tab/page + menu, backend event logging, `permissions[]`, persists to `Addon_SampleTaskPanel_Notes`.
+
+### Intentionally not in scope
+
+Org-scoped addons, free Express mounts, React component federation, auto-DROP of addon tables, signed third-party marketplace.
 
 ---
 

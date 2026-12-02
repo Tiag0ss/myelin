@@ -25,6 +25,8 @@ import SearchableSelect from '@/components/SearchableSelect';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import PageTabs from '@/components/PageTabs';
+import AddonContributionHost from '@/components/addons/AddonContributionHost';
+import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { NavModuleIcon } from '@/lib/navIcons';
 import { TaskTypeIconMark } from '@/lib/taskTypeIcons';
 import { useColorVision } from '@/hooks/useColorVision';
@@ -7285,6 +7287,14 @@ export default function PlanningPage() {
   const suggestedPlanningHours = sliceSuggestedHours ?? defaultSuggestedHours;
   // ─────────────────────────────────────────────────────────────────────────
 
+  useEffect(() => {
+    setAddonHostContext({ screen: 'planning.page' });
+    void emitEvent('planning:opened', { screen: 'planning.page' });
+    return () => {
+      void emitEvent('planning:closed', { screen: 'planning.page' });
+    };
+  }, []);
+
   if (!user) return null;
 
   if (!isLoadingPermissions && !permissions?.canViewPlanning) {
@@ -7703,6 +7713,7 @@ export default function PlanningPage() {
       return a.projectName.localeCompare(b.projectName) || a.milestone.Name.localeCompare(b.milestone.Name);
     });
   const overdueMilestonesPreview = overdueMilestones.slice(0, 5);
+
   return (
     <CustomerUserGuard>
     <div className="h-screen bg-gray-100 dark:bg-gray-900 flex flex-col overflow-hidden">
@@ -7727,6 +7738,16 @@ export default function PlanningPage() {
           <>
             {!isGanttExpanded && (
             <div className="w-full shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 pt-1.5">
+              <AddonContributionHost
+                target="planning.page"
+                region="header"
+                className="mb-2"
+              />
+              <AddonContributionHost
+                target="planning.page"
+                region="actions"
+                className="mb-2 flex flex-wrap gap-2"
+              />
               <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-0 flex-1">
                   <PageTabs

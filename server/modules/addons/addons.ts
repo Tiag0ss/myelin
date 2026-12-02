@@ -196,6 +196,7 @@ router.get('/active', authenticateToken, async (req: AuthRequest, res: Response)
           source: a.source,
           frontendEntryUrl: a.frontendEntryUrl,
           tables: a.tables,
+          permissions: a.permissions,
         })),
         reloadToken: getAddonsReloadToken(),
         devMode: isAddonsDevModeEnabled(),

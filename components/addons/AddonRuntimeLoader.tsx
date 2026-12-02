@@ -8,7 +8,9 @@ import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 import { HOST_API_VERSION } from '@/lib/addons/constants';
 import {
+  clearAddonApiPermissions,
   clearLoadedAddons,
+  setAddonApiPermissions,
   setAddonApiTokenGetter,
   unmarkAddonLoaded,
 } from '@/lib/addons/apiClient';
@@ -28,6 +30,7 @@ type ActiveAddon = {
   source: string;
   frontendEntryUrl: string | null;
   tables: string[];
+  permissions?: string[];
 };
 
 export default function AddonRuntimeLoader() {
@@ -94,6 +97,7 @@ export default function AddonRuntimeLoader() {
           for (const key of Array.from(loadedKeys.current)) {
             unloadAddonRegistrations(key);
             unmarkAddonLoaded(key);
+            clearAddonApiPermissions(key);
           }
           loadedKeys.current.clear();
           reloadTokenRef.current = reloadToken;
@@ -105,6 +109,7 @@ export default function AddonRuntimeLoader() {
           if (loadedKeys.current.has(addon.addonKey)) continue;
 
           try {
+            setAddonApiPermissions(addon.addonKey, addon.permissions || []);
             const assetRes = await fetch(`${getApiUrl()}${addon.frontendEntryUrl}`, {
               headers: { Authorization: `Bearer ${token}` },
               credentials: 'include',
@@ -120,6 +125,7 @@ export default function AddonRuntimeLoader() {
             runner(window.MyelinAddon);
             loadedKeys.current.add(addon.addonKey);
           } catch (error) {
+            clearAddonApiPermissions(addon.addonKey);
             markAddonError(addon.addonKey);
             console.error('[MyelinAddon] failed to load', addon.addonKey, error);
             showToast({
@@ -134,6 +140,7 @@ export default function AddonRuntimeLoader() {
           if (!addons.some((a) => a.addonKey === key)) {
             unloadAddonRegistrations(key);
             unmarkAddonLoaded(key);
+            clearAddonApiPermissions(key);
             loadedKeys.current.delete(key);
           }
         }
@@ -164,6 +171,7 @@ export default function AddonRuntimeLoader() {
           for (const key of Array.from(loadedKeys.current)) {
             unloadAddonRegistrations(key);
             unmarkAddonLoaded(key);
+            clearAddonApiPermissions(key);
           }
           loadedKeys.current.clear();
           reloadTokenRef.current = '';
@@ -196,6 +204,7 @@ export default function AddonRuntimeLoader() {
           try {
             unloadAddonRegistrations(addon.addonKey);
             unmarkAddonLoaded(addon.addonKey);
+            setAddonApiPermissions(addon.addonKey, addon.permissions || []);
             const assetRes = await fetch(`${getApiUrl()}${addon.frontendEntryUrl}`, {
               headers: { Authorization: `Bearer ${token}` },
               credentials: 'include',
@@ -207,6 +216,7 @@ export default function AddonRuntimeLoader() {
             loadedKeys.current.add(addon.addonKey);
           } catch (error) {
             unmarkAddonLoaded(addon.addonKey);
+            clearAddonApiPermissions(addon.addonKey);
             markAddonError(addon.addonKey);
             console.error('[MyelinAddon] reload failed', addon.addonKey, error);
           }

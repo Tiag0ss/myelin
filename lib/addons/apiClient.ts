@@ -1,4 +1,5 @@
 import { getApiUrl } from '@/lib/api/config';
+import { isApiPathAllowedForAddon } from '@/lib/addons/apiPermissions';
 import { isValidAddonTableName } from '@/lib/addons/tableNames';
 
 type TokenGetter = () => string | null;
@@ -8,6 +9,8 @@ let getToken: TokenGetter = () => null;
 const addonKeyStack: string[] = [];
 /** Addons that have successfully registered in this session. */
 const loadedAddonKeys = new Set<string>();
+/** Manifest permissions[] per loaded addon (empty = unrestricted). */
+const addonPermissions = new Map<string, string[]>();
 
 export function setAddonApiTokenGetter(getter: TokenGetter): void {
   getToken = getter;
@@ -38,6 +41,15 @@ export function unmarkAddonLoaded(addonKey: string): void {
 export function clearLoadedAddons(): void {
   loadedAddonKeys.clear();
   addonKeyStack.length = 0;
+  addonPermissions.clear();
+}
+
+export function setAddonApiPermissions(addonKey: string, permissions: string[] | null | undefined): void {
+  addonPermissions.set(addonKey, Array.isArray(permissions) ? permissions : []);
+}
+
+export function clearAddonApiPermissions(addonKey: string): void {
+  addonPermissions.delete(addonKey);
 }
 
 /**
@@ -110,6 +122,17 @@ async function request<T = unknown>(
   options?: { body?: unknown; headers?: Record<string, string> }
 ): Promise<AddonApiResult<T>> {
   const path = normalizeApiPath(apiPath);
+  const addonKey = getCurrentAddonKey();
+  if (addonKey) {
+    const allowed = isApiPathAllowedForAddon(path, addonPermissions.get(addonKey) || [], addonKey);
+    if (!allowed) {
+      return {
+        success: false,
+        message: `API path not allowed by addon permissions: ${path}`,
+        status: 403,
+      };
+    }
+  }
   const token = getToken();
   const headers: Record<string, string> = {
     ...(options?.headers || {}),

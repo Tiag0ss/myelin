@@ -2,12 +2,14 @@ import fs from 'fs';
 import path from 'path';
 import { pool, RowDataPacket } from '../../config/database';
 import { HOST_API_VERSION } from '../../../lib/addons/constants';
+import { parseManifestPermissions } from '../../../lib/addons/apiPermissions';
 import type { AddonManifest } from '../../../lib/addons/manifestValidate';
 import { getAddonsReloadToken, getCachedDevAddons, scanDevAddons } from './devLoader';
 import { validateExtractedPackageDir } from './packageStore';
 import { getRepoRoot, isAddonsDevModeEnabled } from './paths';
 import { buildAddonTablesFromDirs } from '../../utils/schemaBuilder';
 import logger from '../../utils/logger';
+import { reloadBackendAddons } from './backendRuntime';
 
 export type ActiveAddonDescriptor = {
   addonKey: string;
@@ -19,6 +21,7 @@ export type ActiveAddonDescriptor = {
   packageDir: string;
   frontendEntryUrl: string | null;
   tables: string[];
+  permissions: string[];
   overriddenByDev?: boolean;
   dbId?: number;
   isEnabled?: boolean;
@@ -116,6 +119,7 @@ export async function resolveActiveAddons(): Promise<ActiveAddonDescriptor[]> {
       packageDir,
       frontendEntryUrl: assetUrl(row.AddonKey, validated.data.frontendEntry, `${row.Version}-${reloadToken}`),
       tables: validated.data.tables.map((t) => t.TableName),
+      permissions: parseManifestPermissions(manifest.permissions),
       dbId: row.Id,
       isEnabled: true,
     });
@@ -140,6 +144,7 @@ export async function resolveActiveAddons(): Promise<ActiveAddonDescriptor[]> {
         `dev-${Math.floor(d.mtimeMs)}-${reloadToken}`
       ),
       tables: d.validated.tables.map((t) => t.TableName),
+      permissions: parseManifestPermissions(d.validated.manifest.permissions),
       overriddenByDev: !!existing && existing.source === 'installed',
       dbId: dbRow?.Id ?? existing?.dbId,
       isEnabled: true,
@@ -154,8 +159,10 @@ export async function syncActiveAddonTables(): Promise<void> {
   const dirs = active
     .map((a) => path.join(a.packageDir, 'tables'))
     .filter((d) => fs.existsSync(d));
-  if (dirs.length === 0) return;
-  await buildAddonTablesFromDirs(dirs);
+  if (dirs.length > 0) {
+    await buildAddonTablesFromDirs(dirs);
+  }
+  await reloadBackendAddons(active);
 }
 
 export function readManifestFromDir(packageDir: string): AddonManifest | null {

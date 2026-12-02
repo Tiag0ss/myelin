@@ -1,12 +1,20 @@
 {
   "id": "sample-task-panel",
   "name": "Sample Task Panel",
-  "version": "1.0.0",
-  "description": "Demo addon: Task Detail contributions, sidebar page, and Addon_* table notes.",
+  "version": "1.1.0",
+  "description": "Demo addon: Task/Ticket Detail contributions, sidebar page, backend events, and Addon_* table notes.",
   "hostApi": 1,
   "frontend": {
     "entry": "frontend/main.js"
   },
+  "backend": {
+    "entry": "backend/main.js"
+  },
+  "permissions": [
+    "/api/addons",
+    "/api/tasks",
+    "/api/tickets"
+  ],
   "pages": [
     {
       "path": "notes",

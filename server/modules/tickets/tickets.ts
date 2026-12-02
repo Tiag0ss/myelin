@@ -13,6 +13,7 @@ import { cacheKeys } from '../../services/cacheKeys';
 import { invalidateByEntity } from '../../services/cacheInvalidation';
 import logger from '../../utils/logger';
 import { createTicketSchema, updateTicketBodySchema, validateRequest } from '../../utils/validation';
+import { emitAddonServerEvent } from '../addons/backendRuntime';
 
 const router = Router();
 
@@ -697,6 +698,14 @@ router.post('/', authenticateToken, validateRequest(createTicketSchema), async (
       userIds: assignedToUserId ? [assignedToUserId] : undefined,
     });
 
+    void emitAddonServerEvent('ticket:saved', {
+      ticketId,
+      ticketNumber,
+      organizationId,
+      userId: userId ?? null,
+      created: true,
+    });
+
     res.json({ 
       success: true, 
       message: 'Ticket created successfully',
@@ -1034,6 +1043,14 @@ router.put('/:id', authenticateToken, validateRequest(updateTicketBodySchema), a
         assignedToUserId,
         developerUserId,
       ].filter((uid): uid is number => uid !== null && uid !== undefined),
+    });
+
+    void emitAddonServerEvent('ticket:saved', {
+      ticketId,
+      ticketNumber: ticket.TicketNumber,
+      organizationId: ticket.OrganizationId,
+      userId: userId ?? null,
+      created: false,
     });
 
     res.json({ success: true, message: 'Ticket updated successfully' });

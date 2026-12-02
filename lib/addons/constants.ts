@@ -3,17 +3,21 @@ export const HOST_API_VERSION = 1;
 
 export const KNOWN_CONTRIBUTION_TARGETS = [
   'task.detail',
+  'ticket.detail',
+  'planning.page',
+  'reporting.page',
 ] as const;
 
 /**
- * Placement slots on Task Detail.
- * Prefer `details.*` for form fields; `actions` / `tabs` / `footer` for chrome.
- * Legacy aliases: `fields` → after description; `sidebar` → end of Details form.
+ * Placement slots.
+ * Prefer `details.*` on object screens; `actions` / `tabs` / `footer` / `header` for chrome.
+ * Legacy aliases (task.detail): `fields` → after description; `sidebar` → end of Details form.
  */
 export const KNOWN_CONTRIBUTION_REGIONS = [
   'actions',
   'tabs',
   'footer',
+  'header',
   'details.afterTitle',
   'details.afterDescription',
   'details.beforeStatus',
@@ -21,9 +25,9 @@ export const KNOWN_CONTRIBUTION_REGIONS = [
   'details.afterEffort',
   'details.beforeCustomFields',
   'details.end',
-  // Legacy aliases (still mounted)
-  'fields',
   'sidebar',
+  // Legacy aliases (still mounted on task.detail)
+  'fields',
 ] as const;
 
 export const KNOWN_CONTRIBUTION_TYPES = [

@@ -29,6 +29,7 @@ import {
   resolveApplicationIdForVersion,
   syncTaskApplicationsForSave,
 } from '../../utils/taskApplicationsDb';
+import { emitAddonServerEvent } from '../addons/backendRuntime';
 
 
 const parseOptionalHourlyRate = (value: unknown): number | null => {
@@ -1393,6 +1394,14 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
       userId: userId ?? undefined,
     });
 
+    void emitAddonServerEvent('task:saved', {
+      taskId: result.insertId,
+      projectId,
+      organizationId: projects[0].OrganizationId,
+      userId: userId ?? null,
+      created: true,
+    });
+
     res.status(201).json({
       success: true,
       message: 'Task created successfully',
@@ -2105,6 +2114,14 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
       projectId: oldTask.ProjectId,
       orgId: access[0].OrganizationId,
       userId: userId ?? undefined,
+    });
+
+    void emitAddonServerEvent('task:saved', {
+      taskId: Number(taskId),
+      projectId: oldTask.ProjectId,
+      organizationId: access[0].OrganizationId,
+      userId: userId ?? null,
+      created: false,
     });
 
     res.json({

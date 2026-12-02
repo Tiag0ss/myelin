@@ -115,8 +115,13 @@ import { initSocketHub } from './utils/socketHub';
 import customFieldsRoutes from './modules/admin/customFields';
 import customTablesRoutes from './modules/admin/customTables';
 import addonsRoutes from './modules/addons/addons';
-import { syncActiveAddonTables } from './modules/addons/catalog';
-import { scanDevAddons } from './modules/addons/devLoader';
+import {
+  collectInstalledTableNames,
+  loadInstalledEnabledRows,
+  syncActiveAddonTables,
+} from './modules/addons/catalog';
+import { bumpAddonsReloadToken, reloadDevAddons, scanDevAddons } from './modules/addons/devLoader';
+import { startAddonDevWatcher } from './modules/addons/backendRuntime';
 
 dotenv.config();
 
@@ -156,6 +161,14 @@ async function initializeDatabase() {
   try {
     scanDevAddons();
     await syncActiveAddonTables();
+    startAddonDevWatcher(async () => {
+      const rows = await loadInstalledEnabledRows();
+      const installedTables = collectInstalledTableNames(rows.filter((r) => r.IsEnabled));
+      reloadDevAddons(installedTables);
+      await syncActiveAddonTables();
+      bumpAddonsReloadToken();
+      logger.info('Addon packages reloaded from filesystem watch');
+    });
   } catch (addonSyncError) {
     logger.warn('Addon table sync skipped or failed', {
       error: addonSyncError instanceof Error ? addonSyncError.message : String(addonSyncError),

@@ -31,6 +31,10 @@ import { useColorVision } from '@/hooks/useColorVision';
 import { CustomFieldDefinition, CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import TaskDetailModal from '@/components/TaskDetailModal';
+import AddonContributionHost, {
+  useAddonTabContributions,
+} from '@/components/addons/AddonContributionHost';
+import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 
 interface Ticket {
   Id: number;
@@ -152,8 +156,8 @@ export default function TicketDetailPage() {
   const [addingComment, setAddingComment] = useState(false);
   const [commentAttachments, setCommentAttachments] = useState<File[]>([]);
 
-  // Tab state
-  const [activeTab, setActiveTab] = useState<'details' | 'comments' | 'history' | 'attachments' | 'tasks'>('details');
+  // Tab state (string so addon tabs can extend)
+  const [activeTab, setActiveTab] = useState<string>('details');
 
   // Attachments state
   const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
@@ -895,6 +899,36 @@ export default function TicketDetailPage() {
     return username;
   };
 
+  const addonTicketContext = {
+    ticket: ticket
+      ? {
+          id: ticket.Id,
+          number: ticket.TicketNumber,
+          title: ticket.Title,
+          status: ticket.Status,
+          organizationId: ticket.OrganizationId,
+          projectId: ticket.ProjectId,
+        }
+      : null,
+  };
+  const addonTabs = useAddonTabContributions('ticket.detail', addonTicketContext);
+
+  useEffect(() => {
+    if (!ticket) return;
+    setAddonHostContext(addonTicketContext);
+    void emitEvent('ticket:opened', addonTicketContext);
+    return () => {
+      void emitEvent('ticket:closed', addonTicketContext);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ticket?.Id]);
+
+  useEffect(() => {
+    if (!ticket) return;
+    void emitEvent('ticket:tabChanged', { tab: activeTab, ...addonTicketContext });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, ticket?.Id]);
+
   if (isLoading) {
     return (
       <PageLoadingSkeleton />
@@ -1176,7 +1210,30 @@ export default function TicketDetailPage() {
                 Tasks ({associatedTasks.length})
               </button>
             )}
+            {addonTabs.map((tab) => {
+              const tabId = tab.tabId || tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tabId)}
+                  className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === tabId
+                      ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                  }`}
+                >
+                  {tab.label || tabId}
+                </button>
+              );
+            })}
           </nav>
+          <AddonContributionHost
+            target="ticket.detail"
+            region="actions"
+            context={addonTicketContext}
+            className="mt-3 flex flex-wrap gap-2"
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1184,7 +1241,7 @@ export default function TicketDetailPage() {
           <div className="lg:col-span-2 space-y-6">
             {/* Details Tab */}
             {activeTab === 'details' && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{t('common.description')}</h2>
               {isEditing ? (
                 <RichTextEditor
@@ -1201,7 +1258,27 @@ export default function TicketDetailPage() {
                   )}
                 </div>
               )}
+              <AddonContributionHost
+                target="ticket.detail"
+                regions={['details.afterDescription', 'fields']}
+                context={addonTicketContext}
+              />
+              <AddonContributionHost
+                target="ticket.detail"
+                regions={['details.end']}
+                context={addonTicketContext}
+              />
+              </div>
+            )}
 
+            {addonTabs.some((tab) => (tab.tabId || tab.id) === activeTab) && (
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <AddonContributionHost
+                  target="ticket.detail"
+                  region="tabs"
+                  context={addonTicketContext}
+                  activeTabId={activeTab}
+                />
               </div>
             )}
 
@@ -1493,6 +1570,11 @@ export default function TicketDetailPage() {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            <AddonContributionHost
+              target="ticket.detail"
+              region="sidebar"
+              context={addonTicketContext}
+            />
             {/* Quick Actions (for non-customer users with manage ticket permission) */}
             {!isCustomerUser && permissions?.canManageTickets && (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -1968,6 +2050,13 @@ export default function TicketDetailPage() {
         }}
         confirmLabel={t('common.delete')}
         confirmVariant="danger"
+      />
+
+      <AddonContributionHost
+        target="ticket.detail"
+        region="footer"
+        context={addonTicketContext}
+        className="mt-4 flex flex-wrap gap-2"
       />
 
       <ScrollToTopButton />

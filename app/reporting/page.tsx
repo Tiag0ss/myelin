@@ -26,6 +26,8 @@ import { OrganizationCharts } from '@/components/reporting/OrganizationCharts';
 import { OrganizationDetailAnalytics } from '@/components/reporting/OrganizationDetailAnalytics';
 import { TaskAnalyticsCharts } from '@/components/reporting/TaskAnalyticsCharts';
 import SearchableSelect from '@/components/SearchableSelect';
+import AddonContributionHost from '@/components/addons/AddonContributionHost';
+import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 
 const MANAGER_TABS = [
   'organization',
@@ -777,6 +779,15 @@ function ReportingHubInner() {
     }
   };
 
+  useEffect(() => {
+    if (isCustomerUser) return;
+    setAddonHostContext({ screen: 'reporting.page' });
+    void emitEvent('reporting:opened', { screen: 'reporting.page' });
+    return () => {
+      void emitEvent('reporting:closed', { screen: 'reporting.page' });
+    };
+  }, [isCustomerUser]);
+
   if (isCustomerUser) {
     return (
       <CustomerUserGuard>
@@ -841,7 +852,17 @@ function ReportingHubInner() {
                   Guided packs for analysis and export. Previous period: {prev.from} → {prev.to}
                 </p>
               </div>
+              <AddonContributionHost
+                target="reporting.page"
+                region="actions"
+                className="flex flex-wrap gap-2"
+              />
             </div>
+            <AddonContributionHost
+              target="reporting.page"
+              region="header"
+              className="mt-3"
+            />
 
             <div className="mt-4 flex flex-wrap gap-3 items-end">
               {(canManager || canCapacity) && activeTab !== 'explore' && (

@@ -13,6 +13,11 @@ import {
   listContributions,
   unloadAddonRegistrations,
 } from '@/lib/addons/contributionRegistry';
+import {
+  isApiPathAllowedForAddon,
+  normalizePermissionPrefix,
+  parseManifestPermissions,
+} from '@/lib/addons/apiPermissions';
 
 describe('addon semver', () => {
   it('validates semver', () => {
@@ -124,5 +129,45 @@ describe('addon contribution unload', () => {
     const left = listContributions('task.detail', 'actions');
     expect(left).toHaveLength(1);
     expect(left[0].addonKey).toBe('beta');
+  });
+});
+
+describe('addon api permissions', () => {
+  it('normalizes permission prefixes', () => {
+    expect(normalizePermissionPrefix('/api/tasks/')).toBe('/api/tasks');
+    expect(normalizePermissionPrefix('https://evil')).toBeNull();
+    expect(normalizePermissionPrefix('/tasks')).toBeNull();
+  });
+
+  it('allows all paths when permissions are empty', () => {
+    expect(isApiPathAllowedForAddon('/api/anything', [], 'sample-task-panel')).toBe(true);
+  });
+
+  it('always allows own addonData routes', () => {
+    expect(
+      isApiPathAllowedForAddon(
+        '/api/addons/sample-task-panel/data/Addon_SampleTaskPanel_Notes',
+        ['/api/tasks'],
+        'sample-task-panel'
+      )
+    ).toBe(true);
+  });
+
+  it('enforces declared prefixes', () => {
+    const perms = parseManifestPermissions(['/api/tasks', '/api/tickets/']);
+    expect(isApiPathAllowedForAddon('/api/tasks/1', perms, 'x')).toBe(true);
+    expect(isApiPathAllowedForAddon('/api/tickets', perms, 'x')).toBe(true);
+    expect(isApiPathAllowedForAddon('/api/admin/users', perms, 'x')).toBe(false);
+  });
+
+  it('rejects invalid permissions in manifest', () => {
+    const result = parseAddonManifest({
+      id: 'sample-task-panel',
+      name: 'Sample',
+      version: '1.0.0',
+      hostApi: HOST_API_VERSION,
+      permissions: ['not-an-api-path'],
+    });
+    expect(result.ok).toBe(false);
   });
 });
