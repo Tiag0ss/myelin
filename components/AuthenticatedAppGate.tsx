@@ -1,6 +1,7 @@
 'use client';
 
 import AppShell from '@/components/AppShell';
+import AddonRuntimeLoader from '@/components/addons/AddonRuntimeLoader';
 import GlobalGridEnhancer from '@/components/GlobalGridEnhancer';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { ActiveOrganizationProvider } from '@/contexts/ActiveOrganizationContext';
@@ -57,6 +58,7 @@ export default function AuthenticatedAppGate({ children }: { children: ReactNode
   return (
     <ActiveOrganizationProvider>
       <GlobalGridEnhancer />
+      <AddonRuntimeLoader />
       <AppShell>{children}</AppShell>
     </ActiveOrganizationProvider>
   );

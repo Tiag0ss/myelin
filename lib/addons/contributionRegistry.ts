@@ -1,0 +1,149 @@
+import type { KnownContributionRegion, KnownContributionTarget, KnownContributionType } from './constants';
+
+export type AddonContext = {
+  userId?: number | null;
+  isAdmin?: boolean;
+  isCustomerUser?: boolean;
+  activeOrganizationId?: number | null;
+  locale?: string;
+  task?: Record<string, unknown> | null;
+  addonFieldValues?: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+export type ContributionDef = {
+  id: string;
+  addonKey: string;
+  target: KnownContributionTarget | string;
+  region: KnownContributionRegion | string;
+  type: KnownContributionType | string;
+  order?: number;
+  label?: string;
+  placeholder?: string;
+  options?: Array<{ value: string; label: string }>;
+  tabId?: string;
+  when?: (ctx: AddonContext) => boolean;
+  onClick?: (ctx: AddonContext, value?: unknown) => void | Promise<void>;
+  onChange?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
+  onSubmit?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
+  render?: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
+};
+
+export type PageDef = {
+  addonKey: string;
+  path: string;
+  title: string;
+  render: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
+};
+
+export type MenuDef = {
+  id: string;
+  addonKey: string;
+  label: string;
+  href: string;
+  section?: string;
+  order?: number;
+  icon?: string;
+  when?: (ctx: AddonContext) => boolean;
+};
+
+const contributions = new Map<string, ContributionDef>();
+const pages = new Map<string, PageDef>();
+const menus = new Map<string, MenuDef>();
+const listeners = new Set<() => void>();
+/** Shared field values from contribution hosts (survives across regions for save events). */
+const sharedFieldValues: Record<string, unknown> = {};
+
+export function setAddonFieldValue(id: string, value: unknown): void {
+  sharedFieldValues[id] = value;
+}
+
+export function getAddonFieldValues(): Record<string, unknown> {
+  return { ...sharedFieldValues };
+}
+
+export function clearAddonFieldValues(): void {
+  for (const key of Object.keys(sharedFieldValues)) delete sharedFieldValues[key];
+}
+
+function notify(): void {
+  for (const l of Array.from(listeners)) {
+    try {
+      l();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function subscribeRegistry(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function contribute(def: ContributionDef): () => void {
+  contributions.set(def.id, def);
+  notify();
+  return () => {
+    contributions.delete(def.id);
+    notify();
+  };
+}
+
+export function registerPage(def: PageDef): () => void {
+  const key = `${def.addonKey}::${def.path}`;
+  pages.set(key, def);
+  notify();
+  return () => {
+    pages.delete(key);
+    notify();
+  };
+}
+
+export function registerMenu(def: MenuDef): () => void {
+  menus.set(def.id, def);
+  notify();
+  return () => {
+    menus.delete(def.id);
+    notify();
+  };
+}
+
+export function unloadAddonRegistrations(addonKey: string): void {
+  for (const [id, c] of Array.from(contributions.entries())) {
+    if (c.addonKey === addonKey) contributions.delete(id);
+  }
+  for (const [key, p] of Array.from(pages.entries())) {
+    if (p.addonKey === addonKey) pages.delete(key);
+  }
+  for (const [id, m] of Array.from(menus.entries())) {
+    if (m.addonKey === addonKey) menus.delete(id);
+  }
+  notify();
+}
+
+export function clearAllRegistrations(): void {
+  contributions.clear();
+  pages.clear();
+  menus.clear();
+  notify();
+}
+
+export function listContributions(target?: string, region?: string): ContributionDef[] {
+  return Array.from(contributions.values())
+    .filter((c) => (target ? c.target === target : true))
+    .filter((c) => (region ? c.region === region : true))
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+
+export function listMenus(): MenuDef[] {
+  return Array.from(menus.values()).sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+
+export function getPage(addonKey: string, path: string): PageDef | null {
+  return pages.get(`${addonKey}::${path}`) || pages.get(`${addonKey}::`) || null;
+}
+
+export function listPages(addonKey?: string): PageDef[] {
+  return Array.from(pages.values()).filter((p) => (addonKey ? p.addonKey === addonKey : true));
+}

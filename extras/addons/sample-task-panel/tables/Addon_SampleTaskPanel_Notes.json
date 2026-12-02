@@ -1,0 +1,31 @@
+{
+  "TableName": "Addon_SampleTaskPanel_Notes",
+  "PrimaryKeyFields": "Id",
+  "Fields": [
+    {
+      "FieldName": "Id",
+      "DataType": "int",
+      "NotNullable": true,
+      "AutoIncrement": true,
+      "Comment": "Primary key"
+    },
+    {
+      "FieldName": "TaskId",
+      "DataType": "int",
+      "NotNullable": false,
+      "Comment": "Optional linked task id"
+    },
+    {
+      "FieldName": "Note",
+      "DataType": "text",
+      "NotNullable": true,
+      "Comment": "Note body"
+    },
+    {
+      "FieldName": "CreatedAt",
+      "DataType": "timestamp",
+      "NotNullable": true,
+      "DefaultValue": "CURRENT_TIMESTAMP"
+    }
+  ]
+}

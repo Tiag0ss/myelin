@@ -23,6 +23,7 @@ import HolidaysManagement from '@/components/admin/HolidaysManagement';
 import CustomFieldsManagement from '@/components/admin/CustomFieldsManagement';
 import CustomTablesManagement from '@/components/admin/CustomTablesManagement';
 import ApiTokensManagement from '@/components/admin/ApiTokensManagement';
+import AddonsManagement from '@/components/admin/AddonsManagement';
 import TaskFormVisibilitySettingsPanel, {
   type TaskFormVisibilityActionsState,
 } from '@/components/admin/TaskFormVisibilitySettingsPanel';
@@ -40,7 +41,8 @@ type AdminTab =
   | 'holidays'
   | 'logs'
   | 'frontpage'
-  | 'api-tokens';
+  | 'api-tokens'
+  | 'addons';
 
 const ADMIN_TABS = [
   'users',
@@ -54,6 +56,7 @@ const ADMIN_TABS = [
   'logs',
   'frontpage',
   'api-tokens',
+  'addons',
 ] as const;
 
 const ADMIN_TAB_LABELS: { id: AdminTab; labelKey: string }[] = [
@@ -68,6 +71,7 @@ const ADMIN_TAB_LABELS: { id: AdminTab; labelKey: string }[] = [
   { id: 'logs', labelKey: 'lit.activityLogs' },
   { id: 'frontpage', labelKey: 'lit.frontpage' },
   { id: 'api-tokens', labelKey: 'lit.apiTokens' },
+  { id: 'addons', labelKey: 'lit.addons' },
 ];
 
 export default function AdministrationPage() {
@@ -156,6 +160,11 @@ function AdministrationPageContent() {
           {activeTab === 'logs' && <ActivityLogsManagement />}
           {activeTab === 'frontpage' && <FrontpageEditor />}
           {activeTab === 'api-tokens' && <ApiTokensManagement mode="admin" />}
+          {activeTab === 'addons' && (
+            <div className="p-4 sm:p-6">
+              <AddonsManagement />
+            </div>
+          )}
         </div>
       </main>
 

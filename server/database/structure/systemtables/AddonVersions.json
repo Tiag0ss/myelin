@@ -1,0 +1,55 @@
+{
+  "TableName": "AddonVersions",
+  "PrimaryKeyFields": "Id",
+  "Fields": [
+    {
+      "FieldName": "Id",
+      "DataType": "int",
+      "NotNullable": true,
+      "AutoIncrement": true,
+      "Comment": "Primary key"
+    },
+    {
+      "FieldName": "AddonId",
+      "DataType": "int",
+      "NotNullable": true,
+      "Comment": "FK to Addons.Id"
+    },
+    {
+      "FieldName": "Version",
+      "DataType": "varchar(64)",
+      "NotNullable": true,
+      "Comment": "Semver from manifest"
+    },
+    {
+      "FieldName": "ManifestJson",
+      "DataType": "mediumtext",
+      "NotNullable": true,
+      "Comment": "Validated manifest JSON snapshot"
+    },
+    {
+      "FieldName": "PackageHash",
+      "DataType": "varchar(64)",
+      "NotNullable": true,
+      "Comment": "SHA-256 of uploaded ZIP"
+    },
+    {
+      "FieldName": "PackagePath",
+      "DataType": "varchar(512)",
+      "NotNullable": true,
+      "Comment": "Relative path under data/addons for extracted package"
+    },
+    {
+      "FieldName": "UploadedByUserId",
+      "DataType": "int",
+      "NotNullable": false,
+      "Comment": "User who uploaded this version"
+    },
+    {
+      "FieldName": "CreatedAt",
+      "DataType": "timestamp",
+      "NotNullable": true,
+      "DefaultValue": "CURRENT_TIMESTAMP"
+    }
+  ]
+}

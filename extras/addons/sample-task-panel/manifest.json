@@ -1,0 +1,27 @@
+{
+  "id": "sample-task-panel",
+  "name": "Sample Task Panel",
+  "version": "1.0.0",
+  "description": "Demo addon: Task Detail contributions, sidebar page, and Addon_* table notes.",
+  "hostApi": 1,
+  "frontend": {
+    "entry": "frontend/main.js"
+  },
+  "pages": [
+    {
+      "path": "notes",
+      "title": "Sample Notes",
+      "menu": true
+    }
+  ],
+  "menus": [
+    {
+      "id": "sample-task-panel.notes",
+      "label": "Sample Notes",
+      "href": "/addons/sample-task-panel/notes",
+      "section": "extensions",
+      "order": 10,
+      "icon": "Puzzle"
+    }
+  ]
+}

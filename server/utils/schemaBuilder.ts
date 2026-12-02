@@ -358,3 +358,17 @@ export async function buildAllTables(structureDir: string): Promise<void> {
     throw error;
   }
 }
+
+/** Sync addon table JSON files from extracted/dev package `tables/` directories. */
+export async function buildAddonTablesFromDirs(dirs: string[]): Promise<void> {
+  await ensureSchemaVersionsTable();
+  for (const dir of dirs) {
+    if (!dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
+    for (const file of files) {
+      const filePath = path.join(dir, file);
+      console.log(`\nProcessing addon table: ${filePath}`);
+      await buildTableFromJSON(filePath);
+    }
+  }
+}

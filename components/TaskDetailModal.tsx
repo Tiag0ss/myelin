@@ -31,6 +31,11 @@ import {
   applicationVersionHref,
   productVersionHref,
 } from '@/lib/versionDeepLinks';
+import AddonContributionHost, {
+  useAddonTabContributions,
+} from '@/components/addons/AddonContributionHost';
+import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
+import { getAddonFieldValues } from '@/lib/addons/contributionRegistry';
 
 interface TaskDetailModalProps {
   projectId: number;
@@ -166,7 +171,7 @@ export default function TaskDetailModal({
     }
   }, [organizationId, token]);
   const { permissions } = usePermissions();
-  const [activeTab, setActiveTab] = useState<'details' | 'history' | 'comments' | 'attachments' | 'hours' | 'checklist' | 'commits' | 'applications'>('details');
+  const [activeTab, setActiveTab] = useState<string>('details');
   
   // Form data for editing
   const [formData, setFormData] = useState<CreateTaskData>(() => ({
@@ -884,6 +889,19 @@ export default function TaskDetailModal({
     setIsLoading(true);
 
     try {
+      await emitEvent('task:beforeSave', {
+        task: task
+          ? {
+              id: task.Id,
+              title: formData.taskName,
+              status: formData.status,
+              projectId: formData.projectId,
+            }
+          : null,
+        formData,
+        addonFieldValues: getAddonFieldValues(),
+      });
+
       const normalizedJiraIssueKey = formData.jiraIssueKey === undefined
         ? undefined
         : (formData.jiraIssueKey === null || String(formData.jiraIssueKey).trim() === ''
@@ -1002,10 +1020,24 @@ export default function TaskDetailModal({
         } catch (assigneeSyncError) {
           console.error('Task created, but assignee sync failed:', assigneeSyncError);
         }
+        await emitEvent('task:saved', {
+          taskId: newTaskId,
+          taskName: formData.taskName,
+          addonFieldValues: getAddonFieldValues(),
+        });
+        await Promise.resolve(onSaved());
+        onClose();
+        return;
       }
+      await emitEvent('task:saved', {
+        taskId: task?.Id ?? null,
+        taskName: formData.taskName,
+        addonFieldValues: getAddonFieldValues(),
+      });
       await Promise.resolve(onSaved());
       onClose();
     } catch (err: any) {
+      await emitEvent('task:saveFailed', { message: err?.message });
       setErrorWithToast(err.message || t('lit.failedToSaveTask'));
     } finally {
       setIsLoading(false);
@@ -1898,6 +1930,33 @@ export default function TaskDetailModal({
   };
 
   const canSaveTask = !!(task?.Id ? permissions?.canManageTasks : permissions?.canCreateTasks);
+
+  const addonTaskContext = {
+    task: task
+      ? {
+          id: task.Id,
+          title: task.TaskName,
+          status: task.Status,
+          projectId: task.ProjectId,
+        }
+      : null,
+  };
+  const addonTabs = useAddonTabContributions('task.detail', addonTaskContext);
+
+  useEffect(() => {
+    setAddonHostContext(addonTaskContext);
+    void emitEvent('task:opened', addonTaskContext);
+    return () => {
+      void emitEvent('task:closed', addonTaskContext);
+    };
+    // Intentionally when modal mounts / task id changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task?.Id]);
+
+  useEffect(() => {
+    void emitEvent('task:tabChanged', { tab: activeTab, ...addonTaskContext });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
   const canDeleteTask = !!(task?.Id && permissions?.canDeleteTasks);
   const projectHasBudget = project?.Budget !== null && project?.Budget !== undefined && String(project.Budget) !== '';
   const showTaskHourlyRate = Boolean(permissions?.canViewBudgetInfo) && projectHasBudget;
@@ -1944,11 +2003,12 @@ export default function TaskDetailModal({
 
   const visibleTabKey = visibleTabs.join(',');
   useEffect(() => {
-    if (!visibleTabs.includes(activeTab)) {
+    const isAddonTab = addonTabs.some((tab) => (tab.tabId || tab.id) === activeTab);
+    if (!visibleTabs.includes(activeTab as typeof visibleTabs[number]) && !isAddonTab) {
       setActiveTab('details');
     }
      
-  }, [activeTab, visibleTabKey]);
+  }, [activeTab, visibleTabKey, addonTabs]);
 
   const visibleHoursSubTabKey = visibleHoursSubTabs.join(',');
   useEffect(() => {
@@ -1959,18 +2019,24 @@ export default function TaskDetailModal({
      
   }, [hoursSubTab, visibleHoursSubTabKey]);
 
-  const mainPageTabs = visibleTabs.map((tab) => ({
-    id: tab,
-    label:
-      tab === 'details' ? t('lit.details') :
-      tab === 'checklist' ? `Checklist (${checklists.length})` :
-      tab === 'hours' ? t('lit.plan') :
-      tab === 'comments' ? `Comments (${taskComments.length})` :
-      tab === 'attachments' ? `Files (${taskAttachments.length})` :
-      tab === 'applications' ? t('lit.applications') :
-      tab === 'commits' ? t('lit.commits') :
-      t('lit.history'),
-  }));
+  const mainPageTabs = [
+    ...visibleTabs.map((tab) => ({
+      id: tab,
+      label:
+        tab === 'details' ? t('lit.details') :
+        tab === 'checklist' ? `Checklist (${checklists.length})` :
+        tab === 'hours' ? t('lit.plan') :
+        tab === 'comments' ? `Comments (${taskComments.length})` :
+        tab === 'attachments' ? `Files (${taskAttachments.length})` :
+        tab === 'applications' ? t('lit.applications') :
+        tab === 'commits' ? t('lit.commits') :
+        t('lit.history'),
+    })),
+    ...addonTabs.map((tab) => ({
+      id: tab.tabId || tab.id,
+      label: tab.label || tab.id,
+    })),
+  ];
 
   const hoursPageTabs = visibleHoursSubTabs.map((tab) => ({
     id: tab,
@@ -2655,9 +2721,15 @@ export default function TaskDetailModal({
             <PageTabs
               tabs={mainPageTabs}
               activeId={activeTab}
-              onChange={(id) => setActiveTab(id as 'details' | 'history' | 'comments' | 'attachments' | 'hours' | 'checklist' | 'commits' | 'applications')}
+              onChange={(id) => setActiveTab(id)}
             />
           </div>
+          <AddonContributionHost
+            target="task.detail"
+            region="actions"
+            context={addonTaskContext}
+            className="mt-2 flex flex-wrap gap-2"
+          />
         </div>
 
         {/* Content */}
@@ -3255,7 +3327,31 @@ export default function TaskDetailModal({
                 />
               )}
 
+              <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Extensions</h3>
+                <AddonContributionHost
+                  target="task.detail"
+                  region="fields"
+                  context={addonTaskContext}
+                />
+                <AddonContributionHost
+                  target="task.detail"
+                  region="sidebar"
+                  context={addonTaskContext}
+                  className="mt-3 space-y-3"
+                />
+              </div>
+
             </form>
+          )}
+
+          {addonTabs.some((tab) => (tab.tabId || tab.id) === activeTab) && (
+            <AddonContributionHost
+              target="task.detail"
+              region="tabs"
+              context={addonTaskContext}
+              activeTabId={activeTab}
+            />
           )}
 
           {/* Checklist Tab */}
@@ -4409,6 +4505,12 @@ export default function TaskDetailModal({
         </div>
 
         <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-4">
+          <AddonContributionHost
+            target="task.detail"
+            region="footer"
+            context={addonTaskContext}
+            className="mb-3 flex flex-wrap gap-2"
+          />
           <div className="flex gap-3">
             <button
               type="button"

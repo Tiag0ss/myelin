@@ -114,6 +114,9 @@ import { initSocketHub } from './utils/socketHub';
 
 import customFieldsRoutes from './modules/admin/customFields';
 import customTablesRoutes from './modules/admin/customTables';
+import addonsRoutes from './modules/addons/addons';
+import { syncActiveAddonTables } from './modules/addons/catalog';
+import { scanDevAddons } from './modules/addons/devLoader';
 
 dotenv.config();
 
@@ -150,6 +153,15 @@ async function initializeDatabase() {
     });
   }
   
+  try {
+    scanDevAddons();
+    await syncActiveAddonTables();
+  } catch (addonSyncError) {
+    logger.warn('Addon table sync skipped or failed', {
+      error: addonSyncError instanceof Error ? addonSyncError.message : String(addonSyncError),
+    });
+  }
+
   logger.info('=== Database Ready ===');
 }
 
@@ -354,6 +366,7 @@ app.prepare().then(async () => {
   server.use('/api/reporting', reportingRoutes);
   server.use('/api/ai-assistant', aiAssistantRoutes);
   server.use('/api/api-tokens', apiTokensRoutes);
+  server.use('/api/addons', addonsRoutes);
   server.use('/api/sso', ssoRoutes);
   // Public lit catalogs — Express owns /api/*, so this cannot be Next App Router only.
   server.use('/api/i18n', i18nLitRoutes);

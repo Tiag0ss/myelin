@@ -22,6 +22,7 @@ const MODULES = [
   'search',
   'whats-new',
   'mcp',
+  'addons',
 ];
 
 describe('server/modules layout', () => {

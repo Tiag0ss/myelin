@@ -41,6 +41,7 @@ Comprehensive documentation of all features available in the application. Use th
 25. [Redis Cache (Optional)](#25-redis-cache-optional)
 26. [IDE Extensions (Project Kanban)](#26-ide-extensions-project-kanban)
 27. [Mobile (phases 1–3)](#27-mobile-phases-13)
+28. [Addons SDK](#28-addons-sdk)
 
 ---
 
@@ -1452,6 +1453,46 @@ Planning remains desktop-first for editing.
 
 ---
 
+## 28. Addons SDK
+
+System-wide, admin-managed packages that extend the UI and optionally add database tables.
+
+### Package layout
+
+ZIP (or unpacked folder) root:
+
+- `manifest.json` — required `id`, `name`, `version` (semver), `hostApi` (must be `1`)
+- `frontend/main.js` — registers contributions / pages / menus via `window.MyelinAddon`
+- `tables/*.json` — optional schema files in the same shape as `server/database/structure/systemtables/*.json`; table names must start with `Addon_` and include the addon key (e.g. `Addon_SampleTaskPanel_Notes`)
+
+### Install & admin
+
+- **Administration → Addons** (`?tab=addons`): upload ZIP, activate version, enable/disable, delete non-active versions
+- Installed packages live under `data/addons/<addonKey>/<version>/`
+- Disable unloads runtime but **does not DROP** addon tables
+
+### Dev mode (no reinstall)
+
+- Enabled when `ADDONS_DEV=1` or `NODE_ENV=development`
+- Scans `extras/addons/<addonKey>/` (and optional `ADDONS_DEV_PATH`)
+- Dev overlay wins over an installed package with the same `id`
+- **Reload dev addons** re-syncs tables and cache-busts frontend scripts
+
+### Host SDK (`MyelinAddon`)
+
+- Events + contributions on Task Detail (`actions`, `fields`, `tabs`, `sidebar`, `footer`)
+- New pages at `/addons/<addonKey>/...` + **Extensions** sidebar section
+- `MyelinAddon.api` calls existing `/api/...` with the **current session JWT** (token never exposed to addon code)
+- `MyelinAddon.api.addonData` CRUD for that addon’s `Addon_*` tables only
+- `MyelinAddon.ui.toast` / `confirm` (no `alert`/`confirm`)
+- Lifecycle unload on disable/reload; load errors isolated from the app shell
+
+### Sample
+
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — Task Detail button/textarea/tab, notes page + menu, persists to `Addon_SampleTaskPanel_Notes`.
+
+---
+
 ## Appendix: Key Database Tables
 
 | Table | Purpose |
@@ -1496,3 +1537,4 @@ Planning remains desktop-first for editing.
 | `ProjectHealthSnapshots` | Weekly/daily org project health bands for Reporting trends |
 | `OrganizationReportDigests` | Scheduled Organization Overview email digests |
 | `DashboardKPIs` | Configurable KPI widget definitions |
+| `Addons` / `AddonVersions` | Installed addon catalog and versioned packages |

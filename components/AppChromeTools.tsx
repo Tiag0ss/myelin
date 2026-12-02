@@ -48,6 +48,8 @@ import {
 } from 'lucide-react';
 import WhatsNewModal from '@/components/WhatsNewModal';
 import { fetchWhatsNew, type WhatsNewEntry } from '@/lib/api/whatsNew';
+import { listMenus, subscribeRegistry } from '@/lib/addons/contributionRegistry';
+import { getAddonHostContext } from '@/lib/addons/host';
 
 interface Organization {
   Id: number;
@@ -114,6 +116,8 @@ export default function AppChromeTools({
   leading?: ReactNode;
 }) {
   const { user, token, logout, isCustomerUser } = useAuth();
+  const [addonMenusVersion, setAddonMenusVersion] = useState(0);
+  useEffect(() => subscribeRegistry(() => setAddonMenusVersion((n) => n + 1)), []);
   const { permissions, isLoading: permissionsLoading } = usePermissions();
   const { showToast } = useToast();
   const { t, locale, setLocale } = useI18n();
@@ -1854,6 +1858,18 @@ export default function AppChromeTools({
     canShowAnyApprovalsOption ||
     canShowDevSupportManagementOption;
   const showReportingSection = canShowReportsLink;
+  const addonMenuItems = listMenus().filter((m) => {
+    if (isCustomerUser) return false;
+    if (!m.when) return true;
+    try {
+      return !!m.when(getAddonHostContext());
+    } catch {
+      return false;
+    }
+  });
+  // reference version so React re-renders when registry changes
+  void addonMenusVersion;
+  const showExtensionsSection = addonMenuItems.length > 0;
 
   const canShowManagementMenu =
     !isCustomerUser &&
@@ -2162,6 +2178,23 @@ export default function AppChromeTools({
                       <span className="w-5 text-center">📊</span>{!isSidebarEffectivelyCollapsed && <span>{t('nav.sectionReporting')}</span>}
                     </Link>
                   )}
+                </div>
+              )}
+
+              {showExtensionsSection && (
+                <div className="mt-1.5 pt-1.5">
+                  {renderSidebarSectionHeader('Extensions')}
+                  {addonMenuItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      className={sidebarItemClass}
+                      onClick={() => isFloatingMode && setIsFloatingSidebarOpen(false)}
+                    >
+                      <span className="w-5 text-center">🧩</span>
+                      {!isSidebarEffectivelyCollapsed && <span>{item.label}</span>}
+                    </Link>
+                  ))}
                 </div>
               )}
             </nav>
