@@ -272,13 +272,17 @@
     },
     {
       "version": "1.5.0",
-      "date": "2026-12-02",
-      "title": "Addon SDK",
+      "date": "2026-12-03",
+      "title": "Addons SDK and clearer planning Gantt",
       "items": [
-        "Install ZIP or unpacked addons that extend screens with contribution slots, sidebar Extensions menus, and optional Addon_* tables",
-        "Install stays inactive until you turn Active on in Administration → Addons",
-        "Optional constrained backend scripts and API path permissions for addon packages",
-        "Developer guide at docs/ADDONS.md with host coverage matrix and sample-task-panel demo"
+        "Extend Myelin with admin-managed addons — contribution slots on screens and modals, Extensions menus, optional Addon_* tables, and constrained backend hooks",
+        "Upload stays inactive until you turn Active on in Administration → Addons; selecting a package version does not enable the addon by itself",
+        "Admins can enable or disable a globally Active addon per user (default on for everyone)",
+        "Optional VS Code / Cursor Addon SDK authoring extension (IntelliSense, manifest schema, snippets) available from in-app Downloads",
+        "Optional Myelin MCP Addon SDK reference tools (catalog, guide, manifest validation) — opt in with ?addonSdk=1 on the MCP URL",
+        "Planning Gantt stacks planned allocations first, then closed unscheduled markers, then open unscheduled markers, without overlapping those bands",
+        "Planned bars pack in chronological staircase order by start date and use the same date ranges as the painted header slices",
+        "Synapse manual and feature docs cover Addons, Extensions, and companion downloads"
       ]
     }
   ]
