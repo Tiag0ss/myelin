@@ -29,7 +29,10 @@
     "desktop:build:linux": "electron-builder --projectDir extras/desktop --linux AppImage",
     "companions:build": "bash extras/scripts/build-companions.sh",
     "test:unit": "jest --testPathPattern=unit",
-    "whats-new:generate": "node scripts/generate-whats-new-changelog.mjs"
+    "whats-new:generate": "node scripts/generate-whats-new-changelog.mjs",
+    "db:anonymize-demo": "node scripts/anonymize-demo-data.mjs",
+    "db:anonymize-demo:apply": "node scripts/anonymize-demo-data.mjs --apply",
+    "db:anonymize-demo:users": "node scripts/anonymize-demo-data.mjs --apply --users-only"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.5",

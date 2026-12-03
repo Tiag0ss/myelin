@@ -4,104 +4,118 @@ Drop PNG screenshots into this folder using the exact filenames below. Until a f
 
 **Suggested capture:** 1280–1920px wide, UI in English, no real passwords/tokens/PII.
 
+## Privacy before capture
+
+1. **Database labels** — run a dry-run, then apply (backup first):
+
+```bash
+pnpm run db:anonymize-demo
+pnpm run db:anonymize-demo:apply
+# users only (usernames + emails): pnpm run db:anonymize-demo:users
+```
+
+Script: `scripts/anonymize-demo-data.mjs` (orgs, customers, projects, tasks, tickets, apps, products, **all usernames/emails**, calls, memos, expenses, comments, email queue, company name). Primary admin login becomes `admin` / `admin@example.invalid`.
+
+2. **Outlook / Graph calendar** — event titles are **not** in MySQL. Only needed if Graph/Outlook is connected and personal events appear on Dashboard/Planning: evaluate `scripts/docs-obfuscate-outlook-in-page.js` (CDP `Runtime.evaluate` or DevTools console), capture, then reload to undo. Skip when Outlook integration is disconnected.
+
 ## Expected files (97)
 
-- [ ] `docs-ai-admin-settings.png`
+- [x] `docs-ai-admin-settings.png`
 - [ ] `docs-ai-widget.png`
-- [ ] `docs-applications-list.png`
-- [ ] `docs-calls-form.png`
-- [ ] `docs-calls-list.png`
-- [ ] `docs-companion-downloads.png`
+- [x] `docs-applications-list.png`
+- [x] `docs-calls-form.png`
+- [x] `docs-calls-list.png`
+- [x] `docs-companion-downloads.png`
 - [ ] `docs-companion-ide-kanban.png`
 - [ ] `docs-companion-tampermonkey.png`
-- [ ] `docs-customers-list.png`
-- [ ] `docs-dashboard-analytics-tab.png`
-- [ ] `docs-dashboard-calendar-tab.png`
-- [ ] `docs-dashboard-kanban-tab.png`
-- [ ] `docs-dashboard-overview.png`
-- [ ] `docs-detail-approvals-expenses-tab.png`
-- [ ] `docs-detail-approvals-time-tab.png`
+- [x] `docs-customers-list.png`
+- [x] `docs-dashboard-analytics-tab.png`
+- [x] `docs-dashboard-calendar-tab.png`
+- [x] `docs-dashboard-kanban-tab.png`
+- [x] `docs-dashboard-overview.png`
+- [x] `docs-detail-approvals-expenses-tab.png`
+- [x] `docs-detail-approvals-time-tab.png`
 - [ ] `docs-detail-planning-allocation-interaction.png`
 - [ ] `docs-detail-planning-ctrl-drag-partial.png`
 - [ ] `docs-detail-planning-replan-confirmation.png`
 - [ ] `docs-detail-planning-split-allocation.png`
 - [ ] `docs-detail-planning-unscheduled-markers.png`
-- [ ] `docs-detail-project-create-modal.png`
-- [ ] `docs-detail-task-create-edit-modal.png`
-- [ ] `docs-expenses-form.png`
-- [ ] `docs-expenses-list.png`
-- [ ] `docs-getting-started-install.png`
-- [ ] `docs-getting-started-login.png`
-- [ ] `docs-getting-started-navigation.png`
-- [ ] `docs-getting-started-search.png`
-- [ ] `docs-getting-started-user-menu.png`
-- [ ] `docs-howto-create-customer.png`
-- [ ] `docs-howto-customer-detail.png`
-- [ ] `docs-howto-jira-board-import.png`
+- [x] `docs-detail-project-create-modal.png`
+- [x] `docs-detail-task-create-edit-modal.png`
+- [x] `docs-expenses-form.png`
+- [x] `docs-expenses-list.png`
+- [x] `docs-getting-started-install.png`
+- [x] `docs-getting-started-login.png`
+- [x] `docs-getting-started-navigation.png`
+- [x] `docs-getting-started-search.png`
+- [x] `docs-getting-started-user-menu.png`
+- [x] `docs-howto-create-customer.png`
+- [x] `docs-howto-customer-detail.png`
+- [x] `docs-howto-jira-board-import.png`
 - [ ] `docs-howto-jira-check-status.png`
-- [ ] `docs-howto-jira-org-settings.png`
-- [ ] `docs-howto-project-overview.png`
-- [ ] `docs-howto-task-execute.png`
-- [ ] `docs-integrations-import-menu.png`
-- [ ] `docs-manual-hub.png`
-- [ ] `docs-memos-calendar.png`
-- [ ] `docs-memos-filters.png`
-- [ ] `docs-notifications-panel.png`
-- [ ] `docs-ops-1panel-health.png`
-- [ ] `docs-ops-deploy-checklist.png`
-- [ ] `docs-ops-env-template.png`
-- [ ] `docs-ops-install-wizard.png`
-- [ ] `docs-ops-local-dev.png`
-- [ ] `docs-ops-redis-health.png`
-- [ ] `docs-ops-schema-json.png`
-- [ ] `docs-ops-sso-env.png`
-- [ ] `docs-planning-resource-view.png`
-- [ ] `docs-planning-toolbar.png`
+- [x] `docs-howto-jira-org-settings.png`
+- [x] `docs-howto-project-overview.png`
+- [x] `docs-howto-task-execute.png`
+- [x] `docs-integrations-import-menu.png`
+- [x] `docs-manual-hub.png`
+- [x] `docs-memos-calendar.png`
+- [x] `docs-memos-filters.png`
+- [x] `docs-notifications-panel.png`
+- [x] `docs-ops-1panel-health.png`
+- [x] `docs-ops-deploy-checklist.png`
+- [x] `docs-ops-env-template.png`
+- [x] `docs-ops-install-wizard.png`
+- [x] `docs-ops-local-dev.png`
+- [x] `docs-ops-redis-health.png`
+- [x] `docs-ops-schema-json.png`
+- [x] `docs-ops-sso-env.png`
+- [x] `docs-planning-resource-view.png`
+- [x] `docs-planning-toolbar.png`
 - [ ] `docs-portal-dashboard.png`
-- [ ] `docs-profile-email-prefs.png`
-- [ ] `docs-profile-info.png`
-- [ ] `docs-profile-work-hours.png`
-- [ ] `docs-project-detail-tabs.png`
-- [ ] `docs-project-kanban.png`
-- [ ] `docs-project-overview.png`
-- [ ] `docs-project-utilities.png`
-- [ ] `docs-projects-list.png`
-- [ ] `docs-reference-best-practices-dashboard.png`
-- [ ] `docs-reference-health-json.png`
-- [ ] `docs-reference-module-map.png`
-- [ ] `docs-reference-reporting-export.png`
-- [ ] `docs-reference-role-permissions.png`
-- [ ] `docs-releases-detail.png`
-- [ ] `docs-releases-pdf.png`
-- [ ] `docs-reporting-hub.png`
-- [ ] `docs-settings-dev-support.png`
-- [ ] `docs-settings-addons-admin.png`
-- [ ] `docs-settings-feature-toggles.png`
-- [ ] `docs-settings-ooo.png`
-- [ ] `docs-settings-org-statuses.png`
-- [ ] `docs-settings-task-form.png`
-- [ ] `docs-settings-theme-language.png`
+- [x] `docs-profile-email-prefs.png`
+- [x] `docs-profile-info.png`
+- [x] `docs-profile-work-hours.png`
+- [x] `docs-project-detail-tabs.png`
+- [x] `docs-project-kanban.png`
+- [x] `docs-project-overview.png`
+- [x] `docs-project-utilities.png`
+- [x] `docs-projects-list.png`
+- [x] `docs-reference-best-practices-dashboard.png`
+- [x] `docs-reference-health-json.png`
+- [x] `docs-reference-module-map.png`
+- [x] `docs-reference-reporting-export.png`
+- [x] `docs-reference-role-permissions.png`
+- [x] `docs-releases-detail.png`
+- [x] `docs-releases-pdf.png`
+- [x] `docs-reporting-hub.png`
+- [x] `docs-settings-dev-support.png`
+- [x] `docs-settings-addons-admin.png`
+- [x] `docs-settings-feature-toggles.png`
+- [x] `docs-settings-ooo.png`
+- [x] `docs-settings-org-statuses.png`
+- [x] `docs-settings-task-form.png`
+- [x] `docs-settings-theme-language.png`
 - [ ] `docs-synapse-bridge.png`
-- [ ] `docs-task-detail-modal.png`
-- [ ] `docs-task-split-allocation-button.png`
-- [ ] `docs-tickets-detail.png`
-- [ ] `docs-tickets-list.png`
-- [ ] `docs-timer-navbar.png`
+- [x] `docs-task-detail-modal.png`
+- [x] `docs-task-split-allocation-button.png`
+- [x] `docs-tickets-detail.png`
+- [x] `docs-tickets-list.png`
+- [x] `docs-timer-navbar.png`
 - [ ] `docs-timesheet-all-entries.png`
-- [ ] `docs-timesheet-daily.png`
-- [ ] `docs-timesheet-weekly.png`
+- [x] `docs-timesheet-daily.png`
+- [x] `docs-timesheet-weekly.png`
 - [ ] `docs-workflow-email-queue.png`
 - [ ] `docs-workflow-global-project-settings.png`
-- [ ] `docs-workflow-import-mapping.png`
+- [x] `docs-workflow-import-mapping.png`
 - [ ] `docs-workflow-jira-check-status.png`
-- [ ] `docs-workflow-jira-import.png`
-- [ ] `docs-workflow-jira-org-settings.png`
-- [ ] `docs-workflow-planned-vs-actual-gantt.png`
-- [ ] `docs-workflow-planned-vs-actual-report.png`
-- [ ] `docs-workflow-release-pdf.png`
-- [ ] `docs-workflow-release-versions.png`
+- [x] `docs-workflow-jira-import.png`
+- [x] `docs-workflow-jira-org-settings.png`
+- [x] `docs-workflow-planned-vs-actual-gantt.png`
+- [x] `docs-workflow-planned-vs-actual-report.png`
+- [x] `docs-workflow-release-pdf.png`
+- [x] `docs-workflow-release-versions.png`
 - [ ] `docs-workflow-task-first.png`
-- [ ] `docs-workflow-timer-navbar.png`
+- [x] `docs-workflow-timer-navbar.png`
 - [ ] `docs-workflow-timer-switch.png`
 
 ## After adding files
