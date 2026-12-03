@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 import { getApiUrl } from '@/lib/api/config';
 
@@ -633,76 +634,98 @@ export default function TicketsPage() {
     setCreating(true);
     setError('');
 
+    const createBody = {
+      organizationId: parseInt(orgId),
+      customerId: createForm.customerId ? parseInt(createForm.customerId) : null,
+      projectId: isCustomerUser ? null : (createForm.projectId ? parseInt(createForm.projectId) : null),
+      title: createForm.title.trim(),
+      description: createForm.description || null,
+      priority: parseInt(createForm.priority, 10),
+      category: createForm.category,
+      externalTicketId: createForm.externalTicketId || null,
+      customFields: createForm.customFields,
+    };
+
     try {
-      const res = await fetch(
-        `${getApiUrl()}/api/tickets`,
+      const { ticketId } = await runAddonSaveLifecycle(
+        'ticket',
         {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            organizationId: parseInt(orgId),
-            customerId: createForm.customerId ? parseInt(createForm.customerId) : null,
-            projectId: isCustomerUser ? null : (createForm.projectId ? parseInt(createForm.projectId) : null),
-            title: createForm.title.trim(),
-            description: createForm.description || null,
-            priority: parseInt(createForm.priority, 10),
-            category: createForm.category,
-            externalTicketId: createForm.externalTicketId || null,
-            customFields: createForm.customFields,
-          }),
-        }
+          created: true,
+          ticketForm: createBody,
+        },
+        async () => {
+          const res = await fetch(
+            `${getApiUrl()}/api/tickets`,
+            {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(createBody),
+            }
+          );
+
+          if (!res.ok) {
+            const data = await res.json();
+            throw new Error(data.message || t('lit.failedToCreateTicket'));
+          }
+
+          const data = await res.json();
+          const createdTicketId = data.ticketId as number;
+
+          // Upload attachments if any
+          if (attachmentFiles.length > 0) {
+            for (const file of attachmentFiles) {
+              try {
+                const reader = new FileReader();
+                await new Promise((resolve, reject) => {
+                  reader.onloadend = async () => {
+                    try {
+                      const base64Data = (reader.result as string).split(',')[1];
+                      await fetch(
+                        `${getApiUrl()}/api/ticket-attachments/ticket/${createdTicketId}`,
+                        {
+                          method: 'POST',
+                          headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                          },
+                          body: JSON.stringify({
+                            fileName: file.name,
+                            fileType: file.type,
+                            fileSize: file.size,
+                            fileData: base64Data,
+                          }),
+                        }
+                      );
+                      resolve(null);
+                    } catch (err) {
+                      reject(err);
+                    }
+                  };
+                  reader.onerror = reject;
+                  reader.readAsDataURL(file);
+                });
+              } catch (err) {
+                console.error('Failed to upload attachment:', err);
+              }
+            }
+          }
+
+          return {
+            ticketId: createdTicketId,
+            ticketNumber: data.ticketNumber ?? null,
+          };
+        },
+        (result) => ({
+          ticketId: result.ticketId,
+          ticketNumber: result.ticketNumber,
+          organizationId: createBody.organizationId,
+          created: true,
+        })
       );
 
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || t('lit.failedToCreateTicket'));
-      }
-
-      const data = await res.json();
-      const ticketId = data.ticketId;
-      
-      // Upload attachments if any
-      if (attachmentFiles.length > 0) {
-        for (const file of attachmentFiles) {
-          try {
-            const reader = new FileReader();
-            await new Promise((resolve, reject) => {
-              reader.onloadend = async () => {
-                try {
-                  const base64Data = (reader.result as string).split(',')[1];
-                  await fetch(
-                    `${getApiUrl()}/api/ticket-attachments/ticket/${ticketId}`,
-                    {
-                      method: 'POST',
-                      headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                      },
-                      body: JSON.stringify({
-                        fileName: file.name,
-                        fileType: file.type,
-                        fileSize: file.size,
-                        fileData: base64Data,
-                      }),
-                    }
-                  );
-                  resolve(null);
-                } catch (err) {
-                  reject(err);
-                }
-              };
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            });
-          } catch (err) {
-            console.error('Failed to upload attachment:', err);
-          }
-        }
-      }
-      
       setShowCreateModal(false);
       setCreateForm({
         organizationId: '',
@@ -720,7 +743,7 @@ export default function TicketsPage() {
       setJiraIssues([]);
       setJiraSearchQuery('');
       setJiraSearchError('');
-      
+
       // Navigate to the new ticket
       router.push(`/tickets/${ticketId}`);
     } catch (err: any) {

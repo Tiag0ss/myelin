@@ -30,6 +30,12 @@ import {
   syncTaskApplicationsForSave,
 } from '../../utils/taskApplicationsDb';
 import { emitAddonServerEvent } from '../addons/backendRuntime';
+import {
+  addonAfterSaveEvent,
+  addonBeforeSaveEvent,
+  addonSavedEvent,
+  buildAddonAfterSavePayload,
+} from '../../../lib/addons/lifecycleEvents';
 
 
 const parseOptionalHourlyRate = (value: unknown): number | null => {
@@ -1295,6 +1301,15 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
       ? String(synapseNoteUrl).slice(0, 1024)
       : null;
 
+    const beforeCreatePayload = {
+      projectId,
+      organizationId: projects[0].OrganizationId,
+      userId: userId ?? null,
+      created: true,
+      taskName,
+    };
+    await emitAddonServerEvent(addonBeforeSaveEvent('task'), beforeCreatePayload);
+
     const [result] = await pool.execute<ResultSetHeader>(
       `INSERT INTO Tasks (ProjectId, TaskName, Description, Status, Priority, TaskType, AssignedTo, DueDate, DueDateMandatory, UnscheduledWork, EstimatedHours, HourlyRate, StoryPoints, ParentTaskId, DisplayOrder, PlannedStartDate, PlannedEndDate, DependsOnTaskId, TicketId, CustomerId, JiraIssueKey, GitHubIssueNumber, GiteaIssueNumber, ApplicationId, ReleaseVersionId, SynapseVaultId, SynapseNoteId, SynapseMarkerId, SynapseNoteUrl, CreatedBy${customFieldData.insertColumns.length > 0 ? `, ${customFieldData.insertColumns.join(', ')}` : ''}) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${customFieldData.insertPlaceholders.length > 0 ? `, ${customFieldData.insertPlaceholders.join(', ')}` : ''})`,
@@ -1394,13 +1409,15 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
       userId: userId ?? undefined,
     });
 
-    void emitAddonServerEvent('task:saved', {
+    const createdAfter = buildAddonAfterSavePayload(true, {
       taskId: result.insertId,
       projectId,
       organizationId: projects[0].OrganizationId,
       userId: userId ?? null,
       created: true,
     });
+    void emitAddonServerEvent(addonAfterSaveEvent('task'), createdAfter);
+    void emitAddonServerEvent(addonSavedEvent('task'), createdAfter);
 
     res.status(201).json({
       success: true,
@@ -1409,6 +1426,10 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
     });
   } catch (error) {
     logger.error('Create task error:', error);
+    void emitAddonServerEvent(
+      addonAfterSaveEvent('task'),
+      buildAddonAfterSavePayload(false, { created: true, userId: req.user?.userId ?? null }, error)
+    );
     res.status(500).json({ 
       success: false, 
       message: 'Failed to create task' 
@@ -1744,6 +1765,15 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
     }
 
     const customFieldData = await prepareCustomFieldData('Tasks', customFields, oldTask as Record<string, unknown>);
+
+    await emitAddonServerEvent(addonBeforeSaveEvent('task'), {
+      taskId: Number(taskId),
+      projectId: oldTask.ProjectId,
+      organizationId: access[0].OrganizationId,
+      userId: userId ?? null,
+      created: false,
+      taskName: finalTaskName,
+    });
 
     await pool.execute(
       `UPDATE Tasks 
@@ -2116,13 +2146,15 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
       userId: userId ?? undefined,
     });
 
-    void emitAddonServerEvent('task:saved', {
+    const updatedAfter = buildAddonAfterSavePayload(true, {
       taskId: Number(taskId),
       projectId: oldTask.ProjectId,
       organizationId: access[0].OrganizationId,
       userId: userId ?? null,
       created: false,
     });
+    void emitAddonServerEvent(addonAfterSaveEvent('task'), updatedAfter);
+    void emitAddonServerEvent(addonSavedEvent('task'), updatedAfter);
 
     res.json({
       success: true,
@@ -2130,6 +2162,14 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
     });
   } catch (error) {
     logger.error('Update task error:', error);
+    void emitAddonServerEvent(
+      addonAfterSaveEvent('task'),
+      buildAddonAfterSavePayload(
+        false,
+        { taskId: Number(req.params.id), created: false, userId: req.user?.userId ?? null },
+        error
+      )
+    );
     res.status(500).json({ 
       success: false, 
       message: 'Failed to update task' 

@@ -13,7 +13,8 @@ Demo addon for validating Myelin’s Addon SDK hosts — **add a note on every s
 | Ticket Detail | Note composer in the sidebar + **Sample notes** tab |
 | `/addons/sample-task-panel/notes` | Composer + full notes list |
 | `/addons/sample-task-panel/status` | Status ping page |
-| Server logs | `task:saved` / `ticket:saved` from `backend/main.js` |
+| Console (dev) | `{entity}:beforeSave` / `afterSave` for all domain forms (task, ticket, project, expense, …) |
+| Server logs | `task|ticket:beforeSave` / `afterSave` (with `success`) from `backend/main.js` |
 
 Each saved row stores `HostTarget`, optional `EntityRef` (path / task / ticket), optional `TaskId`, and `Note` in `Addon_SampleTaskPanel_Notes`.
 

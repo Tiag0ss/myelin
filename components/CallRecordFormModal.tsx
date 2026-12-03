@@ -10,6 +10,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import { CustomFieldValues } from '@/lib/customFields';
 import { useToast } from '@/contexts/ToastContext';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface Organization {
   Id: number;
@@ -263,7 +264,19 @@ export default function CallRecordFormModal({
 
     setError('');
     try {
-      await onSubmit(formData);
+      await runAddonSaveLifecycle(
+        'call-record',
+        {
+          callRecord: {
+            organizationId: formData.organizationId || null,
+            projectId: formData.projectId || null,
+            taskId: formData.taskId || null,
+            callDate: formData.callDate || null,
+            subject: formData.subject || null,
+          },
+        },
+        () => onSubmit(formData)
+      );
     } catch (err) {
       console.error('Error saving call record:', err);
       setErrorWithToast(err instanceof Error ? err.message : t('lit.failedToSaveCallRecord'));

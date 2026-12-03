@@ -36,6 +36,7 @@ import AddonContributionHost, {
 } from '@/components/addons/AddonContributionHost';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface Ticket {
   Id: number;
@@ -669,55 +670,79 @@ export default function TicketDetailPage() {
     setSaving(true);
     setError('');
 
-    try {
-      const res = await fetch(
-        `${getApiUrl()}/api/tickets/${ticketId}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
+    const beforePayload = {
+      ticketId: Number(ticketId),
+      ticket: ticket
+        ? {
+            id: ticket.Id,
+            number: ticket.TicketNumber,
             title: editForm.title.trim(),
-            description: editForm.description || null,
-            status: editForm.status ? parseInt(editForm.status, 10) : undefined,
-            priority: editForm.priority ? parseInt(editForm.priority, 10) : undefined,
-            category: editForm.category,
-            assignedToUserId: editForm.assignedToUserId ? parseInt(editForm.assignedToUserId) : null,
-            developerUserId: editForm.developerUserId ? parseInt(editForm.developerUserId) : null,
-            scheduledDate: editForm.scheduledDate || null,
-            organizationId: editForm.organizationId ? parseInt(editForm.organizationId) : null,
-            customerId: editForm.customerId ? parseInt(editForm.customerId) : null,
-            projectId: editForm.projectId ? parseInt(editForm.projectId) : null,
-            customFields: editForm.customFields,
-          }),
-        }
+          }
+        : null,
+      editForm,
+      created: false,
+    };
+
+    try {
+      await runAddonSaveLifecycle(
+        'ticket',
+        beforePayload,
+        async () => {
+          const res = await fetch(
+            `${getApiUrl()}/api/tickets/${ticketId}`,
+            {
+              method: 'PUT',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                title: editForm.title.trim(),
+                description: editForm.description || null,
+                status: editForm.status ? parseInt(editForm.status, 10) : undefined,
+                priority: editForm.priority ? parseInt(editForm.priority, 10) : undefined,
+                category: editForm.category,
+                assignedToUserId: editForm.assignedToUserId ? parseInt(editForm.assignedToUserId) : null,
+                developerUserId: editForm.developerUserId ? parseInt(editForm.developerUserId) : null,
+                scheduledDate: editForm.scheduledDate || null,
+                organizationId: editForm.organizationId ? parseInt(editForm.organizationId) : null,
+                customerId: editForm.customerId ? parseInt(editForm.customerId) : null,
+                projectId: editForm.projectId ? parseInt(editForm.projectId) : null,
+                customFields: editForm.customFields,
+              }),
+            }
+          );
+
+          if (!res.ok) {
+            const data = await res.json();
+            throw new Error(data.message || t('lit.failedToUpdateTicket'));
+          }
+
+          // Save applications
+          const appsRes = await fetch(
+            `${getApiUrl()}/api/tickets/${ticketId}/applications`,
+            {
+              method: 'PUT',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                applicationIds: editForm.applicationIds,
+              }),
+            }
+          );
+
+          if (!appsRes.ok) {
+            console.error('Failed to update ticket applications');
+          }
+        },
+        () => ({
+          ticketId: Number(ticketId),
+          ticketNumber: ticket?.TicketNumber ?? null,
+          created: false,
+        })
       );
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || t('lit.failedToUpdateTicket'));
-      }
-
-      // Save applications
-      const appsRes = await fetch(
-        `${getApiUrl()}/api/tickets/${ticketId}/applications`,
-        {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            applicationIds: editForm.applicationIds,
-          }),
-        }
-      );
-
-      if (!appsRes.ok) {
-        console.error('Failed to update ticket applications');
-      }
 
       setIsEditing(false);
       await loadTicket();

@@ -51,6 +51,7 @@ import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
@@ -651,11 +652,20 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
     if (!token) return;
     setIsSavingSettings(true);
     try {
-      await updateProduct(token, id, {
-        Name: editForm.Name.trim(),
-        Description: editForm.Description.trim() || null,
-        IsCustomerSpecific: editForm.IsCustomerSpecific,
-      });
+      await runAddonSaveLifecycle(
+        'product',
+        {
+          created: false,
+          product: { id: Number(id), name: editForm.Name.trim() },
+        },
+        () =>
+          updateProduct(token, id, {
+            Name: editForm.Name.trim(),
+            Description: editForm.Description.trim() || null,
+            IsCustomerSpecific: editForm.IsCustomerSpecific,
+          }),
+        () => ({ productId: Number(id) })
+      );
       await loadAll();
       showToast({ type: 'success', message: t('lit.productUpdatedSuccessfully') });
     } catch (err) {

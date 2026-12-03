@@ -10,6 +10,7 @@ import { CustomFieldValues } from '@/lib/customFields';
 import RichTextEditor from '@/components/RichTextEditor';
 import { useToast } from '@/contexts/ToastContext';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface Organization {
   Id: number;
@@ -306,11 +307,26 @@ export default function TimeEntryFormModal({
 
     setError('');
 
+    const payload = {
+      ...formData,
+      hours: hours.toString(),
+    };
+
     try {
-      await onSubmit({
-        ...formData,
-        hours: hours.toString(),
-      });
+      await runAddonSaveLifecycle(
+        'time-entry',
+        {
+          created: !initialData?.taskId && !initialData?.workDate ? true : undefined,
+          timeEntry: {
+            taskId: payload.taskId || null,
+            projectId: payload.projectId || null,
+            organizationId: payload.organizationId || null,
+            workDate: payload.workDate || null,
+            hours: payload.hours,
+          },
+        },
+        () => onSubmit(payload)
+      );
     } catch (err) {
       console.error('Error saving time entry:', err);
       setErrorWithToast(err instanceof Error ? err.message : t('lit.failedToSaveTimeEntry'));

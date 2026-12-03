@@ -21,6 +21,7 @@ import EmptyState from '@/components/EmptyState';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import { Building2, Search } from 'lucide-react';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 type OrgSortField = 'name' | 'role' | 'members' | 'projects' | 'tickets' | 'tasks';
 type SortDirection = 'asc' | 'desc';
@@ -1210,7 +1211,15 @@ function EditOrganizationModal({
     setIsLoading(true);
 
     try {
-      await organizationsApi.update(organization.Id, { ...formData, customFields }, token);
+      await runAddonSaveLifecycle(
+        'organization',
+        {
+          created: false,
+          mode: 'edit',
+          organization: { id: organization.Id, name: formData.name },
+        },
+        () => organizationsApi.update(organization.Id, { ...formData, customFields }, token)
+      );
       onUpdated();
     } catch (err: any) {
       setError(err.message || t('lit.failedToUpdateOrganization'));
@@ -1345,7 +1354,15 @@ function CreateOrganizationModal({
     setIsLoading(true);
 
     try {
-      await organizationsApi.create({ ...formData, customFields }, token);
+      await runAddonSaveLifecycle(
+        'organization',
+        {
+          created: true,
+          mode: 'create',
+          organization: { name: formData.name },
+        },
+        () => organizationsApi.create({ ...formData, customFields }, token)
+      );
       onCreated();
     } catch (err: any) {
       setError(err.message || t('lit.failedToCreateOrganization'));

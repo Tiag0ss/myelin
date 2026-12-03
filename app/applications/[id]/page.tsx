@@ -31,6 +31,7 @@ import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
@@ -472,24 +473,34 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
     setIsSavingApp(true);
     setEditAppError('');
     try {
-      const res = await fetch(`${getApiUrl()}/api/applications/${application.Id}`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+      await runAddonSaveLifecycle(
+        'application',
+        {
+          created: false,
+          application: { id: application.Id, name: editAppForm.Name.trim() },
         },
-        body: JSON.stringify({
-          Name: editAppForm.Name.trim(),
-          Description: editAppForm.Description.trim() || null,
-          RepositoryUrl: editAppForm.RepositoryUrl.trim() || null,
-          IsCustomerSpecific: editAppForm.IsCustomerSpecific,
-          CustomerIds: application.Customers?.map((c) => c.Id) || [],
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) {
-        throw new Error(data.message || t('lit.failedToSaveApplication'));
-      }
+        async () => {
+          const res = await fetch(`${getApiUrl()}/api/applications/${application.Id}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              Name: editAppForm.Name.trim(),
+              Description: editAppForm.Description.trim() || null,
+              RepositoryUrl: editAppForm.RepositoryUrl.trim() || null,
+              IsCustomerSpecific: editAppForm.IsCustomerSpecific,
+              CustomerIds: application.Customers?.map((c) => c.Id) || [],
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.success === false) {
+            throw new Error(data.message || t('lit.failedToSaveApplication'));
+          }
+        },
+        () => ({ applicationId: application.Id })
+      );
       await loadApplication();
     } catch (err: unknown) {
       setEditAppError(err instanceof Error ? err.message : t('lit.failedToSaveApplication'));

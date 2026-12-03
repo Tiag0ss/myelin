@@ -15,6 +15,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface CustomerOption {
   Id: number;
@@ -616,34 +617,43 @@ function CreateUserModal({
     }
 
     try {
-      await usersApi.create({
-        username: formData.username,
-        email: formData.email || undefined,
-        userType: formData.userType,
-        password: formData.userType === 'fictitious' ? undefined : readPasswordInput(passwordRef),
-        firstName: formData.firstName || undefined,
-        lastName: formData.lastName || undefined,
-        isAdmin: formData.isAdmin,
-        isDeveloper: formData.isDeveloper,
-        isSupport: formData.isSupport,
-        isManager: formData.isManager,
-        isActive: formData.isActive,
-        customerId: formData.customerId ? parseInt(formData.customerId) : undefined,
-        teamLeaderId: formData.teamLeaderId ? parseInt(formData.teamLeaderId) : null,
-        countryCode: formData.countryCode || null,
-        regionCode: formData.regionCode || null,
-        jiraId: formData.jiraId || null,
-        workHoursMonday: parseFloat(formData.workHoursMonday),
-        workHoursTuesday: parseFloat(formData.workHoursTuesday),
-        workHoursWednesday: parseFloat(formData.workHoursWednesday),
-        workHoursThursday: parseFloat(formData.workHoursThursday),
-        workHoursFriday: parseFloat(formData.workHoursFriday),
-        workHoursSaturday: parseFloat(formData.workHoursSaturday),
-        workHoursSunday: parseFloat(formData.workHoursSunday),
-        hourlyRate: formData.hourlyRate ? parseFloat(formData.hourlyRate) : null,
-        annualVacationDays: parseFloat(formData.annualVacationDays || '0') || 0,
-        customFields,
-      }, token);
+      await runAddonSaveLifecycle(
+        'user',
+        {
+          created: true,
+          mode: 'create',
+          user: { username: formData.username, userType: formData.userType },
+        },
+        () =>
+          usersApi.create({
+            username: formData.username,
+            email: formData.email || undefined,
+            userType: formData.userType,
+            password: formData.userType === 'fictitious' ? undefined : readPasswordInput(passwordRef),
+            firstName: formData.firstName || undefined,
+            lastName: formData.lastName || undefined,
+            isAdmin: formData.isAdmin,
+            isDeveloper: formData.isDeveloper,
+            isSupport: formData.isSupport,
+            isManager: formData.isManager,
+            isActive: formData.isActive,
+            customerId: formData.customerId ? parseInt(formData.customerId) : undefined,
+            teamLeaderId: formData.teamLeaderId ? parseInt(formData.teamLeaderId) : null,
+            countryCode: formData.countryCode || null,
+            regionCode: formData.regionCode || null,
+            jiraId: formData.jiraId || null,
+            workHoursMonday: parseFloat(formData.workHoursMonday),
+            workHoursTuesday: parseFloat(formData.workHoursTuesday),
+            workHoursWednesday: parseFloat(formData.workHoursWednesday),
+            workHoursThursday: parseFloat(formData.workHoursThursday),
+            workHoursFriday: parseFloat(formData.workHoursFriday),
+            workHoursSaturday: parseFloat(formData.workHoursSaturday),
+            workHoursSunday: parseFloat(formData.workHoursSunday),
+            hourlyRate: formData.hourlyRate ? parseFloat(formData.hourlyRate) : null,
+            annualVacationDays: parseFloat(formData.annualVacationDays || '0') || 0,
+            customFields,
+          }, token)
+      );
       clearPasswordInput(passwordRef);
       onUserCreated();
     } catch (err: any) {
@@ -1063,33 +1073,42 @@ function EditUserModal({
     }
 
     try {
-      await usersApi.update(user.Id, {
-        username: formData.username,
-        email: formData.email || undefined,
-        userType: formData.userType,
-        firstName: formData.firstName || undefined,
-        lastName: formData.lastName || undefined,
-        isAdmin: formData.isAdmin,
-        isDeveloper: formData.isDeveloper,
-        isSupport: formData.isSupport,
-        isManager: formData.isManager,
-        isActive: formData.isActive,
-        customerId: formData.customerId ? parseInt(formData.customerId) : undefined,
-        teamLeaderId: formData.teamLeaderId ? parseInt(formData.teamLeaderId) : null,
-        countryCode: formData.countryCode || null,
-        regionCode: formData.regionCode || null,
-        jiraId: formData.jiraId || null,
-        workHoursMonday: parseFloat(formData.workHoursMonday),
-        workHoursTuesday: parseFloat(formData.workHoursTuesday),
-        workHoursWednesday: parseFloat(formData.workHoursWednesday),
-        workHoursThursday: parseFloat(formData.workHoursThursday),
-        workHoursFriday: parseFloat(formData.workHoursFriday),
-        workHoursSaturday: parseFloat(formData.workHoursSaturday),
-        workHoursSunday: parseFloat(formData.workHoursSunday),
-        hourlyRate: formData.hourlyRate ? parseFloat(formData.hourlyRate) : null,
-        annualVacationDays: parseFloat(formData.annualVacationDays || '0') || 0,
-        customFields,
-      }, token);
+      await runAddonSaveLifecycle(
+        'user',
+        {
+          created: false,
+          mode: 'edit',
+          user: { id: user.Id, username: formData.username, userType: formData.userType },
+        },
+        () =>
+          usersApi.update(user.Id, {
+            username: formData.username,
+            email: formData.email || undefined,
+            userType: formData.userType,
+            firstName: formData.firstName || undefined,
+            lastName: formData.lastName || undefined,
+            isAdmin: formData.isAdmin,
+            isDeveloper: formData.isDeveloper,
+            isSupport: formData.isSupport,
+            isManager: formData.isManager,
+            isActive: formData.isActive,
+            customerId: formData.customerId ? parseInt(formData.customerId) : undefined,
+            teamLeaderId: formData.teamLeaderId ? parseInt(formData.teamLeaderId) : null,
+            countryCode: formData.countryCode || null,
+            regionCode: formData.regionCode || null,
+            jiraId: formData.jiraId || null,
+            workHoursMonday: parseFloat(formData.workHoursMonday),
+            workHoursTuesday: parseFloat(formData.workHoursTuesday),
+            workHoursWednesday: parseFloat(formData.workHoursWednesday),
+            workHoursThursday: parseFloat(formData.workHoursThursday),
+            workHoursFriday: parseFloat(formData.workHoursFriday),
+            workHoursSaturday: parseFloat(formData.workHoursSaturday),
+            workHoursSunday: parseFloat(formData.workHoursSunday),
+            hourlyRate: formData.hourlyRate ? parseFloat(formData.hourlyRate) : null,
+            annualVacationDays: parseFloat(formData.annualVacationDays || '0') || 0,
+            customFields,
+          }, token)
+      );
       onUserUpdated();
     } catch (err: any) {
       setError(err.message || t('lit.failedToUpdateUser'));

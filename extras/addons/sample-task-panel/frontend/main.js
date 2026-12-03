@@ -240,10 +240,50 @@
   MyelinAddon.register({
     id: ADDON_ID,
     setup: function () {
-      MyelinAddon.on('task:saved', async function (payload) {
-        var taskId = payload && payload.taskId;
+      // Demo: before/afterSave on all domain form entities (client lifecycle).
+      [
+        'task',
+        'ticket',
+        'time-entry',
+        'call-record',
+        'customer',
+        'project',
+        'timer',
+        'allocation',
+        'expense',
+        'memo',
+        'user',
+        'organization',
+        'application',
+        'product',
+      ].forEach(function (entity) {
+        MyelinAddon.on(entity + ':beforeSave', function (payload) {
+          if (typeof console !== 'undefined' && console.debug) {
+            console.debug('[sample-task-panel] ' + entity + ':beforeSave', payload && payload.created);
+          }
+        });
+        MyelinAddon.on(entity + ':afterSave', function (payload) {
+          if (typeof console !== 'undefined' && console.debug) {
+            console.debug(
+              '[sample-task-panel] ' + entity + ':afterSave',
+              payload && payload.success,
+              payload && payload.error
+            );
+          }
+        });
+      });
+
+      MyelinAddon.on('task:afterSave', async function (payload) {
+        if (!payload || payload.success === false) {
+          MyelinAddon.ui.toast({
+            type: 'error',
+            message: (payload && payload.error) || 'Task save failed (sample afterSave)',
+          });
+          return;
+        }
+        var taskId = payload.taskId;
         if (!taskId) return;
-        var values = (payload && payload.addonFieldValues) || {};
+        var values = payload.addonFieldValues || {};
         var text = values[FIELD_ID] != null ? values[FIELD_ID] : noteDraft;
         text = String(text || '').trim();
         if (!text) return;

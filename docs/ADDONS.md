@@ -298,12 +298,56 @@ Every product screen that mounts slots. Auth / install / SSO / password recovery
 
 Emitted by hosts (not exhaustive):
 
-- `task:opened` / `task:closed` / `task:tabChanged` / `task:saved` (frontend save path; includes `addonFieldValues`)
+- `task:opened` / `task:closed` / `task:tabChanged`
 - `ticket:opened` / `ticket:closed` / `ticket:tabChanged`
 - `planning:opened` / `planning:closed`
 - `reporting:opened` / `reporting:closed`
 
-Prefer persisting field contributions on `task:saved` rather than a separate Save button.
+### Save lifecycle (all form screens / modals)
+
+Client forms emit `{entity}:beforeSave` → save → `{entity}:afterSave` (always) via
+`runAddonSaveLifecycle` in `lib/addons/lifecycleEvents.ts`.
+
+**Client entity keys** (`ADDON_SAVE_ENTITIES`):
+
+`task`, `ticket`, `time-entry`, `call-record`, `customer`, `project`, `timer`,
+`allocation`, `expense`, `memo`, `user`, `organization`, `application`, `product`
+
+| Event | When | Payload highlights |
+|-------|------|--------------------|
+| `{entity}:beforeSave` | Immediately before the save request | Entity context, `created`, form / field values |
+| `{entity}:afterSave` | After the attempt finishes | **`success: boolean`**, `error` when failed, ids, `created` |
+
+```js
+MyelinAddon.on('project:beforeSave', (payload) => {
+  // validate / stash draft — runs before API call
+});
+
+MyelinAddon.on('expense:afterSave', (payload) => {
+  if (!payload.success) {
+    MyelinAddon.ui.toast({ type: 'error', message: payload.error || 'Save failed' });
+    return;
+  }
+  // persist addon data using ids from payload
+});
+
+// Task field contributions still prefer task:afterSave when success
+MyelinAddon.on('task:afterSave', (payload) => {
+  if (!payload.success) return;
+  // payload.addonFieldValues …
+});
+```
+
+Compatibility (still emitted):
+
+- `{entity}:saved` — same as `afterSave` with `success: true`
+- `task:saveFailed` — client-only alias when `task:afterSave` has `success: false`
+
+**Server VM** currently emits the same pair for **task** and **ticket** create/update
+(`MyelinAddonBackend.onServerEvent`). Other entities are client-only unless you add
+matching `emitAddonServerEvent` calls on those routes.
+
+Prefer persisting field contributions on `task:afterSave` (when `success`) rather than a separate Save button.
 
 ---
 
@@ -315,17 +359,25 @@ Optional `backend/main.js` runs in a **Node `vm` sandbox** (no `require` / `proc
 MyelinAddonBackend.register({
   id: 'my-addon',
   setup() {
-    MyelinAddonBackend.onServerEvent('task:saved', (payload) => {
-      MyelinAddonBackend.log.info('saved', { taskId: payload.taskId });
+    MyelinAddonBackend.onServerEvent('task:beforeSave', (payload) => {
+      MyelinAddonBackend.log.info('before', { taskId: payload.taskId, created: payload.created });
+    });
+    MyelinAddonBackend.onServerEvent('task:afterSave', (payload) => {
+      MyelinAddonBackend.log.info('after', {
+        success: payload.success,
+        taskId: payload.taskId,
+        error: payload.error,
+      });
     });
   },
 });
 ```
 
-Server emits:
+Server emits (task + ticket create/update):
 
-- `task:saved` — after successful task create/update API
-- `ticket:saved` — after successful ticket create/update API
+- `*:beforeSave` — after auth/validation, immediately before the write
+- `*:afterSave` — always after the attempt, with `success: true|false` (+ `error` on failure)
+- `*:saved` — compatibility alias for successful after
 
 Data access from backend scripts should prefer HTTP/`addonData` patterns designed for the frontend, not raw SQL handles.
 
@@ -413,5 +465,6 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 | Backend VM | `server/modules/addons/backendRuntime.ts` |
 | Paths / dev discovery | `server/modules/addons/paths.ts` |
 | Permissions helper | `lib/addons/apiPermissions.ts` |
-| Unit tests | `__tests__/unit/addonsManifest.test.ts` |
+| Save lifecycle helpers | `lib/addons/lifecycleEvents.ts` |
+| Unit tests | `__tests__/unit/addonsManifest.test.ts`, `addonLifecycleEvents.test.ts` |
 | Sample | `extras/addons/sample-task-panel/` |

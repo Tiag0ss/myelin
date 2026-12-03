@@ -6,6 +6,7 @@ import { getApiUrl } from '@/lib/api/config';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFormatHours } from '@/lib/useFormatHours';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface AllocationDayRow {
   date: string;
@@ -246,15 +247,29 @@ export default function AllocationHeaderDetailModal({
     setError('');
 
     try {
-      await onSaveReplan({
-        headerId: normalizedHeaderId,
-        taskId: taskInfo.Id,
-        userId: userInfo.Id,
-        startDate,
-        totalHours: total,
-        hoursPerDay: normalizedHoursPerDay,
-        header,
-      });
+      await runAddonSaveLifecycle(
+        'allocation',
+        {
+          headerId: normalizedHeaderId,
+          taskId: taskInfo.Id,
+          userId: userInfo.Id,
+          startDate,
+          totalHours: total,
+          hoursPerDay: normalizedHoursPerDay,
+        },
+        () =>
+          Promise.resolve(
+            onSaveReplan({
+              headerId: normalizedHeaderId,
+              taskId: taskInfo.Id,
+              userId: userInfo.Id,
+              startDate,
+              totalHours: total,
+              hoursPerDay: normalizedHoursPerDay,
+              header,
+            })
+          )
+      );
       onClose();
     } catch (err: any) {
       setError(err?.message || t('lit.failedToReplanAllocation'));

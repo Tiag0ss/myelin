@@ -16,6 +16,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useRouter } from 'next/navigation';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import EmptyState from '@/components/EmptyState';
@@ -296,24 +297,39 @@ export default function ProductsPage() {
       if (!formData.Name.trim()) throw new Error(t('lit.nameIsRequired'));
       if (!formData.OrganizationId) throw new Error(t('lit.organizationIsRequired'));
 
-      if (editingProduct) {
-        await updateProduct(token, editingProduct.Id, {
-          Name: formData.Name.trim(),
-          Description: formData.Description.trim() || null,
-          IsCustomerSpecific: formData.IsCustomerSpecific,
-        });
-        showToast({ type: 'success', message: t('lit.productUpdatedSuccessfully') });
-      } else {
-        await createProduct(token, {
-          Name: formData.Name.trim(),
-          Description: formData.Description.trim() || null,
-          OrganizationId: formData.OrganizationId,
-          IsCustomerSpecific: formData.IsCustomerSpecific,
-          applicationIds: formData.ApplicationIds,
-          customerIds: formData.CustomerIds,
-        });
-        showToast({ type: 'success', message: t('lit.productCreatedSuccessfully') });
-      }
+      await runAddonSaveLifecycle(
+        'product',
+        {
+          created: !editingProduct,
+          product: editingProduct
+            ? { id: editingProduct.Id, name: formData.Name.trim() }
+            : { name: formData.Name.trim(), organizationId: formData.OrganizationId },
+        },
+        async () => {
+          if (editingProduct) {
+            await updateProduct(token, editingProduct.Id, {
+              Name: formData.Name.trim(),
+              Description: formData.Description.trim() || null,
+              IsCustomerSpecific: formData.IsCustomerSpecific,
+            });
+            return { productId: editingProduct.Id };
+          }
+          const created = await createProduct(token, {
+            Name: formData.Name.trim(),
+            Description: formData.Description.trim() || null,
+            OrganizationId: formData.OrganizationId,
+            IsCustomerSpecific: formData.IsCustomerSpecific,
+            applicationIds: formData.ApplicationIds,
+            customerIds: formData.CustomerIds,
+          });
+          return { productId: created.id ?? null };
+        },
+        (result) => ({ productId: result.productId })
+      );
+      showToast({
+        type: 'success',
+        message: editingProduct ? t('lit.productUpdatedSuccessfully') : t('lit.productCreatedSuccessfully'),
+      });
       closeModal();
       await loadData();
     } catch (err) {

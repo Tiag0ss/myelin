@@ -13,6 +13,7 @@ import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -470,19 +471,29 @@ export default function ExpensesPage() {
     if (isLimitedEditMode && editing) {
       setIsSaving(true);
       try {
-        await updateExpense(token, editing.Id, { description: form.description || null });
-        for (const file of pendingFiles) {
-          const base64 = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              const result = String(reader.result || '');
-              resolve(result.includes(',') ? result.split(',')[1] : result);
-            };
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-          await uploadExpenseAttachment(token, editing.Id, file.name, file.type, file.size, base64);
-        }
+        await runAddonSaveLifecycle(
+          'expense',
+          {
+            created: false,
+            limitedEdit: true,
+            expense: { id: editing.Id, title: editing.Title },
+          },
+          async () => {
+            await updateExpense(token, editing.Id, { description: form.description || null });
+            for (const file of pendingFiles) {
+              const base64 = await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const result = String(reader.result || '');
+                  resolve(result.includes(',') ? result.split(',')[1] : result);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+              });
+              await uploadExpenseAttachment(token, editing.Id, file.name, file.type, file.size, base64);
+            }
+          }
+        );
         setShowModal(false);
         await loadExpenses();
       } catch (err: any) {
@@ -511,25 +522,38 @@ export default function ExpensesPage() {
         vendor: form.vendor || null,
         paidBy: form.paidBy,
       };
-      let saved: Expense;
-      if (editing) {
-        saved = await updateExpense(token, editing.Id, payload);
-      } else {
-        saved = await createExpense(token, payload);
-      }
+      await runAddonSaveLifecycle(
+        'expense',
+        {
+          created: !editing,
+          expense: editing
+            ? { id: editing.Id, title: form.title.trim() }
+            : { title: form.title.trim(), organizationId: form.organizationId },
+        },
+        async () => {
+          let saved: Expense;
+          if (editing) {
+            saved = await updateExpense(token, editing.Id, payload);
+          } else {
+            saved = await createExpense(token, payload);
+          }
 
-      for (const file of pendingFiles) {
-        const base64 = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const result = String(reader.result || '');
-            resolve(result.includes(',') ? result.split(',')[1] : result);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-        await uploadExpenseAttachment(token, saved.Id, file.name, file.type, file.size, base64);
-      }
+          for (const file of pendingFiles) {
+            const base64 = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const result = String(reader.result || '');
+                resolve(result.includes(',') ? result.split(',')[1] : result);
+              };
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+            await uploadExpenseAttachment(token, saved.Id, file.name, file.type, file.size, base64);
+          }
+          return saved;
+        },
+        (saved) => ({ expenseId: saved.Id })
+      );
 
       setShowModal(false);
       await loadExpenses();

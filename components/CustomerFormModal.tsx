@@ -6,6 +6,7 @@ import SearchableSelect from './SearchableSelect';
 import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsFormSection';
 import { CustomFieldValues } from '@/lib/customFields';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 export interface CustomerFormValues {
   Name: string;
@@ -83,7 +84,14 @@ export default function CustomerFormModal({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    await onSubmit(values);
+    await runAddonSaveLifecycle(
+      'customer',
+      {
+        created: mode === 'create',
+        customerForm: { mode, name: values.Name || null },
+      },
+      () => Promise.resolve(onSubmit(values))
+    );
   };
 
   return (

@@ -37,6 +37,7 @@ import AddonContributionHost, {
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { getAddonFieldValues } from '@/lib/addons/contributionRegistry';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface TaskDetailModalProps {
   projectId: number;
@@ -888,157 +889,157 @@ export default function TaskDetailModal({
 
   const performTaskSave = async () => {
     setIsLoading(true);
+    const beforePayload = {
+      task: task
+        ? {
+            id: task.Id,
+            title: formData.taskName,
+            status: formData.status,
+            projectId: formData.projectId,
+          }
+        : null,
+      formData,
+      addonFieldValues: getAddonFieldValues(),
+      created: !task?.Id,
+    };
 
     try {
-      await emitEvent('task:beforeSave', {
-        task: task
-          ? {
-              id: task.Id,
-              title: formData.taskName,
-              status: formData.status,
+      await runAddonSaveLifecycle(
+        'task',
+        beforePayload,
+        async () => {
+          const normalizedJiraIssueKey = formData.jiraIssueKey === undefined
+            ? undefined
+            : (formData.jiraIssueKey === null || String(formData.jiraIssueKey).trim() === ''
+              ? ''
+              : String(formData.jiraIssueKey).trim());
+
+          const normalizedGitHubIssueNumber = formData.gitHubIssueNumber === undefined
+            ? undefined
+            : (formData.gitHubIssueNumber === null || String(formData.gitHubIssueNumber).trim() === ''
+              ? null
+              : Number(formData.gitHubIssueNumber));
+
+          const normalizedGiteaIssueNumber = formData.giteaIssueNumber === undefined
+            ? undefined
+            : (formData.giteaIssueNumber === null || String(formData.giteaIssueNumber).trim() === ''
+              ? null
+              : Number(formData.giteaIssueNumber));
+
+          const normalizedAssignedTo = formData.assignedTo === undefined
+            ? null
+            : formData.assignedTo;
+
+          const normalizedEstimatedHours = formData.estimatedHours === undefined
+            ? null
+            : formData.estimatedHours;
+
+          const normalizedStoryPoints = formData.storyPoints === undefined
+            ? null
+            : formData.storyPoints;
+
+          const normalizedParentTaskId = formData.parentTaskId === undefined
+            ? null
+            : formData.parentTaskId;
+
+          const normalizedDependsOnTaskId = formData.dependsOnTaskId === undefined
+            ? null
+            : formData.dependsOnTaskId;
+
+          if (task?.Id) {
+            const payload: UpdateTaskData = {
               projectId: formData.projectId,
+              taskName: formData.taskName,
+              description: formData.description || '',
+              status: formData.status ?? null,
+              priority: formData.priority ?? null,
+              taskType: formData.taskType ?? null,
+              assignedTo: normalizedAssignedTo,
+              dueDate: formData.dueDate || '',
+              dueDateMandatory: !!formData.dueDateMandatory,
+              unscheduledWork: !!formData.unscheduledWork,
+              estimatedHours: normalizedEstimatedHours,
+              hourlyRate: showTaskHourlyRate ? (formData.hourlyRate ?? null) : null,
+              storyPoints: normalizedStoryPoints,
+              parentTaskId: normalizedParentTaskId,
+              plannedStartDate: formData.plannedStartDate || '',
+              plannedEndDate: formData.plannedEndDate || '',
+              dependsOnTaskId: normalizedDependsOnTaskId,
+              customerId: formData.customerId ?? null,
+              jiraIssueKey: normalizedJiraIssueKey ?? '',
+              gitHubIssueNumber: normalizedGitHubIssueNumber ?? null,
+              giteaIssueNumber: normalizedGiteaIssueNumber ?? null,
+              applicationId: formData.applicationId ?? null,
+              applicationIds: formData.applicationIds || [],
+              releaseVersionId: formData.releaseVersionId ?? null,
+              customFields,
+            };
+            await tasksApi.update(task.Id, payload, token);
+
+            // Sync assignees: add newly added ones, remove removed ones
+            const originalIds = new Set((task.Assignees || []).map((a) => a.UserId));
+            const currentIds = new Set(taskAssignees.map((a) => a.UserId));
+            const toAdd = taskAssignees.filter((a) => !originalIds.has(a.UserId));
+            const toRemove = (task.Assignees || []).filter((a) => !currentIds.has(a.UserId));
+            try {
+              await Promise.all([
+                ...toAdd.map((a) => tasksApi.addAssignee(task.Id, a.UserId, token)),
+                ...toRemove.map((a) => tasksApi.removeAssignee(task.Id, a.UserId, token)),
+              ]);
+            } catch (assigneeSyncError) {
+              console.error('Task saved, but assignee sync failed:', assigneeSyncError);
             }
-          : null,
-        formData,
-        addonFieldValues: getAddonFieldValues(),
-      });
+            return { taskId: task.Id, created: false as const };
+          }
 
-      const normalizedJiraIssueKey = formData.jiraIssueKey === undefined
-        ? undefined
-        : (formData.jiraIssueKey === null || String(formData.jiraIssueKey).trim() === ''
-          ? ''
-          : String(formData.jiraIssueKey).trim());
-
-      const normalizedGitHubIssueNumber = formData.gitHubIssueNumber === undefined
-        ? undefined
-        : (formData.gitHubIssueNumber === null || String(formData.gitHubIssueNumber).trim() === ''
-          ? null
-          : Number(formData.gitHubIssueNumber));
-
-      const normalizedGiteaIssueNumber = formData.giteaIssueNumber === undefined
-        ? undefined
-        : (formData.giteaIssueNumber === null || String(formData.giteaIssueNumber).trim() === ''
-          ? null
-          : Number(formData.giteaIssueNumber));
-
-      const normalizedAssignedTo = formData.assignedTo === undefined
-        ? null
-        : formData.assignedTo;
-
-      const normalizedEstimatedHours = formData.estimatedHours === undefined
-        ? null
-        : formData.estimatedHours;
-
-      const normalizedStoryPoints = formData.storyPoints === undefined
-        ? null
-        : formData.storyPoints;
-
-      const normalizedParentTaskId = formData.parentTaskId === undefined
-        ? null
-        : formData.parentTaskId;
-
-      const normalizedDependsOnTaskId = formData.dependsOnTaskId === undefined
-        ? null
-        : formData.dependsOnTaskId;
-
-      if (task?.Id) {
-        const payload: UpdateTaskData = {
+          const payload: CreateTaskData = {
+            projectId: formData.projectId,
+            taskName: formData.taskName,
+            description: formData.description || '',
+            status: formData.status ?? null,
+            priority: formData.priority ?? null,
+            taskType: formData.taskType ?? null,
+            assignedTo: formData.assignedTo ?? undefined,
+            dueDate: formData.dueDate || '',
+            dueDateMandatory: !!formData.dueDateMandatory,
+            unscheduledWork: !!formData.unscheduledWork,
+            estimatedHours: formData.estimatedHours ?? undefined,
+            hourlyRate: showTaskHourlyRate ? (formData.hourlyRate ?? null) : null,
+            storyPoints: formData.storyPoints ?? undefined,
+            parentTaskId: formData.parentTaskId ?? undefined,
+            plannedStartDate: formData.plannedStartDate || '',
+            plannedEndDate: formData.plannedEndDate || '',
+            dependsOnTaskId: formData.dependsOnTaskId ?? undefined,
+            ticketId: formData.ticketId ?? undefined,
+            customerId: formData.customerId ?? null,
+            jiraIssueKey: normalizedJiraIssueKey ?? '',
+            gitHubIssueNumber: normalizedGitHubIssueNumber ?? null,
+            giteaIssueNumber: normalizedGiteaIssueNumber ?? null,
+            applicationId: formData.applicationId ?? null,
+            applicationIds: formData.applicationIds || [],
+            releaseVersionId: formData.releaseVersionId ?? null,
+            customFields,
+          };
+          const result = await tasksApi.create(payload, token);
+          const newTaskId = result.taskId;
+          try {
+            await Promise.all(taskAssignees.map((a) => tasksApi.addAssignee(newTaskId, a.UserId, token)));
+          } catch (assigneeSyncError) {
+            console.error('Task created, but assignee sync failed:', assigneeSyncError);
+          }
+          return { taskId: newTaskId, created: true as const };
+        },
+        (result) => ({
+          taskId: result.taskId,
+          taskName: formData.taskName,
           projectId: formData.projectId,
-          taskName: formData.taskName,
-          description: formData.description || '',
-          status: formData.status ?? null,
-          priority: formData.priority ?? null,
-          taskType: formData.taskType ?? null,
-          assignedTo: normalizedAssignedTo,
-          dueDate: formData.dueDate || '',
-          dueDateMandatory: !!formData.dueDateMandatory,
-          unscheduledWork: !!formData.unscheduledWork,
-          estimatedHours: normalizedEstimatedHours,
-          hourlyRate: showTaskHourlyRate ? (formData.hourlyRate ?? null) : null,
-          storyPoints: normalizedStoryPoints,
-          parentTaskId: normalizedParentTaskId,
-          plannedStartDate: formData.plannedStartDate || '',
-          plannedEndDate: formData.plannedEndDate || '',
-          dependsOnTaskId: normalizedDependsOnTaskId,
-          customerId: formData.customerId ?? null,
-          jiraIssueKey: normalizedJiraIssueKey ?? '',
-          gitHubIssueNumber: normalizedGitHubIssueNumber ?? null,
-          giteaIssueNumber: normalizedGiteaIssueNumber ?? null,
-          applicationId: formData.applicationId ?? null,
-          applicationIds: formData.applicationIds || [],
-          releaseVersionId: formData.releaseVersionId ?? null,
-          customFields,
-        };
-        await tasksApi.update(task.Id, payload, token);
-
-        // Sync assignees: add newly added ones, remove removed ones
-        const originalIds = new Set((task.Assignees || []).map((a) => a.UserId));
-        const currentIds = new Set(taskAssignees.map((a) => a.UserId));
-        const toAdd = taskAssignees.filter((a) => !originalIds.has(a.UserId));
-        const toRemove = (task.Assignees || []).filter((a) => !currentIds.has(a.UserId));
-        try {
-          await Promise.all([
-            ...toAdd.map((a) => tasksApi.addAssignee(task.Id, a.UserId, token)),
-            ...toRemove.map((a) => tasksApi.removeAssignee(task.Id, a.UserId, token)),
-          ]);
-        } catch (assigneeSyncError) {
-          console.error('Task saved, but assignee sync failed:', assigneeSyncError);
-        }
-      } else {
-        const payload: CreateTaskData = {
-          projectId: formData.projectId,
-          taskName: formData.taskName,
-          description: formData.description || '',
-          status: formData.status ?? null,
-          priority: formData.priority ?? null,
-          taskType: formData.taskType ?? null,
-          assignedTo: formData.assignedTo ?? undefined,
-          dueDate: formData.dueDate || '',
-          dueDateMandatory: !!formData.dueDateMandatory,
-          unscheduledWork: !!formData.unscheduledWork,
-          estimatedHours: formData.estimatedHours ?? undefined,
-          hourlyRate: showTaskHourlyRate ? (formData.hourlyRate ?? null) : null,
-          storyPoints: formData.storyPoints ?? undefined,
-          parentTaskId: formData.parentTaskId ?? undefined,
-          plannedStartDate: formData.plannedStartDate || '',
-          plannedEndDate: formData.plannedEndDate || '',
-          dependsOnTaskId: formData.dependsOnTaskId ?? undefined,
-          ticketId: formData.ticketId ?? undefined,
-          customerId: formData.customerId ?? null,
-          jiraIssueKey: normalizedJiraIssueKey ?? '',
-          gitHubIssueNumber: normalizedGitHubIssueNumber ?? null,
-          giteaIssueNumber: normalizedGiteaIssueNumber ?? null,
-          applicationId: formData.applicationId ?? null,
-          applicationIds: formData.applicationIds || [],
-          releaseVersionId: formData.releaseVersionId ?? null,
-          customFields,
-        };
-        const result = await tasksApi.create(payload, token);
-        // Add assignees to the newly created task
-        const newTaskId = result.taskId;
-        try {
-          await Promise.all(taskAssignees.map((a) => tasksApi.addAssignee(newTaskId, a.UserId, token)));
-        } catch (assigneeSyncError) {
-          console.error('Task created, but assignee sync failed:', assigneeSyncError);
-        }
-        await emitEvent('task:saved', {
-          taskId: newTaskId,
-          taskName: formData.taskName,
+          created: result.created,
           addonFieldValues: getAddonFieldValues(),
-        });
-        await Promise.resolve(onSaved());
-        onClose();
-        return;
-      }
-      await emitEvent('task:saved', {
-        taskId: task?.Id ?? null,
-        taskName: formData.taskName,
-        addonFieldValues: getAddonFieldValues(),
-      });
+        })
+      );
       await Promise.resolve(onSaved());
       onClose();
     } catch (err: any) {
-      await emitEvent('task:saveFailed', { message: err?.message });
       setErrorWithToast(err.message || t('lit.failedToSaveTask'));
     } finally {
       setIsLoading(false);

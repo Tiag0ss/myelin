@@ -14,6 +14,7 @@ import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields'
 import { useToast } from '@/contexts/ToastContext';
 import { usePermissions } from '@/contexts/PermissionsContext';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 const canCreateProjectsInOrganization = (org: Organization): boolean => {
   if (org.Role === 'Owner' || org.Role === 'Admin') {
@@ -214,11 +215,23 @@ export default function ProjectFormModal({
         ? { ...formData, customFields }
         : { ...formData, budget: undefined, budgetType: undefined, hourlyRate: undefined, customFields };
 
-      if (project) {
-        await projectsApi.update(project.Id, requestData, token);
-      } else {
-        await projectsApi.create(requestData, token);
-      }
+      await runAddonSaveLifecycle(
+        'project',
+        {
+          created: !project,
+          project: project
+            ? { id: project.Id, name: project.ProjectName, organizationId: project.OrganizationId }
+            : { name: formData.projectName, organizationId: formData.organizationId },
+          mode: project ? 'edit' : 'create',
+        },
+        async () => {
+          if (project) {
+            await projectsApi.update(project.Id, requestData, token);
+          } else {
+            await projectsApi.create(requestData, token);
+          }
+        }
+      );
       onSaved();
     } catch (err: any) {
       const message = err.message || t('lit.failedToSaveProject');

@@ -1,8 +1,8 @@
 {
   "id": "sample-task-panel",
   "name": "Sample Task Panel",
-  "version": "1.3.2",
-  "description": "Demo addon: notes on pages/modals, extra PageTabs + tab.* bodies, Extensions menus, backend events.",
+  "version": "1.3.3",
+  "description": "Demo addon: notes, tabs, before/afterSave lifecycle with success flag, Extensions menus.",
   "hostApi": 1,
   "frontend": {
     "entry": "frontend/main.js"

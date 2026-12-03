@@ -1465,12 +1465,13 @@ System-wide, admin-managed packages that extend the UI and optionally add `Addon
 - **Install ≠ Active** — ZIP upload stores a version Inactive; turn **Active** on in Administration → Addons to load runtime
 - Contributions mount into named **screen targets** + **regions** (empty slots render nothing)
 - `registerMenu` → AppShell left sidebar **Extensions** section
+- Domain form saves emit `{entity}:beforeSave` / `{entity}:afterSave` (with `success`) on all major screens and modals; server VM currently mirrors that for task + ticket
 - Optional `backend/main.js` (constrained VM) + `permissions[]` for frontend API prefixes
 - Dev: unpacked `extras/addons/<id>/` with Reload / filesystem watch
 
 ### Sample
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note composer on every host screen + Extensions menus (Notes / Status).
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note composer on every host screen + Extensions menus (Notes / Status) + lifecycle console logs.
 
 ---
 

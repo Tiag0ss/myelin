@@ -11,6 +11,7 @@ import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { getApiUrl } from '@/lib/api/config';
 import { SearchableSelect } from '@/components/projects/ProjectInlineFields';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 export function EditProjectModal({
 project,
@@ -156,12 +157,6 @@ project,
         throw new Error(t('lit.globalProjectsCannotBeAssociatedWithACustomer'));
       }
 
-      // If organization changed, use transfer endpoint
-      if (formData.organizationId !== project.OrganizationId) {
-        console.log('Transferring project to org:', formData.organizationId);
-        await projectsApi.transfer(project.Id, formData.organizationId, token);
-      }
-      
       // Always exclude organizationId from update call - build new object explicitly
       // Convert empty strings to null for date fields (MySQL requires null, not undefined)
       const updateData: UpdateProjectData = {
@@ -184,8 +179,26 @@ project,
         applicationIds: formData.applicationIds || [],
         customFields,
       };
-      console.log('Updating project with data:', updateData);
-      await projectsApi.update(project.Id, updateData, token);
+
+      await runAddonSaveLifecycle(
+        'project',
+        {
+          created: false,
+          mode: 'edit',
+          project: {
+            id: project.Id,
+            name: formData.projectName,
+            organizationId: formData.organizationId,
+          },
+        },
+        async () => {
+          // If organization changed, use transfer endpoint
+          if (formData.organizationId !== project.OrganizationId) {
+            await projectsApi.transfer(project.Id, formData.organizationId, token);
+          }
+          await projectsApi.update(project.Id, updateData, token);
+        }
+      );
       onSaved();
     } catch (err: any) {
       console.error('Save project error:', err);

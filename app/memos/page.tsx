@@ -15,6 +15,7 @@ import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { Pin, PinOff } from 'lucide-react';
 
@@ -213,14 +214,25 @@ function MemosPageContent() {
     setError('');
 
     try {
-      if (selectedMemo) {
-        // Update existing memo
-        await updateMemo(selectedMemo.Id, memoForm, token);
-      } else {
-        // Create new memo
-        await createMemo(memoForm, token);
-      }
-      
+      await runAddonSaveLifecycle(
+        'memo',
+        {
+          created: !selectedMemo,
+          memo: selectedMemo
+            ? { id: selectedMemo.Id, title: memoForm.title.trim() }
+            : { title: memoForm.title.trim() },
+        },
+        async () => {
+          if (selectedMemo) {
+            await updateMemo(selectedMemo.Id, memoForm, token);
+            return { memoId: selectedMemo.Id };
+          }
+          const memoId = await createMemo(memoForm, token);
+          return { memoId };
+        },
+        (result) => ({ memoId: result.memoId })
+      );
+
       setShowMemoModal(false);
       loadMemos();
     } catch (err: any) {

@@ -10,6 +10,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useRouter } from 'next/navigation'
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import EmptyState from '@/components/EmptyState';
@@ -691,27 +692,41 @@ export default function ApplicationsPage() {
             ...vcsFields,
           };
 
-      const res = await fetch(url, {
-        method,
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+      await runAddonSaveLifecycle(
+        'application',
+        {
+          created: !editingApp,
+          application: editingApp
+            ? { id: editingApp.Id, name: formData.Name }
+            : { name: formData.Name, organizationId: formData.OrganizationId },
+        },
+        async () => {
+          const res = await fetch(url, {
+            method,
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || t('lit.failedToSaveApplication'));
-      }
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.message || t('lit.failedToSaveApplication'));
+          }
 
-      const applicationId = editingApp?.Id ?? Number(data.id);
-      if (!applicationId) {
-        throw new Error(t('lit.applicationSavedButIdWasMissing'));
-      }
+          const applicationId = editingApp?.Id ?? Number(data.id);
+          if (!applicationId) {
+            throw new Error(t('lit.applicationSavedButIdWasMissing'));
+          }
 
-      if (imageFile) {
-        await uploadApplicationImage(applicationId, imageFile);
-      } else if (editingApp && removeExistingImage && editingApp.ImagePath) {
-        await deleteApplicationImage(applicationId);
-      }
+          if (imageFile) {
+            await uploadApplicationImage(applicationId, imageFile);
+          } else if (editingApp && removeExistingImage && editingApp.ImagePath) {
+            await deleteApplicationImage(applicationId);
+          }
+
+          return { applicationId };
+        },
+        (result) => ({ applicationId: result.applicationId })
+      );
 
       closeModal();
       loadData();

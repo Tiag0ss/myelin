@@ -4,6 +4,7 @@
 import { useI18n } from '@/lib/i18n/provider';
 import SearchableSelect from './SearchableSelect';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 export type TimerMode = 'task' | 'callRecord';
 
@@ -293,7 +294,20 @@ export default function TimerStartModal({
             </button>
             <button
               type="button"
-              onClick={onStart}
+              onClick={() => {
+                void runAddonSaveLifecycle(
+                  'timer',
+                  {
+                    mode: timerMode,
+                    selectedTaskId,
+                    startTime,
+                    callForm: timerMode === 'callRecord' ? callForm : null,
+                  },
+                  async () => {
+                    await Promise.resolve(onStart());
+                  }
+                );
+              }}
               disabled={isStarting || !canStart}
               className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white rounded-lg transition-colors"
             >

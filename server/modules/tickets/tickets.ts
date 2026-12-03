@@ -14,6 +14,12 @@ import { invalidateByEntity } from '../../services/cacheInvalidation';
 import logger from '../../utils/logger';
 import { createTicketSchema, updateTicketBodySchema, validateRequest } from '../../utils/validation';
 import { emitAddonServerEvent } from '../addons/backendRuntime';
+import {
+  addonAfterSaveEvent,
+  addonBeforeSaveEvent,
+  addonSavedEvent,
+  buildAddonAfterSavePayload,
+} from '../../../lib/addons/lifecycleEvents';
 
 const router = Router();
 
@@ -607,6 +613,13 @@ router.post('/', authenticateToken, validateRequest(createTicketSchema), async (
 
     const customFieldData = await prepareCustomFieldData('Tickets', customFields);
 
+    await emitAddonServerEvent(addonBeforeSaveEvent('ticket'), {
+      organizationId,
+      userId: userId ?? null,
+      created: true,
+      title,
+    });
+
     // Insert ticket first to get the ID
     logger.info('[Ticket Creation] Inserting ticket with AssignedToUserId:', assignedToUserId);
     const [result] = await pool.execute<ResultSetHeader>(
@@ -698,13 +711,15 @@ router.post('/', authenticateToken, validateRequest(createTicketSchema), async (
       userIds: assignedToUserId ? [assignedToUserId] : undefined,
     });
 
-    void emitAddonServerEvent('ticket:saved', {
+    const createdAfter = buildAddonAfterSavePayload(true, {
       ticketId,
       ticketNumber,
       organizationId,
       userId: userId ?? null,
       created: true,
     });
+    void emitAddonServerEvent(addonAfterSaveEvent('ticket'), createdAfter);
+    void emitAddonServerEvent(addonSavedEvent('ticket'), createdAfter);
 
     res.json({ 
       success: true, 
@@ -714,6 +729,10 @@ router.post('/', authenticateToken, validateRequest(createTicketSchema), async (
     });
   } catch (error) {
     logger.error('Error creating ticket:', error);
+    void emitAddonServerEvent(
+      addonAfterSaveEvent('ticket'),
+      buildAddonAfterSavePayload(false, { created: true, userId: req.user?.userId ?? null }, error)
+    );
     res.status(500).json({ success: false, message: 'Failed to create ticket' });
   }
 });
@@ -816,6 +835,18 @@ router.put('/:id', authenticateToken, validateRequest(updateTicketBodySchema), a
       if (ticket.CustomerId !== customerId) {
         return res.status(403).json({ success: false, message: 'Access denied' });
       }
+    }
+
+    await emitAddonServerEvent(addonBeforeSaveEvent('ticket'), {
+      ticketId,
+      ticketNumber: ticket.TicketNumber,
+      organizationId: ticket.OrganizationId,
+      userId: userId ?? null,
+      created: false,
+      title: title ?? ticket.Title,
+    });
+
+    if (customerId) {
       // Customer can only update title and description
       if (title !== undefined && title !== ticket.Title) {
         await logTicketHistory(ticketId, userId!, 'Updated', 'Title', ticket.Title, title);
@@ -1045,17 +1076,27 @@ router.put('/:id', authenticateToken, validateRequest(updateTicketBodySchema), a
       ].filter((uid): uid is number => uid !== null && uid !== undefined),
     });
 
-    void emitAddonServerEvent('ticket:saved', {
+    const updatedAfter = buildAddonAfterSavePayload(true, {
       ticketId,
       ticketNumber: ticket.TicketNumber,
       organizationId: ticket.OrganizationId,
       userId: userId ?? null,
       created: false,
     });
+    void emitAddonServerEvent(addonAfterSaveEvent('ticket'), updatedAfter);
+    void emitAddonServerEvent(addonSavedEvent('ticket'), updatedAfter);
 
     res.json({ success: true, message: 'Ticket updated successfully' });
   } catch (error) {
     logger.error('Error updating ticket:', error);
+    void emitAddonServerEvent(
+      addonAfterSaveEvent('ticket'),
+      buildAddonAfterSavePayload(
+        false,
+        { ticketId: Number(req.params.id), created: false, userId: req.user?.userId ?? null },
+        error
+      )
+    );
     res.status(500).json({ success: false, message: 'Failed to update ticket' });
   }
 });

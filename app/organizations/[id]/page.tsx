@@ -24,6 +24,7 @@ import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
+import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import ChangeHistory from '@/components/ChangeHistory';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -208,26 +209,36 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
     setError('');
 
     try {
-      const response = await fetch(
-        `${getApiUrl()}/api/organizations/${orgId}`,
+      await runAddonSaveLifecycle(
+        'organization',
         {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: editForm.name,
-            abbreviation: editForm.abbreviation.trim() || null,
-            description: editForm.description,
-          }),
+          created: false,
+          mode: 'edit',
+          organization: { id: Number(orgId), name: editForm.name },
+        },
+        async () => {
+          const response = await fetch(
+            `${getApiUrl()}/api/organizations/${orgId}`,
+            {
+              method: 'PUT',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                name: editForm.name,
+                abbreviation: editForm.abbreviation.trim() || null,
+                description: editForm.description,
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.message || t('lit.failedToUpdateOrganization'));
+          }
         }
       );
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || t('lit.failedToUpdateOrganization'));
-      }
 
       await loadOrganization();
     } catch (err: any) {
