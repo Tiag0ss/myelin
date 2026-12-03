@@ -987,7 +987,7 @@ This document contains comprehensive test scenarios to verify all functionality 
 
 **Expected:**
 - Task appears as a special **ghost marker** (distinct visual) on the day the task transitioned to "done" status or on today if still open
-- Unscheduled tasks sorted to the bottom of the user's task list
+- On each user row, vertical order is **planned allocations first**, then **closed unscheduled** markers, then **open unscheduled** markers (bands do not share rows)
 - Unscheduled tasks that have a closed status with a recorded done-transition date display an anchor marker on that date
 - Clicking the marker opens the task detail modal (read-only context)
 - Tasks without a done-transition date show on today's column if still open

@@ -74,6 +74,45 @@ describe('getTaskUserAllocationSegments', () => {
     ]);
   });
 
+  it('pack geometry must use header planned span, not only AllocationDate days', () => {
+    // Two tasks can have non-overlapping AllocationDate days but overlapping painted bars
+    // when PlannedStart/End are wider — row packing must use the painted span.
+    const taskA = getTaskUserAllocationSegments(
+      [
+        {
+          TaskId: 295,
+          UserId: 7,
+          TaskAllocationHeaderId: 1,
+          AllocationDate: '2026-03-03',
+          PlannedStartDate: '2026-02-20',
+          PlannedEndDate: '2026-03-10',
+        },
+      ],
+      295,
+      7,
+      normalize
+    );
+    const taskB = getTaskUserAllocationSegments(
+      [
+        {
+          TaskId: 246,
+          UserId: 7,
+          TaskAllocationHeaderId: 2,
+          AllocationDate: '2026-02-25',
+          PlannedStartDate: '2026-02-22',
+          PlannedEndDate: '2026-03-05',
+        },
+      ],
+      246,
+      7,
+      normalize
+    );
+    expect(taskA[0]).toEqual({ headerId: 1, startDate: '2026-02-20', endDate: '2026-03-10' });
+    expect(taskB[0]).toEqual({ headerId: 2, startDate: '2026-02-22', endDate: '2026-03-05' });
+    // AllocationDate days do not overlap (03-03 vs 02-25), but painted ranges do.
+    expect(taskA[0].startDate <= taskB[0].endDate && taskB[0].startDate <= taskA[0].endDate).toBe(true);
+  });
+
   it('groups legacy null headers together', () => {
     const segments = getTaskUserAllocationSegments(
       [

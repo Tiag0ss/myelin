@@ -55,6 +55,18 @@ import {
   DEFAULT_PLANNING_TASK_FILTERS,
   taskMatchesPlanningFilters,
 } from '@/lib/planning/planningTaskFilters';
+import {
+  countVerticalLanesForRanges,
+  getUnscheduledPaintRange,
+  shouldUseSingleVerticalLane,
+  unionDateRanges,
+} from '@/lib/planning/unscheduledGantt';
+import {
+  compareGanttStaircaseOrder,
+  ganttLaneKindRank,
+  resolveGanttLaneKind,
+  type GanttLaneKind,
+} from '@/lib/planning/ganttLaneOrder';
 import PlanningTasksTab from './_components/PlanningTasksTab';
 
 // Week days constant - reused throughout the component
@@ -2103,36 +2115,40 @@ export default function PlanningPage() {
       return [];
     }
 
+    const hasOpenRelevantTask = relevantTasks.some((candidate) => !isTaskClosedOrCancelled(candidate));
     const renderDates = new Map<string, { date: string; source: 'done' | 'openToday'; startDate?: string | null }>();
 
-    // Collect done transitions with their paired start dates
-    relevantTasks.forEach((candidate) => {
-      const transitions = Array.isArray(candidate.DoneTransitionsByDay) ? candidate.DoneTransitionsByDay : [];
-      transitions.forEach((transition) => {
-        const rawDate = transition?.date;
-        if (!rawDate) return;
-        const normalizedDate = normalizeDateOnly(String(rawDate));
-        if (normalizedDate && !renderDates.has(`done|${normalizedDate}`)) {
-          renderDates.set(`done|${normalizedDate}`, { date: normalizedDate, source: 'done', startDate: transition.startDate ?? null });
-        }
-      });
-    });
-
-    const hasOpenRelevantTask = relevantTasks.some((candidate) => !isTaskClosedOrCancelled(candidate));
+    // While open: only today (docs). Do not also paint historical done bars — they look like
+    // planned green slices and collide with openToday on a single vertical lane.
     if (hasOpenRelevantTask) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const todayKey = getDateKeyFromDate(today);
       renderDates.set(`openToday|${todayKey}`, { date: todayKey, source: 'openToday' });
+    } else {
+      relevantTasks.forEach((candidate) => {
+        const transitions = Array.isArray(candidate.DoneTransitionsByDay) ? candidate.DoneTransitionsByDay : [];
+        transitions.forEach((transition) => {
+          const rawDate = transition?.date;
+          if (!rawDate) return;
+          const normalizedDate = normalizeDateOnly(String(rawDate));
+          if (normalizedDate && !renderDates.has(`done|${normalizedDate}`)) {
+            renderDates.set(`done|${normalizedDate}`, {
+              date: normalizedDate,
+              source: 'done',
+              startDate: transition.startDate ?? null,
+            });
+          }
+        });
+      });
     }
 
-    return Array.from(renderDates.values())
-      .sort((a, b) => {
-        if (a.date !== b.date) {
-          return a.date.localeCompare(b.date);
-        }
-        return a.source === b.source ? 0 : a.source === 'done' ? -1 : 1;
-      });
+    return Array.from(renderDates.values()).sort((a, b) => {
+      if (a.date !== b.date) {
+        return a.date.localeCompare(b.date);
+      }
+      return a.source === b.source ? 0 : a.source === 'done' ? -1 : 1;
+    });
   };
 
   const getPrioritySortOrder = (task: Task): number | null => {
@@ -2163,6 +2179,15 @@ export default function PlanningPage() {
     const bIsHobby = isTaskHobby(b);
     if (aIsHobby !== bIsHobby) {
       return aIsHobby ? 1 : -1;
+    }
+
+    if (userId !== null && userId !== undefined) {
+      const laneDiff =
+        ganttLaneKindRank(getTaskGanttLaneKind(a, Number(userId))) -
+        ganttLaneKindRank(getTaskGanttLaneKind(b, Number(userId)));
+      if (laneDiff !== 0) {
+        return laneDiff;
+      }
     }
 
     const aIsUnscheduled = isTaskUnscheduledForUser(a, userId);
@@ -2236,28 +2261,13 @@ export default function PlanningPage() {
       endDate = parsePlannedDate(task.PlannedEndDate);
     } else if (isAssignedUnscheduled || hasUnscheduledDescendant) {
       const unscheduledRenderDates = getUnscheduledRenderDates(task, options?.unscheduledUserId);
-      const visibleRenderDate = unscheduledRenderDates.find((entry) => {
-        const parsed = new Date(`${entry.date}T12:00:00`);
-        if (Number.isNaN(parsed.getTime())) return false;
-        parsed.setHours(0, 0, 0, 0);
-        return parsed >= visibleRangeStart && parsed <= visibleRangeEnd;
-      });
+      // Pack against the union of every painted marker so historical done ranges and
+      // today chips cannot share a row with an overlapping planned bar.
+      const paintUnion = unionDateRanges(unscheduledRenderDates.map((entry) => getUnscheduledPaintRange(entry)));
 
-      if (visibleRenderDate) {
-        const visibleDate = new Date(`${visibleRenderDate.date}T12:00:00`);
-        startDate = new Date(visibleDate);
-        endDate = new Date(visibleDate);
-        // For 'done' bars: stretch back to when this cycle started (in-progress date)
-        if (visibleRenderDate.source === 'done' && visibleRenderDate.startDate) {
-          const ipDate = new Date(`${String(visibleRenderDate.startDate).split('T')[0]}T12:00:00`);
-          if (!Number.isNaN(ipDate.getTime()) && ipDate < visibleDate) {
-            startDate = ipDate;
-          }
-        }
-        // Open tasks (tracking today) should still span 3 days for readability
-        if (visibleRenderDate.source === 'openToday') {
-          endDate.setDate(endDate.getDate() + 2);
-        }
+      if (paintUnion) {
+        startDate = new Date(`${paintUnion.startDate}T12:00:00`);
+        endDate = new Date(`${paintUnion.endDate}T12:00:00`);
       } else {
         const unscheduledAnchorDate = getUnscheduledAnchorDate(task, options?.unscheduledUserId);
         startDate = new Date(unscheduledAnchorDate);
@@ -2446,6 +2456,70 @@ export default function PlanningPage() {
 
   const getTaskUserAllocationSegments = (taskId: number, userId: number) =>
     buildTaskUserAllocationSegments(allAllocations, taskId, userId, normalizeDateKey);
+
+  /**
+   * Horizontal range used for row packing — must match painted bar geometry
+   * (header PlannedStart/End via allocation segments), not AllocationDate min/max alone.
+   */
+  const getTaskUserGanttPackRange = (task: Task, userId: number): { startDate: string; endDate: string } | null => {
+    const ownSegments = getTaskUserAllocationSegments(task.Id, userId);
+    if (ownSegments.length > 0) {
+      return unionDateRanges(
+        ownSegments.map((segment) => ({ startDate: segment.startDate, endDate: segment.endDate }))
+      );
+    }
+
+    const hasUnscheduledSelf =
+      Number(task.UnscheduledWork || 0) === 1 && isTaskAssignedToUser(task, userId);
+    const hasUnscheduledChild = hasUnscheduledAssignedDescendant(task.Id, userId);
+    if (hasUnscheduledSelf || hasUnscheduledChild) {
+      const paintRanges = getUnscheduledRenderDates(task, userId).map((entry) =>
+        getUnscheduledPaintRange(entry)
+      );
+      const fromMarkers = unionDateRanges(paintRanges);
+      if (fromMarkers) return fromMarkers;
+    }
+
+    const descendants = getAllDescendantsRecursive(task.Id);
+    const descendantRanges: Array<{ startDate: string; endDate: string }> = [];
+    for (const descendant of descendants) {
+      for (const segment of getTaskUserAllocationSegments(descendant.Id, userId)) {
+        descendantRanges.push({ startDate: segment.startDate, endDate: segment.endDate });
+      }
+    }
+    const descendantUnion = unionDateRanges(descendantRanges);
+    if (descendantUnion) return descendantUnion;
+
+    if (task.PlannedStartDate && task.PlannedEndDate) {
+      const startDate = normalizeDateKey(task.PlannedStartDate);
+      const endDate = normalizeDateKey(task.PlannedEndDate);
+      if (startDate && endDate) return { startDate, endDate };
+    }
+
+    return null;
+  };
+
+  const getTaskGanttLaneKind = (task: Task, userId: number): GanttLaneKind => {
+    const hasOwnAllocations = getTaskUserAllocationSegments(task.Id, userId).length > 0;
+    const hasDescendantAllocations =
+      !hasOwnAllocations &&
+      getAllDescendantsRecursive(task.Id).some(
+        (descendant) => getTaskUserAllocationSegments(descendant.Id, userId).length > 0
+      );
+    const isUnscheduledForUser = isTaskUnscheduledForUser(task, userId);
+    const relevantUnscheduled = isUnscheduledForUser
+      ? getRelevantUnscheduledTasks(task, userId)
+      : [];
+    const hasOpenUnscheduledRelevant = relevantUnscheduled.some(
+      (candidate) => !isTaskClosedOrCancelled(candidate)
+    );
+
+    return resolveGanttLaneKind({
+      hasPaintedAllocations: hasOwnAllocations || hasDescendantAllocations,
+      isUnscheduledForUser,
+      hasOpenUnscheduledRelevant,
+    });
+  };
 
   // Build bar segments from the currently selected snapshot overlay data (same grouping logic as getTaskUserAllocationSegments)
   const getSnapshotBarSegments = (taskId: number, userId: number): Array<{ headerId: number | null; startDate: string; endDate: string }> => {
@@ -9116,8 +9190,10 @@ export default function PlanningPage() {
                       const hasUnscheduledChildForUser = hasUnscheduledAssignedDescendant(currentTask.Id, Number(userRow.Id));
 
                       if (hasUnscheduledSelfForUser || hasUnscheduledChildForUser) {
-                        // Unscheduled render dates are spread horizontally across days, not stacked vertically.
-                        unscheduledSpan = 1;
+                        const paintRanges = getUnscheduledRenderDates(currentTask, Number(userRow.Id)).map(
+                          (entry) => getUnscheduledPaintRange(entry)
+                        );
+                        unscheduledSpan = countVerticalLanesForRanges(paintRanges);
                       }
                     }
 
@@ -9126,134 +9202,189 @@ export default function PlanningPage() {
                     return span;
                   };
                   
-                  // DEBUG: Log subtasks
-                  console.log(`User ${userRow.Username}:`, {
-                    totalTasks: allUserTasks.length,
-                    parentTasks: parentTasks.length,
-                    subtasksMapSize: subtasksMap.size,
-                    subtasksMap: Array.from(subtasksMap.entries()).map(([parentId, subs]) => ({
-                      parentId,
-                      subtasks: subs.map(s => ({ id: s.Id, name: s.TaskName }))
-                    }))
+                  // Helper function to calculate task level
+                  const getTaskLevel = (taskId: number): number => {
+                    const taskNode = tasks.find((x) => x.Id === taskId);
+                    if (!taskNode || !taskNode.ParentTaskId) return 0;
+                    return 1 + getTaskLevel(taskNode.ParentTaskId);
+                  };
+
+                  // Hard bands: planned → closed unscheduled → open unscheduled (never share rows).
+                  const plannedParents: Task[] = [];
+                  const closedUnscheduledParents: Task[] = [];
+                  const openUnscheduledParents: Task[] = [];
+                  parentTasks.forEach((task) => {
+                    const kind = getTaskGanttLaneKind(task, Number(userRow.Id));
+                    if (kind === 'closedUnscheduled') closedUnscheduledParents.push(task);
+                    else if (kind === 'openUnscheduled') openUnscheduledParents.push(task);
+                    else plannedParents.push(task);
                   });
-                  
-                  parentTasks.forEach((task, taskIdx) => {
-                    const parentRowSpan = getTaskVisualRowSpan(task.Id);
-                    const allocationDates = getTaskUserAllocationDates(task.Id, userRow.Id) || getParentUserDescendantAllocationDates(task.Id, userRow.Id);
-                    const hasAnyTaskAllocation = allAllocations.some((allocation) => allocation.TaskId === task.Id);
-                    const hasUnscheduledSelfForUser = Number(task.UnscheduledWork || 0) === 1 && isTaskAssignedToUser(task, Number(userRow.Id));
-                    const hasUnscheduledChildForUser = hasUnscheduledAssignedDescendant(task.Id, Number(userRow.Id));
-                    const taskForPosition = allocationDates
-                      ? { ...task, PlannedStartDate: allocationDates.startDate, PlannedEndDate: allocationDates.endDate }
-                      : (hasUnscheduledSelfForUser || hasUnscheduledChildForUser)
-                      ? task
-                      : !hasAnyTaskAllocation && task.PlannedStartDate && task.PlannedEndDate
-                      ? task
-                      : null;
 
-                    const position = taskForPosition
-                      ? getTaskPosition(taskForPosition, timelineColumns, {
-                          useFixedPixelColumns,
-                          columnWidthPx: dayColumnWidthPx,
-                          unscheduledUserId: Number(userRow.Id),
-                        })
-                      : null;
+                  const sortParentsForStaircase = (bandParents: Task[]) => {
+                    bandParents.sort((a, b) => {
+                      const aRange = getTaskUserGanttPackRange(a, Number(userRow.Id));
+                      const bRange = getTaskUserGanttPackRange(b, Number(userRow.Id));
+                      return compareGanttStaircaseOrder(
+                        {
+                          startDate: aRange?.startDate ?? null,
+                          endDate: aRange?.endDate ?? null,
+                          id: Number(a.Id),
+                        },
+                        {
+                          startDate: bRange?.startDate ?? null,
+                          endDate: bRange?.endDate ?? null,
+                          id: Number(b.Id),
+                        }
+                      );
+                    });
+                  };
+                  // Planned staircase must be chronological by painted start/end (not DisplayOrder).
+                  sortParentsForStaircase(plannedParents);
+                  sortParentsForStaircase(closedUnscheduledParents);
 
-                    if (!position) {
-                      console.log(`Parent task ${task.TaskName} has no position - skipping`);
-                      return;
-                    }
+                  let bandStartRow = 0;
+                  const packParentBand = (bandParents: Task[]) => {
+                    if (bandParents.length === 0) return;
 
-                    const taskStartIndex = position.startIndex;
-                    const taskEndIndex = position.startIndex + position.duration - 1;
+                    bandParents.forEach((task, taskIdx) => {
+                      const parentRowSpan = getTaskVisualRowSpan(task.Id);
+                      const packRange = getTaskUserGanttPackRange(task, Number(userRow.Id));
+                      const hasUnscheduledSelfForUser =
+                        Number(task.UnscheduledWork || 0) === 1 &&
+                        isTaskAssignedToUser(task, Number(userRow.Id));
+                      const hasUnscheduledChildForUser = hasUnscheduledAssignedDescendant(
+                        task.Id,
+                        Number(userRow.Id)
+                      );
+                      const taskForPosition = packRange
+                        ? {
+                            ...task,
+                            PlannedStartDate: packRange.startDate,
+                            PlannedEndDate: packRange.endDate,
+                          }
+                        : hasUnscheduledSelfForUser || hasUnscheduledChildForUser
+                          ? task
+                          : null;
 
-                    let row = 0;
-
-                    // Helper function to calculate task level
-                    const getTaskLevel = (taskId: number): number => {
-                      const taskNode = tasks.find(x => x.Id === taskId);
-                      if (!taskNode || !taskNode.ParentTaskId) return 0;
-                      return 1 + getTaskLevel(taskNode.ParentTaskId);
-                    };
-
-                    // Check previous tasks to find overlaps
-                    for (let i = 0; i < taskIdx; i++) {
-                      const otherTask = parentTasks[i];
-                      const otherAllocationDates = getTaskUserAllocationDates(otherTask.Id, userRow.Id) || getParentUserDescendantAllocationDates(otherTask.Id, userRow.Id);
-                      const hasOtherTaskAllocation = allAllocations.some((allocation) => allocation.TaskId === otherTask.Id);
-                      const otherHasUnscheduledSelfForUser = Number(otherTask.UnscheduledWork || 0) === 1 && isTaskAssignedToUser(otherTask, Number(userRow.Id));
-                      const otherHasUnscheduledChildForUser = hasUnscheduledAssignedDescendant(otherTask.Id, Number(userRow.Id));
-                      const otherTaskForPosition = otherAllocationDates
-                        ? { ...otherTask, PlannedStartDate: otherAllocationDates.startDate, PlannedEndDate: otherAllocationDates.endDate }
-                        : (otherHasUnscheduledSelfForUser || otherHasUnscheduledChildForUser)
-                        ? otherTask
-                        : !hasOtherTaskAllocation && otherTask.PlannedStartDate && otherTask.PlannedEndDate
-                        ? otherTask
-                        : null;
-                      const otherPosition = otherTaskForPosition
-                        ? getTaskPosition(otherTaskForPosition, timelineColumns, {
+                      const position = taskForPosition
+                        ? getTaskPosition(taskForPosition, timelineColumns, {
                             useFixedPixelColumns,
                             columnWidthPx: dayColumnWidthPx,
+                            forcePlannedDates: !!packRange,
                             unscheduledUserId: Number(userRow.Id),
                           })
                         : null;
-                      if (!otherPosition) continue;
-                      const otherStartIndex = otherPosition.startIndex;
-                      const otherEndIndex = otherPosition.startIndex + otherPosition.duration - 1;
-                      const overlap = !(taskEndIndex < otherStartIndex || taskStartIndex > otherEndIndex);
 
-                      if (overlap) {
-                        const otherTaskRow = taskRows.find(tr => tr.task.Id === otherTask.Id);
-                        if (otherTaskRow) {
-                          // Count visible subtasks for the other task
-                          const otherSubtasks = subtasksMap.get(otherTask.Id) || [];
-                          const visibleSubtasks = otherSubtasks.filter(st => getTaskLevel(st.Id) <= maxVisibleLevel);
-                          const extraRows = visibleSubtasks.reduce((sum, st) => sum + getTaskVisualRowSpan(st.Id), 0);
-                          row = Math.max(row, otherTaskRow.row + (otherTaskRow.rowSpan || 1) + extraRows);
+                      if (!position) {
+                        return;
+                      }
+
+                      const taskStartIndex = position.startIndex;
+                      const taskEndIndex = position.startIndex + position.duration - 1;
+                      let row = bandStartRow;
+
+                      for (let i = 0; i < taskIdx; i++) {
+                        const otherTask = bandParents[i];
+                        const otherPackRange = getTaskUserGanttPackRange(
+                          otherTask,
+                          Number(userRow.Id)
+                        );
+                        const otherSubtasks = subtasksMap.get(otherTask.Id) || [];
+                        const visibleSubtasks = otherSubtasks.filter(
+                          (st) => getTaskLevel(st.Id) <= maxVisibleLevel
+                        );
+                        const otherObstacleRanges: Array<{ startDate: string; endDate: string }> =
+                          [];
+                        if (otherPackRange) otherObstacleRanges.push(otherPackRange);
+                        for (const subtask of visibleSubtasks) {
+                          const subRange = getTaskUserGanttPackRange(
+                            subtask,
+                            Number(userRow.Id)
+                          );
+                          if (subRange) otherObstacleRanges.push(subRange);
+                        }
+                        const otherUnion = unionDateRanges(otherObstacleRanges);
+                        const otherHasUnscheduledSelfForUser =
+                          Number(otherTask.UnscheduledWork || 0) === 1 &&
+                          isTaskAssignedToUser(otherTask, Number(userRow.Id));
+                        const otherHasUnscheduledChildForUser = hasUnscheduledAssignedDescendant(
+                          otherTask.Id,
+                          Number(userRow.Id)
+                        );
+                        const otherTaskForPosition = otherUnion
+                          ? {
+                              ...otherTask,
+                              PlannedStartDate: otherUnion.startDate,
+                              PlannedEndDate: otherUnion.endDate,
+                            }
+                          : otherHasUnscheduledSelfForUser || otherHasUnscheduledChildForUser
+                            ? otherTask
+                            : null;
+                        const otherPosition = otherTaskForPosition
+                          ? getTaskPosition(otherTaskForPosition, timelineColumns, {
+                              useFixedPixelColumns,
+                              columnWidthPx: dayColumnWidthPx,
+                              forcePlannedDates: !!otherUnion,
+                              unscheduledUserId: Number(userRow.Id),
+                            })
+                          : null;
+                        if (!otherPosition) continue;
+                        const otherStartIndex = otherPosition.startIndex;
+                        const otherEndIndex =
+                          otherPosition.startIndex + otherPosition.duration - 1;
+                        const overlap = !(
+                          taskEndIndex < otherStartIndex || taskStartIndex > otherEndIndex
+                        );
+
+                        if (overlap) {
+                          const otherTaskRow = taskRows.find((tr) => tr.task.Id === otherTask.Id);
+                          if (otherTaskRow) {
+                            const extraRows = visibleSubtasks.reduce(
+                              (sum, st) => sum + getTaskVisualRowSpan(st.Id),
+                              0
+                            );
+                            row = Math.max(
+                              row,
+                              otherTaskRow.row + (otherTaskRow.rowSpan || 1) + extraRows
+                            );
+                          }
                         }
                       }
-                    }
 
-                    taskRows.push({ task, row, rowSpan: parentRowSpan, isSubtask: false });
+                      taskRows.push({ task, row, rowSpan: parentRowSpan, isSubtask: false });
 
-                    // Add ALL subtasks (multi-level) each in its own row below the parent
-                    const subtasks = subtasksMap.get(task.Id) || [];
-                    console.log(`Parent task ${task.TaskName} (ID: ${task.Id}):`, {
-                      hasSubtasks: subtasks.length > 0,
-                      subtaskCount: subtasks.length,
-                      subtasks: subtasks.map(s => ({ id: s.Id, name: s.TaskName, parentId: s.ParentTaskId }))
+                      const subtasks = subtasksMap.get(task.Id) || [];
+                      if (subtasks.length > 0) {
+                        let subtaskOffset = 0;
+                        subtasks.forEach((subtask, subIdx) => {
+                          const level = getTaskLevel(subtask.Id);
+                          const subtaskRowSpan = getTaskVisualRowSpan(subtask.Id);
+                          if (level <= maxVisibleLevel) {
+                            taskRows.push({
+                              task: subtask,
+                              row: row + parentRowSpan + subtaskOffset,
+                              rowSpan: subtaskRowSpan,
+                              isSubtask: true,
+                              parentTask: task,
+                              subtaskIndex: subIdx,
+                              totalSubtasks: subtasks.length,
+                              level: level,
+                            });
+                            subtaskOffset += subtaskRowSpan;
+                          }
+                        });
+                        maxRows = Math.max(maxRows, row + parentRowSpan + subtaskOffset);
+                      } else {
+                        maxRows = Math.max(maxRows, row + parentRowSpan);
+                      }
                     });
 
-                    if (subtasks.length > 0) {
-                      let subtaskOffset = 0;
-                      subtasks.forEach((subtask, subIdx) => {
-                        const level = getTaskLevel(subtask.Id);
-                        const subtaskRowSpan = getTaskVisualRowSpan(subtask.Id);
+                    bandStartRow = Math.max(bandStartRow, maxRows);
+                  };
 
-                        // Only add subtask if within max visible level
-                        if (level <= maxVisibleLevel) {
-                          console.log(`  Adding subtask ${subtask.TaskName} at row ${row + parentRowSpan + subtaskOffset}, level ${level}`);
-                          taskRows.push({
-                            task: subtask,
-                            row: row + parentRowSpan + subtaskOffset,
-                            rowSpan: subtaskRowSpan,
-                            isSubtask: true,
-                            parentTask: task,
-                            subtaskIndex: subIdx,
-                            totalSubtasks: subtasks.length,
-                            level: level
-                          });
-                          subtaskOffset += subtaskRowSpan;
-                        } else {
-                          console.log(`  Skipping subtask ${subtask.TaskName} at level ${level} (max: ${maxVisibleLevel})`);
-                        }
-                      });
-
-                      maxRows = Math.max(maxRows, row + parentRowSpan + subtaskOffset);
-                    } else {
-                      maxRows = Math.max(maxRows, row + parentRowSpan);
-                    }
-                  });
+                  packParentBand(plannedParents);
+                  packParentBand(closedUnscheduledParents);
+                  packParentBand(openUnscheduledParents);
                   
                   // Calculate row height based on max rows (parent tasks + subtasks)
                   // ROW_H doubles when snapshot overlay is active so ghost bars render in the bottom half of each row slot.
@@ -9427,29 +9558,20 @@ export default function PlanningPage() {
                             const unscheduledRenderDates = getUnscheduledRenderDates(task, Number(userRow.Id));
 
                             if (unscheduledRenderDates.length > 0) {
-                              displayedStartDate = unscheduledRenderDates[0].startDate || unscheduledRenderDates[0].date;
-                              displayedEndDate = unscheduledRenderDates[unscheduledRenderDates.length - 1].date;
                               unscheduledRenderDates.forEach((entry) => {
-                                // 'done' bars: stretch back to when the cycle started (in-progress date)
-                                const segmentStartDate = (entry.source === 'done' && entry.startDate && entry.startDate < entry.date)
-                                  ? entry.startDate
-                                  : entry.date;
-                                // Update overall displayed start if this segment starts earlier
-                                if (!displayedStartDate || segmentStartDate < displayedStartDate) {
-                                  displayedStartDate = segmentStartDate;
+                                const paintRange = getUnscheduledPaintRange(entry);
+                                if (!displayedStartDate || paintRange.startDate < displayedStartDate) {
+                                  displayedStartDate = paintRange.startDate;
                                 }
-                                // Open tasks tracking today get a 3-day visual span for readability
-                                let segmentEndDate = entry.date;
-                                if (entry.source === 'openToday') {
-                                  const entryEndDate = new Date(`${entry.date}T12:00:00`);
-                                  entryEndDate.setDate(entryEndDate.getDate() + 2);
-                                  segmentEndDate = getDateKeyFromDate(entryEndDate);
-                                  // Also extend the displayed end date
-                                  if (!displayedEndDate || segmentEndDate > displayedEndDate) {
-                                    displayedEndDate = segmentEndDate;
-                                  }
+                                if (!displayedEndDate || paintRange.endDate > displayedEndDate) {
+                                  displayedEndDate = paintRange.endDate;
                                 }
-                                taskBarSegments.push({ headerId: null, startDate: segmentStartDate, endDate: segmentEndDate, source: entry.source });
+                                taskBarSegments.push({
+                                  headerId: null,
+                                  startDate: paintRange.startDate,
+                                  endDate: paintRange.endDate,
+                                  source: entry.source,
+                                });
                               });
                             } else {
                               const anchorDate = getUnscheduledAnchorDate(task, Number(userRow.Id));
@@ -9650,7 +9772,15 @@ export default function PlanningPage() {
                             })
                             .filter((entry): entry is { segment: typeof mergedTaskBarSegments[number]; segmentPosition: NonNullable<ReturnType<typeof getTaskPosition>> } => entry !== null);
 
-                          const usesSingleVerticalLane = isUnscheduledForUser || hasUnscheduledAssignedChildForUser;
+                          // Collapse only when painted segments do not horizontally overlap.
+                          // Never force one lane for allocation headers (parent + unscheduled child).
+                          const usesSingleVerticalLane = shouldUseSingleVerticalLane(
+                            mergedTaskBarSegments.map((segment) => ({
+                              headerId: segment.headerId,
+                              startDate: segment.startDate,
+                              endDate: segment.endDate,
+                            }))
+                          );
 
                           return (
                             <React.Fragment key={`bar-${task.Id}`}>
