@@ -17,13 +17,14 @@ Admin-managed. Constrained host API — not free RCE / Express mounts / React fe
 | Concept | Meaning |
 |--------|---------|
 | **Install** | ZIP uploaded (or package on disk). Stored under `data/addons/<id>/<version>/`. Does **not** run. |
-| **Active** (`IsEnabled`) | Runtime load: frontend script, UI contributions, menus, pages, table sync, backend script. |
+| **Active** (`IsEnabled`) | Global gate: frontend script, UI contributions, menus, pages, table sync, backend script. |
+| **Per-user access** (`AddonUserAccess`) | Admin-only. Default **on** for all users when Active. An override with `IsEnabled=0` hides the addon for that user (UI + data/assets). |
 | **Selected version** (`ActiveVersionId`) | Which installed package version is used when Active is on. Selecting a version does **not** turn Active on. |
 | **hostApi** | Manifest integer. Must be `1` (see `HOST_API_VERSION` in `lib/addons/constants.ts`). |
 | **Contribution** | Declarative UI injected into a **target** (screen) + **region** (slot). |
 | **Dev overlay** | Unpacked folder under `extras/addons/<id>/` (or `ADDONS_DEV_PATH`). When Active, overrides same-key installed ZIP. |
 
-**Install ≠ Active.** Upload and “Use version” only store / select packages. The **Active** checkbox is the only gate that loads scripts and syncs tables.
+**Install ≠ Active.** Upload and “Use version” only store / select packages. The **Active** checkbox is the global gate that loads scripts and syncs tables. After Active is on, admins can still disable the addon for individual users (Administration → Addons → **Users**); missing override = enabled.
 
 ---
 
@@ -97,8 +98,9 @@ Production without `ADDONS_DEV` does **not** load unpacked folders — only inst
 
 1. **Upload ZIP** → installs **Inactive** (may select first version automatically).
 2. **Use version** → sets selected package only.
-3. **Active** checkbox → loads / unloads runtime.
-4. **Reload dev addons** (dev mode) → re-scan, re-sync tables, bump cache-bust token.
+3. **Active** checkbox → loads / unloads runtime globally.
+4. **Users** → per-user enable/disable (default on; admin-only).
+5. **Reload dev addons** (dev mode) → re-scan, re-sync tables, bump cache-bust token.
 
 Packages also appear from `extras/addons/` in development as Inactive until Active is turned on.
 
@@ -392,14 +394,15 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 | Method | Path | Notes |
 |--------|------|--------|
 | GET | `/api/addons` | Admin catalog |
-| GET | `/api/addons/active` | Loader catalog (permissions, entry URLs) |
+| GET | `/api/addons/active` | Loader catalog for the current user (filters per-user disables) |
 | POST | `/api/addons/upload` | Install ZIP (inactive) |
 | POST | `/api/addons/:id/activate` | Select version only |
 | POST | `/api/addons/:id/enable` / `disable` | Active toggle |
 | POST | `/api/addons/by-key/:addonKey/enable` / `disable` | Dev / by-key Active |
+| GET / PUT | `/api/addons/:addonKey/user-access` | Admin per-user access (default on) |
 | POST | `/api/addons/dev/reload` | Dev reload |
-| GET | `/api/addons/assets/:addonKey?path=` | Frontend assets |
-| * | `/api/addons/:addonKey/data/:table` | Scoped CRUD |
+| GET | `/api/addons/assets/:addonKey?path=` | Frontend assets (403 if disabled for user) |
+| * | `/api/addons/:addonKey/data/:table` | Scoped CRUD (403 if disabled for user) |
 
 ---
 

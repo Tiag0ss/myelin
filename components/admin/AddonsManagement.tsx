@@ -10,9 +10,12 @@ import {
   disableAddonByKey,
   enableAddon,
   enableAddonByKey,
+  listAddonUserAccess,
   listAddons,
   reloadDevAddons,
+  setAddonUserAccess,
   uploadAddonZip,
+  type AddonUserAccessEntry,
 } from '@/lib/api/addons';
 
 type AddonRow = Awaited<ReturnType<typeof listAddons>>['addons'][number];
@@ -30,6 +33,11 @@ export default function AddonsManagement() {
     message: string;
     onConfirm?: () => void;
   } | null>(null);
+  const [userAccessAddon, setUserAccessAddon] = useState<AddonRow | null>(null);
+  const [userAccessRows, setUserAccessRows] = useState<AddonUserAccessEntry[]>([]);
+  const [userAccessLoading, setUserAccessLoading] = useState(false);
+  const [userAccessSearch, setUserAccessSearch] = useState('');
+  const [userAccessBusyId, setUserAccessBusyId] = useState<number | null>(null);
 
   const refresh = useCallback(
     async (opts?: { silent?: boolean }) => {
@@ -100,6 +108,61 @@ export default function AddonsManagement() {
     }
   };
 
+  const loadUserAccess = useCallback(
+    async (addon: AddonRow, search?: string) => {
+      if (!token) return;
+      setUserAccessLoading(true);
+      try {
+        const data = await listAddonUserAccess(token, addon.addonKey, search);
+        setUserAccessRows(data.users);
+      } catch (err) {
+        setDialog({
+          type: 'alert',
+          title: 'Could not load user access',
+          message: err instanceof Error ? err.message : 'Failed to load user access',
+        });
+      } finally {
+        setUserAccessLoading(false);
+      }
+    },
+    [token]
+  );
+
+  const openUserAccess = (addon: AddonRow) => {
+    setUserAccessAddon(addon);
+    setUserAccessSearch('');
+    setUserAccessRows([]);
+    void loadUserAccess(addon);
+  };
+
+  const toggleUserAccess = async (row: AddonUserAccessEntry, next: boolean) => {
+    if (!token || !userAccessAddon) return;
+    setUserAccessBusyId(row.userId);
+    setUserAccessRows((prev) =>
+      prev.map((u) =>
+        u.userId === row.userId ? { ...u, enabled: next, hasOverride: !next } : u
+      )
+    );
+    try {
+      await setAddonUserAccess(token, userAccessAddon.addonKey, row.userId, next);
+    } catch (err) {
+      setUserAccessRows((prev) =>
+        prev.map((u) =>
+          u.userId === row.userId
+            ? { ...u, enabled: row.enabled, hasOverride: row.hasOverride }
+            : u
+        )
+      );
+      setDialog({
+        type: 'alert',
+        title: 'Could not update user access',
+        message: err instanceof Error ? err.message : 'Update failed',
+      });
+    } finally {
+      setUserAccessBusyId(null);
+    }
+  };
+
   if (loading) {
     return <p className="text-sm text-gray-500 dark:text-gray-400">Loading addons…</p>;
   }
@@ -121,6 +184,10 @@ export default function AddonsManagement() {
         <p>
           Developer packages can live under <code className="text-xs">extras/addons/</code> in development. Full SDK
           guide: <code className="text-xs">docs/ADDONS.md</code>.
+        </p>
+        <p>
+          Use <span className="font-medium">Users</span> to disable a globally Active addon for specific users.
+          Access defaults to on for everyone until an admin turns it off.
         </p>
       </div>
 
@@ -168,8 +235,9 @@ export default function AddonsManagement() {
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800">
         <table className="w-full table-fixed divide-y divide-gray-200 dark:divide-gray-700">
           <colgroup>
-            <col className="w-[44%]" />
-            <col className="w-[40%]" />
+            <col className="w-[38%]" />
+            <col className="w-[32%]" />
+            <col className="w-[14%]" />
             <col className="w-[16%]" />
           </colgroup>
           <thead className="bg-gray-50 dark:bg-gray-900">
@@ -177,12 +245,13 @@ export default function AddonsManagement() {
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Addon</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Version</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Active</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Users</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
             {addons.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
                   No addons installed. Upload a ZIP or place a package under extras/addons/ in development.
                 </td>
               </tr>
@@ -310,12 +379,116 @@ export default function AddonsManagement() {
                       </span>
                     </label>
                   </td>
+                  <td className="px-4 py-3 text-sm">
+                    <button
+                      type="button"
+                      className="text-blue-600 hover:underline dark:text-blue-400"
+                      onClick={() => openUserAccess(addon)}
+                    >
+                      Users
+                    </button>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+
+      {userAccessAddon && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+                  Users — {userAccessAddon.name}
+                </h3>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Default on for all users. Uncheck to disable this addon for a user (admin only).
+                </p>
+              </div>
+              <button
+                type="button"
+                className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+                onClick={() => setUserAccessAddon(null)}
+              >
+                Close
+              </button>
+            </div>
+            <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (userAccessAddon) void loadUserAccess(userAccessAddon, userAccessSearch);
+                }}
+              >
+                <input
+                  type="search"
+                  value={userAccessSearch}
+                  onChange={(e) => setUserAccessSearch(e.target.value)}
+                  placeholder="Search users…"
+                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex h-9 shrink-0 items-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  Search
+                </button>
+              </form>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+              {userAccessLoading ? (
+                <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">Loading users…</p>
+              ) : userAccessRows.length === 0 ? (
+                <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">No users found.</p>
+              ) : (
+                <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+                  {userAccessRows.map((row) => {
+                    const displayName = [row.firstName, row.lastName].filter(Boolean).join(' ').trim();
+                    return (
+                      <li key={row.userId} className="flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                            {displayName || row.username}
+                            {!row.isActive && (
+                              <span className="ml-2 text-xs font-normal text-gray-500">inactive</span>
+                            )}
+                          </p>
+                          <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                            @{row.username}
+                            {row.email ? ` · ${row.email}` : ''}
+                            {row.hasOverride ? ' · override' : ''}
+                          </p>
+                        </div>
+                        <label className="inline-flex h-8 shrink-0 items-center gap-2">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            checked={row.enabled}
+                            disabled={userAccessBusyId === row.userId}
+                            onChange={(e) => {
+                              void toggleUserAccess(row, e.target.checked);
+                            }}
+                          />
+                          <span
+                            className={`w-10 text-xs tabular-nums ${
+                              row.enabled ? 'text-green-700 dark:text-green-300' : 'text-gray-500'
+                            }`}
+                          >
+                            {row.enabled ? 'On' : 'Off'}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmAlertModal
         isOpen={!!dialog}

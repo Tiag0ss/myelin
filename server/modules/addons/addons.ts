@@ -36,6 +36,13 @@ import {
   listAddonRows,
   updateAddonRow,
 } from './addonData';
+import {
+  filterAddonsByUserAccess,
+  getDisabledAddonKeysForUser,
+  isAddonEnabledForUser,
+  listAddonUserAccess,
+  setAddonUserAccess,
+} from './userAccess';
 
 const router = Router();
 
@@ -51,6 +58,20 @@ const activateSchema = z
     versionId: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]),
   })
   .passthrough();
+
+const userAccessPutSchema = z
+  .object({
+    userId: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]),
+    enabled: z.union([z.boolean(), z.number(), z.string()]),
+  })
+  .passthrough();
+
+function coerceEnabledFlag(raw: unknown): boolean {
+  if (typeof raw === 'boolean') return raw;
+  if (typeof raw === 'number') return raw === 1;
+  const s = String(raw).trim().toLowerCase();
+  return s === '1' || s === 'true' || s === 'yes';
+}
 
 function decodeBase64Zip(fileData: string): Buffer | null {
   const raw = fileData.includes(',') ? fileData.split(',').pop()! : fileData;
@@ -185,10 +206,12 @@ router.get('/active', authenticateToken, async (req: AuthRequest, res: Response)
       return res.json({ success: true, data: { addons: [], reloadToken: getAddonsReloadToken(), devMode: false } });
     }
     const active = await resolveActiveAddons();
+    const disabledKeys = await getDisabledAddonKeysForUser(req.user!.userId);
+    const forUser = filterAddonsByUserAccess(active, disabledKeys);
     res.json({
       success: true,
       data: {
-        addons: active.map((a) => ({
+        addons: forUser.map((a) => ({
           addonKey: a.addonKey,
           name: a.name,
           version: a.version,
@@ -605,6 +628,74 @@ router.delete(
 );
 
 /**
+ * GET /api/addons/:addonKey/user-access
+ * Admin: list internal users with effective per-user access for this addon (default on).
+ */
+router.get('/:addonKey/user-access', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const addonKey = String(req.params.addonKey || '').trim();
+    if (!addonKey) {
+      return res.status(400).json({ success: false, message: 'addonKey is required' });
+    }
+    const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+    const users = await listAddonUserAccess(addonKey, search);
+    res.json({ success: true, data: { addonKey, users } });
+  } catch (error) {
+    logger.error('Failed to list addon user access', {
+      error: error instanceof Error ? error.message : error,
+    });
+    res.status(500).json({ success: false, message: 'Failed to list addon user access' });
+  }
+});
+
+/**
+ * PUT /api/addons/:addonKey/user-access
+ * Admin: enable (remove override) or disable (IsEnabled=0) for one user.
+ */
+router.put(
+  '/:addonKey/user-access',
+  authenticateToken,
+  requireAdmin,
+  validateRequest(userAccessPutSchema),
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const addonKey = String(req.params.addonKey || '').trim();
+      if (!addonKey) {
+        return res.status(400).json({ success: false, message: 'addonKey is required' });
+      }
+      const userId = Number(req.body.userId);
+      const enabled = coerceEnabledFlag(req.body.enabled);
+      if (!Number.isFinite(userId) || userId <= 0) {
+        return res.status(400).json({ success: false, message: 'userId is required' });
+      }
+
+      const [userRows] = await pool.execute<RowDataPacket[]>(
+        `SELECT Id, CustomerId FROM Users WHERE Id = ?`,
+        [userId]
+      );
+      if (!userRows[0]) {
+        return res.status(404).json({ success: false, message: 'User not found' });
+      }
+      if (userRows[0].CustomerId != null) {
+        return res.status(400).json({ success: false, message: 'Customer portal users cannot use addons' });
+      }
+
+      await setAddonUserAccess(userId, addonKey, enabled);
+      res.json({
+        success: true,
+        data: { addonKey, userId, enabled },
+        message: enabled ? 'Addon enabled for user' : 'Addon disabled for user',
+      });
+    } catch (error) {
+      logger.error('Failed to set addon user access', {
+        error: error instanceof Error ? error.message : error,
+      });
+      res.status(500).json({ success: false, message: 'Failed to set addon user access' });
+    }
+  }
+);
+
+/**
  * GET /api/addons/assets/:addonKey?path=frontend/main.js
  */
 router.get('/assets/:addonKey', authenticateToken, async (req: AuthRequest, res: Response) => {
@@ -614,6 +705,9 @@ router.get('/assets/:addonKey', authenticateToken, async (req: AuthRequest, res:
     const filePathParam = String(req.query.path || '');
     if (!filePathParam) {
       return res.status(400).json({ success: false, message: 'path query is required' });
+    }
+    if (!(await isAddonEnabledForUser(req.user!.userId, addonKey))) {
+      return res.status(403).json({ success: false, message: 'Addon disabled for this user' });
     }
     const active = await resolveActiveAddons();
     const addon = active.find((a) => a.addonKey === addonKey);
@@ -635,6 +729,10 @@ async function resolveAddonForData(req: AuthRequest, res: Response) {
   if (denyCustomer(req, res)) return null;
   const addonKey = String(req.params.addonKey || '');
   const table = String(req.params.table || '');
+  if (!(await isAddonEnabledForUser(req.user!.userId, addonKey))) {
+    res.status(403).json({ success: false, message: 'Addon disabled for this user' });
+    return null;
+  }
   const active = await resolveActiveAddons();
   const addon = active.find((a) => a.addonKey === addonKey);
   if (!addon) {

@@ -2729,3 +2729,17 @@ Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample
 - Extensions menus gone; Sample chrome gone.
 - Addon tables are **not** dropped.
 
+### TC-ADDON-006: Per-user access (admin-only, default on)
+**Prerequisites:** Sample Active; two internal users (admin + another); no prior AddonUserAccess rows.
+
+**Steps:**
+1. As admin, open Administration → Addons → **Users** for `sample-task-panel`.
+2. Confirm the other user shows **On** (default).
+3. Uncheck that user → Off.
+4. Sign in as that user and refresh.
+
+**Expected:**
+- Target user no longer sees Extensions / Sample chrome; `/api/addons/active` omits the addon.
+- Admin (still On) continues to see the addon.
+- Re-check the user → On; addon returns after reload.
+

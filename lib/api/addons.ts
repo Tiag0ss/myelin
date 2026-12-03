@@ -138,3 +138,51 @@ export async function reloadDevAddons(token: string) {
   }
   return json;
 }
+
+export type AddonUserAccessEntry = {
+  userId: number;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  isActive: boolean;
+  enabled: boolean;
+  hasOverride: boolean;
+};
+
+export async function listAddonUserAccess(token: string, addonKey: string, search?: string) {
+  const qs = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  const res = await fetch(
+    `${getApiUrl()}/api/addons/${encodeURIComponent(addonKey)}/user-access${qs}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+    }
+  );
+  const json = await parseJson(res);
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to list user access');
+  return json.data as { addonKey: string; users: AddonUserAccessEntry[] };
+}
+
+export async function setAddonUserAccess(
+  token: string,
+  addonKey: string,
+  userId: number,
+  enabled: boolean
+) {
+  const res = await fetch(
+    `${getApiUrl()}/api/addons/${encodeURIComponent(addonKey)}/user-access`,
+    {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ userId, enabled }),
+    }
+  );
+  const json = await parseJson(res);
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to update user access');
+  return json;
+}

@@ -1,0 +1,32 @@
+{
+  "TableName": "AddonUserAccess",
+  "PrimaryKeyFields": "UserId,AddonKey",
+  "Fields": [
+    {
+      "FieldName": "UserId",
+      "DataType": "int",
+      "NotNullable": true,
+      "Comment": "Composite primary key - user this addon access override applies to"
+    },
+    {
+      "FieldName": "AddonKey",
+      "DataType": "varchar(100)",
+      "NotNullable": true,
+      "Comment": "Composite primary key - addon slug (manifest id)"
+    },
+    {
+      "FieldName": "IsEnabled",
+      "DataType": "tinyint(1)",
+      "NotNullable": true,
+      "DefaultValue": "0",
+      "Comment": "0 = disabled for this user; missing row means default enabled"
+    },
+    {
+      "FieldName": "UpdatedAt",
+      "DataType": "timestamp",
+      "NotNullable": true,
+      "DefaultValue": "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP",
+      "Comment": "Last time this override was changed"
+    }
+  ]
+}
