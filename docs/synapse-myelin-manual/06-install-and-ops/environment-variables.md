@@ -108,7 +108,18 @@ Details: [[06-install-and-ops/redis]].
 
 Details: [[06-install-and-ops/sso-for-companions]].
 
-## 7 — Example snippets
+## 7 — Addons (dev overlay)
+
+Not required in production. Production loads only installed packages under `data/addons/`.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `ADDONS_DEV` | No | — | `1` / `true` enables unpacked discovery even when not `NODE_ENV=development` |
+| `ADDONS_DEV_PATH` | No | — | Extra roots (colon- or semicolon-separated) scanned like `extras/addons` |
+
+`NODE_ENV=development` already discovers `extras/addons/<id>/`. Admin UI: [[02-settings/addons]].
+
+## 8 — Example snippets
 
 ### Local MySQL
 
@@ -174,7 +185,7 @@ DB_TRUST_SERVER_CERT=true
 > File to add: `media/docs-ops-env-template.png`
 
 
-## 8 — What is **not** an environment variable
+## 9 — What is **not** an environment variable
 
 Configured in **Administration → System Settings** (UI), not env:
 
@@ -183,8 +194,9 @@ Configured in **Administration → System Settings** (UI), not env:
 - Feature flags (front page, internal tickets, memos, expenses, auto-approves, etc.)
 - Outlook Graph credentials / enable
 - Branding, timezone, task form visibility template
+- Addon Install / Active (Administration → Addons) — [[02-settings/addons]]
 
-Redis and SSO remain **env-only**.
+Redis, SSO, and `ADDONS_DEV*` remain **env-only** (Active itself is UI).
 
 ## Tips
 
@@ -198,3 +210,4 @@ Redis and SSO remain **env-only**.
 - [[06-install-and-ops/deploy-checklist]]
 - [[06-install-and-ops/local-development]]
 - [[02-settings/feature-toggles-overview]]
+- [[02-settings/addons]]

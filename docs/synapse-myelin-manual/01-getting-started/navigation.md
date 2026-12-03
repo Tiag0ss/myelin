@@ -52,8 +52,9 @@ Exact labels follow your UI language. Items appear only when system rules allow 
 | **Service** | Tickets, Memos | Tickets → `internalTicketsEnabled` + Support/ticket perms; Memos → `memosEnabled` |
 | **Management** | Customers, Applications, Products, Approvals (or Approvals & Expenses), Dev Support | Products need product permissions; Dev Support is for leaders/admins managing others |
 | **Reporting** | Reporting | Needs report / manager access for packs |
+| **Extensions** | Menus from **Active** addons | Appears only when at least one Active addon registered a menu — [[02-settings/addons]] |
 
-Customer users never see Delivery/Work/Management/Reporting catalogs — only portal-safe links.
+Customer users never see Delivery/Work/Management/Reporting catalogs — only portal-safe links. Extensions is normally internal-only.
 
 ![Main navigation](../media/docs-getting-started-navigation.png)
 
@@ -102,7 +103,7 @@ On narrow phones, some tools move into a compact/hamburger pattern; search may b
 |------|-----|
 | **My Profile** | Identity, work hours, leave, email prefs, API tokens, task form — [[02-settings/profile]] |
 | **Docs** | In-app manual (`/docs`) — internal users |
-| **Administration** | System Settings, users, holidays, … — admins |
+| **Administration** | System Settings, users, holidays, Addons, … — admins |
 | **Language** | English, Português, Español, Français — [[02-settings/theme-and-language]] |
 | **Theme** | Light / Dark / System + palette |
 | **Color vision** | Default, Deuteranopia, Protanopia, Tritanopia |
@@ -139,6 +140,7 @@ If lists look empty, confirm you are a **member** of that organization and that 
 - Missing **Tickets / Memos / Expenses** → check feature flags first, then permissions.
 - Missing **Planning** access → `CanViewPlanning` (permission), not a Features toggle. You may still see the link in some shells; the page itself enforces access.
 - **Approvals** label becomes **Approvals & Expenses** when the Expenses module is enabled.
+- Empty **Extensions** → no addon is Active (or Active addons have no menus). Admins manage packages under Administration → Addons — [[02-settings/addons]].
 - Demo mode (admin branding flag) may show extra banners — ignore unless you are testing.
 
 

@@ -84,6 +84,7 @@ flowchart LR
 | Reporting | `CanViewReports` |
 | AI widget | `aiAssistantEnabled` + provider |
 | Outlook on calendar/Planning | `outlookCalendarEnabled` + Graph credentials |
+| Extensions / addon UI | Administration → Addons **Active** (not a Features flag) — [[02-settings/addons]] |
 
 Details: [[02-settings/feature-toggles-overview]] · [[05-reference/permissions-matrix]].
 

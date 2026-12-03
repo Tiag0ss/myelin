@@ -1,7 +1,7 @@
 # Myelin manual (Synapse vault)
 
-**Manual version:** 1.4.0  
-**Date:** 2026-11-13  
+**Manual version:** 1.5.0  
+**Date:** 2026-12-03  
 **Language:** English
 
 This vault is the end-user and operator guide for **Myelin**. Import the ZIP into a Synapse vault, then replace screenshot placeholders under `media/` with real PNGs.
@@ -12,7 +12,7 @@ Core how-tos include **Mermaid** diagrams (`mermaid` fenced code blocks). Synaps
 
 Feature flags are **only** the switches under Administration → System Settings → Features / AI (and Outlook calendar enable). Planning, Timesheet, Call Records, and Work Summary are **not** toggled there — they use permissions (or are always in the shell for eligible users). See [[01-getting-started/what-you-see-depends-on-settings]] and [[02-settings/feature-toggles-overview]].
 
-Truth sources for this vault: `docs/FEATURES.md`, `docs/ROLE_PERMISSIONS.md`, `README.md`, `Dockerfile`, `docker-compose.yml`.
+Truth sources for this vault: `docs/FEATURES.md`, `docs/ADDONS.md`, `docs/ROLE_PERMISSIONS.md`, `README.md`, `Dockerfile`, `docker-compose.yml`.
 
 ## Suggested reading order
 
@@ -84,6 +84,7 @@ flowchart TD
 4. [[06-install-and-ops/deploy-checklist]]
 5. Optional: [[06-install-and-ops/redis]] · [[06-install-and-ops/sso-for-companions]] · [[06-install-and-ops/schema]]
 6. [[02-settings/feature-toggles-overview]] → [[08-ai-assistant/admin-configuration]]
+7. Optional extensions: [[02-settings/addons]]
 
 ### Path F — AI assistant
 
@@ -121,6 +122,7 @@ flowchart LR
 | [[01-getting-started/navigation]] | First login and UI orientation |
 | [[02-settings/profile]] | Profile, prefs, org settings |
 | [[02-settings/feature-toggles-overview]] | Real System Settings feature flags |
+| [[02-settings/addons]] | Install / Active packages · sidebar Extensions |
 | [[03-modules/projects-and-tasks]] | Day-to-day modules |
 | [[04-workflows/task-first-delivery]] | Branched playbooks |
 | [[05-reference/glossary]] | Glossary, permissions, FAQ, exports |

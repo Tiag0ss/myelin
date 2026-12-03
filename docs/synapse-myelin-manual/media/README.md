@@ -4,7 +4,7 @@ Drop PNG screenshots into this folder using the exact filenames below. Until a f
 
 **Suggested capture:** 1280–1920px wide, UI in English, no real passwords/tokens/PII.
 
-## Expected files (96)
+## Expected files (97)
 
 - [ ] `docs-ai-admin-settings.png`
 - [ ] `docs-ai-widget.png`
@@ -75,6 +75,7 @@ Drop PNG screenshots into this folder using the exact filenames below. Until a f
 - [ ] `docs-releases-pdf.png`
 - [ ] `docs-reporting-hub.png`
 - [ ] `docs-settings-dev-support.png`
+- [ ] `docs-settings-addons-admin.png`
 - [ ] `docs-settings-feature-toggles.png`
 - [ ] `docs-settings-ooo.png`
 - [ ] `docs-settings-org-statuses.png`

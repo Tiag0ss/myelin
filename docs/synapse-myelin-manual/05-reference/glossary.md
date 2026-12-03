@@ -74,6 +74,9 @@ flowchart TB
 | **pt_ token** | Personal API token for IDE, MCP, scripts, webhooks |
 | **MCP writes** | Dual gate: Profile `McpWritesEnabled` + client `allowWrite` |
 | **SSO companion** | OAuth-style handoff for Synapse and similar apps |
+| **Addon** | Admin-managed package that extends screens / menus; optional `Addon_*` tables — [[02-settings/addons]] |
+| **Active (addon)** | Runtime load switch; upload alone does not run the package |
+| **Extensions** | Sidebar section for menus registered by Active addons |
 | **StatusType** | Ticket status category: `open`, `in_progress`, `waiting`, `resolved`, `closed`, `other` |
 | **SLA** | Per-org first-response / resolution hours by priority |
 

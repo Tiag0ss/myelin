@@ -50,7 +50,7 @@
     { target: 'docs.page', region: 'header', title: 'Docs / User manual' },
     { target: 'portal.dashboard', region: 'header', title: 'Customer portal dashboard' },
     { target: 'reports.page', region: 'header', title: 'Legacy reports redirect' },
-    { target: 'addons.host', region: 'header', title: 'Addon host page' },
+    // `addons.host` is owned by registerPage renders (avoid double composer with AddonPageChrome)
     // Domain form / detail modals
     { target: 'time-entry.form', region: 'header', title: 'Time entry form' },
     { target: 'call-record.form', region: 'header', title: 'Call record form' },
@@ -151,7 +151,9 @@
     return MyelinAddon.api.addonData.create(TABLE, payload, { addonKey: ADDON_ID });
   }
 
-  function renderNoteComposer(el, ctx, host) {
+  function renderNoteComposer(el, ctx, host, options) {
+    options = options || {};
+    var showRecent = options.showRecent !== false;
     el.innerHTML = '';
     var wrap = document.createElement('div');
     wrap.className =
@@ -163,13 +165,15 @@
       'Sample note · ' + host.title + ' (' + host.target + ')'
     );
 
-    var recent = document.createElement('ul');
-    recent.className = 'list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1 mb-2';
-    wrap.appendChild(recent);
-    loadNotesInto(recent, { hostTarget: host.target, limit: 3 }).catch(function (err) {
-      recent.innerHTML =
-        '<li>Failed to load: ' + escapeHtml(err && err.message ? err.message : err) + '</li>';
-    });
+    if (showRecent) {
+      var recent = document.createElement('ul');
+      recent.className = 'list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1 mb-2';
+      wrap.appendChild(recent);
+      loadNotesInto(recent, { hostTarget: host.target, limit: 3 }).catch(function (err) {
+        recent.innerHTML =
+          '<li>Failed to load: ' + escapeHtml(err && err.message ? err.message : err) + '</li>';
+      });
+    }
 
     var draft = '';
     MyelinAddon.ui.textarea(wrap, {
@@ -207,7 +211,10 @@
               type: 'success',
               message: 'Sample note saved on ' + host.title,
             });
-            renderNoteComposer(el, MyelinAddon.getContext(), host);
+            renderNoteComposer(el, MyelinAddon.getContext(), host, options);
+            if (typeof options.onSaved === 'function') {
+              options.onSaved();
+            }
           } else {
             MyelinAddon.ui.toast({
               type: 'error',
@@ -430,15 +437,8 @@
             'Notes from any screen (composer on each host) or from Task Detail (save with task).'
           );
 
-          var composerHost = { target: 'addons.host', region: 'header', title: 'Sample Notes page' };
-          var composer = document.createElement('div');
-          composer.className = 'mt-3 mb-4';
-          el.appendChild(composer);
-          renderNoteComposer(composer, MyelinAddon.getContext(), composerHost);
-
           var list = document.createElement('ul');
           list.className = 'list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1 mt-3';
-          el.appendChild(list);
 
           var refresh = function () {
             list.innerHTML = '<li>Loading…</li>';
@@ -447,6 +447,19 @@
                 '<li>Failed: ' + escapeHtml(err && err.message ? err.message : err) + '</li>';
             });
           };
+
+          // Single composer on this page (do not also contribute to addons.host —
+          // AddonPageChrome would mount a second identical panel).
+          var composerHost = { target: 'addons.host', region: 'header', title: 'Sample Notes page' };
+          var composer = document.createElement('div');
+          composer.className = 'mt-3 mb-4';
+          el.appendChild(composer);
+          renderNoteComposer(composer, MyelinAddon.getContext(), composerHost, {
+            showRecent: false,
+            onSaved: refresh,
+          });
+
+          el.appendChild(list);
 
           MyelinAddon.ui.button(el, {
             label: 'Refresh all notes',

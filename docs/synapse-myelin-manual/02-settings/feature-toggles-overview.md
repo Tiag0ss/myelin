@@ -101,6 +101,7 @@ Do **not** look for these under Features — they use permissions (or are always
 | Reporting hub | `CanViewReports` / manager-admin packs |
 | Redis cache | Env `REDIS_ENABLED` — [[06-install-and-ops/redis]] |
 | Task form fields | Visibility cascade — [[02-settings/task-form-visibility]] |
+| Addons / Extensions | Administration → **Addons** (Install ≠ Active) — [[02-settings/addons]] |
 
 End-user diagnosis guide: [[01-getting-started/what-you-see-depends-on-settings]].
 

@@ -143,6 +143,7 @@ Portal users never gain Planning or Timesheet by flipping a feature flag.
 | AI widget | `aiAssistantEnabled` off **or** provider not configured |
 | Outlook busy blocks | `outlookCalendarEnabled` off or Graph credentials incomplete |
 | Frontpage | `frontpageEnabled` off → root goes to login (expected) |
+| Extensions section | No addon is **Active**, or Active addons registered no menus — [[02-settings/addons]] |
 | Email never arrives | SMTP incomplete — prefs still save |
 | Almost empty sidebar | Customer portal account, or wrong user |
 
@@ -174,6 +175,7 @@ Portal users never gain Planning or Timesheet by flipping a feature flag.
 ## Related
 
 - [[02-settings/feature-toggles-overview]]
+- [[02-settings/addons]]
 - [[05-reference/permissions-matrix]]
 - [[01-getting-started/choose-your-role]]
 - [[01-getting-started/navigation]]
