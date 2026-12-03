@@ -34,6 +34,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY extras/ide-extensions ./extras/ide-extensions
+# Addon SDK catalog generate reads host SOT from lib/addons (constants + lifecycle).
+COPY lib/addons ./lib/addons
 
 ENV GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2g"
 
