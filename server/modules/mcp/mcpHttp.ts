@@ -5,6 +5,12 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { authenticateToken, AuthRequest } from '../../middleware/auth';
 import logger from '../../utils/logger';
 import {
+  isAddonSdkOptIn,
+  toolAddonSdkCatalog,
+  toolAddonSdkGuide,
+  toolValidateAddonManifest,
+} from './addonSdkTools';
+import {
   toolArchiveDoc,
   toolCreateDoc,
   toolCreateTask,
@@ -39,11 +45,11 @@ function ctxFromReq(req: AuthRequest): McpToolContext {
   };
 }
 
-function createServerForRequest(req: AuthRequest): McpServer {
+function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean }): McpServer {
   const server = new McpServer({
     name: 'myelin',
     // Bump when tools change so clients that cache tools/list pick up new tools.
-    version: '1.3.1',
+    version: '1.4.0',
   });
 
   const run = async (
@@ -341,6 +347,45 @@ function createServerForRequest(req: AuthRequest): McpServer {
       run('update_task', () => toolUpdateTask(ctxFromReq(req), args as Record<string, unknown>))
   );
 
+  // Addon SDK reference tools — only when client opts in via ?addonSdk=1 (off by default).
+  if (options?.addonSdk) {
+    server.registerTool(
+      'addon_sdk_catalog',
+      {
+        description:
+          'Addon SDK reference: hostApi, contribute targets/regions/types, lifecycle events, and window.MyelinAddon host methods. Opt-in only (?addonSdk=1 on MCP URL).',
+        inputSchema: {},
+      },
+      async () => run('addon_sdk_catalog', async () => toolAddonSdkCatalog())
+    );
+
+    server.registerTool(
+      'addon_sdk_guide',
+      {
+        description:
+          'Compact Addon SDK authoring checklist (package layout, permissions, Addon_* tables, MyelinAddon usage). Opt-in only (?addonSdk=1 on MCP URL).',
+        inputSchema: {},
+      },
+      async () => run('addon_sdk_guide', async () => toolAddonSdkGuide())
+    );
+
+    server.registerTool(
+      'validate_addon_manifest',
+      {
+        description:
+          'Validate an Addon SDK manifest.json (object or JSON string). Optional tables[] of table JSON objects for Addon_* name checks. Opt-in only (?addonSdk=1 on MCP URL).',
+        inputSchema: {
+          manifest: z.union([z.record(z.string(), z.unknown()), z.string()]),
+          tables: z.array(z.unknown()).optional(),
+        },
+      },
+      async (args) =>
+        run('validate_addon_manifest', async () =>
+          toolValidateAddonManifest(args as Record<string, unknown>)
+        )
+    );
+  }
+
   return server;
 }
 
@@ -357,7 +402,8 @@ async function handleMcp(
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
   });
-  const server = createServerForRequest(req);
+  const addonSdk = isAddonSdkOptIn(req.query?.addonSdk);
+  const server = createServerForRequest(req, { addonSdk });
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);

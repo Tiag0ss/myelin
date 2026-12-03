@@ -114,6 +114,8 @@ Packages also appear from `extras/addons/` in development as Inactive until Acti
 
 **Editor helper (optional):** VS Code / Cursor extension [`extras/ide-extensions/vscode-addon-sdk/`](../extras/ide-extensions/vscode-addon-sdk/) — `MyelinAddon` completions, `manifest.json` schema, `mad-` snippets, scaffold command. No API token. Install from in-app Downloads or that folder’s VSIX / README.
 
+**MCP reference (optional, off by default):** append `?addonSdk=1` to the MCP URL (or add a `myelin-addon-sdk` server entry — see [`docs/mcp/cursor.mcp.json.example`](mcp/cursor.mcp.json.example)). Tools: `addon_sdk_catalog`, `addon_sdk_guide`, `validate_addon_manifest`. Same `pt_` auth as core MCP.
+
 ---
 
 ## Frontend host (`window.MyelinAddon`)

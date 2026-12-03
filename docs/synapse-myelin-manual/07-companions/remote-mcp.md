@@ -35,6 +35,10 @@ flowchart TD
     "myelin-local": {
       "url": "http://localhost:3000/api/mcp",
       "headers": { "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}" }
+    },
+    "myelin-addon-sdk": {
+      "url": "http://localhost:3000/api/mcp?addonSdk=1",
+      "headers": { "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}" }
     }
   }
 }
@@ -42,6 +46,8 @@ flowchart TD
 
 3. Optional repo file `myelin.mcp.json` (`projectIds`, `strict`, `allowWrite`) — **no secrets**. Pass those fields (and `repositoryUrl` from `git remote`) on every tool call.
 4. Reload MCP. If new tools do not appear, rename the server key to bust the tools cache.
+
+**Addon SDK reference (opt-in):** append `?addonSdk=1` to the MCP URL (or use a separate `myelin-addon-sdk` entry). Exposes `addon_sdk_catalog`, `addon_sdk_guide`, and `validate_addon_manifest`. Default `/api/mcp` does **not** list these tools.
 
 Templates: `docs/mcp/cursor.mcp.json.example`, walkthrough `docs/mcp/CURSOR_RULE_MYELIN_MCP.md`.
 
@@ -74,6 +80,18 @@ Create via MCP with exactly one of `organizationId` or `applicationId` (must be 
 | `list_sprints` / `get_sprint` / `sprint_update` | Sprint read + dual-gated update |
 
 No task delete / reassign-to-others via MCP in v1.
+
+## 5 — Addon SDK reference (opt-in)
+
+Requires MCP URL with `?addonSdk=1`. Read-only; no project scope.
+
+| Tool | Notes |
+|------|--------|
+| `addon_sdk_catalog` | Targets, regions, types, events, host methods |
+| `addon_sdk_guide` | Package layout + authoring checklist |
+| `validate_addon_manifest` | Validate `manifest` (+ optional `tables[]`) |
+
+See [ADDONS.md](../../../ADDONS.md).
 
 ## Tips
 

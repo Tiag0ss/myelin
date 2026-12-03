@@ -11,6 +11,12 @@
       "headers": {
         "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}"
       }
+    },
+    "myelin-addon-sdk": {
+      "url": "http://localhost:3000/api/mcp?addonSdk=1",
+      "headers": {
+        "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}"
+      }
     }
   }
 }

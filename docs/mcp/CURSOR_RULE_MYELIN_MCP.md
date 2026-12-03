@@ -34,6 +34,12 @@ Both are merged; project wins on name clash.
       "headers": {
         "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}"
       }
+    },
+    "myelin-addon-sdk": {
+      "url": "http://localhost:3000/api/mcp?addonSdk=1",
+      "headers": {
+        "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}"
+      }
     }
   }
 }
@@ -41,12 +47,15 @@ Both are merged; project wins on name clash.
 
 You can run **both** entries at once (prod + local). Use separate `pt_…` tokens and env vars per host. Local needs `pnpm dev` (or your API) listening on that port.
 
+**Addon SDK reference tools** (`addon_sdk_catalog`, `addon_sdk_guide`, `validate_addon_manifest`) are **off by default**. They appear only when the MCP URL includes `?addonSdk=1` (use a dedicated entry like `myelin-addon-sdk`, or append the query to an existing URL). Same Bearer token as core MCP.
+
 Copy-paste template: [cursor.mcp.json.example](cursor.mcp.json.example).
 
 ### Fill in
 
 1. **`url`** — same origin as the Myelin web/API you already use, plus `/api/mcp`.
    - Examples: `https://pm.company.internal/api/mcp`, `http://localhost:4000/api/mcp`
+   - Addon SDK opt-in: `…/api/mcp?addonSdk=1`
    - Do **not** invent a public Myelin cloud URL; use your deployment.
 2. **`Authorization`** — personal API token from **My Profile → API Tokens** (`pt_…`).
    - Prefer `Bearer ${env:MYELIN_API_TOKEN}` and export the env var in your shell / OS — **never commit `pt_` secrets**.
@@ -98,6 +107,7 @@ Before calling any Myelin MCP tool:
 9. Agent skill/rule writes (`create_skill` / `update_skill` / `archive_skill` and the same for rules) also need CanManageOrganizations (org docs) or CanManageApplications (app docs). Create with exactly one of `organizationId` or `applicationId`; for update/archive pass `owner=organization|application` if the id is ambiguous. MCP never hard-deletes docs — use archive; unarchive/delete only in the UI.
 10. Never put API tokens in `myelin.mcp.json` or commit them to git.
 11. If a newly added MCP tool does not appear in Cursor after reload, rename the server key in `.cursor/mcp.json` (e.g. `myelin-dev` → `myelin-local`) to force a fresh tools/list cache.
+12. Addon SDK authoring helpers need MCP URL `?addonSdk=1` (or a `myelin-addon-sdk` server entry). Use `addon_sdk_catalog` / `addon_sdk_guide` / `validate_addon_manifest` when building packages under `extras/addons/`.
 ```
 
 See [FEATURES.md §21c](../FEATURES.md#21c-remote-mcp-cursor--agents).

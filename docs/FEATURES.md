@@ -1227,6 +1227,7 @@ Myelin is self-hosted: **you** choose the host. Point Cursor at **your** origin 
 ```
 
 - **`url`:** e.g. `https://pm.company.internal/api/mcp` or `http://localhost:4000/api/mcp` — not a fixed public SaaS URL.
+- **Addon SDK reference (opt-in):** append `?addonSdk=1` (or a separate `myelin-addon-sdk` entry) to expose `addon_sdk_catalog`, `addon_sdk_guide`, and `validate_addon_manifest`. Default `/api/mcp` does not list them. See [ADDONS.md](ADDONS.md).
 - **`Authorization`:** personal `pt_…` from **My Profile → API Tokens**. Prefer `${env:MYELIN_API_TOKEN}` (Cursor expands `${env:NAME}` in `url` / `headers`).
 - **Transport:** Streamable HTTP (`url` entry). If a given Cursor build cannot send Bearer headers this way, check that build’s MCP docs; SSE-only clients are out of scope for v1.
 - **Internal users only** — customer-portal users receive 403.
