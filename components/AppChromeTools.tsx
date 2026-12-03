@@ -237,7 +237,12 @@ export default function AppChromeTools({
   const [showDownloadsModal, setShowDownloadsModal] = useState(false);
   const [downloadsCatalog, setDownloadsCatalog] = useState<{
     desktop: { win: boolean; linux: boolean };
-    ide: { vscode: boolean; rider: boolean; visualstudio: boolean };
+    ide: {
+      vscode: boolean;
+      'vscode-addon-sdk': boolean;
+      rider: boolean;
+      visualstudio: boolean;
+    };
     tampermonkey: boolean;
   } | null>(null);
   const [downloadsCatalogLoading, setDownloadsCatalogLoading] = useState(false);
@@ -1491,7 +1496,9 @@ export default function AppChromeTools({
     window.location.href = `${getApiUrl()}/api/downloads/desktop-app?platform=${platform}`;
   };
 
-  const handleIdeExtensionDownload = (ide: 'vscode' | 'rider' | 'visualstudio') => {
+  const handleIdeExtensionDownload = (
+    ide: 'vscode' | 'vscode-addon-sdk' | 'rider' | 'visualstudio'
+  ) => {
     window.location.href = `${getApiUrl()}/api/downloads/ide-extension?ide=${ide}`;
   };
 
@@ -3620,6 +3627,22 @@ export default function AppChromeTools({
                       <p className="font-medium text-gray-900 dark:text-white">{t('lit.vsCodeCursor')}</p>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
                         {downloadsCatalog?.ide.vscode ? t('lit.extensionVsix') : t('lit.notAvailable')}
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!downloadsCatalog?.ide['vscode-addon-sdk']}
+                    onClick={() => handleIdeExtensionDownload('vscode-addon-sdk')}
+                    className="w-full flex items-center gap-3 p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent dark:disabled:hover:bg-transparent"
+                  >
+                    <span className="text-xl">📦</span>
+                    <div>
+                      <p className="font-medium text-gray-900 dark:text-white">{t('lit.vsCodeAddonSdk')}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        {downloadsCatalog?.ide['vscode-addon-sdk']
+                          ? t('lit.addonSdkVsixHint')
+                          : t('lit.notAvailable')}
                       </p>
                     </div>
                   </button>

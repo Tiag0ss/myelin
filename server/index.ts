@@ -439,7 +439,13 @@ app.prepare().then(async () => {
     try {
       const raw = String(req.query.ide || 'vscode').toLowerCase();
       const ide: IdeExtensionKind =
-        raw === 'rider' ? 'rider' : raw === 'visualstudio' || raw === 'vs' ? 'visualstudio' : 'vscode';
+        raw === 'rider'
+          ? 'rider'
+          : raw === 'visualstudio' || raw === 'vs'
+            ? 'visualstudio'
+            : raw === 'vscode-addon-sdk' || raw === 'addon-sdk'
+              ? 'vscode-addon-sdk'
+              : 'vscode';
       const latest = await findLatestIdeExtension(ide);
       if (!latest) {
         return res.status(404).json({

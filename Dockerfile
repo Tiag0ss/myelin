@@ -42,6 +42,10 @@ RUN mkdir -p extras/release \
     && pnpm install --ignore-workspace --frozen-lockfile \
     && pnpm run package \
     && cp -f ./*.vsix /app/extras/release/ \
+    && cd /app/extras/ide-extensions/vscode-addon-sdk \
+    && pnpm install --ignore-workspace --frozen-lockfile \
+    && pnpm run package \
+    && cp -f ./*.vsix /app/extras/release/ \
     && cd /app/extras/ide-extensions/rider \
     && chmod +x ./gradlew \
     && ./gradlew buildPlugin --no-daemon \

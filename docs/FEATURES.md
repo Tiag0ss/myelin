@@ -1401,6 +1401,8 @@ IDE plugins that show a **project Kanban** (project dropdown, drag-and-drop stat
 
 Setup, contract, and test checklist: [`ide-extensions/README.md`](../extras/ide-extensions/README.md) · [`ide-extensions/CONTRACT.md`](../extras/ide-extensions/CONTRACT.md)
 
+**Addon authoring (separate VSIX):** [`ide-extensions/vscode-addon-sdk`](../extras/ide-extensions/vscode-addon-sdk/) — IntelliSense / schema / scaffold for Addon SDK packages ([ADDONS.md](ADDONS.md)). No `pt_` token. Distributed via in-app Downloads and `extras/release` (`companions:build` / Docker `ide-builder`).
+
 ### Behaviour
 - Auth: `Authorization: Bearer pt_…` + Base URL
 - Data: `GET /api/projects`, `GET /api/tasks/project/{id}`, `GET /api/status-values/task/{orgId}`, DnD via `POST /api/tasks/reorder-kanban`

@@ -1,0 +1,435 @@
+#!/usr/bin/env node
+/**
+ * Generate catalog.json + types/myelin-addon.d.ts from lib/addons/constants.ts
+ * (and related sources). Run from repo root or this package:
+ *   node extras/ide-extensions/vscode-addon-sdk/scripts/generate-addon-sdk-catalog.mjs
+ */
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const pkgRoot = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(pkgRoot, '../../..');
+
+function extractStringArray(source, constName) {
+  const re = new RegExp(
+    `export const ${constName}\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*as const`,
+    'm'
+  );
+  const m = source.match(re);
+  if (!m) throw new Error(`Could not find ${constName}`);
+  const values = [];
+  for (const sm of m[1].matchAll(/'([^']+)'/g)) values.push(sm[1]);
+  return values;
+}
+
+function extractNumberConst(source, constName) {
+  const re = new RegExp(`export const ${constName}\\s*=\\s*(\\d+)`, 'm');
+  const m = source.match(re);
+  if (!m) throw new Error(`Could not find ${constName}`);
+  return Number(m[1]);
+}
+
+const TARGET_DOCS = {
+  'task.detail': 'Task Detail modal — multi-region host',
+  'ticket.detail': 'Ticket detail page — multi-region host',
+  'project.detail': '/projects/[id]',
+  'customer.detail': '/customers/[id]',
+  'application.detail': '/applications/[id]',
+  'product.detail': '/products/[id]',
+  'organization.detail': '/organizations/[id]',
+  'user.detail': '/users/[id]',
+  'dashboard.page': '/dashboard (internal)',
+  'projects.page': '/projects',
+  'planning.page': '/planning',
+  'timesheet.page': '/timesheet',
+  'expenses.page': '/expenses',
+  'call-records.page': '/call-records',
+  'work-summary.page': '/work-summary',
+  'tickets.page': '/tickets',
+  'memos.page': '/memos',
+  'customers.page': '/customers',
+  'applications.page': '/applications',
+  'products.page': '/products',
+  'organizations.page': '/organizations',
+  'users.page': '/users',
+  'reporting.page': '/reporting',
+  'web-reports.page': '/web-reports',
+  'administration.page': '/administration',
+  'profile.page': '/profile',
+  'notifications.page': '/notifications',
+  'approvals.page': '/approvals',
+  'vacation-approvals.page': '/vacation-approvals (redirect)',
+  'out-of-office-approvals.page': '/out-of-office-approvals (redirect)',
+  'dev-support.page': '/dev-support',
+  'docs.page': '/docs',
+  'portal.dashboard': 'Customer portal dashboard',
+  'reports.page': '/reports (legacy redirect)',
+  'addons.host': '/addons/[addonKey]/…',
+  'time-entry.form': 'Time entry create/edit modal',
+  'call-record.form': 'Call record create/edit modal',
+  'customer.form': 'Customer create/edit modal',
+  'project.form': 'Project create modal (list)',
+  'project.edit': 'Project edit modal (project page)',
+  'timer.start': 'Start timer modal',
+  'allocation.detail': 'Planning allocation header detail',
+  'reporting.task': 'Reporting task detail modal',
+  'expense.form': 'Expense create/edit modal',
+  'memo.form': 'Memo create/edit modal',
+  'ticket.form': 'Create ticket modal',
+  'user.form': 'Admin create/edit user modal',
+  'organization.form': 'Admin create/edit organization modal',
+};
+
+const REGION_DOCS = {
+  header: 'Banner / help under page title',
+  actions: 'Buttons near page actions',
+  footer: 'Footer actions (Task/Ticket)',
+  tabs: "Extra tab entries (type: 'tab')",
+  'tab.body': 'Top of whichever tab is active',
+  'details.afterTitle': 'Task Detail after title',
+  'details.afterDescription': 'Task Detail after description',
+  'details.beforeStatus': 'Before status/priority',
+  'details.afterAssignees': 'After assignees',
+  'details.afterEffort': 'After effort fields',
+  'details.beforeCustomFields': 'Before custom fields',
+  'details.end': 'End of Details form',
+  sidebar: 'Ticket sidebar / legacy task end',
+  fields: 'Legacy alias → after description',
+};
+
+const TYPE_DOCS = {
+  button: 'Clickable button contribution',
+  text: 'Single-line text field',
+  textarea: 'Multi-line text field',
+  select: 'Dropdown select',
+  checkbox: 'Checkbox field',
+  tab: 'Extra PageTabs entry (needs tabId)',
+  panel: 'Custom HTML panel via render()',
+};
+
+const constantsSrc = fs.readFileSync(
+  path.join(repoRoot, 'lib/addons/constants.ts'),
+  'utf8'
+);
+const lifecycleSrc = fs.readFileSync(
+  path.join(repoRoot, 'lib/addons/lifecycleEvents.ts'),
+  'utf8'
+);
+
+const hostApi = extractNumberConst(constantsSrc, 'HOST_API_VERSION');
+const targets = extractStringArray(constantsSrc, 'KNOWN_CONTRIBUTION_TARGETS');
+const regions = extractStringArray(constantsSrc, 'KNOWN_CONTRIBUTION_REGIONS');
+const types = extractStringArray(constantsSrc, 'KNOWN_CONTRIBUTION_TYPES');
+const saveEntities = extractStringArray(lifecycleSrc, 'ADDON_SAVE_ENTITIES');
+
+const clientEvents = [
+  'task:opened',
+  'task:closed',
+  'task:tabChanged',
+  'ticket:opened',
+  'ticket:closed',
+  'ticket:tabChanged',
+  'planning:opened',
+  'planning:closed',
+  'reporting:opened',
+  'reporting:closed',
+  'task:saveFailed',
+  ...saveEntities.flatMap((e) => [
+    `${e}:beforeSave`,
+    `${e}:afterSave`,
+    `${e}:saved`,
+  ]),
+];
+
+const catalog = {
+  hostApi,
+  generatedAt: new Date().toISOString(),
+  targets: targets.map((id) => ({
+    id,
+    documentation: TARGET_DOCS[id] || id,
+  })),
+  regions: regions.map((id) => ({
+    id,
+    documentation: REGION_DOCS[id] || id,
+  })),
+  types: types.map((id) => ({
+    id,
+    documentation: TYPE_DOCS[id] || id,
+  })),
+  events: clientEvents.map((id) => ({
+    id,
+    documentation: id.includes('beforeSave')
+      ? 'Before entity save'
+      : id.includes('afterSave')
+        ? 'After entity save (always; check success)'
+        : id.endsWith(':saved')
+          ? 'Legacy success-only save event'
+          : 'Client host event',
+  })),
+  saveEntities,
+};
+
+const dataDir = path.join(pkgRoot, 'data');
+const typesDir = path.join(pkgRoot, 'types');
+const schemasDir = path.join(pkgRoot, 'schemas');
+fs.mkdirSync(dataDir, { recursive: true });
+fs.mkdirSync(typesDir, { recursive: true });
+fs.mkdirSync(schemasDir, { recursive: true });
+
+fs.writeFileSync(
+  path.join(dataDir, 'catalog.json'),
+  JSON.stringify(catalog, null, 2) + '\n'
+);
+
+const union = (arr) => arr.map((s) => `'${s}'`).join(' | ');
+
+const dts = `/**
+ * Myelin Addon host typings for addon frontend/main.js (and related JS).
+ * Generated by scripts/generate-addon-sdk-catalog.mjs — do not edit by hand.
+ * @see docs/ADDONS.md
+ */
+
+export type KnownContributionTarget = ${union(targets)};
+
+export type KnownContributionRegion =
+  | ${union(regions)}
+  | \`tab.\${string}\`;
+
+export type KnownContributionType = ${union(types)};
+
+export type AddonSaveEntity = ${union(saveEntities)};
+
+export type AddonContext = {
+  userId?: number | null;
+  isAdmin?: boolean;
+  isCustomerUser?: boolean;
+  activeOrganizationId?: number | null;
+  locale?: string;
+  activeTab?: string;
+  task?: Record<string, unknown> | null;
+  ticket?: Record<string, unknown> | null;
+  addonFieldValues?: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+export type ContributionDef = {
+  id: string;
+  addonKey?: string;
+  target: KnownContributionTarget | string;
+  region: KnownContributionRegion | string;
+  type: KnownContributionType | string;
+  order?: number;
+  label?: string;
+  placeholder?: string;
+  options?: Array<{ value: string; label: string }>;
+  tabId?: string;
+  when?: (ctx: AddonContext) => boolean;
+  onClick?: (ctx: AddonContext, value?: unknown) => void | Promise<void>;
+  onChange?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
+  onSubmit?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
+  render?: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
+};
+
+export type PageDef = {
+  addonKey?: string;
+  path: string;
+  title: string;
+  render: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
+};
+
+export type MenuDef = {
+  id: string;
+  addonKey?: string;
+  label: string;
+  href: string;
+  section?: string;
+  order?: number;
+  icon?: string;
+  when?: (ctx: AddonContext) => boolean;
+};
+
+export type AddonApi = {
+  get: (path: string, init?: RequestInit) => Promise<unknown>;
+  post: (path: string, body?: unknown, init?: RequestInit) => Promise<unknown>;
+  put: (path: string, body?: unknown, init?: RequestInit) => Promise<unknown>;
+  patch: (path: string, body?: unknown, init?: RequestInit) => Promise<unknown>;
+  delete: (path: string, init?: RequestInit) => Promise<unknown>;
+  addonData: {
+    list: (table: string, query?: Record<string, string | number | boolean | undefined>) => Promise<unknown>;
+    get: (table: string, id: number | string) => Promise<unknown>;
+    create: (table: string, body: Record<string, unknown>) => Promise<unknown>;
+    update: (table: string, id: number | string, body: Record<string, unknown>) => Promise<unknown>;
+    remove: (table: string, id: number | string) => Promise<unknown>;
+  };
+};
+
+export type AddonUi = {
+  toast: (opts: { type: 'success' | 'error' | 'info'; message: string; title?: string }) => void;
+  confirm: (opts: { title: string; message: string }) => Promise<boolean>;
+  button: (
+    parent: HTMLElement,
+    opts: { label: string; onClick?: () => void; className?: string }
+  ) => HTMLButtonElement;
+  textField: (
+    parent: HTMLElement,
+    opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }
+  ) => HTMLInputElement;
+  textarea: (
+    parent: HTMLElement,
+    opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }
+  ) => HTMLTextAreaElement;
+  select: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string;
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string) => void;
+    }
+  ) => HTMLSelectElement;
+  checkbox: (
+    parent: HTMLElement,
+    opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }
+  ) => HTMLInputElement;
+  helpText: (parent: HTMLElement, text: string) => HTMLParagraphElement;
+};
+
+export type MyelinAddonHost = {
+  hostApi: ${hostApi};
+  register: (opts: { id: string; setup: () => void }) => void;
+  on: (event: string, handler: (payload: unknown) => void | Promise<void>) => () => void;
+  emit: (event: string, payload?: unknown) => void;
+  contribute: (def: ContributionDef) => () => void;
+  registerPage: (def: PageDef) => () => void;
+  registerMenu: (def: MenuDef) => () => void;
+  getContext: () => AddonContext;
+  api: AddonApi;
+  ui: AddonUi;
+};
+
+declare global {
+  interface Window {
+    MyelinAddon?: MyelinAddonHost;
+  }
+  /** Global alias used in addon scripts loaded by the host. */
+  // eslint-disable-next-line no-var
+  var MyelinAddon: MyelinAddonHost;
+}
+
+export {};
+`;
+
+fs.writeFileSync(path.join(typesDir, 'myelin-addon.d.ts'), dts);
+
+const schema = {
+  $schema: 'http://json-schema.org/draft-07/schema#',
+  $id: 'https://myelin.local/schemas/addon-manifest.schema.json',
+  title: 'Myelin Addon manifest',
+  type: 'object',
+  required: ['id', 'name', 'version', 'hostApi'],
+  additionalProperties: true,
+  properties: {
+    id: {
+      type: 'string',
+      minLength: 2,
+      maxLength: 80,
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
+      description: 'Lowercase slug addon id (e.g. sample-task-panel)',
+    },
+    name: { type: 'string', minLength: 1, maxLength: 255 },
+    version: {
+      type: 'string',
+      minLength: 1,
+      maxLength: 64,
+      description: 'Semver string',
+    },
+    description: { type: 'string', maxLength: 2000 },
+    hostApi: {
+      type: 'integer',
+      const: hostApi,
+      description: `Must be ${hostApi} (HOST_API_VERSION)`,
+    },
+    frontend: {
+      type: 'object',
+      properties: {
+        entry: { type: 'string', minLength: 1, maxLength: 200, default: 'frontend/main.js' },
+      },
+      additionalProperties: false,
+    },
+    backend: {
+      type: 'object',
+      properties: {
+        entry: { type: 'string', minLength: 1, maxLength: 200, default: 'backend/main.js' },
+      },
+      additionalProperties: false,
+    },
+    tables: {
+      type: 'array',
+      items: { type: 'string', minLength: 1, maxLength: 120 },
+    },
+    contributions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['target'],
+        properties: {
+          target: { type: 'string', enum: targets },
+          region: { type: 'string' },
+          type: { type: 'string', enum: types },
+        },
+        additionalProperties: true,
+      },
+    },
+    pages: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['title'],
+        properties: {
+          path: { type: 'string', maxLength: 120 },
+          title: { type: 'string', minLength: 1, maxLength: 120 },
+          menu: { type: 'boolean' },
+        },
+        additionalProperties: true,
+      },
+    },
+    menus: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['id', 'label', 'href'],
+        properties: {
+          id: { type: 'string', minLength: 1, maxLength: 120 },
+          label: { type: 'string', minLength: 1, maxLength: 120 },
+          href: { type: 'string', minLength: 1, maxLength: 300 },
+          section: { type: 'string', maxLength: 64 },
+          order: { type: 'number' },
+          icon: { type: 'string', maxLength: 64 },
+        },
+        additionalProperties: true,
+      },
+    },
+    events: { type: 'array', items: { type: 'string' } },
+    permissions: {
+      type: 'array',
+      maxItems: 50,
+      items: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 200,
+        description: '/api/... path prefix for MyelinAddon.api',
+      },
+    },
+  },
+};
+
+fs.writeFileSync(
+  path.join(schemasDir, 'addon-manifest.schema.json'),
+  JSON.stringify(schema, null, 2) + '\n'
+);
+
+console.log(
+  `Wrote catalog (${targets.length} targets, ${regions.length} regions, ${types.length} types, ${clientEvents.length} events) hostApi=${hostApi}`
+);

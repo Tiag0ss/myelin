@@ -28,6 +28,12 @@ describe('isIdeExtensionFile', () => {
   it('matches VS Code / Cursor VSIX by package name', () => {
     expect(isIdeExtensionFile('myelin-pending-tasks-1.0.0.vsix', 'vscode')).toBe(true);
     expect(isIdeExtensionFile('ProjectManagement.PendingTasks.vsix', 'vscode')).toBe(false);
+    expect(isIdeExtensionFile('myelin-addon-sdk-0.1.1.vsix', 'vscode')).toBe(false);
+  });
+
+  it('matches Addon SDK VSIX without claiming the Kanban package', () => {
+    expect(isIdeExtensionFile('myelin-addon-sdk-0.1.1.vsix', 'vscode-addon-sdk')).toBe(true);
+    expect(isIdeExtensionFile('myelin-pending-tasks-1.0.0.vsix', 'vscode-addon-sdk')).toBe(false);
   });
 
   it('matches Rider zip packages', () => {
@@ -38,5 +44,6 @@ describe('isIdeExtensionFile', () => {
   it('matches Visual Studio VSIX without claiming the VS Code package', () => {
     expect(isIdeExtensionFile('ProjectManagement.PendingTasks.vsix', 'visualstudio')).toBe(true);
     expect(isIdeExtensionFile('myelin-pending-tasks-1.0.0.vsix', 'visualstudio')).toBe(false);
+    expect(isIdeExtensionFile('myelin-addon-sdk-0.1.1.vsix', 'visualstudio')).toBe(false);
   });
 });

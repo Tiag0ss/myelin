@@ -3,7 +3,7 @@ import { promises as fsPromises } from 'fs';
 import fs from 'fs';
 
 export type DesktopPlatform = 'win' | 'linux';
-export type IdeExtensionKind = 'vscode' | 'rider' | 'visualstudio';
+export type IdeExtensionKind = 'vscode' | 'vscode-addon-sdk' | 'rider' | 'visualstudio';
 
 type ReleaseCandidate = {
   fileName: string;
@@ -42,7 +42,15 @@ export function isDesktopInstallerFile(fileName: string, platform: DesktopPlatfo
 
 export function isIdeExtensionFile(fileName: string, kind: IdeExtensionKind): boolean {
   const lower = fileName.toLowerCase();
+  const isAddonSdkVsix =
+    lower.endsWith('.vsix') &&
+    (lower.includes('myelin-addon-sdk') || lower.includes('addon-sdk'));
+
+  if (kind === 'vscode-addon-sdk') {
+    return isAddonSdkVsix;
+  }
   if (kind === 'vscode') {
+    if (isAddonSdkVsix) return false;
     return (
       lower.endsWith('.vsix') &&
       (lower.includes('myelin-pending-tasks') ||
@@ -57,9 +65,14 @@ export function isIdeExtensionFile(fileName: string, kind: IdeExtensionKind): bo
       (lower.includes('rider') || lower.includes('pendingtasks') || lower.includes('pending-tasks'))
     );
   }
-  // Visual Studio VSIX — avoid claiming the VS Code package name
+  // Visual Studio VSIX — avoid claiming the VS Code / Addon SDK package names
   if (!lower.endsWith('.vsix')) return false;
-  if (lower.includes('myelin-pending-tasks') || lower.includes('vscode') || lower.includes('cursor')) {
+  if (
+    isAddonSdkVsix ||
+    lower.includes('myelin-pending-tasks') ||
+    lower.includes('vscode') ||
+    lower.includes('cursor')
+  ) {
     return false;
   }
   return (
@@ -112,20 +125,31 @@ export async function findLatestIdeExtension(kind: IdeExtensionKind): Promise<Re
 
 export async function getDownloadsCatalog(): Promise<{
   desktop: { win: boolean; linux: boolean };
-  ide: { vscode: boolean; rider: boolean; visualstudio: boolean };
+  ide: {
+    vscode: boolean;
+    'vscode-addon-sdk': boolean;
+    rider: boolean;
+    visualstudio: boolean;
+  };
   tampermonkey: boolean;
 }> {
-  const [win, linux, vscode, rider, visualstudio] = await Promise.all([
+  const [win, linux, vscode, vscodeAddonSdk, rider, visualstudio] = await Promise.all([
     findLatestDesktopInstaller('win'),
     findLatestDesktopInstaller('linux'),
     findLatestIdeExtension('vscode'),
+    findLatestIdeExtension('vscode-addon-sdk'),
     findLatestIdeExtension('rider'),
     findLatestIdeExtension('visualstudio'),
   ]);
 
   return {
     desktop: { win: !!win, linux: !!linux },
-    ide: { vscode: !!vscode, rider: !!rider, visualstudio: !!visualstudio },
+    ide: {
+      vscode: !!vscode,
+      'vscode-addon-sdk': !!vscodeAddonSdk,
+      rider: !!rider,
+      visualstudio: !!visualstudio,
+    },
     tampermonkey: fs.existsSync(getTampermonkeyScriptPath()),
   };
 }

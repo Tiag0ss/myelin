@@ -1,0 +1,516 @@
+{
+  "hostApi": 1,
+  "generatedAt": "2026-12-03T22:27:07.243Z",
+  "targets": [
+    {
+      "id": "task.detail",
+      "documentation": "Task Detail modal — multi-region host"
+    },
+    {
+      "id": "ticket.detail",
+      "documentation": "Ticket detail page — multi-region host"
+    },
+    {
+      "id": "project.detail",
+      "documentation": "/projects/[id]"
+    },
+    {
+      "id": "customer.detail",
+      "documentation": "/customers/[id]"
+    },
+    {
+      "id": "application.detail",
+      "documentation": "/applications/[id]"
+    },
+    {
+      "id": "product.detail",
+      "documentation": "/products/[id]"
+    },
+    {
+      "id": "organization.detail",
+      "documentation": "/organizations/[id]"
+    },
+    {
+      "id": "user.detail",
+      "documentation": "/users/[id]"
+    },
+    {
+      "id": "dashboard.page",
+      "documentation": "/dashboard (internal)"
+    },
+    {
+      "id": "projects.page",
+      "documentation": "/projects"
+    },
+    {
+      "id": "planning.page",
+      "documentation": "/planning"
+    },
+    {
+      "id": "timesheet.page",
+      "documentation": "/timesheet"
+    },
+    {
+      "id": "expenses.page",
+      "documentation": "/expenses"
+    },
+    {
+      "id": "call-records.page",
+      "documentation": "/call-records"
+    },
+    {
+      "id": "work-summary.page",
+      "documentation": "/work-summary"
+    },
+    {
+      "id": "tickets.page",
+      "documentation": "/tickets"
+    },
+    {
+      "id": "memos.page",
+      "documentation": "/memos"
+    },
+    {
+      "id": "customers.page",
+      "documentation": "/customers"
+    },
+    {
+      "id": "applications.page",
+      "documentation": "/applications"
+    },
+    {
+      "id": "products.page",
+      "documentation": "/products"
+    },
+    {
+      "id": "organizations.page",
+      "documentation": "/organizations"
+    },
+    {
+      "id": "users.page",
+      "documentation": "/users"
+    },
+    {
+      "id": "reporting.page",
+      "documentation": "/reporting"
+    },
+    {
+      "id": "web-reports.page",
+      "documentation": "/web-reports"
+    },
+    {
+      "id": "administration.page",
+      "documentation": "/administration"
+    },
+    {
+      "id": "profile.page",
+      "documentation": "/profile"
+    },
+    {
+      "id": "notifications.page",
+      "documentation": "/notifications"
+    },
+    {
+      "id": "approvals.page",
+      "documentation": "/approvals"
+    },
+    {
+      "id": "vacation-approvals.page",
+      "documentation": "/vacation-approvals (redirect)"
+    },
+    {
+      "id": "out-of-office-approvals.page",
+      "documentation": "/out-of-office-approvals (redirect)"
+    },
+    {
+      "id": "dev-support.page",
+      "documentation": "/dev-support"
+    },
+    {
+      "id": "docs.page",
+      "documentation": "/docs"
+    },
+    {
+      "id": "portal.dashboard",
+      "documentation": "Customer portal dashboard"
+    },
+    {
+      "id": "reports.page",
+      "documentation": "/reports (legacy redirect)"
+    },
+    {
+      "id": "addons.host",
+      "documentation": "/addons/[addonKey]/…"
+    },
+    {
+      "id": "time-entry.form",
+      "documentation": "Time entry create/edit modal"
+    },
+    {
+      "id": "call-record.form",
+      "documentation": "Call record create/edit modal"
+    },
+    {
+      "id": "customer.form",
+      "documentation": "Customer create/edit modal"
+    },
+    {
+      "id": "project.form",
+      "documentation": "Project create modal (list)"
+    },
+    {
+      "id": "project.edit",
+      "documentation": "Project edit modal (project page)"
+    },
+    {
+      "id": "timer.start",
+      "documentation": "Start timer modal"
+    },
+    {
+      "id": "allocation.detail",
+      "documentation": "Planning allocation header detail"
+    },
+    {
+      "id": "reporting.task",
+      "documentation": "Reporting task detail modal"
+    },
+    {
+      "id": "expense.form",
+      "documentation": "Expense create/edit modal"
+    },
+    {
+      "id": "memo.form",
+      "documentation": "Memo create/edit modal"
+    },
+    {
+      "id": "ticket.form",
+      "documentation": "Create ticket modal"
+    },
+    {
+      "id": "user.form",
+      "documentation": "Admin create/edit user modal"
+    },
+    {
+      "id": "organization.form",
+      "documentation": "Admin create/edit organization modal"
+    }
+  ],
+  "regions": [
+    {
+      "id": "actions",
+      "documentation": "Buttons near page actions"
+    },
+    {
+      "id": "tabs",
+      "documentation": "Extra tab entries (type: 'tab')"
+    },
+    {
+      "id": "footer",
+      "documentation": "Footer actions (Task/Ticket)"
+    },
+    {
+      "id": "header",
+      "documentation": "Banner / help under page title"
+    },
+    {
+      "id": "details.afterTitle",
+      "documentation": "Task Detail after title"
+    },
+    {
+      "id": "details.afterDescription",
+      "documentation": "Task Detail after description"
+    },
+    {
+      "id": "details.beforeStatus",
+      "documentation": "Before status/priority"
+    },
+    {
+      "id": "details.afterAssignees",
+      "documentation": "After assignees"
+    },
+    {
+      "id": "details.afterEffort",
+      "documentation": "After effort fields"
+    },
+    {
+      "id": "details.beforeCustomFields",
+      "documentation": "Before custom fields"
+    },
+    {
+      "id": "details.end",
+      "documentation": "End of Details form"
+    },
+    {
+      "id": "sidebar",
+      "documentation": "Ticket sidebar / legacy task end"
+    },
+    {
+      "id": "fields",
+      "documentation": "Legacy alias → after description"
+    },
+    {
+      "id": "tab.body",
+      "documentation": "Top of whichever tab is active"
+    }
+  ],
+  "types": [
+    {
+      "id": "button",
+      "documentation": "Clickable button contribution"
+    },
+    {
+      "id": "text",
+      "documentation": "Single-line text field"
+    },
+    {
+      "id": "textarea",
+      "documentation": "Multi-line text field"
+    },
+    {
+      "id": "select",
+      "documentation": "Dropdown select"
+    },
+    {
+      "id": "checkbox",
+      "documentation": "Checkbox field"
+    },
+    {
+      "id": "tab",
+      "documentation": "Extra PageTabs entry (needs tabId)"
+    },
+    {
+      "id": "panel",
+      "documentation": "Custom HTML panel via render()"
+    }
+  ],
+  "events": [
+    {
+      "id": "task:opened",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "task:closed",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "task:tabChanged",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "ticket:opened",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "ticket:closed",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "ticket:tabChanged",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "planning:opened",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "planning:closed",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "reporting:opened",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "reporting:closed",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "task:saveFailed",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "task:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "task:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "task:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "ticket:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "ticket:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "ticket:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "time-entry:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "time-entry:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "time-entry:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "call-record:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "call-record:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "call-record:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "customer:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "customer:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "customer:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "project:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "project:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "project:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "timer:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "timer:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "timer:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "allocation:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "allocation:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "allocation:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "expense:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "expense:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "expense:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "memo:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "memo:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "memo:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "user:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "user:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "user:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "organization:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "organization:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "organization:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "application:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "application:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "application:saved",
+      "documentation": "Legacy success-only save event"
+    },
+    {
+      "id": "product:beforeSave",
+      "documentation": "Before entity save"
+    },
+    {
+      "id": "product:afterSave",
+      "documentation": "After entity save (always; check success)"
+    },
+    {
+      "id": "product:saved",
+      "documentation": "Legacy success-only save event"
+    }
+  ],
+  "saveEntities": [
+    "task",
+    "ticket",
+    "time-entry",
+    "call-record",
+    "customer",
+    "project",
+    "timer",
+    "allocation",
+    "expense",
+    "memo",
+    "user",
+    "organization",
+    "application",
+    "product"
+  ]
+}

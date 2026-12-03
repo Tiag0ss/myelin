@@ -3002,7 +3002,7 @@
   "selectUser": "Seleccionar utilizador",
   "selectUser2": "Seleccione o utilizador",
   "selectUser3": "Seleccione o utilizador…",
-  "selectVersion": "Seleccione a versão…",
+  "selectVersion": "Seleccionar versão",
   "selfHostedDeliveryPlatformMyelin": "Plataforma de entrega self-hosted · Myelin",
   "selfHostedOpenSourceFullControl": "Auto-alojado · Código aberto · Controlo total",
   "send": "Enviar",
@@ -3874,7 +3874,6 @@
   "failedToLoadWizard": "Falha ao carregar o assistente",
   "versionNumberIsRequiredForApplication": "O número de versão é obrigatório para cada aplicação incluída",
   "selectApplicationVersion": "Seleccione uma versão da aplicação",
-  "selectVersion": "Seleccionar versão",
   "fillPatchNotesFromApplicationsConfirm": "Substituir as notas de versão atuais pelas notas das versões de aplicação selecionadas?",
   "patchNotesFilledFromApplications": "Notas de versão preenchidas a partir das versões de aplicação selecionadas",
   "selectAtLeastOneApplicationVersion": "Selecione pelo menos uma versão de aplicação",
@@ -3908,5 +3907,7 @@
   "noTasksAvailableFromLinkedProjects": "Não há tarefas disponíveis nos projectos ligados",
   "searchOrgTasksPlaceholder": "Pesquisar tarefas da organização por nome, projecto, estado ou id…",
   "insertLink": "Inserir ligação",
-  "removeLink": "Remover ligação"
+  "removeLink": "Remover ligação",
+  "vsCodeAddonSdk": "VS Code / Cursor — Addon SDK",
+  "addonSdkVsixHint": "Ajuda de autoria (.vsix) — IntelliSense para addons Myelin"
 }

@@ -29,7 +29,7 @@ Shared board UI: `extras/ide-extensions/shared-kanban`. Operator docs: `extras/i
 
 ### Operator builds (Woodpecker / Docker)
 
-Tag builds bake **VS Code/Cursor** (`.vsix`) and **Rider** (`.zip`) into `extras/release` via the Dockerfile `ide-builder` stage (also `pnpm run companions:build` locally). **Visual Studio** still requires MSBuild on Windows — place that `.vsix` under `extras/release` in the image build context if you distribute it.
+Tag builds bake **VS Code/Cursor Kanban** (`.vsix`), **Addon SDK** (`.vsix`), and **Rider** (`.zip`) into `extras/release` via the Dockerfile `ide-builder` stage (also `pnpm run companions:build` locally). **Visual Studio** still requires MSBuild on Windows — place that `.vsix` under `extras/release` in the image build context if you distribute it.
 
 ## 2 — Setup
 

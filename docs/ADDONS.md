@@ -112,6 +112,8 @@ Packages also appear from `extras/addons/` in development as Inactive until Acti
 4. Edit `frontend/main.js` / `tables/*.json` → **Reload dev addons** (or wait for filesystem watch debounce).
 5. Ship: zip the folder → Upload → select version → Active.
 
+**Editor helper (optional):** VS Code / Cursor extension [`extras/ide-extensions/vscode-addon-sdk/`](../extras/ide-extensions/vscode-addon-sdk/) — `MyelinAddon` completions, `manifest.json` schema, `mad-` snippets, scaffold command. No API token. Install from in-app Downloads or that folder’s VSIX / README.
+
 ---
 
 ## Frontend host (`window.MyelinAddon`)

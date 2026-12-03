@@ -2208,7 +2208,9 @@
     "your-email@company.com": "lit.yourEmailCompanyCom",
     "your@email.com": "lit.yourEmailCom",
     "Hide unscheduled work": "lit.hideUnscheduledWork",
-    "GitHub": "lit.github"
+    "GitHub": "lit.github",
+    "VS Code / Cursor — Addon SDK": "lit.vsCodeAddonSdk",
+    "Authoring helper (.vsix) — IntelliSense for Myelin addons": "lit.addonSdkVsixHint"
   },
   "keyToEn": {
     "saveToCreateYourPersonalOverride": " — save to create your personal override.",
@@ -4332,7 +4334,9 @@
     "yourEmailCompanyCom": "your-email@company.com",
     "yourEmailCom": "your@email.com",
     "hideUnscheduledWork": "Hide unscheduled work",
-    "github": "GitHub"
+    "github": "GitHub",
+    "vsCodeAddonSdk": "VS Code / Cursor — Addon SDK",
+    "addonSdkVsixHint": "Authoring helper (.vsix) — IntelliSense for Myelin addons"
   },
   "missing": {
     "pt": [

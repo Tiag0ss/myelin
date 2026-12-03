@@ -1,0 +1,75 @@
+{
+  "Myelin Addon register": {
+    "prefix": "mad-register",
+    "body": [
+      "MyelinAddon.register({",
+      "  id: '${1:my-addon}',",
+      "  setup() {",
+      "    $0",
+      "  },",
+      "});"
+    ],
+    "description": "MyelinAddon.register({ id, setup })"
+  },
+  "Myelin Addon contribute": {
+    "prefix": "mad-contribute",
+    "body": [
+      "MyelinAddon.contribute({",
+      "  id: '${1:my-addon.widget}',",
+      "  target: '${2:projects.page}',",
+      "  region: '${3:header}',",
+      "  type: '${4|panel,button,text,textarea,select,checkbox,tab|}',",
+      "  order: ${5:10},",
+      "  label: '${6:Label}',",
+      "  render(el, ctx) {",
+      "    $0",
+      "  },",
+      "});"
+    ],
+    "description": "MyelinAddon.contribute({ … })"
+  },
+  "Myelin Addon registerPage": {
+    "prefix": "mad-page",
+    "body": [
+      "MyelinAddon.registerPage({",
+      "  path: '${1:home}',",
+      "  title: '${2:Title}',",
+      "  render(el, ctx) {",
+      "    $0",
+      "  },",
+      "});"
+    ],
+    "description": "MyelinAddon.registerPage({ path, title, render })"
+  },
+  "Myelin Addon registerMenu": {
+    "prefix": "mad-menu",
+    "body": [
+      "MyelinAddon.registerMenu({",
+      "  id: '${1:my-addon.menu}',",
+      "  label: '${2:Label}',",
+      "  href: '/addons/${3:my-addon}/${4:home}',",
+      "  order: ${5:10},",
+      "});"
+    ],
+    "description": "MyelinAddon.registerMenu({ … })"
+  },
+  "Myelin Addon on save lifecycle": {
+    "prefix": "mad-on-save",
+    "body": [
+      "MyelinAddon.on('${1|task,ticket,project,expense,memo,customer,user,organization|}:beforeSave', (payload) => {",
+      "  $0",
+      "});",
+      "MyelinAddon.on('${1}:afterSave', (payload) => {",
+      "  // payload.success",
+      "});"
+    ],
+    "description": "Subscribe to beforeSave / afterSave"
+  },
+  "Myelin Addon ui toast": {
+    "prefix": "mad-toast",
+    "body": [
+      "MyelinAddon.ui.toast({ type: '${1|info,success,error|}', message: '${2:Message}' });"
+    ],
+    "description": "MyelinAddon.ui.toast"
+  }
+}

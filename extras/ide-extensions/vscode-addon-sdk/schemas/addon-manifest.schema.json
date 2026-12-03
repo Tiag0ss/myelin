@@ -1,0 +1,234 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://myelin.local/schemas/addon-manifest.schema.json",
+  "title": "Myelin Addon manifest",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "hostApi"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Lowercase slug addon id (e.g. sample-task-panel)"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Semver string"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "hostApi": {
+      "type": "integer",
+      "const": 1,
+      "description": "Must be 1 (HOST_API_VERSION)"
+    },
+    "frontend": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "default": "frontend/main.js"
+        }
+      },
+      "additionalProperties": false
+    },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "default": "backend/main.js"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "task.detail",
+              "ticket.detail",
+              "project.detail",
+              "customer.detail",
+              "application.detail",
+              "product.detail",
+              "organization.detail",
+              "user.detail",
+              "dashboard.page",
+              "projects.page",
+              "planning.page",
+              "timesheet.page",
+              "expenses.page",
+              "call-records.page",
+              "work-summary.page",
+              "tickets.page",
+              "memos.page",
+              "customers.page",
+              "applications.page",
+              "products.page",
+              "organizations.page",
+              "users.page",
+              "reporting.page",
+              "web-reports.page",
+              "administration.page",
+              "profile.page",
+              "notifications.page",
+              "approvals.page",
+              "vacation-approvals.page",
+              "out-of-office-approvals.page",
+              "dev-support.page",
+              "docs.page",
+              "portal.dashboard",
+              "reports.page",
+              "addons.host",
+              "time-entry.form",
+              "call-record.form",
+              "customer.form",
+              "project.form",
+              "project.edit",
+              "timer.start",
+              "allocation.detail",
+              "reporting.task",
+              "expense.form",
+              "memo.form",
+              "ticket.form",
+              "user.form",
+              "organization.form"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "button",
+              "text",
+              "textarea",
+              "select",
+              "checkbox",
+              "tab",
+              "panel"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "menu": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "menus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "href"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "href": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "order": {
+            "type": "number"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "/api/... path prefix for MyelinAddon.api"
+      }
+    }
+  }
+}

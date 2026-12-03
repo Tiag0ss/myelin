@@ -19,9 +19,17 @@ echo "==> Desktop: Windows NSIS"
   pnpm run desktop:build:win
 )
 
-echo "==> VS Code / Cursor VSIX"
+echo "==> VS Code / Cursor Kanban VSIX"
 (
   cd "$ROOT/extras/ide-extensions/vscode"
+  pnpm install --ignore-workspace --frozen-lockfile
+  pnpm run package
+  cp -f ./*.vsix "$RELEASE_DIR/"
+)
+
+echo "==> VS Code / Cursor Addon SDK VSIX"
+(
+  cd "$ROOT/extras/ide-extensions/vscode-addon-sdk"
   pnpm install --ignore-workspace --frozen-lockfile
   pnpm run package
   cp -f ./*.vsix "$RELEASE_DIR/"

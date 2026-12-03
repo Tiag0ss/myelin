@@ -1,0 +1,83 @@
+{
+  "name": "myelin-addon-sdk",
+  "displayName": "Myelin Addon SDK",
+  "description": "IntelliSense, snippets, manifest schema, and scaffold for Myelin Addon SDK packages.",
+  "version": "0.1.1",
+  "publisher": "myelin",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages", "Snippets", "Other"],
+  "keywords": ["myelin", "addon", "sdk", "autocomplete"],
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:json",
+    "workspaceContains:**/manifest.json",
+    "onCommand:myelinAddon.scaffold",
+    "onCommand:myelinAddon.openDocs",
+    "onCommand:myelinAddon.injectTypings"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "myelinAddon.scaffold",
+        "title": "Myelin Addon: Scaffold package"
+      },
+      {
+        "command": "myelinAddon.openDocs",
+        "title": "Myelin Addon: Open SDK docs"
+      },
+      {
+        "command": "myelinAddon.injectTypings",
+        "title": "Myelin Addon: Inject typings into workspace"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "**/extras/addons/*/manifest.json",
+          "**/addons/*/manifest.json",
+          "**/data/addons/*/*/manifest.json"
+        ],
+        "url": "./schemas/addon-manifest.schema.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "javascript",
+        "path": "./snippets/addon.code-snippets"
+      },
+      {
+        "language": "typescript",
+        "path": "./snippets/addon.code-snippets"
+      }
+    ],
+    "configuration": {
+      "title": "Myelin Addon SDK",
+      "properties": {
+        "myelinAddon.scaffoldDefaultRoot": {
+          "type": "string",
+          "default": "extras/addons",
+          "description": "Default relative folder (from workspace root) for Scaffold package"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate-addon-sdk-catalog.mjs",
+    "vscode:prepublish": "pnpm run generate && pnpm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "clean": "rm -rf out *.vsix",
+    "package": "pnpm run generate && pnpm run compile && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.24.0",
+    "typescript": "^5.3.3"
+  },
+  "packageManager": "pnpm@9.15.0"
+}

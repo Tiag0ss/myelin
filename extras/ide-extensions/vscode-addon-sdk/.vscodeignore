@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+src/**
+scripts/**
+node_modules/**
+.gitignore
+.npmrc
+tsconfig.json
+**/*.map
+pnpm-lock.yaml
+package-lock.json
+*.vsix
+
+# Keep compiled JS + authored assets
+# Do not exclude types/, schemas/, snippets/, data/

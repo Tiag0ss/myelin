@@ -1,6 +1,11 @@
 # Myelin — IDE Extensions
 
-IDE plugins that show a **project Kanban** using the app REST API and `pt_` API tokens. Shared board UI: [`shared-kanban/`](./shared-kanban/).
+| Kind | Folder | Purpose |
+|------|--------|---------|
+| Kanban companion | [`vscode/`](./vscode/), [`rider/`](./rider/), [`visualstudio/`](./visualstudio/) | Project Kanban via REST + `pt_` API tokens. Shared board UI: [`shared-kanban/`](./shared-kanban/). |
+| **Addon SDK authoring** | [`vscode-addon-sdk/`](./vscode-addon-sdk/) | IntelliSense, manifest schema, snippets, scaffold for Addon packages (no API token). |
+
+## Kanban companions
 
 | IDE | Folder | UI |
 |-----|--------|-----|
@@ -42,14 +47,14 @@ Deploy guide: [`DEPLOYMENT.md` §11](../../DEPLOYMENT.md#11-ide-extensions-pendi
 
 ## Build
 
-CI (`V*` Docker / Woodpecker) builds **VS Code/Cursor** and **Rider** into `extras/release` automatically. Local one-shot from repo root: `pnpm run companions:build`. Visual Studio still needs a Windows MSBuild host.
+CI (`V*` Docker / Woodpecker) builds **VS Code/Cursor Kanban**, **Addon SDK**, and **Rider** into `extras/release` automatically (also listed under in-app Downloads). Local one-shot from repo root: `pnpm run companions:build`. Visual Studio still needs a Windows MSBuild host.
 
 After editing [`shared-kanban/`](./shared-kanban/), copy `board.css` / `board.js` into each host’s resource folder (VS Code: `pnpm run sync-kanban`).
 
-### VS Code / Cursor (pnpm)
+### VS Code / Cursor — Kanban (pnpm)
 
 ```bash
-cd ide-extensions/vscode
+cd extras/ide-extensions/vscode
 pnpm install --ignore-workspace
 pnpm run package
 # → myelin-pending-tasks-<version>.vsix
@@ -57,6 +62,16 @@ pnpm run package
 
 Install: Command Palette → **Extensions: Install from VSIX…**
 
+### VS Code / Cursor — Addon SDK
+
+```bash
+cd extras/ide-extensions/vscode-addon-sdk
+pnpm install --ignore-workspace
+pnpm run package
+# → myelin-addon-sdk-<version>.vsix
+```
+
+See [`vscode-addon-sdk/README.md`](./vscode-addon-sdk/README.md). After changing `lib/addons/constants.ts`, run `pnpm run generate` in that package.
 ### Rider
 
 ```bash

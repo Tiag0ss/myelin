@@ -3006,7 +3006,7 @@
   "selectUser": "Select user",
   "selectUser2": "Select User",
   "selectUser3": "Select user...",
-  "selectVersion": "Select version...",
+  "selectVersion": "Select version",
   "selfHostedDeliveryPlatformMyelin": "Self-hosted delivery platform · Myelin",
   "selfHostedOpenSourceFullControl": "Self-hosted · Open source · Full control",
   "send": "Send",
@@ -3878,7 +3878,6 @@
   "failedToLoadWizard": "Failed to load wizard",
   "versionNumberIsRequiredForApplication": "Version number is required for each included application",
   "selectApplicationVersion": "Select an application version",
-  "selectVersion": "Select version",
   "fillPatchNotesFromApplicationsConfirm": "Replace the current patch notes with notes from the selected application versions?",
   "patchNotesFilledFromApplications": "Patch notes filled from selected application versions",
   "selectAtLeastOneApplicationVersion": "Select at least one application version",
@@ -3912,5 +3911,7 @@
   "noTasksAvailableFromLinkedProjects": "No tasks available from linked projects",
   "searchOrgTasksPlaceholder": "Search all org tasks by name, project, status, or id…",
   "insertLink": "Insert link",
-  "removeLink": "Remove link"
+  "removeLink": "Remove link",
+  "vsCodeAddonSdk": "VS Code / Cursor — Addon SDK",
+  "addonSdkVsixHint": "Authoring helper (.vsix) — IntelliSense for Myelin addons"
 }
