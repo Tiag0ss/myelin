@@ -32,7 +32,7 @@ flowchart TD
 | Docs mode irrelevant | Rephrase with module keywords; docs injection is keyword-based |
 | Analytics too narrow | Wrong org switcher; missing report/project visibility |
 | Works for admin only | Confirm non-admin still has data permissions; flag is global but data is scoped |
-| After upgrade, sudden errors | Server start must ensure AI views — check API logs / [[06-install-and-ops/schema]] |
+| After upgrade, sudden errors | Server start must ensure AI views — check API logs / [[06-install-and-ops/schema|Database schema]] |
 
 ## 2 — Admin verification checklist
 
@@ -40,7 +40,7 @@ flowchart TD
 2. Provider fields complete; **Save**.
 3. From the **server** network namespace, confirm Ollama/OpenAI reachability (not only from your laptop).
 4. Ask Analytics + Docs test questions in a private window as a non-admin.
-5. Confirm encryption/env: integration-style secrets use `ENCRYPTION_KEY` / `JWT_SECRET` fallback — [[06-install-and-ops/environment-variables]].
+5. Confirm encryption/env: integration-style secrets use `ENCRYPTION_KEY` / `JWT_SECRET` fallback — [[06-install-and-ops/environment-variables|Environment variables]].
 
 ![AI troubleshooting settings](../media/docs-ai-admin-settings.png)
 
@@ -63,7 +63,7 @@ flowchart TD
 
 ## Related
 
-- [[08-ai-assistant/admin-configuration]]
-- [[08-ai-assistant/widget-usage]]
-- [[02-settings/feature-toggles-overview]]
-- [[05-reference/troubleshooting]]
+- [[08-ai-assistant/admin-configuration|AI admin configuration]]
+- [[08-ai-assistant/widget-usage|AI widget usage]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[05-reference/troubleshooting|Troubleshooting & FAQ]]

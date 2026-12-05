@@ -99,10 +99,10 @@ When a date filter returns no rows, a **Show All Memos** shortcut may appear.
 
 | Need | Use instead |
 |------|-------------|
-| Scheduled work with estimates | [[03-modules/projects-and-tasks]] + [[03-modules/planning]] |
-| Billable / logged hours | [[03-modules/timesheet-and-timers]] |
-| Support conversation with SLA | [[03-modules/tickets]] |
-| Meeting duration log | [[03-modules/call-records]] |
+| Scheduled work with estimates | [[03-modules/projects-and-tasks|Projects and tasks]] + [[03-modules/planning|Planning]] |
+| Billable / logged hours | [[03-modules/timesheet-and-timers|Timesheet & timers]] |
+| Support conversation with SLA | [[03-modules/tickets|Tickets]] |
+| Meeting duration log | [[03-modules/call-records|Call records]] |
 | Dashboard month events | Dashboard Calendar (separate from Memos) |
 
 
@@ -111,12 +111,12 @@ When a date filter returns no rows, a **Show All Memos** shortcut may appear.
 - Use **private** for personal scratch notes; **organizations** for team stand-up notes; **public** sparingly.
 - Do not put delivery work only in memos — create a **task** so Planning and Timesheet can track it.
 - Tag consistently (`standup`, `retro`, client short codes) so AND filters stay useful.
-- If Memos vanished from the menu, ask an admin about **`memosEnabled`** under [[02-settings/feature-toggles-overview]].
+- If Memos vanished from the menu, ask an admin about **`memosEnabled`** under [[02-settings/feature-toggles-overview|Feature flags]].
 - `frontpageEnabled` does **not** control Memos.
 
 ## Related
 
-- [[03-modules/dashboard]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/call-records]]
-- [[02-settings/feature-toggles-overview]]
+- [[03-modules/dashboard|Dashboard]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/call-records|Call records]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

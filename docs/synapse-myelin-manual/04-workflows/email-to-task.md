@@ -59,8 +59,8 @@ End users do not configure Cloudflare daily — ask an operator if the import it
 
 1. Set status, priority, task type, assignees.
 2. Add **estimated hours** on leaves.
-3. Optional Planning — [[03-modules/planning]].
-4. Execute and complete — [[04-workflows/task-first-delivery]] / [[03-modules/create-and-complete-task]].
+3. Optional Planning — [[03-modules/planning|Planning]].
+4. Execute and complete — [[04-workflows/task-first-delivery|Task-first delivery]] / [[03-modules/create-and-complete-task|Create & complete a task]].
 
 ## Tips and mistakes
 
@@ -77,8 +77,8 @@ End users do not configure Cloudflare daily — ask an operator if the import it
 
 ## Related
 
-- [[04-workflows/import-first-delivery]]
-- [[03-modules/integrations]]
-- [[07-companions/ide-extensions]] (also uses `pt_` tokens)
-- [[06-install-and-ops/environment-variables]]
-- [[03-modules/projects-and-tasks]]
+- [[04-workflows/import-first-delivery|Import-first delivery]]
+- [[03-modules/integrations|Integrations]]
+- [[07-companions/ide-extensions|IDE extensions]] (also uses `pt_` tokens)
+- [[06-install-and-ops/environment-variables|Environment variables]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]

@@ -45,7 +45,7 @@ flowchart TD
 4. Choose **day portion**: full day or half day.
 5. Add optional **notes**.
 6. Submit the request.
-7. If auto-approve vacations is off, wait until an approver acts in [[03-modules/approvals]].
+7. If auto-approve vacations is off, wait until an approver acts in [[03-modules/approvals|Approvals]].
 8. After approval, confirm the days appear on calendars / Planning overlays.
 
 ![OOO / vacation request](../media/docs-settings-ooo.png)
@@ -60,7 +60,7 @@ flowchart TD
 2. Set date range, **full/half** portion, and notes.
 3. Submit.
 4. Await approval unless `autoApproveOutOfOffice` is on.
-5. Replan any allocations that collide with blocked days — [[03-modules/planning]], [[04-workflows/planned-vs-actual]].
+5. Replan any allocations that collide with blocked days — [[03-modules/planning|Planning]], [[04-workflows/planned-vs-actual|Planned vs actual]].
 
 
 ## 3 — Delete or correct your request
@@ -84,7 +84,7 @@ Auto-approve flags (admin):
 | `autoApproveVacations` | New vacation requests become approved immediately |
 | `autoApproveOutOfOffice` | New OOO requests become approved immediately |
 
-See [[02-settings/feature-toggles-overview]].
+See [[02-settings/feature-toggles-overview|Feature flags]].
 
 
 ## 5 — Dev Support (informational)
@@ -137,8 +137,8 @@ Admins maintain public/company holidays under **Administration → Holidays**. T
 
 ## Related
 
-- [[02-settings/profile]]
-- [[03-modules/approvals]]
-- [[03-modules/planning]]
-- [[02-settings/feature-toggles-overview]]
-- [[04-workflows/planned-vs-actual]]
+- [[02-settings/profile|Profile]]
+- [[03-modules/approvals|Approvals]]
+- [[03-modules/planning|Planning]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[04-workflows/planned-vs-actual|Planned vs actual]]

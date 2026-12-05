@@ -107,14 +107,14 @@ If Teams import is missing, ask an admin whether the Teams connection is configu
 
 ## 5 — Call timer
 
-At most **one** active timer per user (`task` or `call`). See [[03-modules/timesheet-and-timers]].
+At most **one** active timer per user (`task` or `call`). See [[03-modules/timesheet-and-timers|Timesheet & timers]].
 
 1. On a call row, click the **timer** control.
 2. Server creates `ActiveTimers` with `TimerType = call` and `CallRecordId`.
 3. Navbar shows call subject/type and elapsed `HH:MM:SS` (server-authoritative after reload).
 4. **Stop** → writes elapsed minutes into **Duration (minutes)** on the call record. **No** `TimeEntries` row.
 5. **Discard** → clears the timer without changing duration.
-6. Starting a **task** timer while a call timer runs uses **Switch & Save** (persists call duration first, then starts the task timer) — [[04-workflows/timer-context-switch]].
+6. Starting a **task** timer while a call timer runs uses **Switch & Save** (persists call duration first, then starts the task timer) — [[04-workflows/timer-context-switch|Timer context switch]].
 
 | | Task timer | Call timer |
 |---|------------|------------|
@@ -133,7 +133,7 @@ At most **one** active timer per user (`task` or `call`). See [[03-modules/times
 | Reporting → Extract | Calls CSV dataset when you have Extract access |
 | Project / task links | Context for delivery and follow-up |
 
-Call duration is **not** the same as billable or planned hours. Log task work on [[03-modules/timesheet-and-timers]].
+Call duration is **not** the same as billable or planned hours. Log task work on [[03-modules/timesheet-and-timers|Timesheet & timers]].
 
 
 ## 7 — Tips and mistakes
@@ -146,8 +146,8 @@ Call duration is **not** the same as billable or planned hours. Log task work on
 
 ## Related
 
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/dashboard]]
-- [[03-modules/reporting]]
-- [[03-modules/integrations]]
-- [[04-workflows/timer-context-switch]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/dashboard|Dashboard]]
+- [[03-modules/reporting|Reporting]]
+- [[03-modules/integrations|Integrations]]
+- [[04-workflows/timer-context-switch|Timer context switch]]

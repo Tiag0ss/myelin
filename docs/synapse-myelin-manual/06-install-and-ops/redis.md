@@ -63,7 +63,7 @@ docker compose --profile redis up -d
 | `REDIS_KEY_PREFIX` | `pm:` | Namespace all keys |
 | `REDIS_DEFAULT_TTL_SECONDS` | `300` | Safety TTL |
 
-Compose service: `redis:7-alpine`, port `6379`, profile `redis` only — [[06-install-and-ops/docker-and-health]].
+Compose service: `redis:7-alpine`, port `6379`, profile `redis` only — [[06-install-and-ops/docker-and-health|Docker & health]].
 
 ## 3 — Enable (local / bare metal)
 
@@ -102,7 +102,7 @@ Compose service: `redis:7-alpine`, port `6379`, profile `redis` only — [[06-in
 
 ## Related
 
-- [[06-install-and-ops/environment-variables]]
-- [[06-install-and-ops/docker-and-health]]
-- [[06-install-and-ops/deploy-checklist]]
-- [[05-reference/troubleshooting]]
+- [[06-install-and-ops/environment-variables|Environment variables]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]
+- [[06-install-and-ops/deploy-checklist|Deploy checklist]]
+- [[05-reference/troubleshooting|Troubleshooting & FAQ]]

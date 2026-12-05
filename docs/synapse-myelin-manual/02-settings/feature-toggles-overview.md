@@ -74,7 +74,7 @@ Also configure on the AI tab:
 - Provider: **OpenAI** (API key + model) or **Ollama** (base URL + model)  
 - Without a working provider, enabling the flag alone is not enough  
 
-See [[08-ai-assistant/admin-configuration]].
+See [[08-ai-assistant/admin-configuration|AI admin configuration]].
 
 ### Outlook calendar (Email section)
 
@@ -84,7 +84,7 @@ See [[08-ai-assistant/admin-configuration]].
 
 Also required: Tenant ID, Client ID, Client Secret (**Value**, not Secret ID). Credentials are encrypted at rest. Others’ events show as **Busy** on Planning.
 
-See FEATURES / [[03-modules/planning]] overlays.
+See FEATURES / [[03-modules/planning|Planning]] overlays.
 
 
 ## 3 — Not feature flags
@@ -99,11 +99,11 @@ Do **not** look for these under Features — they use permissions (or are always
 | Work Summary | Internal navigation + email prefs for mail |
 | Projects / Dashboard | Role permissions (e.g. `CanViewDashboard`) |
 | Reporting hub | `CanViewReports` / manager-admin packs |
-| Redis cache | Env `REDIS_ENABLED` — [[06-install-and-ops/redis]] |
-| Task form fields | Visibility cascade — [[02-settings/task-form-visibility]] |
-| Addons / Extensions | Administration → **Addons** (Install ≠ Active) — [[02-settings/addons]] |
+| Redis cache | Env `REDIS_ENABLED` — [[06-install-and-ops/redis|Redis]] |
+| Task form fields | Visibility cascade — [[02-settings/task-form-visibility|Task form field visibility]] |
+| Addons / Extensions | Administration → **Addons** (Install ≠ Active) — [[02-settings/addons|Addons]] |
 
-End-user diagnosis guide: [[01-getting-started/what-you-see-depends-on-settings]].
+End-user diagnosis guide: [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]].
 
 
 ## 4 — Interaction with permissions
@@ -148,9 +148,9 @@ Flags and permissions **stack**:
 
 ## Related
 
-- [[01-getting-started/what-you-see-depends-on-settings]]
-- [[02-settings/organization-settings]]
-- [[08-ai-assistant/admin-configuration]]
-- [[03-modules/expenses]]
-- [[03-modules/approvals]]
-- [[06-install-and-ops/redis]]
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]
+- [[02-settings/organization-settings|Organization settings]]
+- [[08-ai-assistant/admin-configuration|AI admin configuration]]
+- [[03-modules/expenses|Expenses]]
+- [[03-modules/approvals|Approvals]]
+- [[06-install-and-ops/redis|Redis]]

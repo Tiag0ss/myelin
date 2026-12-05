@@ -2,7 +2,7 @@
 
 **Audience:** End user, Manager, Customer portal (entry only)  
 **Access:** Tickets (`/tickets`); portal users via Dashboard + Tickets  
-**Requires:** `internalTicketsEnabled` + ticket permissions for the Tickets UI. Convert needs `CanCreateTaskFromTicket` (or equivalent). Jira-linked paths: [[03-modules/jira-boards-and-tickets]].  
+**Requires:** `internalTicketsEnabled` + ticket permissions for the Tickets UI. Convert needs `CanCreateTaskFromTicket` (or equivalent). Jira-linked paths: [[03-modules/jira-boards-and-tickets|Jira boards & tickets]].  
 **When tickets UI is off:** Use task-first or Jira board import — task-level Jira references may still exist. Turning tickets off is a **real** Features flag; it does not remove Jira fields on tasks.
 
 
@@ -31,7 +31,7 @@ flowchart TD
 | Check | Notes |
 |-------|--------|
 | `internalTicketsEnabled` | Administration → System Settings → Features — hides **Tickets** nav when off |
-| Ticket permissions | Create / manage / assign / convert — [[05-reference/permissions-matrix]] |
+| Ticket permissions | Create / manage / assign / convert — [[05-reference/permissions-matrix|Permissions matrix]] |
 | Customer record | Prefer **Default support user** for auto-assignment |
 | Org ticket vocabularies | Statuses have `StatusType`: `open`, `in_progress`, `waiting`, `resolved`, `closed`, `other` |
 | Project for delivery | Needed when converting to a task |
@@ -48,7 +48,7 @@ flowchart TD
    - Choose **project** if the ticket has none.
    - Confirm name/description (prefilled).
    - Result: ticket stores `TaskId`; task can show the linked ticket.
-6. Continue with [[03-modules/create-and-complete-task]].
+6. Continue with [[03-modules/create-and-complete-task|Create & complete a task]].
 7. Keep **ticket** status aligned until resolved/closed.
 
 ![Ticket detail](../media/docs-tickets-detail.png)
@@ -65,17 +65,17 @@ flowchart TD
 4. Convert / link the same way.
 5. Use `waiting` when you need a customer reply.
 
-Portal orientation: [[03-modules/customers-and-portal]].
+Portal orientation: [[03-modules/customers-and-portal|Customers & portal]].
 
 ## 4 — Entry C: Tickets menu off or Jira-first
 
 If `internalTicketsEnabled` is off:
 
 - Tickets nav / internal UI is hidden.
-- Prefer [[04-workflows/task-first-delivery]] or Jira board import.
+- Prefer [[04-workflows/task-first-delivery|Task-first delivery]] or Jira board import.
 - Task-level Jira / external keys may still appear when integrations exist.
 
-Jira without Myelin ticket UI: [[03-modules/jira-boards-and-tickets]] → [[04-workflows/jira-sync]].
+Jira without Myelin ticket UI: [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] → [[04-workflows/jira-sync|Jira sync]].
 
 ## 5 — Convert vs close without a task
 
@@ -104,9 +104,9 @@ flowchart LR
 ## 7 — After the task exists
 
 1. Assign owners and leaf estimates if missing.
-2. Optional Planning — [[03-modules/planning]].
-3. Execute and complete — [[03-modules/create-and-complete-task]].
-4. Reconcile planned vs actual if scheduled — [[04-workflows/planned-vs-actual]].
+2. Optional Planning — [[03-modules/planning|Planning]].
+3. Execute and complete — [[03-modules/create-and-complete-task|Create & complete a task]].
+4. Reconcile planned vs actual if scheduled — [[04-workflows/planned-vs-actual|Planned vs actual]].
 5. Resolve/close the ticket; clear accidental `waiting` for portal users.
 
 ## Tips and mistakes
@@ -123,8 +123,8 @@ flowchart LR
 
 ## Related
 
-- [[03-modules/tickets]]
-- [[03-modules/create-and-complete-task]]
-- [[03-modules/jira-boards-and-tickets]]
-- [[04-workflows/task-first-delivery]]
-- [[04-workflows/jira-sync]]
+- [[03-modules/tickets|Tickets]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[04-workflows/jira-sync|Jira sync]]

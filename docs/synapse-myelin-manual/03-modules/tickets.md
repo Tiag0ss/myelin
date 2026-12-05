@@ -65,7 +65,7 @@ flowchart LR
 
 When the customer has a **Default support user**, that user is assigned on create without manual selection.
 
-Portal create: minimal form, **no project picker** — internals assign project later. See [[03-modules/customers-and-portal]].
+Portal create: minimal form, **no project picker** — internals assign project later. See [[03-modules/customers-and-portal|Customers & portal]].
 
 
 ## 3 — Ticket detail tabs
@@ -85,7 +85,7 @@ Portal create: minimal form, **no project picker** — internals assign project 
 
 ## 4 — Comments, mentions, first response
 
-1. Add a comment; `@username` notifies in-app and can email (respects email preferences) — [[03-modules/notifications]].
+1. Add a comment; `@username` notifies in-app and can email (respects email preferences) — [[03-modules/notifications|Notifications]].
 2. First **staff** comment sets `FirstResponseAt` for SLA.
 3. Move status to **waiting** when you need customer input — portal Dashboard lists those under **Needs your attention**.
 4. Keep the thread on the ticket; put delivery estimates on the **task** after convert/link.
@@ -121,7 +121,7 @@ Tickets are not required for tasks. When you do deliver from a ticket:
 4. Task links back (`Tickets.TaskId` ↔ task); ticket shows a badge to the task.
 5. Keep statuses aligned manually when both stay open.
 
-Playbook: [[04-workflows/ticket-to-delivery]]. Task how-to: [[03-modules/create-and-complete-task]].
+Playbook: [[04-workflows/ticket-to-delivery|Ticket to delivery]]. Task how-to: [[03-modules/create-and-complete-task|Create & complete a task]].
 
 
 ## 8 — Jira on tickets (summary)
@@ -132,7 +132,7 @@ When organization **Jira for Tickets** is configured:
 2. Store the issue key on `ExternalTicketId`.
 3. Linked tasks can show a Jira badge that opens the correct Jira URL.
 
-Deep board import, mappings, and batch status check live in [[03-modules/jira-boards-and-tickets]] — not duplicated here.
+Deep board import, mappings, and batch status check live in [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] — not duplicated here.
 
 
 ## 9 — Customer portal behaviour
@@ -145,7 +145,7 @@ Deep board import, mappings, and batch status check live in [[03-modules/jira-bo
 | Scope | Own customer only; internal pages blocked |
 | Notifications | Header bell still available |
 
-Full portal guide: [[03-modules/customers-and-portal]].
+Full portal guide: [[03-modules/customers-and-portal|Customers & portal]].
 
 
 ## 10 — Tips and mistakes
@@ -158,10 +158,10 @@ Full portal guide: [[03-modules/customers-and-portal]].
 
 ## Related
 
-- [[03-modules/customers-and-portal]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/create-and-complete-task]]
-- [[03-modules/jira-boards-and-tickets]]
-- [[03-modules/notifications]]
-- [[04-workflows/ticket-to-delivery]]
-- [[02-settings/feature-toggles-overview]]
+- [[03-modules/customers-and-portal|Customers & portal]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]
+- [[03-modules/notifications|Notifications]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

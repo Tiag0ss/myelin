@@ -115,8 +115,8 @@ Config UI is grouped by location (Modal tabs / Header / Details / Hours) with sh
 
 ## Related
 
-- [[02-settings/profile]]
-- [[02-settings/organization-settings]]
-- [[03-modules/create-and-complete-task]]
-- [[03-modules/projects-and-tasks]]
-- [[02-settings/feature-toggles-overview]]
+- [[02-settings/profile|Profile]]
+- [[02-settings/organization-settings|Organization settings]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

@@ -32,7 +32,7 @@ flowchart LR
 ## 1 — Establish the plan
 
 1. Put **estimated hours** on **leaf** tasks (parents with children are excluded from hour totals).
-2. Open [[03-modules/planning]] → Resource or Task view.
+2. Open [[03-modules/planning|Planning]] → Resource or Task view.
 3. Allocate (or split Parallel / Sequential) so each critical leaf has headers and day rows.
 4. Confirm profile **work hours**, lunch, vacations/OOO, recurring blocks, and (if enabled) Outlook Busy overlays.
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ## 2 — Capture actuals daily
 
-1. Contributors log time via **timer** (navbar HH:MM:SS) or Timesheet Daily / Weekly — [[03-modules/timesheet-and-timers]].
+1. Contributors log time via **timer** (navbar HH:MM:SS) or Timesheet Daily / Weekly — [[03-modules/timesheet-and-timers|Timesheet & timers]].
 2. Prefer same-day logging; approved entries may lock for edit.
 3. Call timers update call duration only — they do **not** create task time entries.
 4. Managers: Approvals queue for pending time when auto-approve is off (`autoApproveTimeEntries` is the real flag).
@@ -76,7 +76,7 @@ flowchart LR
 2. System computes `remaining = estimated − worked` from time entries.
 3. Confirmation shows remaining hours; **blocked if remaining ≤ 0**.
 4. Only remaining hours are re-laid out — do not invent negative hours.
-5. Prefer **Ctrl+drag** partial moves when only part of a slice should shift — [[03-modules/planning]].
+5. Prefer **Ctrl+drag** partial moves when only part of a slice should shift — [[03-modules/planning|Planning]].
 
 | Drift pattern | Typical action |
 |---------------|----------------|
@@ -107,9 +107,9 @@ flowchart LR
 
 ## Related
 
-- [[03-modules/planning]]
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/reporting]]
-- [[03-modules/dashboard]]
-- [[04-workflows/task-first-delivery]]
-- [[02-settings/vacations-ooo-dev-support]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/reporting|Reporting]]
+- [[03-modules/dashboard|Dashboard]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[02-settings/vacations-ooo-dev-support|Vacations, OOO & Dev Support]]

@@ -45,7 +45,7 @@ SSO_CLIENT_ID=synapse
 SSO_CLIENT_SECRET=change-me-synapse-sso-secret
 ```
 
-Full env tables: [[06-install-and-ops/environment-variables]].
+Full env tables: [[06-install-and-ops/environment-variables|Environment variables]].
 
 ## 2 — Browser flow (summary)
 
@@ -96,7 +96,7 @@ Sliding `X-New-Token` behaviour on authenticated API calls still applies when th
 
 ## Related
 
-- [[07-companions/desktop-app]]
-- [[03-modules/synapse-bridge]]
-- [[06-install-and-ops/environment-variables]]
-- [[06-install-and-ops/deploy-checklist]]
+- [[07-companions/desktop-app|Desktop app]]
+- [[03-modules/synapse-bridge|Synapse bridge]]
+- [[06-install-and-ops/environment-variables|Environment variables]]
+- [[06-install-and-ops/deploy-checklist|Deploy checklist]]

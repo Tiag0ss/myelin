@@ -53,7 +53,7 @@ flowchart LR
 | `CanDeleteProducts` | Delete products |
 | `CanManageProductReleases` | Product versions / releases |
 
-Exact matrix: [[05-reference/permissions-matrix]] · `docs/ROLE_PERMISSIONS.md`.
+Exact matrix: [[05-reference/permissions-matrix|Permissions matrix]] · `docs/ROLE_PERMISSIONS.md`.
 
 ## Tips
 
@@ -62,6 +62,6 @@ Exact matrix: [[05-reference/permissions-matrix]] · `docs/ROLE_PERMISSIONS.md`.
 
 ## Related
 
-- [[03-modules/applications-and-releases]]
-- [[04-workflows/release-readiness]]
-- [[05-reference/glossary]]
+- [[03-modules/applications-and-releases|Applications & releases]]
+- [[04-workflows/release-readiness|Release readiness]]
+- [[05-reference/glossary|Glossary]]

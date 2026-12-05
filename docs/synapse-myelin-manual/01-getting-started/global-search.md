@@ -65,7 +65,7 @@ Ticket rows are not shown when `internalTicketsEnabled` is false — even if old
 |-----------|------------|
 | “No results found for …” | Try fewer characters, alternate spelling, or search from the entity list page filters |
 | You know the task but it is in another org | Confirm membership; search respects what your account can see |
-| Ticket missing from results | Check [[02-settings/feature-toggles-overview]] — internal tickets may be off |
+| Ticket missing from results | Check [[02-settings/feature-toggles-overview|Feature flags]] — internal tickets may be off |
 | Portal user | Expect only data for your customer; internal org/user catalogs are not a portal feature |
 
 
@@ -85,7 +85,7 @@ Ticket rows are not shown when `internalTicketsEnabled` is false — even if old
 
 ## Related
 
-- [[01-getting-started/navigation]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/tickets]]
-- [[01-getting-started/what-you-see-depends-on-settings]]
+- [[01-getting-started/navigation|Navigation]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/tickets|Tickets]]
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]

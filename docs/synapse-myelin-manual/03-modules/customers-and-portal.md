@@ -8,7 +8,7 @@
 
 Maintain client records internally; give customers a **narrow** portal for tickets and visible project progress.
 
-**Create / edit customer how-to:** [[03-modules/create-customer]].
+**Create / edit customer how-to:** [[03-modules/create-customer|Create a customer]].
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ flowchart LR
 1. Open **Customers**.
 2. Search/filter; open a customer. On phone, grid is forced.
 3. Tabs persist in `?tab=` (Overview / Attachments / History, etc.).
-4. Maintain fields (summary — full form: [[03-modules/create-customer]]):
+4. Maintain fields (summary — full form: [[03-modules/create-customer|Create a customer]]):
 
 | Area | Examples |
 |------|----------|
@@ -74,7 +74,7 @@ Portal users **cannot** set `projectId` when creating tickets — internals assi
 
 ## 3 — Portal Dashboard
 
-After login, customer users land on **Dashboard** — not the internal Overview / Kanban / Analytics tabs. See also [[03-modules/dashboard]].
+After login, customer users land on **Dashboard** — not the internal Overview / Kanban / Analytics tabs. See also [[03-modules/dashboard|Dashboard]].
 
 ### Header
 
@@ -126,7 +126,7 @@ Cards navigate to **`/tickets`**. The dashboard does **not** duplicate the full 
 4. Comment threads and attachments work like internal tickets within scope.
 5. When staff set status to **waiting**, the ticket reappears under Needs your attention.
 
-See [[03-modules/tickets]] · [[04-workflows/ticket-to-delivery]].
+See [[03-modules/tickets|Tickets]] · [[04-workflows/ticket-to-delivery|Ticket to delivery]].
 
 
 ## 5 — Internal tips vs portal tips
@@ -147,11 +147,11 @@ See [[03-modules/tickets]] · [[04-workflows/ticket-to-delivery]].
 
 ## Related
 
-- [[03-modules/create-customer]]
-- [[03-modules/tickets]]
-- [[03-modules/dashboard]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/applications-and-releases]]
-- [[03-modules/notifications]]
-- [[04-workflows/ticket-to-delivery]]
-- [[02-settings/feature-toggles-overview]]
+- [[03-modules/create-customer|Create a customer]]
+- [[03-modules/tickets|Tickets]]
+- [[03-modules/dashboard|Dashboard]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/applications-and-releases|Applications & releases]]
+- [[03-modules/notifications|Notifications]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

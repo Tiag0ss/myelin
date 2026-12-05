@@ -41,12 +41,12 @@ flowchart TD
 | Local / CI script | `pnpm run companions:build` (or `bash extras/scripts/build-companions.sh`) also builds VS Code VSIX + Rider ZIP into `extras/release` |
 | Local dev | `pnpm run desktop:dev` from the repo |
 | Auth | Same users as web — no separate desktop account store |
-| SSO | Synapse SSO is separate — [[06-install-and-ops/sso-for-companions]] |
+| SSO | Synapse SSO is separate — [[06-install-and-ops/sso-for-companions|SSO for companions]] |
 
 ## 3 — Day-to-day use
 
 1. Use Dashboard, tasks, and timers as in the browser.
-2. Navbar timer still shows HH:MM:SS; Switch & Save rules unchanged — [[04-workflows/timer-context-switch]].
+2. Navbar timer still shows HH:MM:SS; Switch & Save rules unchanged — [[04-workflows/timer-context-switch|Timer context switch]].
 3. Keep the base URL updated if your deployment hostname changes.
 
 ## Tips and mistakes
@@ -61,7 +61,7 @@ flowchart TD
 
 ## Related
 
-- [[07-companions/ide-extensions]]
-- [[07-companions/tampermonkey]]
-- [[06-install-and-ops/docker-and-health]]
-- [[06-install-and-ops/local-development]]
+- [[07-companions/ide-extensions|IDE extensions]]
+- [[07-companions/tampermonkey|Tampermonkey]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]
+- [[06-install-and-ops/local-development|Local development]]

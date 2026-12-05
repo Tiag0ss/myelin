@@ -61,6 +61,6 @@ flowchart LR
 
 ## Related
 
-- [[03-modules/dashboard]]
-- [[07-companions/ide-extensions]]
-- [[06-install-and-ops/docker-and-health]]
+- [[03-modules/dashboard|Dashboard]]
+- [[07-companions/ide-extensions|IDE extensions]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]

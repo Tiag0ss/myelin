@@ -56,7 +56,7 @@ Edit at least:
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
-Full reference: [[06-install-and-ops/environment-variables]].
+Full reference: [[06-install-and-ops/environment-variables|Environment variables]].
 
 Optional Redis:
 
@@ -83,7 +83,7 @@ pnpm run dev
 
 Open `http://localhost:3000` (or `http://localhost:$PORT`).
 
-On a **fresh database**, complete [[06-install-and-ops/install-wizard]].
+On a **fresh database**, complete [[06-install-and-ops/install-wizard|Install wizard]].
 
 ### Production-like local build
 
@@ -101,7 +101,7 @@ Outputs: `.next/` (Next.js) and `dist/server/` (compiled Express).
 pnpm run desktop:dev
 ```
 
-See [[07-companions/desktop-app]].
+See [[07-companions/desktop-app|Desktop app]].
 
 ### Tests (developers)
 
@@ -126,7 +126,7 @@ Manual catalog: repo `TESTING_SCENARIOS.md`.
 
 ## 6 — Schema on startup
 
-Tables from JSON under `server/database/structure/systemtables/`. AI views via `ensureAiAssistantViews`. See [[06-install-and-ops/schema]].
+Tables from JSON under `server/database/structure/systemtables/`. AI views via `ensureAiAssistantViews`. See [[06-install-and-ops/schema|Database schema]].
 
 ![Local app running](../media/docs-ops-local-dev.png)
 
@@ -142,10 +142,10 @@ Tables from JSON under `server/database/structure/systemtables/`. AI views via `
 | CORS errors | `ALLOWED_ORIGINS` includes browser origin |
 | Install wizard fails | `JWT_SECRET` set; DB writable; restart after env fix |
 | Wrong port | App listens on `PORT`; browser must match |
-| Stale lists with Redis | Flush `pm:*` or restart — [[06-install-and-ops/redis]] |
+| Stale lists with Redis | Flush `pm:*` or restart — [[06-install-and-ops/redis|Redis]] |
 
 ## Related
 
-- [[06-install-and-ops/docker-and-health]]
-- [[06-install-and-ops/deploy-checklist]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]
+- [[06-install-and-ops/deploy-checklist|Deploy checklist]]
 - Repo: `README.md`, `DEPLOYMENT.md`

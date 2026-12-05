@@ -45,7 +45,7 @@ These are the **only** instance-wide product flags that hide or reshape modules.
 | `aiAssistantEnabled` | Enable AI Assistant | Off | Hides AI widget / AI actions until a provider is also configured |
 | `outlookCalendarEnabled` | Outlook Calendar (Email section) | Off | No Outlook overlay on Planning / Dashboard calendar |
 
-Full admin walkthrough: [[02-settings/feature-toggles-overview]].
+Full admin walkthrough: [[02-settings/feature-toggles-overview|Feature flags]].
 
 ![System Settings Features tab](../media/docs-settings-feature-toggles.png)
 
@@ -65,7 +65,7 @@ These stay available based on **role / permission / account type** (or are alway
 - Customers / Applications  
 - Reporting hub (permission-gated packs)  
 
-Redis (`REDIS_ENABLED`) is an **environment** setting for operators — not a Features checkbox. See [[06-install-and-ops/redis]].
+Redis (`REDIS_ENABLED`) is an **environment** setting for operators — not a Features checkbox. See [[06-install-and-ops/redis|Redis]].
 
 
 ## 2 — Permissions (role + org permission group)
@@ -81,7 +81,7 @@ Global roles (`Developer`, `Support`, `Manager`) and optional **permission group
 | Tickets (when flag on) | Support role or ticket create/manage permissions |
 | Expenses (when flag on) | `CanViewExpenses` / `CanCreateExpenses` (admins always) |
 | Manage org members & statuses | Org manage-settings capability / admin |
-| Approve time / leave / expenses | Approver scope — [[03-modules/approvals]] |
+| Approve time / leave / expenses | Approver scope — [[03-modules/approvals|Approvals]] |
 
 **Rules of combination**
 
@@ -89,7 +89,7 @@ Global roles (`Developer`, `Support`, `Manager`) and optional **permission group
 - Manager defaults are broad; `isAdmin` overrides everything.  
 - UI hides actions you cannot use; the **API still enforces** the same rules.
 
-Matrix: [[05-reference/permissions-matrix]].
+Matrix: [[05-reference/permissions-matrix|Permissions matrix]].
 
 
 ## 3 — Integrations (must be configured)
@@ -105,7 +105,7 @@ Missing **Import from…** menus usually mean credentials are missing — not a 
 | Outlook email → task queue | Cloudflare worker + API token | Project → Import from Outlook Queue |
 | AI provider | Administration → AI | Floating assistant, translate/summarize |
 
-See [[03-modules/integrations]], [[08-ai-assistant/admin-configuration]].
+See [[03-modules/integrations|Integrations]], [[08-ai-assistant/admin-configuration|AI admin configuration]].
 
 
 ## 4 — Personal sidebar hide prefs
@@ -116,7 +116,7 @@ Internal users can hide allowed menus via sidebar **menu visibility**.
 2. Unhide any item you previously turned off.
 3. If it still does not appear, the block is system-level (flag/permission) — personal prefs cannot override that.
 
-See [[01-getting-started/navigation]].
+See [[01-getting-started/navigation|Navigation]].
 
 
 ## 5 — Account type
@@ -143,7 +143,7 @@ Portal users never gain Planning or Timesheet by flipping a feature flag.
 | AI widget | `aiAssistantEnabled` off **or** provider not configured |
 | Outlook busy blocks | `outlookCalendarEnabled` off or Graph credentials incomplete |
 | Frontpage | `frontpageEnabled` off → root goes to login (expected) |
-| Extensions section | No addon is **Active**, or Active addons registered no menus — [[02-settings/addons]] |
+| Extensions section | No addon is **Active**, or Active addons registered no menus — [[02-settings/addons|Addons]] |
 | Email never arrives | SMTP incomplete — prefs still save |
 | Almost empty sidebar | Customer portal account, or wrong user |
 
@@ -155,12 +155,12 @@ Portal users never gain Planning or Timesheet by flipping a feature flag.
 3. Check org membership + permission group.  
 4. Check integrations and SMTP.  
 5. Clear personal menu hides.  
-6. Still stuck → [[05-reference/troubleshooting]].
+6. Still stuck → [[05-reference/troubleshooting|Troubleshooting & FAQ]].
 
 
 ## Tips
 
-- Task form fields disappearing are **task form visibility**, not feature flags — [[02-settings/task-form-visibility]].  
+- Task form fields disappearing are **task form visibility**, not feature flags — [[02-settings/task-form-visibility|Task form field visibility]].  
 - Auto-approve flags change **workflow defaults**, not whether the module exists.  
 - Turning off internal tickets does not remove Jira/ticket linkage fields on tasks.
 
@@ -174,9 +174,9 @@ Portal users never gain Planning or Timesheet by flipping a feature flag.
 
 ## Related
 
-- [[02-settings/feature-toggles-overview]]
-- [[02-settings/addons]]
-- [[05-reference/permissions-matrix]]
-- [[01-getting-started/choose-your-role]]
-- [[01-getting-started/navigation]]
-- [[05-reference/troubleshooting]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[02-settings/addons|Addons]]
+- [[05-reference/permissions-matrix|Permissions matrix]]
+- [[01-getting-started/choose-your-role|Choose your role]]
+- [[01-getting-started/navigation|Navigation]]
+- [[05-reference/troubleshooting|Troubleshooting & FAQ]]

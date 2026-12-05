@@ -5,7 +5,7 @@
 **Requires:** Project access + task create/manage permissions. Tickets/Jira optional.
 
 
-This is the **core delivery loop** when work does not start from a ticket. For ticket/Jira entry points see [[04-workflows/ticket-to-delivery]] and [[03-modules/jira-boards-and-tickets]].
+This is the **core delivery loop** when work does not start from a ticket. For ticket/Jira entry points see [[04-workflows/ticket-to-delivery|Ticket to delivery]] and [[03-modules/jira-boards-and-tickets|Jira boards & tickets]].
 
 ```mermaid
 flowchart TD
@@ -72,11 +72,11 @@ From the project task area, **Apply template** can create a predefined set of ta
 
 1. **Start timer** on the task (navbar shows running timer).
 2. Or log hours later in **Timesheet** (Daily/Weekly).
-3. Switching to another task/call: start there → **Switch & Save** (one active timer). See [[04-workflows/timer-context-switch]].
+3. Switching to another task/call: start there → **Switch & Save** (one active timer). See [[04-workflows/timer-context-switch|Timer context switch]].
 
 ### Plan dates (optional)
 
-1. If you have Planning access, allocate the task on [[03-modules/planning]] (drag to user/day, or split across users).
+1. If you have Planning access, allocate the task on [[03-modules/planning|Planning]] (drag to user/day, or split across users).
 2. Planned start/end on the task update from allocations (often read-only in the modal).
 
 ![Task detail with timer](../media/docs-howto-task-execute.png)
@@ -90,8 +90,8 @@ From the project task area, **Apply template** can create a predefined set of ta
 1. Move status to your org’s **done / closed** value (or cancelled if abandoned).
 2. Confirm checklist items are done or explicitly waived in a comment.
 3. Stop any active timer; verify Timesheet entry looks right.
-4. If linked to a **ticket** or **Jira** issue, update/sync that side so nothing stays “open” externally — [[03-modules/jira-boards-and-tickets]].
-5. If the work is in a **release**, ensure the task is linked to the release before export — [[04-workflows/release-readiness]].
+4. If linked to a **ticket** or **Jira** issue, update/sync that side so nothing stays “open” externally — [[03-modules/jira-boards-and-tickets|Jira boards & tickets]].
+5. If the work is in a **release**, ensure the task is linked to the release before export — [[04-workflows/release-readiness|Release readiness]].
 
 ## Done criteria (task-first)
 
@@ -102,5 +102,5 @@ From the project task area, **Apply template** can create a predefined set of ta
 
 ## Related
 
-- Full field reference: [[03-modules/projects-and-tasks]]
-- Planned vs actual control: [[04-workflows/planned-vs-actual]]
+- Full field reference: [[03-modules/projects-and-tasks|Projects and tasks]]
+- Planned vs actual control: [[04-workflows/planned-vs-actual|Planned vs actual]]

@@ -32,7 +32,7 @@ flowchart TD
 | Expenses missing | `expensesEnabled` + expense permissions (API 403 when off) |
 | Dashboard missing | `CanViewDashboard` (customers still use portal dashboard) |
 | Customer sees internal pages | Should be blocked — report if not; expect Dashboard + Tickets only |
-| Task fields missing | Task form visibility cascade — [[02-settings/task-form-visibility]] |
+| Task fields missing | Task form visibility cascade — [[02-settings/task-form-visibility|Task form field visibility]] |
 
 ## 2 — Delivery and planning
 
@@ -61,7 +61,7 @@ flowchart TD
 |---------|--------|
 | Email never arrives | SMTP under System Settings → Email; user email prefs; spam |
 | Password reset silent | SMTP; responses are generic by design (no email enumeration) |
-| Jira/Git import fails | Org credentials, board ID, token validity — [[04-workflows/jira-sync]] |
+| Jira/Git import fails | Org credentials, board ID, token validity — [[04-workflows/jira-sync|Jira sync]] |
 | Email queue empty | From must match `Users.Email`; Worker + `pt_` token |
 | IDE Kanban empty | Base URL + `pt_` token; self-signed HTTPS unsupported in v1 |
 | Tampermonkey no links | `PM_BY_HOST` mapping; commit text `Task #N` |
@@ -79,7 +79,7 @@ flowchart TD
 
 | Symptom | Check |
 |---------|--------|
-| Container unhealthy on upgrade | Probe `/health/live` inside container on `PORT` — [[06-install-and-ops/docker-and-health]] |
+| Container unhealthy on upgrade | Probe `/health/live` inside container on `PORT` — [[06-install-and-ops/docker-and-health|Docker & health]] |
 | `/health` database error | `DB_*` connectivity; MSSQL encrypt flags |
 | `redis: error` but app works | Expected fallback; fix Redis if you want cache |
 | Stale lists with Redis | Invalidation on write route; flush `REDIS_KEY_PREFIX*`; restart API |
@@ -100,8 +100,8 @@ flowchart TD
 
 ## Related
 
-- [[01-getting-started/what-you-see-depends-on-settings]]
-- [[05-reference/best-practices]]
-- [[05-reference/permissions-matrix]]
-- [[08-ai-assistant/troubleshooting]]
-- [[06-install-and-ops/docker-and-health]]
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]
+- [[05-reference/best-practices|Best practices]]
+- [[05-reference/permissions-matrix|Permissions matrix]]
+- [[08-ai-assistant/troubleshooting|AI troubleshooting]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]

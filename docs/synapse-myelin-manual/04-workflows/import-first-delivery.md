@@ -28,10 +28,10 @@ flowchart TD
 
 | Source | Where | Guide |
 |--------|--------|--------|
-| **Jira board / status sync** | Kanban → Import Tasks | [[03-modules/jira-boards-and-tickets]] · [[04-workflows/jira-sync]] |
+| **Jira board / status sync** | Kanban → Import Tasks | [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] · [[04-workflows/jira-sync|Jira sync]] |
 | **CSV** | Import Tasks → CSV | This page §2 |
 | **GitHub / Gitea** | Import menu when org enabled | This page §3 |
-| **Outlook email queue** | Import from Outlook Queue | [[04-workflows/email-to-task]] |
+| **Outlook email queue** | Import from Outlook Queue | [[04-workflows/email-to-task|Email to task]] |
 
 ![Import mapping UI](../media/docs-workflow-import-mapping.png)
 
@@ -93,7 +93,7 @@ API Validation Tests,Endpoint tests,To Do,Medium,john.doe,2026-03-30,10.0,API Fo
 
 ## 4 — Jira board import (summary)
 
-Full guide: [[03-modules/jira-boards-and-tickets]]. Checklist: [[04-workflows/jira-sync]].
+Full guide: [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]. Checklist: [[04-workflows/jira-sync|Jira sync]].
 
 1. Org Jira enabled (Tickets credentials; optional Projects credentials).
 2. Project Settings → **Jira Board ID** when using board import.
@@ -102,7 +102,7 @@ Full guide: [[03-modules/jira-boards-and-tickets]]. Checklist: [[04-workflows/ji
 
 ## 5 — Email / Outlook queue (summary)
 
-Full guide: [[04-workflows/email-to-task]].
+Full guide: [[04-workflows/email-to-task|Email to task]].
 
 1. Operator: Cloudflare Email Routing + Worker + `pt_` token on the webhook.
 2. Send mail **from your registered user email** to the queue address.
@@ -121,9 +121,9 @@ flowchart LR
 
 1. Fix assignees, task types, and **leaf** estimates.
 2. Confirm no duplicate active tasks for the same external key (Jira / Git).
-3. Plan if required — [[03-modules/planning]].
-4. Complete with [[03-modules/create-and-complete-task]].
-5. Optional release linkage — [[04-workflows/release-readiness]].
+3. Plan if required — [[03-modules/planning|Planning]].
+4. Complete with [[03-modules/create-and-complete-task|Create & complete a task]].
+5. Optional release linkage — [[04-workflows/release-readiness|Release readiness]].
 
 ## Tips and mistakes
 
@@ -139,8 +139,8 @@ flowchart LR
 
 ## Related
 
-- [[03-modules/integrations]]
-- [[03-modules/jira-boards-and-tickets]]
-- [[04-workflows/email-to-task]]
-- [[04-workflows/jira-sync]]
-- [[04-workflows/task-first-delivery]]
+- [[03-modules/integrations|Integrations]]
+- [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]
+- [[04-workflows/email-to-task|Email to task]]
+- [[04-workflows/jira-sync|Jira sync]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]

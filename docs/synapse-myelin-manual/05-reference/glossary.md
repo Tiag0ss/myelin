@@ -3,7 +3,7 @@
 **Audience:** Everyone  
 **Access:** Reference note (no app route)  
 **Requires:** None  
-**When confused:** Cross-check [[01-getting-started/what-you-see-depends-on-settings]] before assuming a missing module is a bug.
+**When confused:** Cross-check [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]] before assuming a missing module is a bug.
 
 
 Shared vocabulary for the Myelin manual. Prefer these terms in tickets and training.
@@ -69,12 +69,12 @@ flowchart TB
 | **Role** | Developer / Support / Manager (flags can combine; OR permissions) |
 | **Permission group** | Org-level grants merged with role permissions (**OR**, never reduces) |
 | **Admin** | `isAdmin` — all permissions |
-| **Feature flag** | Real System Settings Features/AI/Outlook switches only — see [[02-settings/feature-toggles-overview]] |
+| **Feature flag** | Real System Settings Features/AI/Outlook switches only — see [[02-settings/feature-toggles-overview|Feature flags]] |
 | **Task form visibility** | UI-only hide of optional task fields/tabs (personal → org → global) |
 | **pt_ token** | Personal API token for IDE, MCP, scripts, webhooks |
 | **MCP writes** | Dual gate: Profile `McpWritesEnabled` + client `allowWrite` |
 | **SSO companion** | OAuth-style handoff for Synapse and similar apps |
-| **Addon** | Admin-managed package that extends screens / menus; optional `Addon_*` tables — [[02-settings/addons]] |
+| **Addon** | Admin-managed package that extends screens / menus; optional `Addon_*` tables — [[02-settings/addons|Addons]] |
 | **Active (addon)** | Runtime load switch; upload alone does not run the package |
 | **Extensions** | Sidebar section for menus registered by Active addons |
 | **StatusType** | Ticket status category: `open`, `in_progress`, `waiting`, `resolved`, `closed`, `other` |
@@ -102,7 +102,7 @@ Planning, Timesheet, Call Records, Work Summary, Reporting, and Dashboard are **
 
 ## Related
 
-- [[05-reference/module-relationships]]
-- [[05-reference/permissions-matrix]]
-- [[02-settings/feature-toggles-overview]]
-- [[01-getting-started/what-you-see-depends-on-settings]]
+- [[05-reference/module-relationships|Module relationships]]
+- [[05-reference/permissions-matrix|Permissions matrix]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]

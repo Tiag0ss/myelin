@@ -93,7 +93,7 @@ There is **no** separate “Portfolio enabled” feature flag — access is perm
 1. Open **Capacity**.
 2. Planned vs logged by org member.
 3. Pending time approvals summary.
-4. Cross-check with [[03-modules/planning]] and [[03-modules/approvals]].
+4. Cross-check with [[03-modules/planning|Planning]] and [[03-modules/approvals|Approvals]].
 
 
 ## 7 — Data Quality pack
@@ -111,7 +111,7 @@ Only when **`expensesEnabled`**.
 1. Open **Expenses**.
 2. Approved expense lines with category/group/submitter filters.
 3. Reimbursable cap and reimbursement status.
-4. Expense money stays out of hourly `CostSpent` — see [[03-modules/expenses]].
+4. Expense money stays out of hourly `CostSpent` — see [[03-modules/expenses|Expenses]].
 
 
 ## 9 — Extract (CSV)
@@ -156,14 +156,14 @@ Personal (or scoped) digest at `/work-summary` — separate from hub packs.
 - Respects Profile → Email Preferences → `work_summary`
 - Needs SMTP configured under System Settings → Email
 
-See [[02-settings/email-preferences]].
+See [[02-settings/email-preferences|Email preferences]].
 
 
 ## 12 — Project-level reporting (not the hub)
 
 Project detail → **Reporting** tab still owns Summary / By User / Allocations / Time Entries / **Scheduled PDF** reports for that project. The hub does not replace those schedules.
 
-See [[03-modules/projects-and-tasks]].
+See [[03-modules/projects-and-tasks|Projects and tasks]].
 
 
 ## 13 — History and digests
@@ -173,7 +173,7 @@ See [[03-modules/projects-and-tasks]].
 | Project health snapshots | Daily job for trend charts |
 | Organization report digests | Weekly/monthly overview email to configured recipients (no LLM narrative) |
 
-AI narrative summaries are **out of scope** here. Floating AI answers use **`aiAssistantEnabled`** separately — [[08-ai-assistant/widget-usage]].
+AI narrative summaries are **out of scope** here. Floating AI answers use **`aiAssistantEnabled`** separately — [[08-ai-assistant/widget-usage|AI widget usage]].
 
 
 ## 14 — Tips and mistakes
@@ -186,13 +186,13 @@ AI narrative summaries are **out of scope** here. Floating AI answers use **`aiA
 
 ## Related
 
-- [[03-modules/dashboard]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/planning]]
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/call-records]]
-- [[03-modules/expenses]]
-- [[03-modules/approvals]]
-- [[05-reference/exports-summary]]
-- [[02-settings/email-preferences]]
-- [[02-settings/feature-toggles-overview]]
+- [[03-modules/dashboard|Dashboard]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/call-records|Call records]]
+- [[03-modules/expenses|Expenses]]
+- [[03-modules/approvals|Approvals]]
+- [[05-reference/exports-summary|Reports & exports]]
+- [[02-settings/email-preferences|Email preferences]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

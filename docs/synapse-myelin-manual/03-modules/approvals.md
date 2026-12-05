@@ -54,7 +54,7 @@ flowchart LR
 4. **Reject** → include a clear reason; submitter sees the comment on Timesheet.
 5. Use bulk **Approve all** for the filtered set when the UI offers it.
 
-Submitter guide: [[03-modules/timesheet-and-timers]].
+Submitter guide: [[03-modules/timesheet-and-timers|Timesheet & timers]].
 
 ### Why a row never appears
 
@@ -72,7 +72,7 @@ Submitter guide: [[03-modules/timesheet-and-timers]].
 3. Approve or reject with a reason when rejecting.
 4. Approved vacations reduce Planning **capacity**.
 
-Requests originate from [[02-settings/profile]] / [[02-settings/vacations-ooo-dev-support]].
+Requests originate from [[02-settings/profile|Profile]] / [[02-settings/vacations-ooo-dev-support|Vacations, OOO & Dev Support]].
 
 Flag: **`autoApproveVacations`**.
 
@@ -96,7 +96,7 @@ Only when **`expensesEnabled`**.
 4. Record **payments**; allow partial reimbursements; mark settled when done.
 5. Admins may **revert** rejected → pending, correct fields after payment, and **delete** anytime.
 
-Full submitter flow: [[03-modules/expenses]]. Flag: **`autoApproveExpenses`**.
+Full submitter flow: [[03-modules/expenses|Expenses]]. Flag: **`autoApproveExpenses`**.
 
 ![Approvals expenses tab](../media/docs-detail-approvals-expenses-tab.png)
 
@@ -106,7 +106,7 @@ Full submitter flow: [[03-modules/expenses]]. Flag: **`autoApproveExpenses`**.
 
 ## 6 — Auto-approve flags (summary)
 
-Configure under [[02-settings/feature-toggles-overview]].
+Configure under [[02-settings/feature-toggles-overview|Feature flags]].
 
 | Flag | Effect on this page |
 |------|---------------------|
@@ -139,9 +139,9 @@ These are **not** separate modules. They only change default approval behaviour.
 
 ## Related
 
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/expenses]]
-- [[02-settings/vacations-ooo-dev-support]]
-- [[02-settings/feature-toggles-overview]]
-- [[03-modules/planning]]
-- [[03-modules/dashboard]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/expenses|Expenses]]
+- [[02-settings/vacations-ooo-dev-support|Vacations, OOO & Dev Support]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/dashboard|Dashboard]]

@@ -8,9 +8,9 @@
 
 Deliver work that starts as a **project task** (no ticket or import required). Create in Myelin, optionally plan, execute, and complete with honest status and time.
 
-Detailed create → complete steps: **[[03-modules/create-and-complete-task]]**.  
-Container first: **[[03-modules/create-project]]**. Customer first: **[[03-modules/create-customer]]**.  
-Capacity: **[[03-modules/planning]]**. Time: **[[03-modules/timesheet-and-timers]]**.
+Detailed create → complete steps: **[[03-modules/create-and-complete-task|Create & complete a task]]**.  
+Container first: **[[03-modules/create-project|Create a project]]**. Customer first: **[[03-modules/create-customer|Create a customer]]**.  
+Capacity: **[[03-modules/planning|Planning]]**. Time: **[[03-modules/timesheet-and-timers|Timesheet & timers]]**.
 
 ```mermaid
 flowchart LR
@@ -33,25 +33,25 @@ flowchart LR
 |-----------|--------------------|----------------|
 | Internal delivery already scoped as project work | Yes | — |
 | New customer + first project + first tasks | Yes | — |
-| Customer opened a support ticket | No (entry) | [[04-workflows/ticket-to-delivery]] |
-| Work already in Jira / CSV / Git / email queue | No (entry) | [[04-workflows/import-first-delivery]] |
-| Cross-customer / internal initiative | Yes, on a **global** project | [[04-workflows/global-project-governance]] |
+| Customer opened a support ticket | No (entry) | [[04-workflows/ticket-to-delivery|Ticket to delivery]] |
+| Work already in Jira / CSV / Git / email queue | No (entry) | [[04-workflows/import-first-delivery|Import-first delivery]] |
+| Cross-customer / internal initiative | Yes, on a **global** project | [[04-workflows/global-project-governance|Global project governance]] |
 
 ### Pick your path
 
 | Situation | Guide sequence |
 |-----------|----------------|
-| New customer + project + tasks | [[03-modules/create-customer]] → [[03-modules/create-project]] → [[03-modules/create-and-complete-task]] |
-| Project exists; new task | [[03-modules/create-and-complete-task]] |
-| Need capacity dates before coding | Create task → [[03-modules/planning]] → execute → complete |
-| Work arrived as ticket | [[04-workflows/ticket-to-delivery]] |
-| Work arrived from Jira / CSV / Git / email | [[04-workflows/import-first-delivery]] |
+| New customer + project + tasks | [[03-modules/create-customer|Create a customer]] → [[03-modules/create-project|Create a project]] → [[03-modules/create-and-complete-task|Create & complete a task]] |
+| Project exists; new task | [[03-modules/create-and-complete-task|Create & complete a task]] |
+| Need capacity dates before coding | Create task → [[03-modules/planning|Planning]] → execute → complete |
+| Work arrived as ticket | [[04-workflows/ticket-to-delivery|Ticket to delivery]] |
+| Work arrived from Jira / CSV / Git / email | [[04-workflows/import-first-delivery|Import-first delivery]] |
 
 ## 2 — Confirm the container
 
 1. Open the correct **organization** (top-bar switcher if multi-org).
-2. Open the **project** (or create it — [[03-modules/create-project]]).
-3. Confirm customer link (or **global** / hobby rules — [[04-workflows/global-project-governance]]).
+2. Open the **project** (or create it — [[03-modules/create-project|Create a project]]).
+3. Confirm customer link (or **global** / hobby rules — [[04-workflows/global-project-governance|Global project governance]]).
 4. Confirm org vocabularies: statuses, priorities, task types (Organization settings). Defaults use each org’s `IsDefault` values.
 
 ## 3 — Create the task
@@ -95,7 +95,7 @@ flowchart TD
 
 If you have Planning access (`CanViewPlanning`; edit needs `CanPlanTasks` / related):
 
-1. Open [[03-modules/planning]].
+1. Open [[03-modules/planning|Planning]].
 2. Drag onto a user/day (or split Parallel / Sequential).
 3. Confirm remaining hours when replanning (subtracts logged time).
 4. Planned start/end update from allocations (often read-only in the modal).
@@ -109,8 +109,8 @@ Phone viewports (≤767px): Planning is **read-only** for editing — use a larg
 | **Kanban** | Drag between status columns; order saved |
 | **Completion %** | Optional; independent from status |
 | **Checklist** | Sub-steps with progress bar |
-| **Timer** | Start on task; navbar HH:MM:SS — [[04-workflows/timer-context-switch]] |
-| **Timesheet** | Log/adjust later — [[03-modules/timesheet-and-timers]] |
+| **Timer** | Start on task; navbar HH:MM:SS — [[04-workflows/timer-context-switch|Timer context switch]] |
+| **Timesheet** | Log/adjust later — [[03-modules/timesheet-and-timers|Timesheet & timers]] |
 | **Comments / @mentions** | Decisions and blockers |
 | **Attachments** | Specs / screenshots (size limits apply) |
 
@@ -120,8 +120,8 @@ Do **not** use Timesheet to switch an active timer — start on the next task/ca
 
 1. Move status to a **terminal** org value.
 2. Stop any running timer; confirm the time entry description.
-3. If a ticket or Jira key is linked, align external status ([[04-workflows/jira-sync]]).
-4. If the work ships in a release, link **application version** — [[04-workflows/release-readiness]].
+3. If a ticket or Jira key is linked, align external status ([[04-workflows/jira-sync|Jira sync]]).
+4. If the work ships in a release, link **application version** — [[04-workflows/release-readiness|Release readiness]].
 5. Leave a short completion comment when handover matters.
 
 ## Condensed checklist
@@ -135,8 +135,8 @@ Do **not** use Timesheet to switch an active timer — start on the next task/ca
 ## Tips and mistakes
 
 - Project hour totals sum **leaves** only — do not double-count parents.
-- Planned vs logged drift: [[04-workflows/planned-vs-actual]].
-- Portfolio packs: [[03-modules/reporting]] when `CanViewReports`.
+- Planned vs logged drift: [[04-workflows/planned-vs-actual|Planned vs actual]].
+- Portfolio packs: [[03-modules/reporting|Reporting]] when `CanViewReports`.
 
 ## Done when
 
@@ -147,8 +147,8 @@ Do **not** use Timesheet to switch an active timer — start on the next task/ca
 
 ## Related
 
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/create-and-complete-task]]
-- [[04-workflows/ticket-to-delivery]]
-- [[04-workflows/import-first-delivery]]
-- [[05-reference/best-practices]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]
+- [[04-workflows/import-first-delivery|Import-first delivery]]
+- [[05-reference/best-practices|Best practices]]

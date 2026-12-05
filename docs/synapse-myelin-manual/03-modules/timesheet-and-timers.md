@@ -65,7 +65,7 @@ flowchart LR
 - **Approved** entries are locked (cannot edit).
 - **Rejected** entries show the rejection comment; fix via Daily or manager guidance.
 
-Approvers work queues in [[03-modules/approvals]].
+Approvers work queues in [[03-modules/approvals|Approvals]].
 
 
 ## 3 — Weekly Grid
@@ -103,7 +103,7 @@ Approvers work queues in [[03-modules/approvals]].
 1. Open **Resume**.
 2. Choose period: this week, last week, this month, last month, all time (labels match the UI).
 3. Review aggregated rows (by user when you can see others, then project/task breakdown).
-4. Use for personal or team stand-up digests; cross-org packs also live in [[03-modules/reporting]] and Work Summary.
+4. Use for personal or team stand-up digests; cross-org packs also live in [[03-modules/reporting|Reporting]] and Work Summary.
 
 
 ## 6 — Active timers (task)
@@ -134,7 +134,7 @@ At most **one** active timer per user (`task` or `call`).
 3. Previous elapsed work is persisted first; then the new timer starts.
 4. **Timesheet is not a switch surface** — it only shows entries after stop/switch.
 
-See [[04-workflows/timer-context-switch]].
+See [[04-workflows/timer-context-switch|Timer context switch]].
 
 ![Navbar timer](../media/docs-timer-navbar.png)
 
@@ -150,7 +150,7 @@ See [[04-workflows/timer-context-switch]].
 | On stop | Creates **time entry** | Updates call **Duration (minutes)** only |
 | TimeEntries | Yes | No |
 
-Details: [[03-modules/call-records]].
+Details: [[03-modules/call-records|Call records]].
 
 
 ## 8 — Persistence and accuracy
@@ -169,10 +169,10 @@ Details: [[03-modules/call-records]].
 
 ## Related
 
-- [[03-modules/approvals]]
-- [[03-modules/call-records]]
-- [[03-modules/planning]]
-- [[03-modules/reporting]]
-- [[04-workflows/timer-context-switch]]
-- [[04-workflows/planned-vs-actual]]
-- [[02-settings/feature-toggles-overview]]
+- [[03-modules/approvals|Approvals]]
+- [[03-modules/call-records|Call records]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/reporting|Reporting]]
+- [[04-workflows/timer-context-switch|Timer context switch]]
+- [[04-workflows/planned-vs-actual|Planned vs actual]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

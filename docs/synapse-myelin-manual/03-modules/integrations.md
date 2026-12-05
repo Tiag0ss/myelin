@@ -2,7 +2,7 @@
 
 **Audience:** End user (import/use), Manager (org credentials), Admin (Email / Outlook / SMTP)
 **Access:** Organization settings (Jira / GitHub / Gitea); Administration → System Settings → **Email** (SMTP + Outlook calendar); Profile → **API Tokens**; project **Import Tasks** menu
-**Requires:** Integrations are **configured**, not generic Features module toggles. CSV import needs no integration. Outlook calendar uses **`outlookCalendarEnabled`** under Email. Email task queue needs Cloudflare worker + a personal `pt_` token. Jira deep-dive: [[03-modules/jira-boards-and-tickets]].
+**Requires:** Integrations are **configured**, not generic Features module toggles. CSV import needs no integration. Outlook calendar uses **`outlookCalendarEnabled`** under Email. Email task queue needs Cloudflare worker + a personal `pt_` token. Jira deep-dive: [[03-modules/jira-boards-and-tickets|Jira boards & tickets]].
 **When disabled / missing:** Missing Import menu items usually mean credentials or queue emptiness — not a missing “integrationsEnabled” flag.
 
 
@@ -39,7 +39,7 @@ flowchart LR
 | Personal API tokens | Any user (Profile); admins see all | IDE, scripts, webhooks | No |
 | Teams → Call Records | Instance Teams connection | Call Records import | No |
 
-Playbooks: [[04-workflows/jira-sync]] · [[04-workflows/email-to-task]] · [[04-workflows/import-first-delivery]].
+Playbooks: [[04-workflows/jira-sync|Jira sync]] · [[04-workflows/email-to-task|Email to task]] · [[04-workflows/import-first-delivery|Import-first delivery]].
 
 ![Project import menu](../media/docs-integrations-import-menu.png)
 
@@ -55,7 +55,7 @@ Playbooks: [[04-workflows/jira-sync]] · [[04-workflows/email-to-task]] · [[04-
 4. Upload → **preview** → confirm.
 5. Tasks are created in the project; review hierarchy and estimates afterward.
 
-CSV is the safest bulk path when you do not want external systems. Details: [[04-workflows/import-first-delivery]].
+CSV is the safest bulk path when you do not want external systems. Details: [[04-workflows/import-first-delivery|Import-first delivery]].
 
 
 ## 3 — Jira (summary — deep link)
@@ -69,7 +69,7 @@ Myelin supports **two Jira tiers** per organization (Tickets vs Projects). Token
 | Map Jira status/priority/type | Project **Mappings** tab (Projects URL enabled) |
 | Batch refresh local statuses | Import → Check Jira Ticket Status |
 
-**Full guide:** [[03-modules/jira-boards-and-tickets]] · [[04-workflows/jira-sync]].
+**Full guide:** [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] · [[04-workflows/jira-sync|Jira sync]].
 
 
 ## 4 — GitHub import
@@ -131,7 +131,7 @@ flowchart LR
   Imp --> Task[Task name = subject]
 ```
 
-1. Operator configures Cloudflare Email Routing + Worker (see ops extras / [[04-workflows/email-to-task]]).
+1. Operator configures Cloudflare Email Routing + Worker (see ops extras / [[04-workflows/email-to-task|Email to task]]).
 2. Create a personal **`pt_`** API token (section 8) for the webhook.
 3. Send mail **from your registered Myelin user email** to the queue address.
 4. When pending items exist, project Import Tasks shows **Import from Outlook Queue**.
@@ -166,7 +166,7 @@ flowchart LR
 | Use | How |
 |-----|-----|
 | HTTP APIs | `Authorization: Bearer pt_...` |
-| IDE Kanban extensions | Base URL + token — [[07-companions/ide-extensions]] |
+| IDE Kanban extensions | Base URL + token — [[07-companions/ide-extensions|IDE extensions]] |
 | Email queue webhook | Token on Worker → Myelin |
 | Synapse / scripts | Same bearer auth |
 
@@ -182,9 +182,9 @@ Never commit tokens or paste them into screenshots for the manual.
 
 | Companion | Auth | Guide |
 |-----------|------|-------|
-| Synapse bridge | SSO and/or `pt_` | [[03-modules/synapse-bridge]] |
-| IDE Kanban | `pt_` | [[07-companions/ide-extensions]] |
-| Tampermonkey Task # links | Configured PM base URL | [[07-companions/tampermonkey]] |
+| Synapse bridge | SSO and/or `pt_` | [[03-modules/synapse-bridge|Synapse bridge]] |
+| IDE Kanban | `pt_` | [[07-companions/ide-extensions|IDE extensions]] |
+| Tampermonkey Task # links | Configured PM base URL | [[07-companions/tampermonkey|Tampermonkey]] |
 
 
 ## 10 — Tips and mistakes
@@ -197,16 +197,16 @@ Never commit tokens or paste them into screenshots for the manual.
 
 ## Related
 
-- [[03-modules/jira-boards-and-tickets]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/call-records]]
-- [[03-modules/synapse-bridge]]
-- [[03-modules/planning]]
-- [[03-modules/dashboard]]
-- [[04-workflows/import-first-delivery]]
-- [[04-workflows/email-to-task]]
-- [[04-workflows/jira-sync]]
-- [[02-settings/organization-settings]]
-- [[02-settings/feature-toggles-overview]]
-- [[02-settings/profile]]
-- [[07-companions/ide-extensions]]
+- [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/call-records|Call records]]
+- [[03-modules/synapse-bridge|Synapse bridge]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/dashboard|Dashboard]]
+- [[04-workflows/import-first-delivery|Import-first delivery]]
+- [[04-workflows/email-to-task|Email to task]]
+- [[04-workflows/jira-sync|Jira sync]]
+- [[02-settings/organization-settings|Organization settings]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[02-settings/profile|Profile]]
+- [[07-companions/ide-extensions|IDE extensions]]

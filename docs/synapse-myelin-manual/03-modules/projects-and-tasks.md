@@ -8,11 +8,11 @@
 
 **How-tos (start here for step-by-step create flows):**
 
-- [[03-modules/create-project]]
-- [[03-modules/create-and-complete-task]]
-- [[03-modules/create-customer]]
-- [[03-modules/jira-boards-and-tickets]]
-- [[03-modules/planning]] (resource Gantt — separate sidebar page, not a project tab)
+- [[03-modules/create-project|Create a project]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[03-modules/create-customer|Create a customer]]
+- [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]
+- [[03-modules/planning|Planning]] (resource Gantt — separate sidebar page, not a project tab)
 
 A **task does not have to come from a ticket**. Many teams create tasks directly or via import.
 
@@ -58,7 +58,7 @@ flowchart LR
 1. Open **Projects**.
 2. Filter by organization, status, customer, and search.
 3. Open a card/row for detail. On phone, grid view is forced.
-4. Create a project only if you have create permission — full field guide: [[03-modules/create-project]].
+4. Create a project only if you have create permission — full field guide: [[03-modules/create-project|Create a project]].
 
 ### Project fields worth knowing (summary)
 
@@ -91,9 +91,9 @@ flowchart LR
 
 | Path | When | Guide |
 |------|------|-------|
-| Create task in a project | Default delivery | [[04-workflows/task-first-delivery]] · [[03-modules/create-and-complete-task]] |
-| Triage ticket then convert/link | Support-led | [[04-workflows/ticket-to-delivery]] |
-| CSV / Jira / GitHub / Gitea / Outlook queue | Bulk / external | [[04-workflows/import-first-delivery]] · [[03-modules/integrations]] |
+| Create task in a project | Default delivery | [[04-workflows/task-first-delivery|Task-first delivery]] · [[03-modules/create-and-complete-task|Create & complete a task]] |
+| Triage ticket then convert/link | Support-led | [[04-workflows/ticket-to-delivery|Ticket to delivery]] |
+| CSV / Jira / GitHub / Gitea / Outlook queue | Bulk / external | [[04-workflows/import-first-delivery|Import-first delivery]] · [[03-modules/integrations|Integrations]] |
 
 ## 3 — Project tabs at a glance
 
@@ -116,7 +116,7 @@ Tabs persist in `?tab=` so refresh keeps the panel. Typical order:
 | **Mappings** | Manage projects **and** Projects Jira URL enabled | Jira → local status/priority/type maps |
 | **History** | Yes | Project field change log |
 
-Global **Planning** (resource Gantt) is **not** a project tab — [[03-modules/planning]].
+Global **Planning** (resource Gantt) is **not** a project tab — [[03-modules/planning|Planning]].
 
 
 ## 4 — Overview
@@ -140,9 +140,9 @@ Global **Planning** (resource Gantt) is **not** a project tab — [[03-modules/p
 
 1. Open **Tasks**.
 2. Browse the grid; columns can be resized/reordered when the UI offers it.
-3. **New task** → task detail modal — [[03-modules/create-and-complete-task]].
+3. **New task** → task detail modal — [[03-modules/create-and-complete-task|Create & complete a task]].
 4. Apply a **task template** when your project uses templates (copies predefined items).
-5. **Import Tasks** (from this tab or Kanban, depending on build): CSV, Jira, GitHub, Gitea, Outlook queue — [[03-modules/integrations]].
+5. **Import Tasks** (from this tab or Kanban, depending on build): CSV, Jira, GitHub, Gitea, Outlook queue — [[03-modules/integrations|Integrations]].
 
 ### Hour and count rules
 
@@ -177,7 +177,7 @@ This is the **project** Gantt (task rows), not the resource Planning page.
 4. Optional overlays: dependencies (arrows), critical path (red ring), baseline drift bars.
 5. Click a bar → task detail.
 
-For capacity planning across users, use [[03-modules/planning]].
+For capacity planning across users, use [[03-modules/planning|Planning]].
 
 
 ## 8 — Burndown
@@ -253,7 +253,7 @@ Visible with `CanViewReports`. Sub-tabs:
 | **Time Entries** | Logged entries + descriptions |
 | **Scheduled Reports** | Weekly/monthly auto-email PDF to recipients (needs SMTP) |
 
-Cross-project packs live in [[03-modules/reporting]], not here.
+Cross-project packs live in [[03-modules/reporting|Reporting]], not here.
 
 
 ## 15 — Settings
@@ -263,7 +263,7 @@ Requires `CanManageProjects`.
 1. Edit name, description, dates, budget, status, applications, customer, Jira Board ID, Global / Hobby / visible-to-customer flags.
 2. **Global** projects cannot keep a customer association.
 3. Danger zone: archive or delete (delete needs delete permission).
-4. Full create/edit walkthrough: [[03-modules/create-project]].
+4. Full create/edit walkthrough: [[03-modules/create-project|Create a project]].
 
 
 ## 16 — Mappings
@@ -273,7 +273,7 @@ Shown when you can manage the project **and** organization **Jira for Projects**
 1. Open **Mappings**.
 2. Map external Jira **status**, **priority**, and **issue type** → local task status / priority / type.
 3. Save mappings. These apply to **Jira board issue imports**; ticket-level Jira import uses its own mapping flow.
-4. Deep Jira ops: [[03-modules/jira-boards-and-tickets]] · [[04-workflows/jira-sync]].
+4. Deep Jira ops: [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] · [[04-workflows/jira-sync|Jira sync]].
 
 
 ## 17 — History (project)
@@ -285,7 +285,7 @@ Shown when you can manage the project **and** organization **Jira for Projects**
 
 ## 18 — Task detail modal
 
-Opened from Tasks, Kanban, Gantt, Dashboard, search, etc. Field/tab visibility can be trimmed by Task Form Visibility (personal → org → global) — [[02-settings/task-form-visibility]]. That is **UI only**; API/imports can still set values.
+Opened from Tasks, Kanban, Gantt, Dashboard, search, etc. Field/tab visibility can be trimmed by Task Form Visibility (personal → org → global) — [[02-settings/task-form-visibility|Task form field visibility]]. That is **UI only**; API/imports can still set values.
 
 ### Header
 
@@ -309,7 +309,7 @@ Opened from Tasks, Kanban, Gantt, Dashboard, search, etc. Field/tab visibility c
 
 ### Split allocations
 
-On Hours → Allocations, **Split** a slice into **Parallel** (same dates, several users) or **Sequential** (chained ranges). Details: [[03-modules/planning]].
+On Hours → Allocations, **Split** a slice into **Parallel** (same dates, several users) or **Sequential** (chained ranges). Details: [[03-modules/planning|Planning]].
 
 ![Task detail](../media/docs-task-detail-modal.png)
 
@@ -333,7 +333,7 @@ From project Import menu / Kanban:
 | GitHub / Gitea | When org integration enabled; duplicate issue numbers blocked |
 | Outlook queue | Pending emails for your address; subject → name, body → description |
 
-See [[03-modules/integrations]] and [[04-workflows/import-first-delivery]].
+See [[03-modules/integrations|Integrations]] and [[04-workflows/import-first-delivery|Import-first delivery]].
 
 
 ## 20 — Tips and mistakes
@@ -346,14 +346,14 @@ See [[03-modules/integrations]] and [[04-workflows/import-first-delivery]].
 
 ## Related
 
-- [[03-modules/create-project]]
-- [[03-modules/create-and-complete-task]]
-- [[03-modules/planning]]
-- [[03-modules/tickets]]
-- [[03-modules/applications-and-releases]]
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/integrations]]
-- [[04-workflows/task-first-delivery]]
-- [[04-workflows/ticket-to-delivery]]
-- [[04-workflows/import-first-delivery]]
-- [[02-settings/task-form-visibility]]
+- [[03-modules/create-project|Create a project]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/tickets|Tickets]]
+- [[03-modules/applications-and-releases|Applications & releases]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/integrations|Integrations]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]
+- [[04-workflows/import-first-delivery|Import-first delivery]]
+- [[02-settings/task-form-visibility|Task form field visibility]]

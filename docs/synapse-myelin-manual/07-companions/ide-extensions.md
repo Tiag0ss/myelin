@@ -75,7 +75,7 @@ Tag builds bake **VS Code/Cursor Kanban** (`.vsix`), **Addon SDK** (`.vsix`), an
 
 ## Related
 
-- [[07-companions/desktop-app]]
-- [[07-companions/tampermonkey]]
-- [[03-modules/projects-and-tasks]]
-- [[04-workflows/task-first-delivery]]
+- [[07-companions/desktop-app|Desktop app]]
+- [[07-companions/tampermonkey|Tampermonkey]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]

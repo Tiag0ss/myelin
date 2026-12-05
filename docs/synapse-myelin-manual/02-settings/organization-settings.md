@@ -39,9 +39,9 @@ flowchart TD
 | **Integrations** | Jira, GitHub, Gitea credentials (manage-settings) |
 | **SLA rules** | Ticket SLA (manage-settings; meaningful when tickets enabled) |
 | **Workflow transition policies** | DoR/DoD-style transition rules (manage-settings) |
-| **Task form** | Org default field visibility — [[02-settings/task-form-visibility]] |
+| **Task form** | Org default field visibility — [[02-settings/task-form-visibility|Task form field visibility]] |
 | **Attachments** | Org-level files |
-| **Agent docs** | Org-scoped MCP skills & rules (archive / unarchive / delete) — [[07-companions/remote-mcp]] |
+| **Agent docs** | Org-scoped MCP skills & rules (archive / unarchive / delete) — [[07-companions/remote-mcp|Remote MCP]] |
 | **History** | Change audit for the organization |
 
 
@@ -66,7 +66,7 @@ flowchart TD
 
 Global admin flag (`isAdmin`) is managed under Administration → Users, not only here.
 
-See [[05-reference/permissions-matrix]].
+See [[05-reference/permissions-matrix|Permissions matrix]].
 
 
 ## 3 — Permission groups
@@ -94,7 +94,7 @@ See [[05-reference/permissions-matrix]].
 | Ticket priorities | Value, colour, IsDefault |
 
 3. Keep **exactly one default** per list where the product enforces it — defaults pre-select on new items.
-4. Map Jira/import statuses after local vocabularies exist — [[03-modules/jira-boards-and-tickets]], [[04-workflows/import-first-delivery]].
+4. Map Jira/import statuses after local vocabularies exist — [[03-modules/jira-boards-and-tickets|Jira boards & tickets]], [[04-workflows/import-first-delivery|Import-first delivery]].
 
 Ticket status lists matter for portal “needs your attention” (`waiting`) and closed/cancelled behaviour.
 
@@ -109,7 +109,7 @@ Ticket status lists matter for portal “needs your attention” (`waiting`) and
 1. Open **Task form** (manage-settings).
 2. Set which optional task modal fields/tabs the org shows by default.
 3. Optional: **Sync from global** to copy Administration’s template over the org copy.
-4. Teammates may still override personally — [[02-settings/task-form-visibility]].
+4. Teammates may still override personally — [[02-settings/task-form-visibility|Task form field visibility]].
 
 
 ## 6 — Integrations
@@ -119,7 +119,7 @@ Ticket status lists matter for portal “needs your attention” (`waiting`) and
 3. For **GitHub / Gitea**: set URL + token; use Project → Import when ready.
 4. Project-level Jira board IDs live on the project when Projects integration is configured.
 
-Details: [[03-modules/integrations]].
+Details: [[03-modules/integrations|Integrations]].
 
 
 ## 7 — SLA and workflow policies
@@ -136,7 +136,7 @@ When `expensesEnabled` is on:
 1. Open **Expense categories**.
 2. Maintain groups and category values (defaults may be seeded on org create).
 3. Set optional **max reimbursement** caps per category.
-4. Submitters pick these categories on [[03-modules/expenses]].
+4. Submitters pick these categories on [[03-modules/expenses|Expenses]].
 
 
 ## Tips
@@ -164,9 +164,9 @@ When `expensesEnabled` is on:
 
 ## Related
 
-- [[02-settings/task-form-visibility]]
-- [[02-settings/feature-toggles-overview]]
-- [[05-reference/permissions-matrix]]
-- [[03-modules/integrations]]
-- [[03-modules/create-project]]
-- [[03-modules/expenses]]
+- [[02-settings/task-form-visibility|Task form field visibility]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[05-reference/permissions-matrix|Permissions matrix]]
+- [[03-modules/integrations|Integrations]]
+- [[03-modules/create-project|Create a project]]
+- [[03-modules/expenses|Expenses]]

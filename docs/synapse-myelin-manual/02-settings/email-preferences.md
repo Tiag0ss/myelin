@@ -84,7 +84,7 @@ Work through this list:
 4. Check spam/junk.  
 5. Remember: disabling email does **not** disable the in-app bell.
 
-Operator references: [[06-install-and-ops/environment-variables]], Administration → System Settings → Email.
+Operator references: [[06-install-and-ops/environment-variables|Environment variables]], Administration → System Settings → Email.
 
 
 ## Tips
@@ -104,7 +104,7 @@ Operator references: [[06-install-and-ops/environment-variables]], Administratio
 
 ## Related
 
-- [[02-settings/profile]]
-- [[03-modules/notifications]]
-- [[03-modules/timesheet-and-timers]] (work summary context)
-- [[01-getting-started/what-you-see-depends-on-settings]]
+- [[02-settings/profile|Profile]]
+- [[03-modules/notifications|Notifications]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]] (work summary context)
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]

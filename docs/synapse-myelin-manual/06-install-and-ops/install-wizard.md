@@ -29,7 +29,7 @@ flowchart TD
 | Admin already created | `/install` unavailable; use `/login` |
 | Partial failure mid-wizard | Fix DB/env, restart, retry before another admin exists |
 
-If the process cannot talk to MySQL or MSSQL, fix [[06-install-and-ops/environment-variables]] and restart first.
+If the process cannot talk to MySQL or MSSQL, fix [[06-install-and-ops/environment-variables|Environment variables]] and restart first.
 
 ## 2 — Admin account
 
@@ -69,11 +69,11 @@ Configure mail now or skip and finish later under **Administration → System Se
 
 1. Sign in as admin.
 2. **Branding** — name, logo, favicon (System Settings → Branding / General).
-3. **Real feature flags only** — Front page, internal tickets, memos, expenses (+ auto-approve expenses), auto-approve time/vacation/OOO, AI assistant, Outlook calendar enable. Planning / Timesheet / Call Records / Work Summary are **not** feature flags — [[02-settings/feature-toggles-overview]].
-4. **AI** (optional) — [[08-ai-assistant/admin-configuration]].
+3. **Real feature flags only** — Front page, internal tickets, memos, expenses (+ auto-approve expenses), auto-approve time/vacation/OOO, AI assistant, Outlook calendar enable. Planning / Timesheet / Call Records / Work Summary are **not** feature flags — [[02-settings/feature-toggles-overview|Feature flags]].
+4. **AI** (optional) — [[08-ai-assistant/admin-configuration|AI admin configuration]].
 5. **Integrations** — SMTP (if skipped), Jira / GitHub / Gitea, Outlook Graph credentials.
-6. Create users; assign organizations and permission groups — [[05-reference/permissions-matrix]].
-7. Operators: verify env, Docker health, backups — [[06-install-and-ops/environment-variables]], [[06-install-and-ops/docker-and-health]], [[06-install-and-ops/deploy-checklist]].
+6. Create users; assign organizations and permission groups — [[05-reference/permissions-matrix|Permissions matrix]].
+7. Operators: verify env, Docker health, backups — [[06-install-and-ops/environment-variables|Environment variables]], [[06-install-and-ops/docker-and-health|Docker & health]], [[06-install-and-ops/deploy-checklist|Deploy checklist]].
 
 ## Tips and mistakes
 
@@ -85,7 +85,7 @@ Configure mail now or skip and finish later under **Administration → System Se
 
 | Topic | Note |
 |-------|------|
-| Local first run | [[06-install-and-ops/local-development]] |
-| Docker first run | [[06-install-and-ops/docker-and-health]] |
-| Schema bootstrap | [[06-install-and-ops/schema]] |
-| Deploy checklist | [[06-install-and-ops/deploy-checklist]] |
+| Local first run | [[06-install-and-ops/local-development|Local development]] |
+| Docker first run | [[06-install-and-ops/docker-and-health|Docker & health]] |
+| Schema bootstrap | [[06-install-and-ops/schema|Database schema]] |
+| Deploy checklist | [[06-install-and-ops/deploy-checklist|Deploy checklist]] |

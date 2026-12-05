@@ -3,7 +3,7 @@
 **Audience:** End user, Manager  
 **Access:** Habit guide (no single route)  
 **Requires:** None  
-**When onboarding:** Pair with [[01-getting-started/choose-your-role]] and one workflow from `04-workflows/`.
+**When onboarding:** Pair with [[01-getting-started/choose-your-role|Choose your role]] and one workflow from `04-workflows/`.
 
 
 Practices that keep boards, plans, and portal SLAs trustworthy without inventing process flags.
@@ -41,7 +41,7 @@ flowchart LR
 
 | Practice | Why |
 |----------|-----|
-| Compare planned vs logged — [[04-workflows/planned-vs-actual]] | Catch drift early |
+| Compare planned vs logged — [[04-workflows/planned-vs-actual|Planned vs actual]] | Catch drift early |
 | Replan after vacations/OOO approve | Capacity overlays matter |
 | Run Jira check-status before reviews if you sync | Local status matches board |
 | Review RAG / overdue chips on projects | Health without vanity status |
@@ -51,15 +51,15 @@ flowchart LR
 
 - Import into the **correct open project**; preview CSV mappings on a tiny batch first.
 - Avoid duplicate active tasks for the same Jira/Git key.
-- Link **application version** only for in-scope leaves — [[04-workflows/release-readiness]].
+- Link **application version** only for in-scope leaves — [[04-workflows/release-readiness|Release readiness]].
 - Keep patch notes exportable before the go/no-go meeting.
 
 ## 5 — Admin / operator habits
 
-- Document which **real** feature flags your instance uses — [[02-settings/feature-toggles-overview]].
+- Document which **real** feature flags your instance uses — [[02-settings/feature-toggles-overview|Feature flags]].
 - Prefer SMTP before relying on password recovery or work-summary mail.
 - Enable expenses/AI/Outlook only after categories, privacy, and Azure app registration are ready.
-- Backup database + uploads; watch `/health` and `/health/live` — [[06-install-and-ops/deploy-checklist]].
+- Backup database + uploads; watch `/health` and `/health/live` — [[06-install-and-ops/deploy-checklist|Deploy checklist]].
 
 ![Dashboard standup prep](../media/docs-reference-best-practices-dashboard.png)
 
@@ -76,8 +76,8 @@ flowchart LR
 
 ## Related
 
-- [[04-workflows/task-first-delivery]]
-- [[04-workflows/timer-context-switch]]
-- [[04-workflows/planned-vs-actual]]
-- [[05-reference/troubleshooting]]
-- [[03-modules/dashboard]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[04-workflows/timer-context-switch|Timer context switch]]
+- [[04-workflows/planned-vs-actual|Planned vs actual]]
+- [[05-reference/troubleshooting|Troubleshooting & FAQ]]
+- [[03-modules/dashboard|Dashboard]]

@@ -94,7 +94,7 @@ Not a UI feature flag.
 | `REDIS_KEY_PREFIX` | No | `pm:` | Key prefix |
 | `REDIS_DEFAULT_TTL_SECONDS` | No | `300` | Safety TTL |
 
-Details: [[06-install-and-ops/redis]].
+Details: [[06-install-and-ops/redis|Redis]].
 
 ## 6 — SSO for companions
 
@@ -106,7 +106,7 @@ Details: [[06-install-and-ops/redis]].
 | `SSO_CLIENTS` | No | — | `clientId:secret,...` alternative |
 | `SSO_SHARED_SECRET` | No | falls back patterns | Optional secret resolution override |
 
-Details: [[06-install-and-ops/sso-for-companions]].
+Details: [[06-install-and-ops/sso-for-companions|SSO for companions]].
 
 ## 7 — Addons (dev overlay)
 
@@ -117,7 +117,7 @@ Not required in production. Production loads only installed packages under `data
 | `ADDONS_DEV` | No | — | `1` / `true` enables unpacked discovery even when not `NODE_ENV=development` |
 | `ADDONS_DEV_PATH` | No | — | Extra roots (colon- or semicolon-separated) scanned like `extras/addons` |
 
-`NODE_ENV=development` already discovers `extras/addons/<id>/`. Admin UI: [[02-settings/addons]].
+`NODE_ENV=development` already discovers `extras/addons/<id>/`. Admin UI: [[02-settings/addons|Addons]].
 
 ## 8 — Example snippets
 
@@ -194,7 +194,7 @@ Configured in **Administration → System Settings** (UI), not env:
 - Feature flags (front page, internal tickets, memos, expenses, auto-approves, etc.)
 - Outlook Graph credentials / enable
 - Branding, timezone, task form visibility template
-- Addon Install / Active (Administration → Addons) — [[02-settings/addons]]
+- Addon Install / Active (Administration → Addons) — [[02-settings/addons|Addons]]
 
 Redis, SSO, and `ADDONS_DEV*` remain **env-only** (Active itself is UI).
 
@@ -206,8 +206,8 @@ Redis, SSO, and `ADDONS_DEV*` remain **env-only** (Active itself is UI).
 
 ## Related
 
-- [[06-install-and-ops/docker-and-health]]
-- [[06-install-and-ops/deploy-checklist]]
-- [[06-install-and-ops/local-development]]
-- [[02-settings/feature-toggles-overview]]
-- [[02-settings/addons]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]
+- [[06-install-and-ops/deploy-checklist|Deploy checklist]]
+- [[06-install-and-ops/local-development|Local development]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[02-settings/addons|Addons]]

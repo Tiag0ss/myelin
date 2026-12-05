@@ -90,7 +90,7 @@ When the **internal ticket system** is on:
 1. Create/edit a **ticket**; search Jira issues (Tickets tier + org JQL filter; typed search can prioritize direct lookup).
 2. Link the external key; comments/@mentions stay in Myelin.
 3. **Convert to task** when delivery work starts: pick project, confirm fields → task linked to ticket.
-4. Continue execution like [[03-modules/create-and-complete-task]].
+4. Continue execution like [[03-modules/create-and-complete-task|Create & complete a task]].
 
 Portal customers create tickets without a project; staff assign project/task later.
 
@@ -112,7 +112,7 @@ flowchart TD
 1. Org Jira configured; project board ID set.
 2. Import selected board issues → map statuses.
 3. Assign owners; set estimates on leaf tasks.
-4. Plan on [[03-modules/planning]] if you use capacity planning.
+4. Plan on [[03-modules/planning|Planning]] if you use capacity planning.
 5. Execute with Kanban + timer/timesheet.
 6. Periodically **Check Jira Ticket Status** and apply agreed mappings.
 7. Move local task to Done; confirm Jira side matches your process (via sync or in Jira).
@@ -125,6 +125,6 @@ flowchart TD
 
 ## Related playbooks
 
-- [[04-workflows/jira-sync]] (short checklist)
-- [[04-workflows/import-first-delivery]]
-- [[04-workflows/ticket-to-delivery]]
+- [[04-workflows/jira-sync|Jira sync]] (short checklist)
+- [[04-workflows/import-first-delivery|Import-first delivery]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]

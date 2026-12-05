@@ -48,10 +48,10 @@ flowchart TD
 
 | Next step | Go to |
 |-----------|--------|
-| Create tasks manually | [[03-modules/create-and-complete-task]] |
-| Import from Jira board / sync statuses | [[03-modules/jira-boards-and-tickets]] |
-| Import CSV / Git / email | [[04-workflows/import-first-delivery]] |
-| Plan people on the Gantt | [[03-modules/planning]] |
+| Create tasks manually | [[03-modules/create-and-complete-task|Create & complete a task]] |
+| Import from Jira board / sync statuses | [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] |
+| Import CSV / Git / email | [[04-workflows/import-first-delivery|Import-first delivery]] |
+| Plan people on the Gantt | [[03-modules/planning|Planning]] |
 
 ## Project tabs you will use
 

@@ -29,8 +29,8 @@ flowchart TD
 ## 2 — Operator rules
 
 1. Do not manually alter production columns out of band without updating the JSON SOT and coordinating app versions.
-2. Backup before upgrades that may add columns — [[06-install-and-ops/deploy-checklist]].
-3. Fresh DB + no admin → [[06-install-and-ops/install-wizard]] after schema bootstrap.
+2. Backup before upgrades that may add columns — [[06-install-and-ops/deploy-checklist|Deploy checklist]].
+3. Fresh DB + no admin → [[06-install-and-ops/install-wizard|Install wizard]] after schema bootstrap.
 4. Role permission seeds and similar defaults are applied on first start as documented in `ROLE_PERMISSIONS.md` / FEATURES.
 
 ## 3 — Developer rules (portable SQL)
@@ -44,7 +44,7 @@ flowchart TD
 
 ## 4 — Backup / restore mindset
 
-- **MySQL Compose:** `mysqldump` / restore examples in README and [[06-install-and-ops/docker-and-health]].
+- **MySQL Compose:** `mysqldump` / restore examples in README and [[06-install-and-ops/docker-and-health|Docker & health]].
 - **MSSQL:** use `BACKUP DATABASE` / `RESTORE DATABASE` with your SQL Server tooling.
 - Schema JSON in git is not a substitute for a database backup.
 
@@ -62,7 +62,7 @@ flowchart TD
 
 ## Related
 
-- [[06-install-and-ops/install-wizard]]
-- [[06-install-and-ops/local-development]]
-- [[06-install-and-ops/environment-variables]]
-- [[08-ai-assistant/admin-configuration]]
+- [[06-install-and-ops/install-wizard|Install wizard]]
+- [[06-install-and-ops/local-development|Local development]]
+- [[06-install-and-ops/environment-variables|Environment variables]]
+- [[08-ai-assistant/admin-configuration|AI admin configuration]]

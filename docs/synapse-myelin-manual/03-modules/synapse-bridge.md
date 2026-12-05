@@ -34,12 +34,12 @@ flowchart LR
 | Pull closed/cancelled status when configured | Sync every field both ways live |
 | Use SSO or `pt_` for auth | Use Features flags for enablement |
 
-Related companions: [[07-companions/ide-extensions]] · [[07-companions/desktop-app]] · [[07-companions/tampermonkey]].
+Related companions: [[07-companions/ide-extensions|IDE extensions]] · [[07-companions/desktop-app|Desktop app]] · [[07-companions/tampermonkey|Tampermonkey]].
 
 
 ## 2 — Sign in (SSO preferred)
 
-Operators configure Myelin SSO first — [[06-install-and-ops/sso-for-companions]].
+Operators configure Myelin SSO first — [[06-install-and-ops/sso-for-companions|SSO for companions]].
 
 Typical env on Myelin:
 
@@ -69,7 +69,7 @@ When SSO is unavailable:
 2. In Synapse Profile, paste the token (and Myelin base URL if prompted).
 3. Synapse sends `Authorization: Bearer pt_...` on API calls (same effective access as you).
 
-Admins can revoke stolen tokens under Administration → API Tokens. See [[03-modules/integrations]] § API tokens.
+Admins can revoke stolen tokens under Administration → API Tokens. See [[03-modules/integrations|Integrations]] § API tokens.
 
 ![Synapse Myelin link settings](../media/docs-synapse-bridge.png)
 
@@ -116,9 +116,9 @@ Admins can revoke stolen tokens under Administration → API Tokens. See [[03-mo
 
 ## Related
 
-- [[06-install-and-ops/sso-for-companions]]
-- [[03-modules/integrations]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/create-and-complete-task]]
-- [[07-companions/ide-extensions]]
-- [[02-settings/profile]]
+- [[06-install-and-ops/sso-for-companions|SSO for companions]]
+- [[03-modules/integrations|Integrations]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[07-companions/ide-extensions|IDE extensions]]
+- [[02-settings/profile|Profile]]

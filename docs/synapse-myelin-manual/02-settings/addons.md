@@ -79,7 +79,7 @@ Sample package shipped for validation: `extras/addons/sample-task-panel/` (Sampl
 Operators developing packages locally:
 
 1. Place the package under `extras/addons/<addon-id>/` (same layout as a ZIP).
-2. Ensure `NODE_ENV=development` or `ADDONS_DEV=1` (optional `ADDONS_DEV_PATH`) — [[06-install-and-ops/environment-variables]].
+2. Ensure `NODE_ENV=development` or `ADDONS_DEV=1` (optional `ADDONS_DEV_PATH`) — [[06-install-and-ops/environment-variables|Environment variables]].
 3. Turn **Active** on for that key.
 4. Use **Reload dev addons** after editing scripts or table JSON (or rely on filesystem watch debounce).
 
@@ -109,7 +109,7 @@ Production without `ADDONS_DEV` loads **only** installed packages under `data/ad
 
 ## Related
 
-- [[01-getting-started/navigation]] (Extensions section)
-- [[02-settings/feature-toggles-overview]] (Addons are not Features flags)
-- [[06-install-and-ops/environment-variables]] (`ADDONS_DEV*`)
-- [[05-reference/glossary]]
+- [[01-getting-started/navigation|Navigation]] (Extensions section)
+- [[02-settings/feature-toggles-overview|Feature flags]] (Addons are not Features flags)
+- [[06-install-and-ops/environment-variables|Environment variables]] (`ADDONS_DEV*`)
+- [[05-reference/glossary|Glossary]]

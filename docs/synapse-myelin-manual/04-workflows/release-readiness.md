@@ -42,7 +42,7 @@ flowchart LR
 
 ## 2 — Scope tasks into the version
 
-1. On each in-scope task (Task detail), set **Application** and **Version** when those fields are visible (task form visibility may hide them — [[02-settings/task-form-visibility]]).
+1. On each in-scope task (Task detail), set **Application** and **Version** when those fields are visible (task form visibility may hide them — [[02-settings/task-form-visibility|Task form field visibility]]).
 2. Prefer linking **leaf** delivery tasks that actually ship.
 3. Confirm project Reporting / Kanban filters still show the set you expect.
 4. Unlink or move tasks that slipped out of scope before export.
@@ -57,14 +57,14 @@ flowchart LR
 
 ## 3 — Align tickets and externals
 
-1. For tasks born from tickets: ticket status should match delivery acceptance — [[04-workflows/ticket-to-delivery]].
-2. For Jira-linked work: run **Check Jira Ticket Status** if you keep local status aligned — [[04-workflows/jira-sync]].
+1. For tasks born from tickets: ticket status should match delivery acceptance — [[04-workflows/ticket-to-delivery|Ticket to delivery]].
+2. For Jira-linked work: run **Check Jira Ticket Status** if you keep local status aligned — [[04-workflows/jira-sync|Jira sync]].
 3. Portal customers should not remain on `waiting` after the release is accepted unless you still need a reply.
 
 ## 4 — Patch notes and PDF export
 
 1. Edit **Patch notes** on the version (rich text; images supported).
-2. Optional: AI-assisted improvement when `aiAssistantEnabled` + provider are configured — [[08-ai-assistant/admin-configuration]].
+2. Optional: AI-assisted improvement when `aiAssistantEnabled` + provider are configured — [[08-ai-assistant/admin-configuration|AI admin configuration]].
 3. Export:
 
 | Export | Where | Contents |
@@ -81,7 +81,7 @@ flowchart LR
 ## 5 — Final go / no-go
 
 1. Set version **status** and **release date** to match the real ship decision.
-2. Spot-check RAG / project overview if the release rides a single project — [[03-modules/dashboard]] / project Overview.
+2. Spot-check RAG / project overview if the release rides a single project — [[03-modules/dashboard|Dashboard]] / project Overview.
 3. Archive follow-ups as new tasks on the next version rather than silently reopening shipped scope.
 
 ## Tips and mistakes
@@ -98,9 +98,9 @@ flowchart LR
 
 ## Related
 
-- [[03-modules/applications-and-releases]]
-- [[03-modules/products]] — multi-app product release wizard
-- [[04-workflows/task-first-delivery]]
-- [[04-workflows/ticket-to-delivery]]
-- [[04-workflows/jira-sync]]
-- [[05-reference/exports-summary]]
+- [[03-modules/applications-and-releases|Applications & releases]]
+- [[03-modules/products|Products]] — multi-app product release wizard
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]
+- [[04-workflows/jira-sync|Jira sync]]
+- [[05-reference/exports-summary|Reports & exports]]

@@ -91,7 +91,7 @@ Rules:
 | `aiAssistantEnabled` | Widget/AI actions hidden |
 | `outlookCalendarEnabled` | No Graph overlays |
 
-Planning / Timesheet / Call Records / Work Summary are **not** in this table — [[02-settings/feature-toggles-overview]].
+Planning / Timesheet / Call Records / Work Summary are **not** in this table — [[02-settings/feature-toggles-overview|Feature flags]].
 
 ## 5 — How to change access
 
@@ -105,12 +105,12 @@ Planning / Timesheet / Call Records / Work Summary are **not** in this table —
 - “Manager can do everything” is the **seeded** default — verify after custom edits.
 - Searching for a Planning feature flag wastes time — grant `CanViewPlanning`.
 - Budget missing with reports visible → check `CanViewBudgetInfo` separately.
-- Diagnose with [[01-getting-started/what-you-see-depends-on-settings]] before filing bugs.
+- Diagnose with [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]] before filing bugs.
 
 ## Related
 
-- [[02-settings/organization-settings]]
-- [[02-settings/feature-toggles-overview]]
-- [[05-reference/troubleshooting]]
-- [[03-modules/approvals]]
-- [[03-modules/expenses]]
+- [[02-settings/organization-settings|Organization settings]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[05-reference/troubleshooting|Troubleshooting & FAQ]]
+- [[03-modules/approvals|Approvals]]
+- [[03-modules/expenses|Expenses]]

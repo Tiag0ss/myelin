@@ -3,7 +3,7 @@
 **Audience:** End user  
 **Access:** Task detail timer controls; navbar live timer; Call Records timer  
 **Requires:** Ability to open tasks/calls and start timers. **Not** a System Settings feature flag. Timesheet is for persisted entries after stop/switch — not a switch surface.  
-**When disabled / missing:** If the timer UI is hidden on a task, check task form visibility (timer header control) — [[02-settings/task-form-visibility]].
+**When disabled / missing:** If the timer UI is hidden on a task, check task form visibility (timer header control) — [[02-settings/task-form-visibility|Task form field visibility]].
 
 
 Change task or call context without losing elapsed time and without running two timers. Myelin allows **at most one active timer per user**.
@@ -97,7 +97,7 @@ Do **not** open Timesheet to switch context — Timesheet only reflects entries 
 
 ## Related
 
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/call-records]]
-- [[04-workflows/task-first-delivery]]
-- [[04-workflows/planned-vs-actual]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/call-records|Call records]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[04-workflows/planned-vs-actual|Planned vs actual]]

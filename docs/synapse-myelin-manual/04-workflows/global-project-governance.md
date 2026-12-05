@@ -55,10 +55,10 @@ Hobby projects (`IsHobby`) are a separate flag for personal/side work; do not co
 
 ## 3 — Execute like any delivery
 
-1. Create or import tasks — [[04-workflows/task-first-delivery]] / [[04-workflows/import-first-delivery]].
-2. Plan capacity — [[03-modules/planning]].
-3. Log time and approvals as usual — [[03-modules/timesheet-and-timers]].
-4. Optional expenses on the project when `expensesEnabled` + expense permissions — [[03-modules/expenses]].
+1. Create or import tasks — [[04-workflows/task-first-delivery|Task-first delivery]] / [[04-workflows/import-first-delivery|Import-first delivery]].
+2. Plan capacity — [[03-modules/planning|Planning]].
+3. Log time and approvals as usual — [[03-modules/timesheet-and-timers|Timesheet & timers]].
+4. Optional expenses on the project when `expensesEnabled` + expense permissions — [[03-modules/expenses|Expenses]].
 5. Keep Overview **RAG**, alerts, and status honest for managers watching portfolio health.
 
 ## 4 — Governance checklist
@@ -68,7 +68,7 @@ Hobby projects (`IsHobby`) are a separate flag for personal/side work; do not co
 | Customer link | Must stay empty while global |
 | Portal visibility | Off; customers never see this project grid item |
 | Org membership | Only people who need the initiative |
-| Permission groups | Org groups still OR with roles — [[05-reference/permissions-matrix]] |
+| Permission groups | Org groups still OR with roles — [[05-reference/permissions-matrix|Permissions matrix]] |
 | Budget / rates | Visible only with `CanViewBudgetInfo` |
 | Reporting | Include in Reporting hub packs when you have `CanViewReports` |
 
@@ -86,8 +86,8 @@ Hobby projects (`IsHobby`) are a separate flag for personal/side work; do not co
 
 ## Related
 
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/customers-and-portal]]
-- [[03-modules/reporting]]
-- [[04-workflows/task-first-delivery]]
-- [[05-reference/module-relationships]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/customers-and-portal|Customers & portal]]
+- [[03-modules/reporting|Reporting]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[05-reference/module-relationships|Module relationships]]

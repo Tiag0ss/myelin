@@ -62,7 +62,7 @@ Both can point at the same Jira Cloud/Server instance; they are still configured
 4. Confirm import. Tasks store linkage via ticket / `ExternalTicketId` chain.
 5. Fix assignees, types, and **leaf** estimates after import.
 
-Full field walkthrough: [[03-modules/jira-boards-and-tickets]] · path overview: [[04-workflows/import-first-delivery]].
+Full field walkthrough: [[03-modules/jira-boards-and-tickets|Jira boards & tickets]] · path overview: [[04-workflows/import-first-delivery|Import-first delivery]].
 
 ![Jira import mapping](../media/docs-workflow-jira-import.png)
 
@@ -96,9 +96,9 @@ Run this when Jira moved and Myelin may be stale — not on every keystroke.
 
 ## 5 — Day-to-day after sync
 
-1. Execute in Myelin (Kanban, Planning, timers) — [[03-modules/create-and-complete-task]].
+1. Execute in Myelin (Kanban, Planning, timers) — [[03-modules/create-and-complete-task|Create & complete a task]].
 2. Task detail Jira badge opens the correct Jira URL when linkage exists.
-3. Re-run check-status after major Jira board moves or before release readiness — [[04-workflows/release-readiness]].
+3. Re-run check-status after major Jira board moves or before release readiness — [[04-workflows/release-readiness|Release readiness]].
 
 ## Tips and mistakes
 
@@ -115,8 +115,8 @@ Run this when Jira moved and Myelin may be stale — not on every keystroke.
 
 ## Related
 
-- [[03-modules/jira-boards-and-tickets]]
-- [[03-modules/integrations]]
-- [[04-workflows/import-first-delivery]]
-- [[04-workflows/ticket-to-delivery]]
-- [[04-workflows/release-readiness]]
+- [[03-modules/jira-boards-and-tickets|Jira boards & tickets]]
+- [[03-modules/integrations|Integrations]]
+- [[04-workflows/import-first-delivery|Import-first delivery]]
+- [[04-workflows/ticket-to-delivery|Ticket to delivery]]
+- [[04-workflows/release-readiness|Release readiness]]

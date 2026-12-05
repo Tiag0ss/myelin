@@ -33,8 +33,8 @@ flowchart TD
 | 5 | Set `ALLOWED_ORIGINS`, `API_URL`, `NEXT_PUBLIC_API_URL` | Real **HTTPS** public URLs |
 | 6 | Prepare `.env.docker` from `.env.docker.example` | Do not commit secrets |
 | 7 | Plan volumes | Logs (`app-logs`); persist uploads if you rely on attachments |
-| 8 | Decide Redis | Optional — [[06-install-and-ops/redis]] |
-| 9 | Decide Synapse SSO | Optional — [[06-install-and-ops/sso-for-companions]] |
+| 8 | Decide Redis | Optional — [[06-install-and-ops/redis|Redis]] |
+| 9 | Decide Synapse SSO | Optional — [[06-install-and-ops/sso-for-companions|SSO for companions]] |
 
 ## 2 — Bring the stack up
 
@@ -56,17 +56,17 @@ Confirm:
 2. `GET /health` → database `connected`; redis `disabled` / `connected` / `error` as expected.
 3. Image runs as non-root `nodejs` (UID 1001); default listen `PORT=3000`.
 
-Details: [[06-install-and-ops/docker-and-health]].
+Details: [[06-install-and-ops/docker-and-health|Docker & health]].
 
 ## 3 — First-boot application setup
 
-1. Open the public URL → [[06-install-and-ops/install-wizard]] if no admin exists.
+1. Open the public URL → [[06-install-and-ops/install-wizard|Install wizard]] if no admin exists.
 2. Sign in as admin.
 3. **Branding** — name, logo, favicon.
 4. **SMTP** — before expecting password-reset or notification mail.
-5. **Real feature flags only** — frontpage, internal tickets, memos, expenses (+ auto-approves), AI, Outlook calendar — [[02-settings/feature-toggles-overview]].
+5. **Real feature flags only** — frontpage, internal tickets, memos, expenses (+ auto-approves), AI, Outlook calendar — [[02-settings/feature-toggles-overview|Feature flags]].
 6. Integrations — Jira / GitHub / Gitea / Graph as needed.
-7. Create users; assign orgs and permission groups — [[05-reference/permissions-matrix]].
+7. Create users; assign orgs and permission groups — [[05-reference/permissions-matrix|Permissions matrix]].
 
 ## 4 — Upgrade checklist
 
@@ -115,8 +115,8 @@ docker exec myelin-mysql \
 
 ## Related
 
-- [[06-install-and-ops/environment-variables]]
-- [[06-install-and-ops/docker-and-health]]
-- [[06-install-and-ops/schema]]
-- [[06-install-and-ops/redis]]
-- [[02-settings/feature-toggles-overview]]
+- [[06-install-and-ops/environment-variables|Environment variables]]
+- [[06-install-and-ops/docker-and-health|Docker & health]]
+- [[06-install-and-ops/schema|Database schema]]
+- [[06-install-and-ops/redis|Redis]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

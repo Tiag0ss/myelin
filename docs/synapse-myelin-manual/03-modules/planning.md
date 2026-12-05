@@ -194,6 +194,6 @@ Click marker → task detail. Parents with unscheduled children get an indicator
 
 ## Related
 
-- [[04-workflows/planned-vs-actual]]
-- [[03-modules/create-and-complete-task]]
-- [[02-settings/profile]] (work hours)
+- [[04-workflows/planned-vs-actual|Planned vs actual]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[02-settings/profile|Profile]] (work hours)

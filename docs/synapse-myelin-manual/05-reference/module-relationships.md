@@ -84,28 +84,28 @@ flowchart LR
 | Reporting | `CanViewReports` |
 | AI widget | `aiAssistantEnabled` + provider |
 | Outlook on calendar/Planning | `outlookCalendarEnabled` + Graph credentials |
-| Extensions / addon UI | Administration → Addons **Active** (not a Features flag) — [[02-settings/addons]] |
+| Extensions / addon UI | Administration → Addons **Active** (not a Features flag) — [[02-settings/addons|Addons]] |
 
-Details: [[02-settings/feature-toggles-overview]] · [[05-reference/permissions-matrix]].
+Details: [[02-settings/feature-toggles-overview|Feature flags]] · [[05-reference/permissions-matrix|Permissions matrix]].
 
 ## 3 — Workflow entry points
 
 | Start here | Follow |
 |------------|--------|
-| Empty project / internal scope | [[04-workflows/task-first-delivery]] |
-| Support request | [[04-workflows/ticket-to-delivery]] |
-| External backlog | [[04-workflows/import-first-delivery]] |
-| Cross-customer initiative | [[04-workflows/global-project-governance]] |
-| Schedule vs reality | [[04-workflows/planned-vs-actual]] |
-| Ship a version | [[04-workflows/release-readiness]] |
+| Empty project / internal scope | [[04-workflows/task-first-delivery|Task-first delivery]] |
+| Support request | [[04-workflows/ticket-to-delivery|Ticket to delivery]] |
+| External backlog | [[04-workflows/import-first-delivery|Import-first delivery]] |
+| Cross-customer initiative | [[04-workflows/global-project-governance|Global project governance]] |
+| Schedule vs reality | [[04-workflows/planned-vs-actual|Planned vs actual]] |
+| Ship a version | [[04-workflows/release-readiness|Release readiness]] |
 
 ## 4 — Data that must stay consistent
 
 - **Leaf hours** in project reporting and planning capacity stories.
-- **One active timer** per user — [[04-workflows/timer-context-switch]].
+- **One active timer** per user — [[04-workflows/timer-context-switch|Timer context switch]].
 - **Ticket StatusType** for portal attention and KPI cards.
-- **Jira key uniqueness** for imported tasks — [[04-workflows/jira-sync]].
-- **Redis** (optional) caches reads; DB remains source of truth — [[06-install-and-ops/redis]].
+- **Jira key uniqueness** for imported tasks — [[04-workflows/jira-sync|Jira sync]].
+- **Redis** (optional) caches reads; DB remains source of truth — [[06-install-and-ops/redis|Redis]].
 
 ![Module map optional](../media/docs-reference-module-map.png)
 
@@ -121,8 +121,8 @@ Details: [[02-settings/feature-toggles-overview]] · [[05-reference/permissions-
 
 ## Related
 
-- [[05-reference/glossary]]
-- [[04-workflows/task-first-delivery]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/planning]]
-- [[start]]
+- [[05-reference/glossary|Glossary]]
+- [[04-workflows/task-first-delivery|Task-first delivery]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/planning|Planning]]
+- [[start|Myelin manual]]

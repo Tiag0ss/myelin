@@ -46,7 +46,7 @@ flowchart TD
 
 When you have access, packs typically cover organization / portfolio / delivery / capacity themes; expense analytics appear only if expenses are enabled and permitted. Legacy `/reports` redirects toward **Reporting → Extract**.
 
-See [[03-modules/reporting]].
+See [[03-modules/reporting|Reporting]].
 
 ## 3 — Scheduled and email exports
 
@@ -57,7 +57,7 @@ See [[03-modules/reporting]].
 
 ## 4 — Release PDFs
 
-1. Finish patch notes and linked tasks — [[04-workflows/release-readiness]].
+1. Finish patch notes and linked tasks — [[04-workflows/release-readiness|Release readiness]].
 2. **Print to PDF** on the version detail.
 3. Optional AI polish of notes when `aiAssistantEnabled` + provider are set.
 
@@ -69,7 +69,7 @@ See [[03-modules/reporting]].
 
 ## 5 — Companion downloads
 
-Operators publish packages under `extras/release` (and Tampermonkey under `extras/scripts/tampermonkey`). Users install from the in-app Downloads catalog — [[07-companions/desktop-app]], [[07-companions/ide-extensions]], [[07-companions/tampermonkey]].
+Operators publish packages under `extras/release` (and Tampermonkey under `extras/scripts/tampermonkey`). Users install from the in-app Downloads catalog — [[07-companions/desktop-app|Desktop app]], [[07-companions/ide-extensions|IDE extensions]], [[07-companions/tampermonkey|Tampermonkey]].
 
 ## Tips and mistakes
 
@@ -80,8 +80,8 @@ Operators publish packages under `extras/release` (and Tampermonkey under `extra
 
 ## Related
 
-- [[03-modules/reporting]]
-- [[03-modules/applications-and-releases]]
-- [[03-modules/timesheet-and-timers]]
-- [[04-workflows/release-readiness]]
-- [[06-install-and-ops/environment-variables]]
+- [[03-modules/reporting|Reporting]]
+- [[03-modules/applications-and-releases|Applications & releases]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[04-workflows/release-readiness|Release readiness]]
+- [[06-install-and-ops/environment-variables|Environment variables]]

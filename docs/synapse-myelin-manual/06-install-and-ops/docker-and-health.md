@@ -129,9 +129,9 @@ Compose mirrors the same probe on `app`. Long **start period** avoids false unhe
 
 1. Bring the stack up.
 2. Open the published URL (e.g. `http://localhost:3000`).
-3. Complete [[06-install-and-ops/install-wizard]].
+3. Complete [[06-install-and-ops/install-wizard|Install wizard]].
 4. Configure System Settings (SMTP, features, AI, integrations).
-5. Optionally enable Redis and SSO — [[06-install-and-ops/redis]], [[06-install-and-ops/sso-for-companions]].
+5. Optionally enable Redis and SSO — [[06-install-and-ops/redis|Redis]], [[06-install-and-ops/sso-for-companions|SSO for companions]].
 
 ## 6 — Updating
 
@@ -183,7 +183,7 @@ If new containers go **unhealthy**:
 
 ## Related
 
-- [[06-install-and-ops/environment-variables]]
-- [[06-install-and-ops/deploy-checklist]]
-- [[06-install-and-ops/schema]]
-- [[06-install-and-ops/redis]]
+- [[06-install-and-ops/environment-variables|Environment variables]]
+- [[06-install-and-ops/deploy-checklist|Deploy checklist]]
+- [[06-install-and-ops/schema|Database schema]]
+- [[06-install-and-ops/redis|Redis]]

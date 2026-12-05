@@ -40,7 +40,7 @@ If nobody has installed Myelin yet, opening the app redirects to the **Install w
 4. Finish the wizard — it is then permanently disabled.
 5. Sign in at `/login` with the admin you just created.
 
-See [[06-install-and-ops/install-wizard]].
+See [[06-install-and-ops/install-wizard|Install wizard]].
 
 ![Install wizard](../media/docs-getting-started-install.png)
 
@@ -84,17 +84,17 @@ Do these before heavy Planning or time tracking:
 
 | Step | Where | Why |
 |------|--------|-----|
-| 1 | [[02-settings/profile]] → Profile info | Correct name, email, **timezone** |
+| 1 | [[02-settings/profile|Profile]] → Profile info | Correct name, email, **timezone** |
 | 2 | Profile → **Work hours** | Per-weekday capacity, work start time, lunch — Planning uses these |
-| 3 | [[02-settings/email-preferences]] | Opt in/out of task, ticket, planning, and summary mail |
+| 3 | [[02-settings/email-preferences|Email preferences]] | Opt in/out of task, ticket, planning, and summary mail |
 | 4 | Ask admin | Confirm organization membership, role (Developer / Support / Manager), and permission group |
-| 5 | [[01-getting-started/navigation]] | Learn sidebar sections, search, user menu |
+| 5 | [[01-getting-started/navigation|Navigation]] | Learn sidebar sections, search, user menu |
 
 Optional soon after:
 
 - Avatar upload on Profile info.
 - Hourly rate if your managers use budget views (`CanViewBudgetInfo`).
-- [[02-settings/theme-and-language]] if you prefer another chrome language or theme.
+- [[02-settings/theme-and-language|Theme and language]] if you prefer another chrome language or theme.
 
 
 ## 5 — After first login (customer portal users)
@@ -103,14 +103,14 @@ Optional soon after:
 2. Open Profile for identity, security, and the limited email preferences (ticket-related).
 3. You will **not** see Planning, Timesheet, Call Records, Administration, or internal management menus.
 
-See [[03-modules/customers-and-portal]] and [[01-getting-started/choose-your-role]].
+See [[03-modules/customers-and-portal|Customers & portal]] and [[01-getting-started/choose-your-role|Choose your role]].
 
 
 ## Tips
 
 - Bookmark `/login` or your operator’s preferred entry URL.
 - Use a password manager; sessions are cookie-based — sign out on shared computers from the user menu.
-- Empty menus after login almost always mean **permissions**, **feature flags**, or **wrong account type** — not a broken install. Read [[01-getting-started/what-you-see-depends-on-settings]].
+- Empty menus after login almost always mean **permissions**, **feature flags**, or **wrong account type** — not a broken install. Read [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]].
 
 
 ## Done criteria
@@ -123,8 +123,8 @@ See [[03-modules/customers-and-portal]] and [[01-getting-started/choose-your-rol
 
 ## Related
 
-- [[01-getting-started/choose-your-role]]
-- [[01-getting-started/navigation]]
-- [[01-getting-started/what-you-see-depends-on-settings]]
-- [[02-settings/profile]]
-- [[06-install-and-ops/install-wizard]]
+- [[01-getting-started/choose-your-role|Choose your role]]
+- [[01-getting-started/navigation|Navigation]]
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]
+- [[02-settings/profile|Profile]]
+- [[06-install-and-ops/install-wizard|Install wizard]]

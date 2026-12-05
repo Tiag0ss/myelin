@@ -69,7 +69,7 @@ Prefer named projects/tasks over vague “everything”.
 
 ## Related
 
-- [[08-ai-assistant/admin-configuration]]
-- [[08-ai-assistant/troubleshooting]]
-- [[03-modules/reporting]]
-- [[05-reference/permissions-matrix]]
+- [[08-ai-assistant/admin-configuration|AI admin configuration]]
+- [[08-ai-assistant/troubleshooting|AI troubleshooting]]
+- [[03-modules/reporting|Reporting]]
+- [[05-reference/permissions-matrix|Permissions matrix]]

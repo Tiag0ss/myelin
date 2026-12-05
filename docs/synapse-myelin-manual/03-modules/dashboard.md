@@ -152,7 +152,7 @@ This board is **your assignments**, not the full project Kanban.
 
 ## 6 — Customer portal dashboard
 
-When you sign in as a **customer user**, Dashboard is the portal home (not the internal tabs above). See also [[03-modules/customers-and-portal]].
+When you sign in as a **customer user**, Dashboard is the portal home (not the internal tabs above). See also [[03-modules/customers-and-portal|Customers & portal]].
 
 1. Header shows your **customer name**, date, and contact snippets.
 2. **Needs your attention** — tickets with status type **waiting** (awaiting your reply), with links to ticket detail.
@@ -176,11 +176,11 @@ When you sign in as a **customer user**, Dashboard is the portal home (not the i
 
 ## Related
 
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/planning]]
-- [[03-modules/timesheet-and-timers]]
-- [[03-modules/tickets]]
-- [[03-modules/customers-and-portal]]
-- [[03-modules/reporting]]
-- [[03-modules/notifications]]
-- [[02-settings/feature-toggles-overview]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/planning|Planning]]
+- [[03-modules/timesheet-and-timers|Timesheet & timers]]
+- [[03-modules/tickets|Tickets]]
+- [[03-modules/customers-and-portal|Customers & portal]]
+- [[03-modules/reporting|Reporting]]
+- [[03-modules/notifications|Notifications]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

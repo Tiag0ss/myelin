@@ -6,7 +6,7 @@
 **When disabled / missing:** Missing menu = permissions/nav — not a module toggle.
 
 
-Applications are the software products you build or maintain (distinct from org **Products** bundles — [[03-modules/products]]). **Versions (releases)** hold patch notes, dates, and linked tasks. Export PDFs for release communication. When several apps ship together, use the product **release wizard** on [[03-modules/products]] to create or link application versions and assign tasks in one flow.
+Applications are the software products you build or maintain (distinct from org **Products** bundles — [[03-modules/products|Products]]). **Versions (releases)** hold patch notes, dates, and linked tasks. Export PDFs for release communication. When several apps ship together, use the product **release wizard** on [[03-modules/products|Products]] to create or link application versions and assign tasks in one flow.
 
 ```mermaid
 flowchart TD
@@ -59,7 +59,7 @@ Sidebar/tabs persist in `?tab=` so refresh keeps the panel:
 | **Overview** | Description, image, customers, metadata |
 | **Versions** | Release list + selected version detail |
 | **Commits** | Commit history; membership branches (not only tip branches) for filters/badges when building notes |
-| **Agent docs** | Application MCP skills & rules — archive / unarchive / delete ([[07-companions/remote-mcp]]) |
+| **Agent docs** | Application MCP skills & rules — archive / unarchive / delete ([[07-companions/remote-mcp|Remote MCP]]) |
 
 1. Open an application.
 2. Switch tabs; confirm the URL updates with `?tab=`.
@@ -128,9 +128,9 @@ Sidebar/tabs persist in `?tab=` so refresh keeps the panel:
 | Projects | Associate applications on project create/settings |
 | Tasks | Pick application + version when Task Form Visibility shows those fields |
 | Customers | Many-to-many on the application (and customer apps list) |
-| Release readiness | [[04-workflows/release-readiness]] |
+| Release readiness | [[04-workflows/release-readiness|Release readiness]] |
 
-AI-assisted patch-notes improvement may appear when **`aiAssistantEnabled`** and a provider are configured — see [[08-ai-assistant/widget-usage]].
+AI-assisted patch-notes improvement may appear when **`aiAssistantEnabled`** and a provider are configured — see [[08-ai-assistant/widget-usage|AI widget usage]].
 
 
 ## 6 — Tips and mistakes
@@ -143,11 +143,11 @@ AI-assisted patch-notes improvement may appear when **`aiAssistantEnabled`** and
 
 ## Related
 
-- [[03-modules/products]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/customers-and-portal]]
-- [[03-modules/create-and-complete-task]]
-- [[04-workflows/release-readiness]]
-- [[07-companions/remote-mcp]]
-- [[08-ai-assistant/widget-usage]]
-- [[02-settings/task-form-visibility]]
+- [[03-modules/products|Products]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/customers-and-portal|Customers & portal]]
+- [[03-modules/create-and-complete-task|Create & complete a task]]
+- [[04-workflows/release-readiness|Release readiness]]
+- [[07-companions/remote-mcp|Remote MCP]]
+- [[08-ai-assistant/widget-usage|AI widget usage]]
+- [[02-settings/task-form-visibility|Task form field visibility]]

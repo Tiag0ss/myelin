@@ -38,7 +38,7 @@ flowchart LR
 4. Ensure org **Expense Categories** exist (groups + categories, optional max reimbursement) — seeded/defaulted per organization; editable on organization detail.
 5. Confirm submitters and approvers have the matching expense permissions.
 
-See [[02-settings/feature-toggles-overview]] · [[03-modules/approvals]].
+See [[02-settings/feature-toggles-overview|Feature flags]] · [[03-modules/approvals|Approvals]].
 
 
 ## 2 — Open the Expenses list
@@ -81,7 +81,7 @@ See [[02-settings/feature-toggles-overview]] · [[03-modules/approvals]].
 
 ## 4 — Approval and reimbursement
 
-Approve/reject happens on [[03-modules/approvals]] (**Expenses** tab), **not** as the primary action on `/expenses`.
+Approve/reject happens on [[03-modules/approvals|Approvals]] (**Expenses** tab), **not** as the primary action on `/expenses`.
 
 | Step | Who | Action |
 |------|-----|--------|
@@ -126,8 +126,8 @@ Expense amounts do **not** change Planning capacity or hourly burn charts.
 
 ## Related
 
-- [[03-modules/approvals]]
-- [[03-modules/reporting]]
-- [[03-modules/projects-and-tasks]]
-- [[02-settings/feature-toggles-overview]]
-- [[02-settings/organization-settings]]
+- [[03-modules/approvals|Approvals]]
+- [[03-modules/reporting|Reporting]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[02-settings/organization-settings|Organization settings]]

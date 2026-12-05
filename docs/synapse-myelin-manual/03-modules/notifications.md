@@ -76,7 +76,7 @@ Exact labels in the UI may vary; the table matches product behaviour in FEATURES
 | SMTP down | In-app still works; emails fail until Email settings are fixed |
 | Empty SMTP password save | Clears stored password (admin Email settings) |
 
-Tune preferences in [[02-settings/email-preferences]]. Screenshot checklist: `docs-profile-email-prefs.png`.
+Tune preferences in [[02-settings/email-preferences|Email preferences]]. Screenshot checklist: `docs-profile-email-prefs.png`.
 
 
 ## 5 — Due date reminders
@@ -95,7 +95,7 @@ Tune preferences in [[02-settings/email-preferences]]. Screenshot checklist: `do
 | Project PDF reports | Project Reporting → Scheduled Reports | Recipient list on the schedule |
 | Organization report digests | Reporting hub Organization pack | Configured recipients |
 
-See [[03-modules/reporting]] · [[03-modules/projects-and-tasks]].
+See [[03-modules/reporting|Reporting]] · [[03-modules/projects-and-tasks|Projects and tasks]].
 
 
 ## 7 — Real-time behaviour
@@ -125,10 +125,10 @@ See [[03-modules/reporting]] · [[03-modules/projects-and-tasks]].
 
 ## Related
 
-- [[02-settings/email-preferences]]
-- [[02-settings/profile]]
-- [[03-modules/tickets]]
-- [[03-modules/projects-and-tasks]]
-- [[03-modules/reporting]]
-- [[03-modules/customers-and-portal]]
-- [[02-settings/feature-toggles-overview]]
+- [[02-settings/email-preferences|Email preferences]]
+- [[02-settings/profile|Profile]]
+- [[03-modules/tickets|Tickets]]
+- [[03-modules/projects-and-tasks|Projects and tasks]]
+- [[03-modules/reporting|Reporting]]
+- [[03-modules/customers-and-portal|Customers & portal]]
+- [[02-settings/feature-toggles-overview|Feature flags]]

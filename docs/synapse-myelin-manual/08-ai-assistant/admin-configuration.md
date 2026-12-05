@@ -69,15 +69,15 @@ Access rules:
 
 - Store keys in Admin settings (encrypted at rest with `ENCRYPTION_KEY` / `JWT_SECRET` fallback) — **never** paste keys into Synapse notes.
 - Ollama must be reachable from the **Myelin server**, not only from the admin’s laptop browser.
-- AI views depend on successful schema/start hooks — [[06-install-and-ops/schema]].
+- AI views depend on successful schema/start hooks — [[06-install-and-ops/schema|Database schema]].
 - Turning the flag off hides the widget even if keys remain stored.
 
 ## 4 — Related product surfaces
 
 - Task translate / summarize actions (when offered in UI).
-- Application release patch-notes AI improvement — [[04-workflows/release-readiness]].
-- End-user usage: [[08-ai-assistant/widget-usage]].
-- Break/fix matrix: [[08-ai-assistant/troubleshooting]].
+- Application release patch-notes AI improvement — [[04-workflows/release-readiness|Release readiness]].
+- End-user usage: [[08-ai-assistant/widget-usage|AI widget usage]].
+- Break/fix matrix: [[08-ai-assistant/troubleshooting|AI troubleshooting]].
 
 ## Tips and mistakes
 
@@ -91,7 +91,7 @@ Access rules:
 
 ## Related
 
-- [[02-settings/feature-toggles-overview]]
-- [[08-ai-assistant/widget-usage]]
-- [[08-ai-assistant/troubleshooting]]
-- [[05-reference/permissions-matrix]]
+- [[02-settings/feature-toggles-overview|Feature flags]]
+- [[08-ai-assistant/widget-usage|AI widget usage]]
+- [[08-ai-assistant/troubleshooting|AI troubleshooting]]
+- [[05-reference/permissions-matrix|Permissions matrix]]

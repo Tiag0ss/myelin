@@ -106,6 +106,6 @@ flowchart LR
 
 ## Related
 
-- [[01-getting-started/navigation]]
-- [[02-settings/profile]]
-- [[08-ai-assistant/widget-usage]] (AI translate is separate)
+- [[01-getting-started/navigation|Navigation]]
+- [[02-settings/profile|Profile]]
+- [[08-ai-assistant/widget-usage|AI widget usage]] (AI translate is separate)

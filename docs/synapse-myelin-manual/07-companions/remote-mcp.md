@@ -109,7 +109,7 @@ See [ADDONS.md](../../../ADDONS.md).
 
 ## Related
 
-- [[02-settings/profile]]
-- [[07-companions/ide-extensions]]
-- [[03-modules/applications-and-releases]]
-- [[02-settings/organization-settings]]
+- [[02-settings/profile|Profile]]
+- [[07-companions/ide-extensions|IDE extensions]]
+- [[03-modules/applications-and-releases|Applications & releases]]
+- [[02-settings/organization-settings|Organization settings]]

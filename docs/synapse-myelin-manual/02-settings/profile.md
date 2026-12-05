@@ -39,8 +39,8 @@ flowchart TD
 | **Security** | Everyone | Change password |
 | **API Tokens** | Internal | Personal `pt_…` tokens for integrations / companions / MCP |
 | **Myelin MCP** | Internal | Toggle **Allow MCP task writes** (`McpWritesEnabled`) — required with client `allowWrite` for agent mutations |
-| **Email preferences** | Everyone | Opt in/out of email categories — [[02-settings/email-preferences]] |
-| **Task form** | Internal | Personal field/tab visibility per org — [[02-settings/task-form-visibility]] |
+| **Email preferences** | Everyone | Opt in/out of email categories — [[02-settings/email-preferences|Email preferences]] |
+| **Task form** | Internal | Personal field/tab visibility per org — [[02-settings/task-form-visibility|Task form field visibility]] |
 
 
 ## 1 — Profile info
@@ -96,7 +96,7 @@ Leave and support overlays affect (or inform) Planning:
 | Dev Support | **Informational only** — does not cut capacity | Calendar / Management → Dev Support |
 | Holidays | Calendar / capacity | Administration → Holidays |
 
-Full steps: [[02-settings/vacations-ooo-dev-support]].
+Full steps: [[02-settings/vacations-ooo-dev-support|Vacations, OOO & Dev Support]].
 
 
 ## 4 — Recurring tasks
@@ -105,7 +105,7 @@ Full steps: [[02-settings/vacations-ooo-dev-support]].
 2. Create or edit recurring blocks that reserve hours on the Planning overlay.
 3. Delete future occurrences carefully — confirmation explains the impact.
 
-These show as reserved/pink blocks on the Gantt; see [[03-modules/planning]].
+These show as reserved/pink blocks on the Gantt; see [[03-modules/planning|Planning]].
 
 
 ## 5 — Security
@@ -129,7 +129,7 @@ Admins can also review all tokens under Administration → API Tokens. Creating 
 
 ### MCP write toggle
 
-Near API Tokens, enable **Allow MCP task writes** only when you want Cursor (or another MCP client) to create/update tasks, sprints, or agent docs. See [[07-companions/remote-mcp]].
+Near API Tokens, enable **Allow MCP task writes** only when you want Cursor (or another MCP client) to create/update tasks, sprints, or agent docs. See [[07-companions/remote-mcp|Remote MCP]].
 
 
 ## 7 — Attachments
@@ -162,9 +162,9 @@ Use **My attachments** to review files associated with your user profile. For ta
 
 ## Related
 
-- [[02-settings/email-preferences]]
-- [[02-settings/vacations-ooo-dev-support]]
-- [[02-settings/task-form-visibility]]
-- [[03-modules/planning]]
-- [[07-companions/ide-extensions]]
-- [[07-companions/remote-mcp]]
+- [[02-settings/email-preferences|Email preferences]]
+- [[02-settings/vacations-ooo-dev-support|Vacations, OOO & Dev Support]]
+- [[02-settings/task-form-visibility|Task form field visibility]]
+- [[03-modules/planning|Planning]]
+- [[07-companions/ide-extensions|IDE extensions]]
+- [[07-companions/remote-mcp|Remote MCP]]

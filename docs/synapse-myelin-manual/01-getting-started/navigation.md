@@ -3,7 +3,7 @@
 **Audience:** End user, Manager, Admin  
 **Access path:** After login — left sidebar + top bar (AppShell)  
 **Requires:** Signed-in session. Sidebar items depend on account type, permissions, feature flags, and optional personal menu-visibility prefs.  
-**When missing:** Empty or short sidebar → see [[01-getting-started/what-you-see-depends-on-settings]]. Customer portal users intentionally see only Dashboard (+ Tickets when enabled).
+**When missing:** Empty or short sidebar → see [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]. Customer portal users intentionally see only Dashboard (+ Tickets when enabled).
 
 
 ## Purpose
@@ -29,7 +29,7 @@ flowchart LR
 
 ## 1 — Sign in and land
 
-1. Sign in at `/login` (or via companion SSO). See [[01-getting-started/first-login]].
+1. Sign in at `/login` (or via companion SSO). See [[01-getting-started/first-login|First login]].
 2. Confirm you are in the expected shell:
    - **Internal** — full sidebar with Delivery / Work / Service / Management / Reporting sections (labels depend on language).
    - **Customer portal** — Dashboard and Tickets only (when tickets are enabled).
@@ -52,7 +52,7 @@ Exact labels follow your UI language. Items appear only when system rules allow 
 | **Service** | Tickets, Memos | Tickets → `internalTicketsEnabled` + Support/ticket perms; Memos → `memosEnabled` |
 | **Management** | Customers, Applications, Products, Approvals (or Approvals & Expenses), Dev Support | Products need product permissions; Dev Support is for leaders/admins managing others |
 | **Reporting** | Reporting | Needs report / manager access for packs |
-| **Extensions** | Menus from **Active** addons | Appears only when at least one Active addon registered a menu — [[02-settings/addons]] |
+| **Extensions** | Menus from **Active** addons | Appears only when at least one Active addon registered a menu — [[02-settings/addons|Addons]] |
 
 Customer users never see Delivery/Work/Management/Reporting catalogs — only portal-safe links. Extensions is normally internal-only.
 
@@ -85,8 +85,8 @@ The top bar (via chrome tools) typically includes:
 
 | Control | What it does |
 |---------|----------------|
-| **Global search** | Find tasks, tickets (if enabled), projects, organizations, users — [[01-getting-started/global-search]] |
-| **Active timer** | Shows running timer; open to stop/switch — [[03-modules/timesheet-and-timers]] |
+| **Global search** | Find tasks, tickets (if enabled), projects, organizations, users — [[01-getting-started/global-search|Global search]] |
+| **Active timer** | Shows running timer; open to stop/switch — [[03-modules/timesheet-and-timers|Timesheet & timers]] |
 | **Quick create / actions** | Shortcuts such as create customer/org when you have permission (availability varies) |
 | **Notifications** | Bell with live badge; in-app alerts update without refresh |
 | **User menu** | Profile, Docs, Administration (admins), theme, language, color vision, sign out |
@@ -101,10 +101,10 @@ On narrow phones, some tools move into a compact/hamburger pattern; search may b
 
 | Item | For |
 |------|-----|
-| **My Profile** | Identity, work hours, leave, email prefs, API tokens, task form — [[02-settings/profile]] |
+| **My Profile** | Identity, work hours, leave, email prefs, API tokens, task form — [[02-settings/profile|Profile]] |
 | **Docs** | In-app manual (`/docs`) — internal users |
 | **Administration** | System Settings, users, holidays, Addons, … — admins |
-| **Language** | English, Português, Español, Français — [[02-settings/theme-and-language]] |
+| **Language** | English, Português, Español, Français — [[02-settings/theme-and-language|Theme and language]] |
 | **Theme** | Light / Dark / System + palette |
 | **Color vision** | Default, Deuteranopia, Protanopia, Tritanopia |
 | **Sign out** | Clears the session cookie |
@@ -121,7 +121,7 @@ You may belong to **several organizations**. Work (projects, statuses, members, 
 
 1. When a page offers an **organization** filter or selector, pick the org you intend to work in.
 2. Profile → **Task form** visibility is **per organization** — switch the org dropdown there when customizing layouts.
-3. Open organization detail from Administration → Organizations (or `/organizations/:id`) when you manage settings — [[02-settings/organization-settings]].
+3. Open organization detail from Administration → Organizations (or `/organizations/:id`) when you manage settings — [[02-settings/organization-settings|Organization settings]].
 
 If lists look empty, confirm you are a **member** of that organization and that filters are not excluding everything.
 
@@ -131,7 +131,7 @@ If lists look empty, confirm you are a **member** of that organization and that 
 | Area | Behaviour |
 |------|-----------|
 | Sidebar | Drawer / hover rail — pin on desktop for comfort |
-| Planning | **Read-only** on phones (≤767px) even if you can plan on desktop — [[03-modules/planning]] |
+| Planning | **Read-only** on phones (≤767px) even if you can plan on desktop — [[03-modules/planning|Planning]] |
 | Search | Prefer desktop/tablet widths for the full search dropdown |
 
 
@@ -140,13 +140,13 @@ If lists look empty, confirm you are a **member** of that organization and that 
 - Missing **Tickets / Memos / Expenses** → check feature flags first, then permissions.
 - Missing **Planning** access → `CanViewPlanning` (permission), not a Features toggle. You may still see the link in some shells; the page itself enforces access.
 - **Approvals** label becomes **Approvals & Expenses** when the Expenses module is enabled.
-- Empty **Extensions** → no addon is Active (or Active addons have no menus). Admins manage packages under Administration → Addons — [[02-settings/addons]].
+- Empty **Extensions** → no addon is Active (or Active addons have no menus). Admins manage packages under Administration → Addons — [[02-settings/addons|Addons]].
 - Demo mode (admin branding flag) may show extra banners — ignore unless you are testing.
 
 
 ## Common mistakes
 
-- Assuming a missing module is “broken” — read [[01-getting-started/what-you-see-depends-on-settings]].
+- Assuming a missing module is “broken” — read [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]].
 - Hiding a menu via personal visibility and forgetting you hid it.
 - Expecting customer portal accounts to see Timesheet or Planning.
 
@@ -160,8 +160,8 @@ If lists look empty, confirm you are a **member** of that organization and that 
 
 ## Related
 
-- [[01-getting-started/global-search]]
-- [[01-getting-started/choose-your-role]]
-- [[01-getting-started/what-you-see-depends-on-settings]]
-- [[03-modules/dashboard]]
-- [[03-modules/notifications]]
+- [[01-getting-started/global-search|Global search]]
+- [[01-getting-started/choose-your-role|Choose your role]]
+- [[01-getting-started/what-you-see-depends-on-settings|What you see depends on settings]]
+- [[03-modules/dashboard|Dashboard]]
+- [[03-modules/notifications|Notifications]]
