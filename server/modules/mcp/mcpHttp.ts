@@ -10,6 +10,7 @@ import {
   toolAddonSdkGuide,
   toolValidateAddonManifest,
 } from './addonSdkTools';
+import { isMcpQueryOptIn } from './scopeHelpers';
 import {
   toolArchiveDoc,
   toolCreateDoc,
@@ -22,6 +23,7 @@ import {
   toolListProjectMeta,
   toolListSprints,
   toolResolveContext,
+  toolSearchTasks,
   toolUpdateDoc,
   toolUpdateSprint,
   toolUpdateTask,
@@ -38,18 +40,23 @@ const commonShape = {
   applicationId: z.union([z.number(), z.string()]).optional(),
 };
 
-function ctxFromReq(req: AuthRequest): McpToolContext {
+function ctxFromReq(req: AuthRequest, options?: { chatMode?: boolean }): McpToolContext {
   return {
     userId: req.user!.userId,
     isCustomerUser: !!req.user?.customerId,
+    chatMode: !!options?.chatMode,
   };
 }
 
-function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean }): McpServer {
+function createServerForRequest(
+  req: AuthRequest,
+  options?: { addonSdk?: boolean; chatMode?: boolean }
+): McpServer {
+  const toolCtx = ctxFromReq(req, { chatMode: options?.chatMode });
   const server = new McpServer({
     name: 'myelin',
     // Bump when tools change so clients that cache tools/list pick up new tools.
-    version: '1.4.0',
+    version: '1.6.0',
   });
 
   const run = async (
@@ -89,11 +96,11 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
     'resolve_context',
     {
       description:
-        'Resolve Myelin MCP scope from repositoryUrl and/or projectIds (from myelin.mcp.json). Returns matched applications, effective projects, and write flags.',
+        'Resolve Myelin MCP scope from repositoryUrl and/or projectIds (from myelin.mcp.json). With MCP URL ?chat=1 and no projectIds/repo, scope is all org-member projects. Returns matched applications, effective projects, and write flags.',
       inputSchema: commonShape,
     },
     async (args) =>
-      run('resolve_context', () => toolResolveContext(ctxFromReq(req), args as Record<string, unknown>))
+      run('resolve_context', () => toolResolveContext(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
@@ -103,7 +110,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: commonShape,
     },
     async (args) =>
-      run('list_skills', () => toolListDocs(ctxFromReq(req), args as Record<string, unknown>, 'skills'))
+      run('list_skills', () => toolListDocs(toolCtx, args as Record<string, unknown>, 'skills'))
   );
 
   server.registerTool(
@@ -113,7 +120,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: { ...commonShape, id: z.union([z.number(), z.string()]).optional(), slug: z.string().optional() },
     },
     async (args) =>
-      run('get_skill', () => toolGetDoc(ctxFromReq(req), args as Record<string, unknown>, 'skills'))
+      run('get_skill', () => toolGetDoc(toolCtx, args as Record<string, unknown>, 'skills'))
   );
 
   server.registerTool(
@@ -123,7 +130,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: commonShape,
     },
     async (args) =>
-      run('list_rules', () => toolListDocs(ctxFromReq(req), args as Record<string, unknown>, 'rules'))
+      run('list_rules', () => toolListDocs(toolCtx, args as Record<string, unknown>, 'rules'))
   );
 
   server.registerTool(
@@ -133,7 +140,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: { ...commonShape, id: z.union([z.number(), z.string()]).optional(), slug: z.string().optional() },
     },
     async (args) =>
-      run('get_rule', () => toolGetDoc(ctxFromReq(req), args as Record<string, unknown>, 'rules'))
+      run('get_rule', () => toolGetDoc(toolCtx, args as Record<string, unknown>, 'rules'))
   );
 
   const createDocShape = {
@@ -167,7 +174,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: createDocShape,
     },
     async (args) =>
-      run('create_skill', () => toolCreateDoc(ctxFromReq(req), args as Record<string, unknown>, 'skills'))
+      run('create_skill', () => toolCreateDoc(toolCtx, args as Record<string, unknown>, 'skills'))
   );
   server.registerTool(
     'update_skill',
@@ -177,7 +184,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: updateDocShape,
     },
     async (args) =>
-      run('update_skill', () => toolUpdateDoc(ctxFromReq(req), args as Record<string, unknown>, 'skills'))
+      run('update_skill', () => toolUpdateDoc(toolCtx, args as Record<string, unknown>, 'skills'))
   );
   server.registerTool(
     'archive_skill',
@@ -187,7 +194,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: archiveDocShape,
     },
     async (args) =>
-      run('archive_skill', () => toolArchiveDoc(ctxFromReq(req), args as Record<string, unknown>, 'skills'))
+      run('archive_skill', () => toolArchiveDoc(toolCtx, args as Record<string, unknown>, 'skills'))
   );
   server.registerTool(
     'create_rule',
@@ -197,7 +204,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: createDocShape,
     },
     async (args) =>
-      run('create_rule', () => toolCreateDoc(ctxFromReq(req), args as Record<string, unknown>, 'rules'))
+      run('create_rule', () => toolCreateDoc(toolCtx, args as Record<string, unknown>, 'rules'))
   );
   server.registerTool(
     'update_rule',
@@ -207,7 +214,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: updateDocShape,
     },
     async (args) =>
-      run('update_rule', () => toolUpdateDoc(ctxFromReq(req), args as Record<string, unknown>, 'rules'))
+      run('update_rule', () => toolUpdateDoc(toolCtx, args as Record<string, unknown>, 'rules'))
   );
   server.registerTool(
     'archive_rule',
@@ -217,7 +224,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: archiveDocShape,
     },
     async (args) =>
-      run('archive_rule', () => toolArchiveDoc(ctxFromReq(req), args as Record<string, unknown>, 'rules'))
+      run('archive_rule', () => toolArchiveDoc(toolCtx, args as Record<string, unknown>, 'rules'))
   );
 
   server.registerTool(
@@ -232,7 +239,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       },
     },
     async (args) =>
-      run('list_sprints', () => toolListSprints(ctxFromReq(req), args as Record<string, unknown>))
+      run('list_sprints', () => toolListSprints(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
@@ -243,7 +250,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: { ...commonShape, sprintId: z.union([z.number(), z.string()]) },
     },
     async (args) =>
-      run('get_sprint', () => toolGetSprint(ctxFromReq(req), args as Record<string, unknown>))
+      run('get_sprint', () => toolGetSprint(toolCtx, args as Record<string, unknown>))
   );
 
   // Named sprint_update (not update_sprint) to avoid Cursor clients caching an older
@@ -265,7 +272,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       },
     },
     async (args) =>
-      run('sprint_update', () => toolUpdateSprint(ctxFromReq(req), args as Record<string, unknown>))
+      run('sprint_update', () => toolUpdateSprint(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
@@ -280,18 +287,36 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       },
     },
     async (args) =>
-      run('list_my_tasks', () => toolListMyTasks(ctxFromReq(req), args as Record<string, unknown>))
+      run('list_my_tasks', () => toolListMyTasks(toolCtx, args as Record<string, unknown>))
+  );
+
+  server.registerTool(
+    'search_tasks',
+    {
+      description:
+        'Search tasks in MCP scope by free text (TaskName, Description, Jira/GitHub/Gitea/external issue keys). Not assignee-only — use assignedToMe true to narrow. Optional projectId, status (status id), limit (default 50, max 100). Newest matches first.',
+      inputSchema: {
+        ...commonShape,
+        query: z.string(),
+        projectId: z.union([z.number(), z.string()]).optional(),
+        status: z.union([z.number(), z.string()]).optional(),
+        assignedToMe: z.union([z.boolean(), z.string(), z.number()]).optional(),
+        limit: z.union([z.number(), z.string()]).optional(),
+      },
+    },
+    async (args) =>
+      run('search_tasks', () => toolSearchTasks(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
     'get_task',
     {
       description:
-        'Get one of your tasks in MCP scope by taskId. Includes nested sprint { id, name, status } or null if unassigned.',
+        'Get one task in MCP scope by taskId (any assignee). Includes nested sprint { id, name, status } or null if unassigned.',
       inputSchema: { ...commonShape, taskId: z.union([z.number(), z.string()]) },
     },
     async (args) =>
-      run('get_task', () => toolGetTask(ctxFromReq(req), args as Record<string, unknown>))
+      run('get_task', () => toolGetTask(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
@@ -302,7 +327,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       inputSchema: commonShape,
     },
     async (args) =>
-      run('list_project_meta', () => toolListProjectMeta(ctxFromReq(req), args as Record<string, unknown>))
+      run('list_project_meta', () => toolListProjectMeta(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
@@ -323,7 +348,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       },
     },
     async (args) =>
-      run('create_task', () => toolCreateTask(ctxFromReq(req), args as Record<string, unknown>))
+      run('create_task', () => toolCreateTask(toolCtx, args as Record<string, unknown>))
   );
 
   server.registerTool(
@@ -344,7 +369,7 @@ function createServerForRequest(req: AuthRequest, options?: { addonSdk?: boolean
       },
     },
     async (args) =>
-      run('update_task', () => toolUpdateTask(ctxFromReq(req), args as Record<string, unknown>))
+      run('update_task', () => toolUpdateTask(toolCtx, args as Record<string, unknown>))
   );
 
   // Addon SDK reference tools — only when client opts in via ?addonSdk=1 (off by default).
@@ -403,7 +428,8 @@ async function handleMcp(
     sessionIdGenerator: undefined,
   });
   const addonSdk = isAddonSdkOptIn(req.query?.addonSdk);
-  const server = createServerForRequest(req, { addonSdk });
+  const chatMode = isMcpQueryOptIn(req.query?.chat);
+  const server = createServerForRequest(req, { addonSdk, chatMode });
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);

@@ -7,6 +7,11 @@ export type McpScopeInput = {
   allowWrite?: boolean | null;
   /** When multiple apps match, client must pick one. */
   applicationId?: number | null;
+  /**
+   * Opt-in chat clients (e.g. Grok.com via `?chat=1`): allow empty projectIds/repositoryUrl
+   * and expand to all org-member projects.
+   */
+  chatMode?: boolean | null;
 };
 
 export type MatchedApplication = {
@@ -43,6 +48,43 @@ export function coerceStrict(raw: unknown): boolean {
 export function coerceAllowWrite(raw: unknown): boolean {
   if (raw === true || raw === 1 || raw === '1' || raw === 'true') return true;
   return false;
+}
+
+export const MCP_TASK_SEARCH_MIN_QUERY = 2;
+export const MCP_TASK_SEARCH_DEFAULT_LIMIT = 50;
+export const MCP_TASK_SEARCH_MAX_LIMIT = 100;
+
+/**
+ * Normalize free-text query for MCP `search_tasks`.
+ * Rejects empty / too-short / oversized input.
+ */
+export function normalizeMcpTaskSearchQuery(
+  raw: unknown
+): { ok: true; query: string } | { ok: false; message: string } {
+  const q = raw == null ? '' : String(raw).trim();
+  if (q.length < MCP_TASK_SEARCH_MIN_QUERY) {
+    return {
+      ok: false,
+      message: `query must be at least ${MCP_TASK_SEARCH_MIN_QUERY} characters`,
+    };
+  }
+  if (q.length > 200) {
+    return { ok: false, message: 'query too long (max 200 characters)' };
+  }
+  return { ok: true, query: q };
+}
+
+/** LIKE pattern for MCP task text search (TaskName / Description / issue keys). */
+export function mcpTaskSearchLikePattern(query: string): string {
+  return `%${query}%`;
+}
+
+/** Clamp search_tasks limit (default 50, max 100). */
+export function clampMcpTaskSearchLimit(raw: unknown): number {
+  if (raw == null || raw === '') return MCP_TASK_SEARCH_DEFAULT_LIMIT;
+  const n = typeof raw === 'number' ? raw : parseInt(String(raw), 10);
+  if (!Number.isFinite(n) || n <= 0) return MCP_TASK_SEARCH_DEFAULT_LIMIT;
+  return Math.min(Math.floor(n), MCP_TASK_SEARCH_MAX_LIMIT);
 }
 
 /** Coerce UI/MCP boolean-ish values to 0/1 DB flags (UnscheduledWork, etc.). */
@@ -201,11 +243,39 @@ export function buildEffectiveProjectIds(options: {
   return [...new Set([...file, ...linked])];
 }
 
+/** Truthy query values for `/api/mcp?chat=1` / `?addonSdk=1` style opt-ins. */
+export function isMcpQueryOptIn(raw: unknown): boolean {
+  if (raw == null) return false;
+  const values = Array.isArray(raw) ? raw : [raw];
+  return values.some((v) => {
+    const s = String(v).trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'yes';
+  });
+}
+
+/**
+ * Chat mode with no projectIds and no repositoryUrl → use org-membership project list.
+ * Explicit projectIds / repositoryUrl still use the normal resolve path.
+ */
+export function shouldUseChatOrgScope(options: {
+  chatMode?: boolean | null;
+  projectIds?: number[] | null;
+  repositoryUrl?: string | null;
+}): boolean {
+  if (!options.chatMode) return false;
+  const ids = coerceProjectIds(options.projectIds);
+  if (ids.length > 0) return false;
+  if (normalizeRepositoryUrlKey(options.repositoryUrl)) return false;
+  return true;
+}
+
 export function assertNonEmptyScope(options: {
   strict: boolean;
   fileProjectIds: number[];
   repositoryUrl?: string | null;
   matchedApplicationCount: number;
+  /** When true, missing projectIds/repositoryUrl is allowed (chat org scope). */
+  allowEmptyForChat?: boolean;
 }): string | null {
   const hasFile = options.fileProjectIds.length > 0;
   const hasRepo =
@@ -216,12 +286,14 @@ export function assertNonEmptyScope(options: {
     return 'strict mode requires non-empty projectIds';
   }
   if (!hasFile && !hasRepo && !normalizeRepositoryUrlKey(options.repositoryUrl)) {
+    if (options.allowEmptyForChat) return null;
     return 'Provide projectIds and/or repositoryUrl';
   }
   if (!hasFile && !options.strict && normalizeRepositoryUrlKey(options.repositoryUrl) && options.matchedApplicationCount === 0) {
     return 'No Application matched repositoryUrl and no projectIds provided';
   }
   if (!hasFile && !hasRepo) {
+    if (options.allowEmptyForChat) return null;
     return 'Resolved MCP scope is empty';
   }
   return null;

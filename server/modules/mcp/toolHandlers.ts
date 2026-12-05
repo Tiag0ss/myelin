@@ -12,6 +12,7 @@ import {
 import {
   attachTasksToSprints,
   canWriteViaMcp,
+  clampMcpTaskSearchLimit,
   coerceAllowWrite,
   coerceBooleanFlag,
   coerceOptionalBooleanFlag,
@@ -19,6 +20,8 @@ import {
   coerceProjectIds,
   coerceSprintStatus,
   coerceStrict,
+  mcpTaskSearchLikePattern,
+  normalizeMcpTaskSearchQuery,
   pickAgentDocForMutation,
   resolveAgentDocWriteTarget,
   shapeTaskSprintRef,
@@ -74,6 +77,8 @@ function mapTaskRowWithSprint(row: RowDataPacket) {
 export type McpToolContext = {
   userId: number;
   isCustomerUser: boolean;
+  /** From `/api/mcp?chat=1` — org-membership scope when tool args omit projectIds/repo. */
+  chatMode?: boolean;
 };
 
 function textResult(data: unknown, isError = false) {
@@ -83,7 +88,7 @@ function textResult(data: unknown, isError = false) {
   };
 }
 
-function parseCommonArgs(args: Record<string, unknown>) {
+function parseCommonArgs(args: Record<string, unknown>, ctx?: McpToolContext) {
   return {
     repositoryUrl: args.repositoryUrl != null ? String(args.repositoryUrl) : null,
     projectIds: coerceProjectIds(args.projectIds),
@@ -91,6 +96,7 @@ function parseCommonArgs(args: Record<string, unknown>) {
     allowWrite: coerceAllowWrite(args.allowWrite),
     applicationId:
       args.applicationId != null ? parseInt(String(args.applicationId), 10) || null : null,
+    chatMode: !!ctx?.chatMode,
   };
 }
 
@@ -102,7 +108,7 @@ async function requireInternal(ctx: McpToolContext) {
 
 export async function toolResolveContext(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   logger.info('MCP tool resolve_context', {
     userId: ctx.userId,
@@ -124,6 +130,7 @@ export async function toolResolveContext(ctx: McpToolContext, args: Record<strin
       matchedApplications: scope.matchedApplications,
       candidateApplications: scope.candidateApplications,
       needsDisambiguation: scope.needsDisambiguation,
+      chatMode: !!scope.chatMode,
       error: scope.error,
     },
   });
@@ -135,7 +142,7 @@ export async function toolListDocs(
   kind: 'skills' | 'rules'
 ) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.needsDisambiguation) {
     return textResult(
@@ -169,7 +176,7 @@ export async function toolGetDoc(
   if (!Number.isFinite(id) && !slug) {
     return textResult({ success: false, message: 'id or slug required' }, true);
   }
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.needsDisambiguation) {
     return textResult({ success: false, message: scope.error, candidates: scope.candidateApplications }, true);
@@ -192,7 +199,7 @@ export async function toolCreateDoc(
   kind: 'skills' | 'rules'
 ) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (
     !canWriteViaMcp({
@@ -299,7 +306,7 @@ export async function toolUpdateDoc(
   kind: 'skills' | 'rules'
 ) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (
     !canWriteViaMcp({
@@ -387,7 +394,7 @@ export async function toolArchiveDoc(
   kind: 'skills' | 'rules'
 ) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (
     !canWriteViaMcp({
@@ -464,7 +471,7 @@ function myTaskAssignmentClause(userId: number): { sql: string; params: number[]
 
 export async function toolListMyTasks(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.needsDisambiguation) {
     return textResult({ success: false, message: scope.error, candidates: scope.candidateApplications }, true);
@@ -540,13 +547,140 @@ export async function toolListMyTasks(ctx: McpToolContext, args: Record<string, 
   return textResult({ success: true, data });
 }
 
+/**
+ * Free-text task search within resolved MCP scope (not assignee-only).
+ * Matches TaskName, Description, and common issue-key fields.
+ */
+export async function toolSearchTasks(ctx: McpToolContext, args: Record<string, unknown>) {
+  await requireInternal(ctx);
+  const normalized = normalizeMcpTaskSearchQuery(args.query);
+  if (!normalized.ok) {
+    return textResult({ success: false, message: normalized.message }, true);
+  }
+
+  const common = parseCommonArgs(args, ctx);
+  const scope = await resolveMcpScope(ctx.userId, common);
+  if (scope.needsDisambiguation) {
+    return textResult(
+      { success: false, message: scope.error, candidates: scope.candidateApplications },
+      true
+    );
+  }
+  if (scope.error) {
+    return textResult({ success: false, message: scope.error }, true);
+  }
+
+  const projectIds = scope.effectiveProjectIds;
+  const appIds = scope.strict ? [] : scope.matchedApplications.map((a) => a.id);
+  if (projectIds.length === 0 && appIds.length === 0) {
+    return textResult({ success: false, message: 'Resolved MCP scope is empty' }, true);
+  }
+
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  const scopeParts: string[] = [];
+  if (projectIds.length > 0) {
+    scopeParts.push(`t.ProjectId IN (${projectIds.map(() => '?').join(',')})`);
+    params.push(...projectIds);
+  }
+  if (appIds.length > 0) {
+    scopeParts.push(`t.ApplicationId IN (${appIds.map(() => '?').join(',')})`);
+    params.push(...appIds);
+  }
+  conditions.push(`(${scopeParts.join(' OR ')})`);
+
+  if (args.projectId != null) {
+    const pid = parseInt(String(args.projectId), 10);
+    if (!Number.isFinite(pid) || pid <= 0) {
+      return textResult({ success: false, message: 'Invalid projectId' }, true);
+    }
+    if (projectIds.length > 0 && !projectIds.includes(pid)) {
+      return textResult({ success: false, message: 'projectId not in effective scope' }, true);
+    }
+    conditions.push('t.ProjectId = ?');
+    params.push(pid);
+  }
+
+  if (args.status != null && args.status !== '') {
+    const statusId = parseInt(String(args.status), 10);
+    if (!Number.isFinite(statusId) || statusId <= 0) {
+      return textResult({ success: false, message: 'Invalid status (expected status id)' }, true);
+    }
+    conditions.push('t.Status = ?');
+    params.push(statusId);
+  }
+
+  const assignedToMe = coerceBooleanFlag(args.assignedToMe) === 1;
+  if (assignedToMe) {
+    const assign = myTaskAssignmentClause(ctx.userId);
+    conditions.push(assign.sql);
+    params.push(...assign.params);
+  }
+
+  const like = mcpTaskSearchLikePattern(normalized.query);
+  const gitHubIssueSearchExpr =
+    dbProvider === 'mssql'
+      ? 'CAST(t.GitHubIssueNumber AS NVARCHAR(50))'
+      : 'CAST(t.GitHubIssueNumber AS CHAR)';
+  const giteaIssueSearchExpr =
+    dbProvider === 'mssql'
+      ? 'CAST(t.GiteaIssueNumber AS NVARCHAR(50))'
+      : 'CAST(t.GiteaIssueNumber AS CHAR)';
+  conditions.push(`(
+    t.TaskName LIKE ?
+    OR t.Description LIKE ?
+    OR t.JiraIssueKey LIKE ?
+    OR t.ExternalIssueId LIKE ?
+    OR ${gitHubIssueSearchExpr} LIKE ?
+    OR ${giteaIssueSearchExpr} LIKE ?
+  )`);
+  params.push(like, like, like, like, like, like);
+
+  const limit = clampMcpTaskSearchLimit(args.limit);
+  const limitSql =
+    dbProvider === 'mssql'
+      ? `ORDER BY t.Id DESC OFFSET 0 ROWS FETCH NEXT ${limit} ROWS ONLY`
+      : `ORDER BY t.Id DESC LIMIT ${limit}`;
+
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    `SELECT t.Id, t.TaskName, t.Description, t.ProjectId, t.ApplicationId, t.Status, t.Priority, t.TaskType,
+            t.AssignedTo, t.DueDate, t.EstimatedHours, t.SprintId, t.UnscheduledWork,
+            t.JiraIssueKey, t.ExternalIssueId, t.GitHubIssueNumber, t.GiteaIssueNumber,
+            p.ProjectName, p.OrganizationId,
+            tsv.StatusName, tpv.PriorityName, ttv.TypeName AS TaskTypeName,
+            sp.Name AS SprintName, sp.Status AS SprintStatus
+     FROM Tasks t
+     INNER JOIN Projects p ON p.Id = t.ProjectId
+     LEFT JOIN Sprints sp ON t.SprintId = sp.Id
+     LEFT JOIN TaskStatusValues tsv ON t.Status = tsv.Id
+     LEFT JOIN TaskPriorityValues tpv ON t.Priority = tpv.Id
+     LEFT JOIN TaskTypeValues ttv ON t.TaskType = ttv.Id
+     WHERE ${conditions.join(' AND ')}
+     ${limitSql}`,
+    params
+  );
+
+  const data = rows.map(mapTaskRowWithSprint);
+  logger.info('MCP tool search_tasks', {
+    userId: ctx.userId,
+    count: data.length,
+    assignedToMe,
+  });
+  return textResult({
+    success: true,
+    data,
+    meta: { query: normalized.query, limit, assignedToMe, count: data.length },
+  });
+}
+
 export async function toolGetTask(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
   const taskId = parseInt(String(args.taskId ?? ''), 10);
   if (!Number.isFinite(taskId)) {
     return textResult({ success: false, message: 'taskId required' }, true);
   }
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.error && !scope.needsDisambiguation) {
     return textResult({ success: false, message: scope.error }, true);
@@ -555,11 +689,10 @@ export async function toolGetTask(ctx: McpToolContext, args: Record<string, unkn
     return textResult({ success: false, message: scope.error }, true);
   }
 
-  const assign = myTaskAssignmentClause(ctx.userId);
   const projectIds = scope.effectiveProjectIds;
   const appIds = scope.strict ? [] : scope.matchedApplications.map((a) => a.id);
   const scopeParts: string[] = [];
-  const params: unknown[] = [taskId, ...assign.params];
+  const params: unknown[] = [taskId];
   if (projectIds.length > 0) {
     scopeParts.push(`t.ProjectId IN (${projectIds.map(() => '?').join(',')})`);
     params.push(...projectIds);
@@ -582,7 +715,7 @@ export async function toolGetTask(ctx: McpToolContext, args: Record<string, unkn
      LEFT JOIN TaskStatusValues tsv ON t.Status = tsv.Id
      LEFT JOIN TaskPriorityValues tpv ON t.Priority = tpv.Id
      LEFT JOIN TaskTypeValues ttv ON t.TaskType = ttv.Id
-     WHERE t.Id = ? AND ${assign.sql} AND (${scopeParts.join(' OR ')})`,
+     WHERE t.Id = ? AND (${scopeParts.join(' OR ')})`,
     params
   );
   if (!rows.length) {
@@ -631,7 +764,7 @@ async function loadTasksGroupedBySprintId(sprintIds: number[]): Promise<Map<numb
 
 export async function toolListSprints(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.needsDisambiguation) {
     return textResult(
@@ -684,7 +817,7 @@ export async function toolGetSprint(ctx: McpToolContext, args: Record<string, un
   if (!Number.isFinite(sprintId) || sprintId <= 0) {
     return textResult({ success: false, message: 'sprintId required' }, true);
   }
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.needsDisambiguation) {
     return textResult(
@@ -712,7 +845,7 @@ export async function toolGetSprint(ctx: McpToolContext, args: Record<string, un
 
 export async function toolUpdateSprint(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (
     !canWriteViaMcp({
@@ -856,7 +989,7 @@ async function resolveSprintIdForProject(
 
 export async function toolListProjectMeta(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (scope.needsDisambiguation) {
     return textResult({ success: false, message: scope.error, candidates: scope.candidateApplications }, true);
@@ -905,7 +1038,7 @@ export async function toolListProjectMeta(ctx: McpToolContext, args: Record<stri
 
 export async function toolCreateTask(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (!canWriteViaMcp({
     serverMcpWritesEnabled: scope.serverMcpWritesEnabled,
@@ -1067,7 +1200,7 @@ export async function toolCreateTask(ctx: McpToolContext, args: Record<string, u
 
 export async function toolUpdateTask(ctx: McpToolContext, args: Record<string, unknown>) {
   await requireInternal(ctx);
-  const common = parseCommonArgs(args);
+  const common = parseCommonArgs(args, ctx);
   const scope = await resolveMcpScope(ctx.userId, common);
   if (!canWriteViaMcp({
     serverMcpWritesEnabled: scope.serverMcpWritesEnabled,

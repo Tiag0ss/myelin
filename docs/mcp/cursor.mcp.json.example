@@ -17,6 +17,12 @@
       "headers": {
         "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}"
       }
+    },
+    "myelin-chat": {
+      "url": "https://YOUR-MYELIN-HOST/api/mcp?chat=1",
+      "headers": {
+        "Authorization": "Bearer ${env:MYELIN_API_TOKEN}"
+      }
     }
   }
 }

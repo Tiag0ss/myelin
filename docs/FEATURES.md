@@ -1228,6 +1228,7 @@ Myelin is self-hosted: **you** choose the host. Point Cursor at **your** origin 
 
 - **`url`:** e.g. `https://pm.company.internal/api/mcp` or `http://localhost:4000/api/mcp` — not a fixed public SaaS URL.
 - **Addon SDK reference (opt-in):** append `?addonSdk=1` (or a separate `myelin-addon-sdk` entry) to expose `addon_sdk_catalog`, `addon_sdk_guide`, and `validate_addon_manifest`. Default `/api/mcp` does not list them. See [ADDONS.md](ADDONS.md).
+- **Chat mode (opt-in):** append `?chat=1` for clients without repo config (e.g. Grok.com Connected Apps). Empty `projectIds`/`repositoryUrl` expands to all projects in organizations where the token user is a member. Default Cursor URL stays unchanged (still requires scope args). Explicit `projectIds`/`repositoryUrl` still use the normal resolve path.
 - **`Authorization`:** personal `pt_…` from **My Profile → API Tokens**. Prefer `${env:MYELIN_API_TOKEN}` (Cursor expands `${env:NAME}` in `url` / `headers`).
 - **Transport:** Streamable HTTP (`url` entry). If a given Cursor build cannot send Bearer headers this way, check that build’s MCP docs; SSE-only clients are out of scope for v1.
 - **Internal users only** — customer-portal users receive 403.
@@ -1295,7 +1296,9 @@ Then: target `projectId` ∈ effective scope; create assigns to self; update onl
 | `list_project_meta` | Status / priority / task-type catalogs per effective project |
 | `list_sprints` / `get_sprint` | Sprints for effective projects (optional `status` / `projectId`); each sprint embeds `tasks[]` (with Description). Empty list if none exist |
 | `sprint_update` | Dual-gated write: name/goal/dates/status/velocity (same active-sprint rule as the UI API) |
-| `list_my_tasks` / `get_task` | Assignee-scoped reads with Description + nested `sprint` (`null` if none); optional `sprintId` filter |
+| `list_my_tasks` | Assignee-scoped reads with Description + nested `sprint` (`null` if none); optional `sprintId` filter |
+| `search_tasks` | Free-text search in MCP scope (name/description/issue keys); optional `projectId`, `status`, `assignedToMe`, `limit` (max 100) |
+| `get_task` | One task by id in MCP scope (any assignee); nested `sprint` (`null` if none) |
 | `create_task` / `update_task` | Dual-gated writes (optional `sprintId`; `null` clears on update; optional `unscheduledWork`) |
 
 Docs: [connect + agent rule](mcp/CURSOR_RULE_MYELIN_MCP.md) · [Cursor mcp.json example](mcp/cursor.mcp.json.example) · [myelin.mcp.json example](mcp/myelin.mcp.json.example).

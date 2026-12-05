@@ -10,12 +10,17 @@ import {
   coerceProjectIds,
   coerceSprintStatus,
   coerceStrict,
+  clampMcpTaskSearchLimit,
+  isMcpQueryOptIn,
   matchApplicationsByRepositoryUrl,
+  mcpTaskSearchLikePattern,
   mergeAgentDocs,
+  normalizeMcpTaskSearchQuery,
   pickAgentDocForMutation,
   resolveAgentDocWriteTarget,
   resolveMatchedApplications,
   shapeTaskSprintRef,
+  shouldUseChatOrgScope,
   sprintAllowedForProject,
   type AgentDocItem,
   type MatchedApplication,
@@ -142,6 +147,106 @@ describe('buildEffectiveProjectIds / assertNonEmptyScope', () => {
         matchedApplicationCount: 1,
       })
     ).toBeNull();
+  });
+
+  it('allows empty projectIds/repositoryUrl when allowEmptyForChat', () => {
+    expect(
+      assertNonEmptyScope({
+        strict: false,
+        fileProjectIds: [],
+        repositoryUrl: null,
+        matchedApplicationCount: 0,
+        allowEmptyForChat: true,
+      })
+    ).toBeNull();
+  });
+});
+
+describe('shouldUseChatOrgScope / isMcpQueryOptIn', () => {
+  it('parses truthy chat/addonSdk-style query flags', () => {
+    expect(isMcpQueryOptIn(undefined)).toBe(false);
+    expect(isMcpQueryOptIn('0')).toBe(false);
+    expect(isMcpQueryOptIn('1')).toBe(true);
+    expect(isMcpQueryOptIn('true')).toBe(true);
+    expect(isMcpQueryOptIn('YES')).toBe(true);
+    expect(isMcpQueryOptIn(['no', '1'])).toBe(true);
+  });
+
+  it('uses org membership only when chatMode and no projectIds/repo', () => {
+    expect(
+      shouldUseChatOrgScope({
+        chatMode: true,
+        projectIds: [],
+        repositoryUrl: null,
+      })
+    ).toBe(true);
+    expect(
+      shouldUseChatOrgScope({
+        chatMode: true,
+        projectIds: null,
+        repositoryUrl: '   ',
+      })
+    ).toBe(true);
+  });
+
+  it('does not use chat org scope when projectIds or repositoryUrl are present', () => {
+    expect(
+      shouldUseChatOrgScope({
+        chatMode: true,
+        projectIds: [12],
+        repositoryUrl: null,
+      })
+    ).toBe(false);
+    expect(
+      shouldUseChatOrgScope({
+        chatMode: true,
+        projectIds: [],
+        repositoryUrl: 'https://github.com/acme/repo',
+      })
+    ).toBe(false);
+  });
+
+  it('does not use chat org scope when chatMode is off', () => {
+    expect(
+      shouldUseChatOrgScope({
+        chatMode: false,
+        projectIds: [],
+        repositoryUrl: null,
+      })
+    ).toBe(false);
+    expect(
+      shouldUseChatOrgScope({
+        chatMode: null,
+        projectIds: [],
+        repositoryUrl: null,
+      })
+    ).toBe(false);
+  });
+});
+
+describe('normalizeMcpTaskSearchQuery / clampMcpTaskSearchLimit', () => {
+  it('requires a trimmed query of at least 2 characters', () => {
+    expect(normalizeMcpTaskSearchQuery('')).toEqual({
+      ok: false,
+      message: expect.stringMatching(/at least 2/i),
+    });
+    expect(normalizeMcpTaskSearchQuery(' a ')).toEqual({
+      ok: false,
+      message: expect.stringMatching(/at least 2/i),
+    });
+    expect(normalizeMcpTaskSearchQuery('  auth  ')).toEqual({ ok: true, query: 'auth' });
+  });
+
+  it('rejects oversized queries', () => {
+    expect(normalizeMcpTaskSearchQuery('x'.repeat(201)).ok).toBe(false);
+  });
+
+  it('builds LIKE pattern and clamps limit', () => {
+    expect(mcpTaskSearchLikePattern('login')).toBe('%login%');
+    expect(clampMcpTaskSearchLimit(undefined)).toBe(50);
+    expect(clampMcpTaskSearchLimit(10)).toBe(10);
+    expect(clampMcpTaskSearchLimit(999)).toBe(100);
+    expect(clampMcpTaskSearchLimit('0')).toBe(50);
   });
 });
 

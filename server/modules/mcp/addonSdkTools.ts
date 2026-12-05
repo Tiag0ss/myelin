@@ -8,6 +8,7 @@ import {
 } from '../../../lib/addons/constants';
 import { ADDON_SAVE_ENTITIES } from '../../../lib/addons/lifecycleEvents';
 import { parseAddonManifest, parseTableJson } from '../../../lib/addons/manifestValidate';
+import { isMcpQueryOptIn } from './scopeHelpers';
 
 export type McpTextResult = {
   content: { type: 'text'; text: string }[];
@@ -23,12 +24,7 @@ function textResult(data: unknown, isError = false): McpTextResult {
 
 /** Truthy query values for `/api/mcp?addonSdk=…` opt-in. */
 export function isAddonSdkOptIn(raw: unknown): boolean {
-  if (raw == null) return false;
-  const values = Array.isArray(raw) ? raw : [raw];
-  return values.some((v) => {
-    const s = String(v).trim().toLowerCase();
-    return s === '1' || s === 'true' || s === 'yes';
-  });
+  return isMcpQueryOptIn(raw);
 }
 
 const HOST_METHODS = [

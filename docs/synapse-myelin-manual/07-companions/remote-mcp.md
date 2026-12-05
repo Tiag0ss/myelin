@@ -39,6 +39,10 @@ flowchart TD
     "myelin-addon-sdk": {
       "url": "http://localhost:3000/api/mcp?addonSdk=1",
       "headers": { "Authorization": "Bearer ${env:MYELIN_API_TOKEN_DEV}" }
+    },
+    "myelin-chat": {
+      "url": "https://YOUR-MYELIN-HOST/api/mcp?chat=1",
+      "headers": { "Authorization": "Bearer ${env:MYELIN_API_TOKEN}" }
     }
   }
 }
@@ -48,6 +52,8 @@ flowchart TD
 4. Reload MCP. If new tools do not appear, rename the server key to bust the tools cache.
 
 **Addon SDK reference (opt-in):** append `?addonSdk=1` to the MCP URL (or use a separate `myelin-addon-sdk` entry). Exposes `addon_sdk_catalog`, `addon_sdk_guide`, and `validate_addon_manifest`. Default `/api/mcp` does **not** list these tools.
+
+**Chat mode (opt-in, Grok.com / similar):** append `?chat=1`. When the client does not pass `projectIds` or `repositoryUrl`, scope is all projects in orgs where the token user is an `OrganizationMembers` member. Cursor’s default `/api/mcp` URL stays repo-scoped. If the client still passes `projectIds`/`repositoryUrl`, the narrower resolve path wins.
 
 Templates: `docs/mcp/cursor.mcp.json.example`, walkthrough `docs/mcp/CURSOR_RULE_MYELIN_MCP.md`.
 
@@ -75,7 +81,9 @@ Create via MCP with exactly one of `organizationId` or `applicationId` (must be 
 |------|--------|
 | `resolve_context` | Matched apps, effective projects, write flags |
 | `list_project_meta` | Status / priority / type catalogs before create |
-| `list_my_tasks` / `get_task` | Assignee-scoped; includes description + sprint |
+| `list_my_tasks` | Assignee-scoped; includes description + sprint |
+| `search_tasks` | Free-text search in scope (not assignee-only); optional `assignedToMe`, `projectId`, `status`, `limit` |
+| `get_task` | One task by id in scope (any assignee); includes description + sprint |
 | `create_task` / `update_task` | Dual-gated; create assigns to self; optional `sprintId`, `unscheduledWork` |
 | `list_sprints` / `get_sprint` / `sprint_update` | Sprint read + dual-gated update |
 

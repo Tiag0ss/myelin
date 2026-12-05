@@ -11,6 +11,7 @@ import {
   McpScopeInput,
   mergeAgentDocs,
   resolveMatchedApplications,
+  shouldUseChatOrgScope,
 } from './scopeHelpers';
 
 export type ResolvedMcpScope = {
@@ -24,6 +25,8 @@ export type ResolvedMcpScope = {
   candidateApplications: MatchedApplication[];
   needsDisambiguation: boolean;
   organizationIds: number[];
+  /** True when resolved via `?chat=1` org-membership fallback. */
+  chatMode?: boolean;
   error?: string;
 };
 
@@ -56,6 +59,17 @@ async function filterAccessibleProjectIds(userId: number, projectIds: number[]):
   return rows.map((r) => Number(r.Id));
 }
 
+/** All projects in orgs where the user is an OrganizationMembers member. */
+async function loadAccessibleProjectIds(userId: number): Promise<number[]> {
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    `SELECT p.Id
+     FROM Projects p
+     INNER JOIN OrganizationMembers om ON om.OrganizationId = p.OrganizationId AND om.UserId = ?`,
+    [userId]
+  );
+  return rows.map((r) => Number(r.Id));
+}
+
 async function loadApplicationLinkedProjectIds(applicationIds: number[]): Promise<number[]> {
   if (applicationIds.length === 0) return [];
   const placeholders = applicationIds.map(() => '?').join(',');
@@ -83,8 +97,50 @@ export async function resolveMcpScope(
   const clientAllowWrite = coerceAllowWrite(input.allowWrite);
   const fileProjectIdsRaw = coerceProjectIds(input.projectIds);
   const serverMcpWritesEnabled = await getUserMcpWritesEnabled(userId);
+  const chatOrgScope = shouldUseChatOrgScope({
+    chatMode: input.chatMode,
+    projectIds: fileProjectIdsRaw,
+    repositoryUrl: input.repositoryUrl,
+  });
 
   const accessibleApps = await loadAccessibleApplications(userId);
+
+  if (chatOrgScope) {
+    const effectiveProjectIds = await loadAccessibleProjectIds(userId);
+    const organizationIds = [
+      ...new Set(accessibleApps.map((a) => a.organizationId)),
+      ...(
+        await (async () => {
+          if (effectiveProjectIds.length === 0) return [] as number[];
+          const ph = effectiveProjectIds.map(() => '?').join(',');
+          const [orgRows] = await pool.execute<RowDataPacket[]>(
+            `SELECT DISTINCT OrganizationId FROM Projects WHERE Id IN (${ph})`,
+            effectiveProjectIds
+          );
+          return orgRows.map((r) => Number(r.OrganizationId));
+        })()
+      ),
+    ];
+    const uniqueOrgIds = [...new Set(organizationIds)];
+    return {
+      strict,
+      allowWrite: clientAllowWrite,
+      serverMcpWritesEnabled,
+      canWrite: serverMcpWritesEnabled && clientAllowWrite,
+      fileProjectIds: [],
+      effectiveProjectIds,
+      matchedApplications: accessibleApps,
+      candidateApplications: accessibleApps,
+      needsDisambiguation: false,
+      organizationIds: uniqueOrgIds,
+      chatMode: true,
+      error:
+        effectiveProjectIds.length === 0 && accessibleApps.length === 0
+          ? 'Resolved MCP scope is empty'
+          : undefined,
+    };
+  }
+
   const candidates = matchApplicationsByRepositoryUrl(accessibleApps, input.repositoryUrl ?? null);
   const { matched, needsDisambiguation } = resolveMatchedApplications(
     candidates,
