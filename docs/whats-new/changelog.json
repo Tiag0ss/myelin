@@ -284,6 +284,18 @@
         "Planned bars pack in chronological staircase order by start date and use the same date ranges as the painted header slices",
         "Synapse manual and feature docs cover Addons, Extensions, and companion downloads"
       ]
+    },
+    {
+      "version": "1.5.1",
+      "date": "2026-12-05",
+      "title": "MCP chat search and custom help link",
+      "items": [
+        "MCP chat mode — append ?chat=1 so clients without repo config (for example Grok.com) scope to all projects in your organizations",
+        "search_tasks MCP tool — find tasks in scope by name, description, or issue keys; optional project, status, and assigned-to-me filters",
+        "get_task opens any task in MCP scope by id (not only ones assigned to you)",
+        "Administration → Branding → Help URL — when set, the User Manual menu opens that link instead of the built-in /docs page",
+        "Synapse import manual wiki links show readable titles instead of file paths"
+      ]
     }
   ]
 }
