@@ -24,6 +24,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { StatusValue } from '@/lib/api/statusValues';
 import { createCustomer, CreateCustomerData } from '@/lib/api/customers';
 import { resolveSearchResultHref } from '@/lib/chrome/searchNavigation';
+import { resolveUserManualLink } from '@/lib/helpUrl';
 import { io, Socket } from 'socket.io-client';
 import {
   ThemeMode,
@@ -161,6 +162,7 @@ export default function AppChromeTools({
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [companyName, setCompanyName] = useState('Myelin');
   const [companyLogoUrl, setCompanyLogoUrl] = useState('');
+  const [helpUrl, setHelpUrl] = useState('');
   const [navbarMenuLayout, setNavbarMenuLayout] = useState<'top' | 'left'>('top');
   const [navbarLeftMode, setNavbarLeftMode] = useState<'fixed' | 'floating'>('fixed');
   const [navbarLeftCollapsed, setNavbarLeftCollapsed] = useState(false);
@@ -373,6 +375,7 @@ export default function AppChromeTools({
           setInternalTicketsEnabled(true);
           setMemosEnabled(true);
           setExpensesEnabled(false);
+          setHelpUrl('');
           return;
         }
 
@@ -387,10 +390,14 @@ export default function AppChromeTools({
           setInternalTicketsEnabled(flagsData.internalTicketsEnabled !== false);
           setMemosEnabled(flagsData.memosEnabled !== false);
           setExpensesEnabled(flagsData.expensesEnabled === true);
+          setHelpUrl(
+            typeof flagsData.helpUrl === 'string' ? flagsData.helpUrl.trim() : ''
+          );
         } else {
           setInternalTicketsEnabled(true);
           setMemosEnabled(true);
           setExpensesEnabled(false);
+          setHelpUrl('');
         }
       } catch {
         setInternalTicketsEnabled(true);
@@ -398,6 +405,7 @@ export default function AppChromeTools({
         setExpensesEnabled(false);
         setCompanyName('Myelin');
         setCompanyLogoUrl('');
+        setHelpUrl('');
         setIsDemoMode(false);
       }
     };
@@ -1856,6 +1864,38 @@ export default function AppChromeTools({
   const canShowWorkSummaryLink = !isCustomerUser;
   const canShowReportsLink = !isCustomerUser && (permissionsLoading || permissions?.canViewReports || permissions?.canManageOrganizations || !!user?.isAdmin);
   const canShowDocsLink = !isCustomerUser;
+  const userManualLink = resolveUserManualLink(helpUrl);
+
+  const renderUserManualLink = (
+    className: string,
+    onNavigate?: () => void,
+    labelPrefix?: ReactNode
+  ) => {
+    const label = (
+      <>
+        {labelPrefix}
+        {t('chrome.userManual')}
+      </>
+    );
+    if (userManualLink.external) {
+      return (
+        <a
+          href={userManualLink.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={className}
+          onClick={() => onNavigate?.()}
+        >
+          {label}
+        </a>
+      );
+    }
+    return (
+      <Link href={userManualLink.href} className={className} onClick={() => onNavigate?.()}>
+        {label}
+      </Link>
+    );
+  };
 
   const showOverviewSection = canShowDashboardLink;
   const showDeliverySection = canShowProjectsLink || canShowPlanningLink;
@@ -2219,13 +2259,31 @@ export default function AppChromeTools({
                   >
                     <span className="w-5 text-center">⬇️</span>{!isSidebarEffectivelyCollapsed && <span>{t('chrome.downloads')}</span>}
                   </button>
-                  <Link
-                    href="/docs"
-                    className={`${sidebarItemClass} mb-2`}
-                    onClick={() => isFloatingMode && setIsFloatingSidebarOpen(false)}
-                  >
-                    <span className="w-5 text-center">📘</span>{!isSidebarEffectivelyCollapsed && <span>{t('chrome.userManual')}</span>}
-                  </Link>
+                  {userManualLink.external ? (
+                    <a
+                      href={userManualLink.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${sidebarItemClass} mb-2`}
+                      onClick={() => {
+                        if (isFloatingMode) setIsFloatingSidebarOpen(false);
+                      }}
+                    >
+                      <span className="w-5 text-center">📘</span>
+                      {!isSidebarEffectivelyCollapsed && <span>{t('chrome.userManual')}</span>}
+                    </a>
+                  ) : (
+                    <Link
+                      href={userManualLink.href}
+                      className={`${sidebarItemClass} mb-2`}
+                      onClick={() => {
+                        if (isFloatingMode) setIsFloatingSidebarOpen(false);
+                      }}
+                    >
+                      <span className="w-5 text-center">📘</span>
+                      {!isSidebarEffectivelyCollapsed && <span>{t('chrome.userManual')}</span>}
+                    </Link>
+                  )}
                 </>
               )}
               {!isSidebarEffectivelyCollapsed && (
@@ -2830,14 +2888,11 @@ export default function AppChromeTools({
                           <Download size={16} className="shrink-0 text-[var(--pm-muted)]" />
                           {t('chrome.downloads')}
                         </button>
-                        <Link
-                          href="/docs"
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-[var(--pm-text)] hover:bg-[var(--pm-surface-2)]"
-                          onClick={() => setDropdownOpen(false)}
-                        >
+                        {renderUserManualLink(
+                          'flex items-center gap-2 px-4 py-2 text-sm text-[var(--pm-text)] hover:bg-[var(--pm-surface-2)]',
+                          () => setDropdownOpen(false),
                           <BookOpen size={16} className="shrink-0 text-[var(--pm-muted)]" />
-                          {t('chrome.userManual')}
-                        </Link>
+                        )}
                         <button
                           type="button"
                           className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-[var(--pm-text)] hover:bg-[var(--pm-surface-2)] disabled:opacity-60"
@@ -2946,13 +3001,11 @@ export default function AppChromeTools({
                         >
                           ⬇️ {t('chrome.downloads')}
                         </button>
-                        <Link
-                          href="/docs"
-                          className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                          onClick={() => setDropdownOpen(false)}
-                        >
-                          📘 {t('chrome.userManual')}
-                        </Link>
+                        {renderUserManualLink(
+                          'block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700',
+                          () => setDropdownOpen(false),
+                          <>📘 </>
+                        )}
                         <button
                           type="button"
                           className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-60"
@@ -3186,11 +3239,8 @@ export default function AppChromeTools({
                   <span>{item.label}</span>
                 </Link>
               ))}
-              {canShowDocsLink && (
-                <Link href="/docs" className={topMobileNavItemClass} onClick={closeTopMobileNav}>
-                  <span>📘</span><span>{t('chrome.userManual')}</span>
-                </Link>
-              )}
+              {canShowDocsLink &&
+                renderUserManualLink(topMobileNavItemClass, closeTopMobileNav, <span>📘</span>)}
             </nav>
           </div>
         </>

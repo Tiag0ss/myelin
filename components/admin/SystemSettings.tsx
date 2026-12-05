@@ -94,6 +94,8 @@ interface SystemSettings {
   companyName?: string;
   companyLogoUrl?: string;
   faviconUrl?: string;
+  /** Optional external/custom help URL; empty keeps in-app `/docs`. */
+  helpUrl?: string;
   smtpHost?: string;
   smtpPort?: string;
   smtpUser?: string;
@@ -190,6 +192,7 @@ export default function SystemSettings({
     companyName: 'Myelin',
     companyLogoUrl: '',
     faviconUrl: '',
+    helpUrl: '',
     smtpHost: '',
     smtpPort: '587',
     smtpUser: '',
@@ -279,6 +282,7 @@ export default function SystemSettings({
           companyName: data.settings.companyName || 'Myelin',
           companyLogoUrl: data.settings.companyLogoUrl || '',
           faviconUrl: data.settings.faviconUrl || '',
+          helpUrl: data.settings.helpUrl || '',
           smtpHost: data.settings.smtpHost || '',
           smtpPort: data.settings.smtpPort || '587',
           smtpUser: data.settings.smtpUser || '',
@@ -666,6 +670,21 @@ export default function SystemSettings({
                     <img src={settings.faviconUrl} alt={t('lit.faviconPreview')} className="h-8 w-8 object-contain rounded border border-gray-200 dark:border-gray-600 bg-white" />
                   ) : null}
                 </div>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
+                  {t('lit.helpUrl')}
+                </label>
+                <input
+                  type="url"
+                  inputMode="url"
+                  value={settings.helpUrl || ''}
+                  onChange={(e) => handleChange('helpUrl', e.target.value)}
+                  placeholder="https://docs.example.com/myelin or leave empty for /docs"
+                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                />
+                <p className="mt-1 text-xs text-[var(--pm-muted)]">{t('lit.helpUrlHint')}</p>
               </div>
             </div>
           </div>

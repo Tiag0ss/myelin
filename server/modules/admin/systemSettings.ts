@@ -139,8 +139,17 @@ router.get('/user-flags', authenticateToken, async (req: AuthRequest, res: Respo
       ENTITY_TTL_SECONDS,
       async () => {
         const [settings] = await pool.execute<RowDataPacket[]>(
-          'SELECT SettingKey, SettingValue FROM SystemSettings WHERE SettingKey IN (?, ?, ?, ?, ?, ?, ?)',
-          ['autoApproveTimeEntries', 'autoApproveVacations', 'autoApproveOutOfOffice', 'internalTicketsEnabled', 'memosEnabled', 'expensesEnabled', 'autoApproveExpenses']
+          'SELECT SettingKey, SettingValue FROM SystemSettings WHERE SettingKey IN (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            'autoApproveTimeEntries',
+            'autoApproveVacations',
+            'autoApproveOutOfOffice',
+            'internalTicketsEnabled',
+            'memosEnabled',
+            'expensesEnabled',
+            'autoApproveExpenses',
+            'helpUrl',
+          ]
         );
 
         const settingsObj: Record<string, string> = {};
@@ -156,6 +165,7 @@ router.get('/user-flags', authenticateToken, async (req: AuthRequest, res: Respo
           memosEnabled: settingsObj.memosEnabled !== 'false',
           expensesEnabled: settingsObj.expensesEnabled === 'true',
           autoApproveExpenses: parseBooleanSetting(settingsObj.autoApproveExpenses),
+          helpUrl: (settingsObj.helpUrl || '').trim(),
         };
       }
     );

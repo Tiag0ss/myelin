@@ -3913,5 +3913,7 @@
   "insertLink": "Insertar enlace",
   "removeLink": "Quitar enlace",
   "vsCodeAddonSdk": "VS Code / Cursor — Addon SDK",
-  "addonSdkVsixHint": "Ayuda de autoría (.vsix) — IntelliSense para addons Myelin"
+  "addonSdkVsixHint": "Ayuda de autoría (.vsix) — IntelliSense para addons Myelin",
+  "helpUrl": "URL de ayuda",
+  "helpUrlHint": "Opcional. Si se define, el enlace Manual de usuario del menú abre esta URL en lugar de /docs. Use https://… o déjelo vacío."
 }
