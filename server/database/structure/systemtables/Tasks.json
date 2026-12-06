@@ -78,6 +78,13 @@
       "Comment": "Estimated work hours needed for the task"
     },
     {
+      "FieldName": "EstimateMode",
+      "DataType": "varchar(16)",
+      "NotNullable": true,
+      "DefaultValue": "rollup",
+      "Comment": "rollup = parent estimate is sum of children; fixed = parent EstimatedHours locked (organizational children)"
+    },
+    {
       "FieldName": "HourlyRate",
       "DataType": "decimal(10,2)",
       "NotNullable": false,

@@ -352,7 +352,9 @@ Sub-tabs (filters use the shared **CollapsibleFilterPanel** pattern; grids parti
 
 ### Task Hierarchy (Parent / Child)
 - Any task can be a **parent** by having other tasks reference its `Id` as `ParentTaskId`
-- **Leaf tasks** are tasks with no children — these are the only ones included in hour totals (no double counting)
+- **Leaf tasks** are tasks with no children — these are normally the only ones included in hour totals (no double counting)
+- **`EstimateMode`**: `rollup` (default; parent estimate = sum of children) or `fixed` (parent budget locked; organizational children do not overwrite it; fixed parents count once in totals)
+- **Add subtasks (batch)**: first breakdown under a budgeted/planned parent uses `POST /api/tasks/:parentId/subtasks/batch` with `subtaskPlanningAction` = `keep` | `distribute` | `rollup`. When the parent has allocations, **keep and distribute** both require child hours to sum exactly to the **allocation pool** (`SUM(TaskAllocations.AllocatedHours)`); keep leaves Gantt on the parent (`EstimateMode=fixed`), distribute subdivides headers. Saving syncs the parent estimate to that pool. After subtasks exist on a planned parent, **EstimateMode is locked** (change via Add subtasks hour edits, not the detail dropdown). Single `POST /api/tasks` with `parentTaskId` returns `409 SUBTASK_PLANNING_CHOICE_REQUIRED` for the first breakdown under a budgeted/planned parent. When the parent **already has** subtasks, **Add subtasks** shows existing children (editable/removable) plus new rows; rollup+allocations re-splits planning on save.
 - Parent tasks appear collapsed/expanded in Kanban and Gantt views
 - When calculating project totals, always filter to leaf tasks:
   ```

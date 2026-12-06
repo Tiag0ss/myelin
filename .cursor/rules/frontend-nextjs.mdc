@@ -121,7 +121,7 @@ if (isLoading) return null;
 
 ## Hours aggregation (UI)
 
-- **Totals / estimated / worked hours**: sum **leaf tasks only** (exclude parents that have children).
+- **Totals / estimated / worked hours**: sum **leaf tasks only** (exclude parents that have children), unless parent `EstimateMode=fixed` (count parent once; exclude descendants).
 - **Task counts**: include all tasks + subtasks.
 
 ## Large pages

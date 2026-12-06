@@ -69,7 +69,7 @@ docs/                   # FEATURES, ADDONS, ROLE_PERMISSIONS, etc.
 - **Never import from `old/`** into the live app.
 
 ### Domain rules
-- **Aggregated hours**: leaf tasks only (no parent + child double-count).
+- **Aggregated hours**: leaf tasks only (no parent + child double-count), unless parent `EstimateMode=fixed` (count parent budget once; exclude its descendants).
 - **Task counts**: all tasks including subtasks.
 - **Time display**: `hh:MM:ss` via `decimalHoursToHMS` — never `1.5h`.
 - **Planning bars**: header-driven (`TaskAllocationHeaderId`); include `TaskChildAllocations` in availability.

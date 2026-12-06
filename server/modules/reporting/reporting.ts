@@ -363,7 +363,23 @@ router.get('/organization-overview', authenticateToken, async (req: AuthRequest,
        FROM Tasks t
        INNER JOIN Projects p ON t.ProjectId = p.Id
        WHERE p.OrganizationId = ?${taskProjectSql}
-         AND NOT EXISTS (SELECT 1 FROM Tasks c WHERE c.ParentTaskId = t.Id)`,
+         AND (
+           (
+             COALESCE(t.EstimateMode, 'rollup') = 'fixed'
+             AND EXISTS (SELECT 1 FROM Tasks c WHERE c.ParentTaskId = t.Id)
+           )
+           OR (
+             NOT EXISTS (SELECT 1 FROM Tasks c WHERE c.ParentTaskId = t.Id)
+             AND (
+               t.ParentTaskId IS NULL
+               OR NOT EXISTS (
+                 SELECT 1 FROM Tasks anc
+                 WHERE anc.Id = t.ParentTaskId
+                   AND COALESCE(anc.EstimateMode, 'rollup') = 'fixed'
+               )
+             )
+           )
+         )`,
       taskParams
     );
 

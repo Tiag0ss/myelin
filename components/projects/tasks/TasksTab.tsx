@@ -22,6 +22,8 @@ import { TasksToolbar } from '@/components/projects/tasks/TasksToolbar';
 import { TasksFilterPanel } from '@/components/projects/tasks/TasksFilterPanel';
 import { TasksTable } from '@/components/projects/tasks/TasksTable';
 import { TaskDragActionModal } from '@/components/projects/tasks/TaskDragActionModal';
+import AddSubtasksComposer from '@/components/tasks/AddSubtasksComposer';
+import { parentNeedsSubtaskPlanningChoice } from '@/lib/planning/subtaskPlanning';
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message.trim()) return error.message;
@@ -236,6 +238,7 @@ export function TasksTab({
   const [showDragDropActionModal, setShowDragDropActionModal] = useState(false);
   const [dragDropSourceTaskId, setDragDropSourceTaskId] = useState<number | null>(null);
   const [dragDropTargetTaskId, setDragDropTargetTaskId] = useState<number | null>(null);
+  const [batchSubtasksParent, setBatchSubtasksParent] = useState<Task | null>(null);
 
   const additionalTaskColumnKeys = React.useMemo(() => {
     const excludedKeys = new Set<string>([
@@ -1650,6 +1653,27 @@ export function TasksTab({
   const startInlineSubtaskCreate = (parentTaskId: number) => {
     if (!canManage) return;
 
+    const parentTask = tasks.find((t) => Number(t.Id) === Number(parentTaskId));
+    const childCount = tasks.filter((t) => Number(t.ParentTaskId) === Number(parentTaskId)).length;
+    const parentHours = parseFloat(String(parentTask?.EstimatedHours || 0)) || 0;
+    const hasPlanDates = Boolean(parentTask?.PlannedStartDate || parentTask?.PlannedEndDate);
+    // First children under a budgeted/planned parent must use the batch composer.
+    // Also open batch when parent already needs a choice, or for any first-child create for consistency.
+    if (
+      parentTask &&
+      childCount === 0 &&
+      (parentNeedsSubtaskPlanningChoice({
+        childCount,
+        estimatedHours: parentHours,
+        hasAllocations: hasPlanDates,
+      }) ||
+        parentHours > 0 ||
+        hasPlanDates)
+    ) {
+      setBatchSubtasksParent(parentTask);
+      return;
+    }
+
     const defaultTaskType = taskTypeOptions.length > 0 ? taskTypeOptions[0].id : null;
     const defaultStatusFromDb =
       (taskStatuses || []).find((statusOption) => Number(statusOption.IsDefault || 0) === 1) ||
@@ -2197,6 +2221,23 @@ export function TasksTab({
           token={token}
           onClose={() => setShowTemplateApplyModal(false)}
           onApplied={() => { setShowTemplateApplyModal(false); window.location.reload(); }}
+        />
+      )}
+
+      {batchSubtasksParent && (
+        <AddSubtasksComposer
+          isOpen={!!batchSubtasksParent}
+          parentTask={batchSubtasksParent}
+          token={token}
+          mode="create"
+          existingChildCount={
+            tasks.filter((t) => Number(t.ParentTaskId) === Number(batchSubtasksParent.Id)).length
+          }
+          onClose={() => setBatchSubtasksParent(null)}
+          onSuccess={() => {
+            void onRefreshTasks();
+          }}
+          onError={(message) => onError?.(message)}
         />
       )}
     </div>

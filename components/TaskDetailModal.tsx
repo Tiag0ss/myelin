@@ -38,6 +38,8 @@ import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { getAddonFieldValues } from '@/lib/addons/contributionRegistry';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
+import AddSubtasksComposer, { type AddSubtasksRow } from '@/components/tasks/AddSubtasksComposer';
+import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 
 interface TaskDetailModalProps {
   projectId: number;
@@ -327,6 +329,8 @@ export default function TaskDetailModal({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [addingAiComment, setAddingAiComment] = useState(false);
+  const [addSubtasksOpen, setAddSubtasksOpen] = useState(false);
+  const [estimateModeConfirm, setEstimateModeConfirm] = useState<'rollup' | 'fixed' | null>(null);
 
   const showAlert = (title: string, message: string) => {
     setModalMessage({ type: 'alert', title, message });
@@ -3625,18 +3629,73 @@ export default function TaskDetailModal({
 
               {isFieldVisible('childTasks') && (
               <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/30">
-                <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
                   <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{t('lit.childTasks')}</h4>
-                  {hasAnyChildren ? (
-                    <span className="text-xs px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-medium">
-                      {childTasks.length > 0 ? childTasks.length : '1+'} child task{childTasks.length === 1 ? '' : 's'}
-                    </span>
-                  ) : (
-                    <span className="text-xs px-2 py-1 rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium">
-                      {t('lit.noChildTasks')}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {hasAnyChildren ? (
+                      <span className="text-xs px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-medium">
+                        {childTasks.length > 0 ? childTasks.length : '1+'} child task{childTasks.length === 1 ? '' : 's'}
+                      </span>
+                    ) : (
+                      <span className="text-xs px-2 py-1 rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium">
+                        {t('lit.noChildTasks')}
+                      </span>
+                    )}
+                    {task?.Id && permissions?.canManageTasks && (
+                      <button
+                        type="button"
+                        onClick={() => setAddSubtasksOpen(true)}
+                        className="text-xs px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                      >
+                        {t('lit.addSubtasks')}
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {task?.Id && hasAnyChildren && permissions?.canManageTasks && (
+                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+                    <span>{t('lit.estimateMode')}</span>
+                    {taskAllocations.length > 0 ? (
+                      <>
+                        <span className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 text-gray-900 dark:text-white">
+                          {String(task.EstimateMode || 'rollup') === 'fixed'
+                            ? t('lit.fixedBudget')
+                            : t('lit.rollupSumOfChildren')}
+                        </span>
+                        <span className="text-gray-500 dark:text-gray-400">
+                          {t('lit.estimateModeLockedWithAllocations')}
+                        </span>
+                      </>
+                    ) : (
+                      <select
+                        value={String(task.EstimateMode || 'rollup')}
+                        onChange={(e) => {
+                          const next = e.target.value === 'fixed' ? 'fixed' : 'rollup';
+                          if (next === String(task.EstimateMode || 'rollup')) return;
+                          if (next === 'rollup' && String(task.EstimateMode || '') === 'fixed') {
+                            setEstimateModeConfirm('rollup');
+                            return;
+                          }
+                          void (async () => {
+                            try {
+                              await tasksApi.update(task.Id, { estimateMode: next }, token);
+                              await onSaved();
+                            } catch (err) {
+                              setErrorWithToast(
+                                err instanceof Error ? err.message : t('lit.failedToUpdateEstimateMode')
+                              );
+                            }
+                          })();
+                        }}
+                        className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                      >
+                        <option value="rollup">{t('lit.rollupSumOfChildren')}</option>
+                        <option value="fixed">{t('lit.fixedBudget')}</option>
+                      </select>
+                    )}
+                  </div>
+                )}
 
                 {childTasks.length > 0 ? (
                   <div className="max-h-80 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-600 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800">
@@ -4813,6 +4872,60 @@ export default function TaskDetailModal({
           </div>
         </div>
       )}
+
+      {task && addSubtasksOpen && (
+        <AddSubtasksComposer
+          isOpen={addSubtasksOpen}
+          parentTask={task}
+          token={token}
+          mode="create"
+          existingChildCount={childTasks.length}
+          initialRows={
+            childTasks.length > 0
+              ? childTasks.map(
+                  (child): AddSubtasksRow => ({
+                    key: `child-${child.Id}`,
+                    taskId: child.Id,
+                    taskName: child.TaskName,
+                    estimatedHours:
+                      child.EstimatedHours != null && String(child.EstimatedHours) !== ''
+                        ? String(child.EstimatedHours)
+                        : '',
+                  })
+                )
+              : undefined
+          }
+          onClose={() => setAddSubtasksOpen(false)}
+          onSuccess={() => {
+            void onSaved();
+          }}
+          onError={(message) => setErrorWithToast(message)}
+        />
+      )}
+
+      <ConfirmAlertModal
+        isOpen={estimateModeConfirm === 'rollup'}
+        type="confirm"
+        title={t('lit.switchToRollupConfirmTitle')}
+        message={t('lit.switchToRollupConfirmMessage')}
+        confirmLabel={t('lit.switchToRollup')}
+        confirmVariant="primary"
+        onClose={() => setEstimateModeConfirm(null)}
+        onConfirm={() => {
+          setEstimateModeConfirm(null);
+          if (!task?.Id) return;
+          void (async () => {
+            try {
+              await tasksApi.update(task.Id, { estimateMode: 'rollup' }, token);
+              await onSaved();
+            } catch (err) {
+              setErrorWithToast(
+                err instanceof Error ? err.message : t('lit.failedToUpdateEstimateMode')
+              );
+            }
+          })();
+        }}
+      />
     </div>
   );
 }

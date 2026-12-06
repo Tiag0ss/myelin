@@ -601,6 +601,34 @@ This document contains comprehensive test scenarios to verify all functionality 
 - Parent task hours NOT added to totals if it has children
 - Standalone tasks (no parent, no children) counted in totals
 
+### TC-TASK-003b: Batch subtasks after planning (three modes)
+**Steps:**
+1. Create a leaf task with estimated hours and plan it (one or more allocation headers)
+2. Open Task Detail → **Add subtasks**
+3. Try **Keep current planning** with organizational children (hours optional)
+4. On another planned parent, use **Distribute planning** with per-child hours that sum exactly to the parent estimate (including a parent with 2+ headers)
+5. On a third parent, use **Recalculate from subtasks (classic)**
+6. From Synapse, create a nested checkbox under a planned Myelin parent; choose a mode (hours already on checkboxes; Distribute validates the sum)
+
+**Expected:**
+- Keep (with allocations): child hours must match the allocation pool; Gantt stays on parent; `EstimateMode=fixed`; parent estimate syncs to the pool
+- Distribute: child hours must match the allocation pool; every header gets `TaskChildAllocations`; parent becomes rollup
+- Classic: parent estimate becomes sum of children; only when the parent has no allocations
+- After subtasks exist on a planned parent, Estimate mode in Task Detail is locked
+- Single `POST /api/tasks` for the first child under a budgeted/planned parent returns `409 SUBTASK_PLANNING_CHOICE_REQUIRED`
+
+### TC-TASK-003c: Append more subtasks after first breakdown
+**Steps:**
+1. Parent already has subtasks (`EstimateMode` fixed or rollup)
+2. Open Task Detail → **Add subtasks** again
+3. Enter one or more new child names (hours optional; no mode chooser)
+4. Optionally edit hours/names on existing children, remove some, and/or add new ones; save
+
+**Expected:**
+- No keep/distribute/rollup chooser; mode follows current `EstimateMode` (fixed → keep, rollup → rollup)
+- Existing children can be edited or removed (deletes apply on save); new children are created; fixed parent budget stays unchanged; rollup parent estimate becomes sum of remaining children
+- With allocations on a rollup parent, remaining child hours must match the allocation pool and planning is re-split on save
+
 ### TC-TASK-004: Task Dependencies
 **Steps:**
 1. Create Task A

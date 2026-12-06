@@ -14,7 +14,19 @@ import { cachedJson, ENTITY_TTL_SECONDS } from '../../utils/cachedJson';
 import { cacheKeys } from '../../services/cacheKeys';
 import { invalidateByEntity } from '../../services/cacheInvalidation';
 import logger from '../../utils/logger';
-import { createTaskSchema, updateTaskBodySchema, validateRequest } from '../../utils/validation';
+import {
+  batchCreateSubtasksSchema,
+  createTaskSchema,
+  updateTaskBodySchema,
+  validateRequest,
+} from '../../utils/validation';
+import {
+  distributeParentHeadersToChildren,
+  getParentBreakdownGate,
+  setParentEstimateMode,
+  validateDistributeHours,
+} from '../../services/subtaskBatch';
+import { sumHours } from '../../../lib/planning/subtaskPlanning';
 import { populateAssigneesJson } from '../../queries/tasks/taskAssignees';
 import {
   parseRepositoryUrl,
@@ -1286,6 +1298,30 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
         ? normalizedEstimatedHours
         : normalizedStoryPoints;
 
+    if (parentTaskId) {
+      const gate = await getParentBreakdownGate(Number(parentTaskId));
+      if (!gate) {
+        return res.status(404).json({
+          success: false,
+          message: 'Parent task not found',
+        });
+      }
+      if (gate.needsChoice) {
+        return res.status(409).json({
+          success: false,
+          code: 'SUBTASK_PLANNING_CHOICE_REQUIRED',
+          message:
+            'Creating the first subtasks under a budgeted or planned parent requires a batch with keep, distribute, or rollup.',
+          data: {
+            parentTaskId: Number(parentTaskId),
+            estimatedHours: gate.estimatedHours,
+            hasAllocations: gate.hasAllocations,
+            allocationHeaderCount: gate.allocationHeaderCount,
+          },
+        });
+      }
+    }
+
     const customFieldData = await prepareCustomFieldData('Tasks', customFields);
 
     const normalizedSynapseVaultId = synapseVaultId === undefined || synapseVaultId === null || synapseVaultId === ''
@@ -1357,7 +1393,7 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
       primaryApplicationId: normalizedApplicationId,
     });
 
-    // If this task has a parent, recalculate parent's estimated hours
+    // If this task has a parent, recalculate parent's estimated hours (skipped when fixed)
     if (parentTaskId) {
       await recalculateParentEstimatedHours(parentTaskId);
     }
@@ -1440,6 +1476,14 @@ router.post('/', authenticateToken, validateRequest(createTaskSchema), async (re
 // Helper function to recalculate parent task estimated hours
 async function recalculateParentEstimatedHours(parentTaskId: number) {
   try {
+    const [parentRows] = await pool.execute<RowDataPacket[]>(
+      'SELECT EstimateMode FROM Tasks WHERE Id = ?',
+      [parentTaskId]
+    );
+    if (String(parentRows[0]?.EstimateMode || 'rollup') === 'fixed') {
+      return;
+    }
+
     // Get sum of all subtask estimated hours
     const [subtasks] = await pool.execute<RowDataPacket[]>(
       'SELECT COALESCE(SUM(EstimatedHours), 0) as totalHours FROM Tasks WHERE ParentTaskId = ?',
@@ -1457,6 +1501,413 @@ async function recalculateParentEstimatedHours(parentTaskId: number) {
     logger.error('Error recalculating parent estimated hours:', error);
   }
 }
+
+/**
+ * @swagger
+ * /api/tasks/{parentId}/subtasks/batch:
+ *   post:
+ *     summary: Create multiple subtasks under a parent with planning mode
+ *     tags: [Tasks]
+ *     security:
+ *       - bearerAuth: []
+ */
+router.post(
+  '/:parentId/subtasks/batch',
+  authenticateToken,
+  validateRequest(batchCreateSubtasksSchema),
+  async (req: AuthRequest, res: Response) => {
+    let connection: Awaited<ReturnType<typeof pool.getConnection>> | null = null;
+    try {
+      const userId = req.user?.userId;
+      const parentId = Number(req.params.parentId);
+      const { subtaskPlanningAction, subtasks } = req.body as {
+        subtaskPlanningAction: 'keep' | 'distribute' | 'rollup';
+        subtasks: Array<{
+          taskName: string;
+          estimatedHours?: number | null;
+          status?: number | null;
+          priority?: number | null;
+          taskType?: number | null;
+          assignedTo?: number | null;
+          dueDate?: string | null;
+          description?: string | null;
+          synapseVaultId?: number | null;
+          synapseNoteId?: number | null;
+          synapseMarkerId?: string | null;
+          synapseNoteUrl?: string | null;
+        }>;
+      };
+
+      if (!Number.isFinite(parentId) || parentId <= 0) {
+        return res.status(400).json({ success: false, message: 'Invalid parent task id' });
+      }
+
+      const [access] = await pool.execute<RowDataPacket[]>(
+        `SELECT t.Id, t.ProjectId, t.EstimatedHours, t.EstimateMode, t.Status, t.Priority, t.TaskType, t.AssignedTo,
+                p.OrganizationId, COALESCE(p.IsGlobal, 0) as IsGlobal, p.CustomerId as ProjectCustomerId,
+                COALESCE(pg.CanManageTasks, 0) as CanManageTasks, om.Role
+         FROM Tasks t
+         JOIN Projects p ON t.ProjectId = p.Id
+         INNER JOIN OrganizationMembers om ON p.OrganizationId = om.OrganizationId
+         LEFT JOIN PermissionGroups pg ON om.PermissionGroupId = pg.Id
+         WHERE t.Id = ? AND om.UserId = ?`,
+        [parentId, userId]
+      );
+
+      if (access.length === 0) {
+        return res.status(404).json({ success: false, message: 'Parent task not found or access denied' });
+      }
+
+      const canManage =
+        access[0].Role === 'Owner' || access[0].Role === 'Admin' || Number(access[0].CanManageTasks) === 1;
+      if (!canManage) {
+        return res.status(403).json({ success: false, message: 'Permission denied' });
+      }
+
+      const parentEstimatedHours = parseFloat(String(access[0].EstimatedHours || 0)) || 0;
+      const childHours = subtasks.map((row) => {
+        if (row.estimatedHours === undefined || row.estimatedHours === null || row.estimatedHours === ('' as unknown)) {
+          return 0;
+        }
+        return Number(row.estimatedHours) || 0;
+      });
+
+      const gate = await getParentBreakdownGate(parentId);
+      const existingChildCount = gate?.childCount ?? 0;
+      const isAppending = existingChildCount > 0;
+
+      // First breakdown only: classic rollup cannot wipe allocation headers.
+      if (!isAppending && subtaskPlanningAction === 'rollup' && gate?.hasAllocations) {
+        return res.status(400).json({
+          success: false,
+          code: 'ROLLUP_NOT_ALLOWED_WITH_ALLOCATIONS',
+          message:
+            'Classic rollup is not available when the parent already has planning allocations. Use Keep or Distribute instead.',
+        });
+      }
+
+      // Distribute is first-breakdown (or redistribute endpoint). Appending must use keep/rollup.
+      if (isAppending && subtaskPlanningAction === 'distribute') {
+        return res.status(400).json({
+          success: false,
+          code: 'DISTRIBUTE_REQUIRES_REDISTRIBUTE',
+          message:
+            'Parent already has subtasks. Add more with keep (fixed) or rollup; hour edits under a planned rollup parent re-split allocations automatically.',
+        });
+      }
+
+      let resolvedAction: 'keep' | 'distribute' | 'rollup' = subtaskPlanningAction;
+      if (isAppending) {
+        const currentMode = String(gate?.estimateMode || 'rollup') === 'fixed' ? 'fixed' : 'rollup';
+        resolvedAction = currentMode === 'fixed' ? 'keep' : 'rollup';
+      }
+
+      const [allocSumRows] = await pool.execute<RowDataPacket[]>(
+        `SELECT COALESCE(SUM(AllocatedHours), 0) AS TotalHours
+         FROM TaskAllocations
+         WHERE TaskId = ?`,
+        [parentId]
+      );
+      const allocatedHours = parseFloat(String(allocSumRows[0]?.TotalHours || 0)) || 0;
+      // Allocations always define the hour budget when present (keep + distribute).
+      let distributeTargetHours =
+        allocatedHours > 0.01 ? allocatedHours : parentEstimatedHours;
+
+      const requiresPoolMatch =
+        resolvedAction === 'distribute' ||
+        (resolvedAction === 'keep' && allocatedHours > 0.01);
+
+      if (requiresPoolMatch) {
+        if (distributeTargetHours <= 0.01) {
+          return res.status(400).json({
+            success: false,
+            code: 'SUBTASK_HOURS_MISMATCH',
+            message:
+              'Keep/Distribute with planning requires an allocation pool (or parent estimate) to define the hour total.',
+          });
+        }
+        const match = validateDistributeHours(distributeTargetHours, childHours);
+        if (!match.ok) {
+          return res.status(400).json({
+            success: false,
+            code: 'SUBTASK_HOURS_MISMATCH',
+            message: `Subtask hours must sum to the allocation pool (${distributeTargetHours}). Current sum: ${match.sum}.`,
+            data: { parentHours: distributeTargetHours, sum: match.sum, remaining: match.remaining },
+          });
+        }
+      }
+
+      let resolvedTaskTypeId: number | null = null;
+      const taskTypes = await ensureTaskTypesForOrg(access[0].OrganizationId);
+      resolvedTaskTypeId =
+        taskTypes.find((t: RowDataPacket) => Number(t.IsDefault) === 1)?.Id || taskTypes[0]?.Id || null;
+
+      const defaultStatus = access[0].Status;
+      const defaultPriority = access[0].Priority;
+      const defaultTaskType = access[0].TaskType || resolvedTaskTypeId;
+
+      if (!defaultStatus || !defaultPriority || !defaultTaskType) {
+        return res.status(400).json({
+          success: false,
+          message: 'Parent task is missing status, priority, or type defaults required to create subtasks',
+        });
+      }
+
+      const [maxOrder] = await pool.execute<RowDataPacket[]>(
+        'SELECT COALESCE(MAX(DisplayOrder), 0) as maxOrder FROM Tasks WHERE ProjectId = ?',
+        [access[0].ProjectId]
+      );
+      let nextOrder = (maxOrder[0]?.maxOrder || 0) + 1;
+
+      connection = await pool.getConnection();
+      await connection.beginTransaction();
+
+      const createdIds: number[] = [];
+      const createdAssignees: Array<number | null> = [];
+
+      for (let i = 0; i < subtasks.length; i++) {
+        const row = subtasks[i];
+        const hours =
+          row.estimatedHours === undefined || row.estimatedHours === null || row.estimatedHours === ('' as unknown)
+            ? null
+            : Number(row.estimatedHours);
+        const statusId = row.status || defaultStatus;
+        const priorityId = row.priority || defaultPriority;
+        const taskTypeId = row.taskType || defaultTaskType;
+        const assignedTo = row.assignedTo !== undefined && row.assignedTo !== null
+          ? Number(row.assignedTo)
+          : access[0].AssignedTo || null;
+        const storyPoints = hours;
+
+        const [result] = await connection.execute<ResultSetHeader>(
+          `INSERT INTO Tasks (
+             ProjectId, TaskName, Description, Status, Priority, TaskType, AssignedTo, DueDate,
+             DueDateMandatory, UnscheduledWork, EstimatedHours, StoryPoints, ParentTaskId, DisplayOrder,
+             SynapseVaultId, SynapseNoteId, SynapseMarkerId, SynapseNoteUrl, CreatedBy, EstimateMode
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'rollup')`,
+          [
+            access[0].ProjectId,
+            row.taskName,
+            sanitizeRichText(row.description) || null,
+            statusId,
+            priorityId,
+            taskTypeId,
+            assignedTo,
+            toDateOnly(row.dueDate),
+            hours,
+            storyPoints,
+            parentId,
+            nextOrder++,
+            row.synapseVaultId != null ? Number(row.synapseVaultId) : null,
+            row.synapseNoteId != null ? Number(row.synapseNoteId) : null,
+            row.synapseMarkerId ? String(row.synapseMarkerId).slice(0, 64) : null,
+            row.synapseNoteUrl ? String(row.synapseNoteUrl).slice(0, 1024) : null,
+            userId,
+          ]
+        );
+        createdIds.push(Number(result.insertId));
+        createdAssignees.push(assignedTo ? Number(assignedTo) : null);
+      }
+
+      let estimateMode: 'rollup' | 'fixed' = 'rollup';
+
+      if (resolvedAction === 'keep') {
+        estimateMode = 'fixed';
+        // Sync estimate to allocation pool when present so mode switches cannot revive a stale budget.
+        await setParentEstimateMode(
+          parentId,
+          'fixed',
+          allocatedHours > 0.01 ? distributeTargetHours : undefined,
+          connection
+        );
+      } else if (resolvedAction === 'distribute') {
+        estimateMode = 'rollup';
+        const total = sumHours(childHours);
+        await setParentEstimateMode(parentId, 'rollup', total, connection);
+        await distributeParentHeadersToChildren({
+          parentTaskId: parentId,
+          childTaskIds: createdIds,
+          childHours,
+          connection,
+        });
+      } else {
+        estimateMode = 'rollup';
+        await setParentEstimateMode(parentId, 'rollup', undefined, connection);
+        const [freshChildren] = await connection.execute<RowDataPacket[]>(
+          'SELECT COALESCE(SUM(EstimatedHours), 0) as totalHours FROM Tasks WHERE ParentTaskId = ?',
+          [parentId]
+        );
+        await connection.execute('UPDATE Tasks SET EstimatedHours = ? WHERE Id = ?', [
+          freshChildren[0]?.totalHours || 0,
+          parentId,
+        ]);
+      }
+
+      await connection.commit();
+      connection.release();
+      connection = null;
+
+      for (let i = 0; i < createdIds.length; i++) {
+        const childId = createdIds[i];
+        await createTaskHistory(childId, userId!, 'created', null, null, null);
+        if (createdAssignees[i]) {
+          await syncTaskPrimaryAssignee(childId, createdAssignees[i], userId);
+        }
+      }
+
+      await invalidateTaskProjectCaches(access[0].ProjectId, userId ?? undefined);
+      await invalidateByEntity('task', {
+        taskId: parentId,
+        projectId: access[0].ProjectId,
+        orgId: access[0].OrganizationId,
+      });
+      await invalidateByEntity('allocation', {
+        taskId: parentId,
+        projectId: access[0].ProjectId,
+        orgId: access[0].OrganizationId,
+      });
+      await invalidateByEntity('childAllocation', {
+        parentAllocationId: parentId,
+        taskId: parentId,
+        projectId: access[0].ProjectId,
+        orgId: access[0].OrganizationId,
+      });
+
+      const [parentRows] = await pool.execute<RowDataPacket[]>(
+        'SELECT * FROM Tasks WHERE Id = ?',
+        [parentId]
+      );
+      const [childRows] = await pool.execute<RowDataPacket[]>(
+        `SELECT * FROM Tasks WHERE Id IN (${createdIds.map(() => '?').join(',')})`,
+        createdIds
+      );
+
+      res.status(201).json({
+        success: true,
+        data: {
+          parent: parentRows[0],
+          children: childRows,
+          estimateMode,
+        },
+        message: `Created ${createdIds.length} subtasks`,
+      });
+    } catch (error) {
+      if (connection) {
+        try {
+          await connection.rollback();
+        } catch (rollbackError) {
+          logger.error('Rollback failed for subtasks batch', {
+            error: rollbackError instanceof Error ? rollbackError.message : rollbackError,
+          });
+        }
+        connection.release();
+      }
+      logger.error('Create subtasks batch failed', {
+        error: error instanceof Error ? error.message : error,
+      });
+      res.status(500).json({ success: false, message: 'Failed to create subtasks' });
+    }
+  }
+);
+
+/** Redistribute existing children hours + child allocations across all parent headers. */
+router.post('/:parentId/subtasks/redistribute', authenticateToken, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.userId;
+    const parentId = Number(req.params.parentId);
+    const children = Array.isArray(req.body?.children) ? req.body.children : [];
+
+    if (!Number.isFinite(parentId) || parentId <= 0 || children.length === 0) {
+      return res.status(400).json({ success: false, message: 'Parent id and children are required' });
+    }
+
+    const [access] = await pool.execute<RowDataPacket[]>(
+      `SELECT t.Id, t.ProjectId, t.EstimatedHours, p.OrganizationId,
+              COALESCE(pg.CanManageTasks, 0) as CanManageTasks, om.Role
+       FROM Tasks t
+       JOIN Projects p ON t.ProjectId = p.Id
+       INNER JOIN OrganizationMembers om ON p.OrganizationId = om.OrganizationId
+       LEFT JOIN PermissionGroups pg ON om.PermissionGroupId = pg.Id
+       WHERE t.Id = ? AND om.UserId = ?`,
+      [parentId, userId]
+    );
+    if (access.length === 0) {
+      return res.status(404).json({ success: false, message: 'Parent task not found or access denied' });
+    }
+    const canManage =
+      access[0].Role === 'Owner' || access[0].Role === 'Admin' || Number(access[0].CanManageTasks) === 1;
+    if (!canManage) {
+      return res.status(403).json({ success: false, message: 'Permission denied' });
+    }
+
+    const estimatedHours = parseFloat(String(access[0].EstimatedHours || 0)) || 0;
+    const [allocSumRows] = await pool.execute<RowDataPacket[]>(
+      `SELECT COALESCE(SUM(AllocatedHours), 0) AS TotalHours FROM TaskAllocations WHERE TaskId = ?`,
+      [parentId]
+    );
+    const allocatedHours = parseFloat(String(allocSumRows[0]?.TotalHours || 0)) || 0;
+    // Allocations always define the redistribute budget when present (corrects stale estimates).
+    const parentHours = allocatedHours > 0.01 ? allocatedHours : estimatedHours;
+    const childTaskIds: number[] = [];
+    const childHours: number[] = [];
+    for (const row of children) {
+      const id = Number(row.taskId);
+      const hours = Number(row.estimatedHours) || 0;
+      if (!Number.isFinite(id) || id <= 0) {
+        return res.status(400).json({ success: false, message: 'Invalid child task id' });
+      }
+      childTaskIds.push(id);
+      childHours.push(hours);
+    }
+
+    const match = validateDistributeHours(parentHours, childHours);
+    if (!match.ok) {
+      return res.status(400).json({
+        success: false,
+        code: 'SUBTASK_HOURS_MISMATCH',
+        message: `Subtask hours must sum to the allocation pool (${parentHours}). Current sum: ${match.sum}.`,
+        data: { parentHours, sum: match.sum, remaining: match.remaining },
+      });
+    }
+
+    const [owned] = await pool.execute<RowDataPacket[]>(
+      `SELECT Id FROM Tasks WHERE ParentTaskId = ? AND Id IN (${childTaskIds.map(() => '?').join(',')})`,
+      [parentId, ...childTaskIds]
+    );
+    if (owned.length !== childTaskIds.length) {
+      return res.status(400).json({ success: false, message: 'All children must belong to the parent task' });
+    }
+
+    for (let i = 0; i < childTaskIds.length; i++) {
+      await pool.execute(`UPDATE Tasks SET EstimatedHours = ?, StoryPoints = ? WHERE Id = ?`, [
+        childHours[i],
+        childHours[i],
+        childTaskIds[i],
+      ]);
+    }
+
+    await setParentEstimateMode(parentId, 'rollup', parentHours);
+    await distributeParentHeadersToChildren({
+      parentTaskId: parentId,
+      childTaskIds,
+      childHours,
+    });
+
+    await invalidateTaskProjectCaches(access[0].ProjectId, userId ?? undefined);
+    await invalidateByEntity('allocation', {
+      taskId: parentId,
+      projectId: access[0].ProjectId,
+      orgId: access[0].OrganizationId,
+    });
+
+    res.json({ success: true, message: 'Planning redistributed to subtasks' });
+  } catch (error) {
+    logger.error('Redistribute subtasks failed', {
+      error: error instanceof Error ? error.message : error,
+    });
+    res.status(500).json({ success: false, message: 'Failed to redistribute planning' });
+  }
+});
 
 /**
  * @swagger
@@ -1515,7 +1966,7 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
   try {
     const userId = req.user?.userId;
     const taskId = req.params.id;
-    const { taskName, description, status, priority, taskType, assignedTo, dueDate, dueDateMandatory, unscheduledWork, estimatedHours, hourlyRate, storyPoints, parentTaskId, displayOrder, plannedStartDate, plannedEndDate, dependsOnTaskId, jiraIssueKey, gitHubIssueNumber, giteaIssueNumber, applicationId, applicationIds, releaseVersionId, customerId, synapseVaultId, synapseNoteId, synapseMarkerId, synapseNoteUrl, clearSynapseLink, syncAllocationHeaderDates, customFields } = req.body;
+    const { taskName, description, status, priority, taskType, assignedTo, dueDate, dueDateMandatory, unscheduledWork, estimatedHours, estimateMode, hourlyRate, storyPoints, parentTaskId, displayOrder, plannedStartDate, plannedEndDate, dependsOnTaskId, jiraIssueKey, gitHubIssueNumber, giteaIssueNumber, applicationId, applicationIds, releaseVersionId, customerId, synapseVaultId, synapseNoteId, synapseMarkerId, synapseNoteUrl, clearSynapseLink, syncAllocationHeaderDates, customFields } = req.body;
 
     // Verify user has access to this task's project through organization membership and has CanManageTasks permission
     const [access] = await pool.execute<RowDataPacket[]>(
@@ -1775,9 +2226,31 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
       taskName: finalTaskName,
     });
 
+    const previousEstimateMode =
+      String(oldTask.EstimateMode || 'rollup') === 'fixed' ? 'fixed' : 'rollup';
+    const finalEstimateMode =
+      estimateMode === 'fixed' || estimateMode === 'rollup'
+        ? estimateMode
+        : previousEstimateMode;
+
+    if (
+      (estimateMode === 'fixed' || estimateMode === 'rollup') &&
+      finalEstimateMode !== previousEstimateMode
+    ) {
+      const modeGate = await getParentBreakdownGate(Number(taskId));
+      if (modeGate && modeGate.childCount > 0 && modeGate.hasAllocations) {
+        return res.status(400).json({
+          success: false,
+          code: 'ESTIMATE_MODE_LOCKED',
+          message:
+            'Estimate mode cannot be changed after subtasks exist on a planned parent. Use Add subtasks to adjust child hours against the allocation pool.',
+        });
+      }
+    }
+
     await pool.execute(
       `UPDATE Tasks 
-       SET TaskName = ?, Description = ?, Status = ?, Priority = ?, TaskType = ?, AssignedTo = ?, DueDate = ?, DueDateMandatory = ?, UnscheduledWork = ?, EstimatedHours = ?, HourlyRate = ?, StoryPoints = ?, ParentTaskId = ?, DisplayOrder = ?, PlannedStartDate = ?, PlannedEndDate = ?, DependsOnTaskId = ?, JiraIssueKey = ?, GitHubIssueNumber = ?, GiteaIssueNumber = ?, CustomerId = ?, ApplicationId = ?, ReleaseVersionId = ?${customFieldData.updateAssignments.length > 0 ? `, ${customFieldData.updateAssignments.join(', ')}` : ''}
+       SET TaskName = ?, Description = ?, Status = ?, Priority = ?, TaskType = ?, AssignedTo = ?, DueDate = ?, DueDateMandatory = ?, UnscheduledWork = ?, EstimatedHours = ?, EstimateMode = ?, HourlyRate = ?, StoryPoints = ?, ParentTaskId = ?, DisplayOrder = ?, PlannedStartDate = ?, PlannedEndDate = ?, DependsOnTaskId = ?, JiraIssueKey = ?, GitHubIssueNumber = ?, GiteaIssueNumber = ?, CustomerId = ?, ApplicationId = ?, ReleaseVersionId = ?${customFieldData.updateAssignments.length > 0 ? `, ${customFieldData.updateAssignments.join(', ')}` : ''}
        WHERE Id = ?`,
       [
         finalTaskName,
@@ -1790,6 +2263,7 @@ router.put('/:id', authenticateToken, validateRequest(updateTaskBodySchema), asy
         finalDueDateMandatory,
         finalUnscheduledWork,
         finalEstimatedHours,
+        finalEstimateMode,
         finalHourlyRate,
         finalStoryPoints,
         finalParentTaskId,
@@ -3480,7 +3954,7 @@ router.post('/utilities/recalculate-hours/:projectId', authenticateToken, async 
 
     // Get all tasks for this project
     const [allTasks] = await pool.execute<RowDataPacket[]>(
-      'SELECT Id, ParentTaskId, EstimatedHours, TaskName FROM Tasks WHERE ProjectId = ?',
+      'SELECT Id, ParentTaskId, EstimatedHours, EstimateMode, TaskName FROM Tasks WHERE ProjectId = ?',
       [projectId]
     );
 
@@ -3519,6 +3993,10 @@ router.post('/utilities/recalculate-hours/:projectId', authenticateToken, async 
     const updates: { taskId: number; taskName: string; oldHours: number; newHours: number }[] = [];
 
     for (const { task: parent } of parentTasksWithDepth) {
+      if (String(parent.EstimateMode || 'rollup') === 'fixed') {
+        continue;
+      }
+
       // Re-fetch children hours (may have been updated in previous iteration)
       const [freshChildren] = await pool.execute<RowDataPacket[]>(
         'SELECT COALESCE(SUM(EstimatedHours), 0) as totalHours FROM Tasks WHERE ParentTaskId = ?',

@@ -60,8 +60,35 @@ export const updateTaskBodySchema = taskFieldsSchema
   .extend({
     status: optionalStatusId,
     priority: optionalStatusId,
+    estimateMode: z.enum(['rollup', 'fixed']).optional(),
   })
   .partial()
+  .passthrough();
+
+export const batchCreateSubtasksSchema = z
+  .object({
+    subtaskPlanningAction: z.enum(['keep', 'distribute', 'rollup']),
+    subtasks: z
+      .array(
+        z
+          .object({
+            taskName: z.string().min(1).max(TASK_NAME_MAX),
+            estimatedHours: z.union([z.coerce.number(), z.literal(''), z.null()]).optional(),
+            status: optionalPositiveInt,
+            priority: optionalPositiveInt,
+            taskType: optionalPositiveInt,
+            assignedTo: optionalPositiveInt,
+            dueDate: optionalDateString,
+            description: z.string().max(MEDIUMTEXT_MAX).optional().nullable(),
+            synapseVaultId: optionalPositiveInt,
+            synapseNoteId: optionalPositiveInt,
+            synapseMarkerId: z.string().max(64).optional().nullable(),
+            synapseNoteUrl: z.string().max(1024).optional().nullable(),
+          })
+          .passthrough()
+      )
+      .min(1),
+  })
   .passthrough();
 
 // Project schemas (status is FK int ID)

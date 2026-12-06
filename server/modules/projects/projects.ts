@@ -238,11 +238,28 @@ router.get('/', authenticateToken, async (req: AuthRequest, res: Response) => {
            COUNT(CASE WHEN COALESCE(tsv2.HideFromPlanningAndStatistics, 0) = 0 THEN 1 END) as TotalTasks,
            COUNT(CASE WHEN COALESCE(tsv2.HideFromPlanningAndStatistics, 0) = 0 AND COALESCE(tsv2.IsClosed, 0) = 1 THEN 1 END) as CompletedTasks,
            SUM(CASE WHEN COALESCE(tsv2.HideFromPlanningAndStatistics, 0) = 0
-                     AND NOT EXISTS (
-                       SELECT 1
-                       FROM Tasks tChild
-                       WHERE tChild.ProjectId = t.ProjectId
-                         AND tChild.ParentTaskId = t.Id
+                     AND (
+                       (
+                         COALESCE(t.EstimateMode, 'rollup') = 'fixed'
+                         AND EXISTS (
+                           SELECT 1 FROM Tasks tChild
+                           WHERE tChild.ProjectId = t.ProjectId AND tChild.ParentTaskId = t.Id
+                         )
+                       )
+                       OR (
+                         NOT EXISTS (
+                           SELECT 1 FROM Tasks tChild
+                           WHERE tChild.ProjectId = t.ProjectId AND tChild.ParentTaskId = t.Id
+                         )
+                         AND (
+                           t.ParentTaskId IS NULL
+                           OR NOT EXISTS (
+                             SELECT 1 FROM Tasks tParent
+                             WHERE tParent.Id = t.ParentTaskId
+                               AND COALESCE(tParent.EstimateMode, 'rollup') = 'fixed'
+                           )
+                         )
+                       )
                      )
                     THEN t.EstimatedHours ELSE 0 END) as TotalEstimatedHours,
            COALESCE((SELECT SUM(te.Hours) FROM TimeEntries te WHERE te.TaskId IN (SELECT Id FROM Tasks WHERE ProjectId = t.ProjectId)), 0) as TotalWorkedHours,
@@ -401,11 +418,28 @@ router.get('/:id', authenticateToken, async (req: AuthRequest, res: Response) =>
            COUNT(CASE WHEN COALESCE(tsv2.HideFromPlanningAndStatistics, 0) = 0 THEN 1 END) as TotalTasks,
            COUNT(CASE WHEN COALESCE(tsv2.HideFromPlanningAndStatistics, 0) = 0 AND COALESCE(tsv2.IsClosed, 0) = 1 THEN 1 END) as CompletedTasks,
            SUM(CASE WHEN COALESCE(tsv2.HideFromPlanningAndStatistics, 0) = 0
-                     AND NOT EXISTS (
-                       SELECT 1
-                       FROM Tasks tChild
-                       WHERE tChild.ProjectId = t.ProjectId
-                         AND tChild.ParentTaskId = t.Id
+                     AND (
+                       (
+                         COALESCE(t.EstimateMode, 'rollup') = 'fixed'
+                         AND EXISTS (
+                           SELECT 1 FROM Tasks tChild
+                           WHERE tChild.ProjectId = t.ProjectId AND tChild.ParentTaskId = t.Id
+                         )
+                       )
+                       OR (
+                         NOT EXISTS (
+                           SELECT 1 FROM Tasks tChild
+                           WHERE tChild.ProjectId = t.ProjectId AND tChild.ParentTaskId = t.Id
+                         )
+                         AND (
+                           t.ParentTaskId IS NULL
+                           OR NOT EXISTS (
+                             SELECT 1 FROM Tasks tParent
+                             WHERE tParent.Id = t.ParentTaskId
+                               AND COALESCE(tParent.EstimateMode, 'rollup') = 'fixed'
+                           )
+                         )
+                       )
                      )
                     THEN t.EstimatedHours ELSE 0 END) as TotalEstimatedHours,
            COALESCE((SELECT SUM(te.Hours) FROM TimeEntries te WHERE te.TaskId IN (SELECT Id FROM Tasks WHERE ProjectId = t.ProjectId)), 0) as TotalWorkedHours,
@@ -573,8 +607,24 @@ router.get('/:id/burndown', authenticateToken, async (req: AuthRequest, res: Res
            LEFT JOIN TaskStatusValues tsv ON t.Status = tsv.Id
            WHERE t.ProjectId = ?
              AND COALESCE(tsv.HideFromPlanningAndStatistics, 0) = 0
-             AND t.Id NOT IN (SELECT DISTINCT ParentTaskId FROM Tasks WHERE ParentTaskId IS NOT NULL AND ProjectId = ?)`,
-          [projectId, projectId]
+             AND (
+               (
+                 COALESCE(t.EstimateMode, 'rollup') = 'fixed'
+                 AND EXISTS (SELECT 1 FROM Tasks c WHERE c.ParentTaskId = t.Id AND c.ProjectId = ?)
+               )
+               OR (
+                 t.Id NOT IN (SELECT DISTINCT ParentTaskId FROM Tasks WHERE ParentTaskId IS NOT NULL AND ProjectId = ?)
+                 AND (
+                   t.ParentTaskId IS NULL
+                   OR NOT EXISTS (
+                     SELECT 1 FROM Tasks anc
+                     WHERE anc.Id = t.ParentTaskId
+                       AND COALESCE(anc.EstimateMode, 'rollup') = 'fixed'
+                   )
+                 )
+               )
+             )`,
+          [projectId, projectId, projectId]
         );
         const totalEstimatedHours = parseFloat(leafHoursRows[0]?.TotalEstimatedHours || '0');
 

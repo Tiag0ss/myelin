@@ -91,11 +91,13 @@ Admins can revoke stolen tokens under Administration → API Tokens. See [[03-mo
 2. Use the Synapse action to **create** or **link** a Myelin task — **never** auto-created on note save alone.
 3. Task appears in the Myelin project; open it from Myelin for estimates, assignees, Planning, and timers.
 4. Synapse may show a **Synapse chip** on the task header when linked.
+5. **Nested checkboxes** under a Myelin parent that already has an estimate or planning require a **planning mode** choice (keep / distribute / rollup). Synapse does **not** invent a second hours editor — set hours on checkboxes as usual, then choose the mode. **Distribute** validates that checkbox hours match the parent total before calling Myelin’s batch subtasks API.
 
 | Step | Owner |
 |------|-------|
-| Write note / checkbox | Synapse |
+| Write note / checkbox (+ hours) | Synapse |
 | Explicit create/link | Synapse action |
+| Mode when nesting under planned parent | Synapse chooser → Myelin batch API |
 | Estimate / plan / log time | Myelin |
 
 

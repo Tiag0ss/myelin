@@ -46,6 +46,7 @@ export interface Task {
   DueDateMandatory?: number;
   UnscheduledWork?: number;
   EstimatedHours?: number;
+  EstimateMode?: 'rollup' | 'fixed';
   HourlyRate?: number | null;
   StoryPoints?: number;
   PlannedHours?: number;
@@ -134,6 +135,28 @@ export interface CreateTaskData {
   customFields?: CustomFieldValues;
 }
 
+export type SubtaskPlanningAction = 'keep' | 'distribute' | 'rollup';
+
+export type BatchSubtaskItem = {
+  taskName: string;
+  estimatedHours?: number | null;
+  status?: number | null;
+  priority?: number | null;
+  taskType?: number | null;
+  assignedTo?: number | null;
+  dueDate?: string | null;
+  description?: string | null;
+  synapseVaultId?: number | null;
+  synapseNoteId?: number | null;
+  synapseMarkerId?: string | null;
+  synapseNoteUrl?: string | null;
+};
+
+export type BatchCreateSubtasksData = {
+  subtaskPlanningAction: SubtaskPlanningAction;
+  subtasks: BatchSubtaskItem[];
+};
+
 export type UpdateTaskData = Omit<Partial<CreateTaskData>,
   'assignedTo' | 'estimatedHours' | 'storyPoints' | 'parentTaskId' | 'dependsOnTaskId' |
   'customerId' | 'gitHubIssueNumber' | 'giteaIssueNumber' | 'applicationId' |
@@ -141,6 +164,7 @@ export type UpdateTaskData = Omit<Partial<CreateTaskData>,
 > & {
   assignedTo?: number | null;
   estimatedHours?: number | null;
+  estimateMode?: 'rollup' | 'fixed';
   storyPoints?: number | null;
   parentTaskId?: number | null;
   dependsOnTaskId?: number | null;
@@ -206,7 +230,7 @@ export const tasksApi = {
     return data;
   },
 
-  async create(taskData: CreateTaskData, token: string): Promise<{ success: boolean; taskId: number }> {
+  async create(taskData: CreateTaskData, token: string): Promise<{ success: boolean; taskId: number; code?: string; data?: unknown }> {
     const response = await fetch(`${API_BASE_URL}/api/tasks`, {
       method: 'POST',
       headers: {
@@ -219,9 +243,83 @@ export const tasksApi = {
     const data = await response.json();
     
     if (!response.ok) {
-      throw new Error(data.message || 'Failed to create task');
+      const error = new Error(data.message || 'Failed to create task') as Error & {
+        status?: number;
+        code?: string;
+        data?: unknown;
+      };
+      error.status = response.status;
+      error.code = data.code;
+      error.data = data.data;
+      throw error;
     }
 
+    return data;
+  },
+
+  async createSubtasksBatch(
+    parentTaskId: number,
+    payload: BatchCreateSubtasksData,
+    token: string
+  ): Promise<{
+    success: boolean;
+    data?: {
+      parent: Task;
+      children: Task[];
+      estimateMode: 'rollup' | 'fixed';
+    };
+    message?: string;
+  }> {
+    const response = await fetch(`${API_BASE_URL}/api/tasks/${parentTaskId}/subtasks/batch`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      const error = new Error(data.message || 'Failed to create subtasks') as Error & {
+        status?: number;
+        code?: string;
+        data?: unknown;
+      };
+      error.status = response.status;
+      error.code = data.code;
+      error.data = data.data;
+      throw error;
+    }
+
+    return data;
+  },
+
+  async redistributeSubtasks(
+    parentTaskId: number,
+    children: Array<{ taskId: number; estimatedHours: number }>,
+    token: string
+  ): Promise<{ success: boolean; message?: string }> {
+    const response = await fetch(`${API_BASE_URL}/api/tasks/${parentTaskId}/subtasks/redistribute`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ children }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      const error = new Error(data.message || 'Failed to redistribute planning') as Error & {
+        status?: number;
+        code?: string;
+        data?: unknown;
+      };
+      error.status = response.status;
+      error.code = data.code;
+      error.data = data.data;
+      throw error;
+    }
     return data;
   },
 
