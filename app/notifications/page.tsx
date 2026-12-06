@@ -414,6 +414,7 @@ export default function NotificationsPage() {
 
           {!taskModalState.isLoading && !taskModalState.error && taskModalState.project && taskModalState.task && token && (
             <TaskDetailModal
+              key={Number(taskModalState.task.Id)}
               projectId={Number(taskModalState.project.Id)}
               organizationId={Number(taskModalState.project.OrganizationId)}
               task={taskModalState.task}

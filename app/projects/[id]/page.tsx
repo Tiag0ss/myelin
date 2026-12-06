@@ -2896,6 +2896,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
       {/* Task Detail Modal */}
       {showTaskModal && (
         <TaskDetailModal
+          key={editingTask?.Id ?? 'new-task'}
           projectId={parseInt(projectId)}
           organizationId={project.OrganizationId}
           task={editingTask}

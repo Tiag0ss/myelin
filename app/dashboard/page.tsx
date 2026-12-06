@@ -4452,6 +4452,7 @@ function DashboardContent() {
 
       {showTaskDetailsModal && detailsTask && detailsProject && (
         <TaskDetailModal
+          key={detailsTask.Id}
           projectId={detailsProject.Id}
           organizationId={detailsProject.OrganizationId}
           task={detailsTask}

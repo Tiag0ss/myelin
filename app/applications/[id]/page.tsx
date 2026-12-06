@@ -2686,6 +2686,7 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
 
       {showTaskDetailModal && selectedTaskForModal && taskModalProject && (
         <TaskDetailModal
+          key={selectedTaskForModal.Id}
           projectId={taskModalProject.Id}
           organizationId={taskModalProject.OrganizationId}
           task={selectedTaskForModal}

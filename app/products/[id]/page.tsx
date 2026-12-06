@@ -1539,6 +1539,7 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
 
       {showTaskDetailModal && selectedTaskForModal && taskModalProject && token && (
         <TaskDetailModal
+          key={selectedTaskForModal.Id}
           projectId={taskModalProject.Id}
           organizationId={taskModalProject.OrganizationId}
           task={selectedTaskForModal}

@@ -13,6 +13,8 @@ export default function TaskDetailSearchableSelect({
   emptyMessage,
   className = '',
   autoSelectSingleOption = false,
+  selectedLabelFallback,
+  onOpenSelected,
 }: {
   value: number | undefined;
   onChange: (value: number | undefined) => void;
@@ -21,6 +23,10 @@ export default function TaskDetailSearchableSelect({
   emptyMessage?: string;
   className?: string;
   autoSelectSingleOption?: boolean;
+  /** Shown when `value` is set but missing from `options`. */
+  selectedLabelFallback?: string;
+  /** When set, the selected label opens the related task instead of the dropdown. */
+  onOpenSelected?: (id: number) => void;
 }) {
   const { t } = useI18n();
   const resolvedPlaceholder = placeholder ?? t('lit.select');
@@ -34,6 +40,7 @@ export default function TaskDetailSearchableSelect({
   );
 
   const selectedOption = options.find(opt => opt.id === value);
+  const selectedLabel = selectedOption?.label || (value != null ? selectedLabelFallback : undefined);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -63,13 +70,29 @@ export default function TaskDetailSearchableSelect({
   return (
     <div ref={dropdownRef} className={`relative ${className}`}>
       <div
-        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white cursor-pointer flex items-center justify-between"
+        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white cursor-pointer flex items-center justify-between gap-2"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span className={!selectedOption ? 'text-gray-400 dark:text-gray-500' : ''}>
-          {selectedOption ? selectedOption.label : resolvedPlaceholder}
+        <span className={`min-w-0 truncate ${!selectedLabel ? 'text-gray-400 dark:text-gray-500' : ''}`}>
+          {selectedLabel && value != null && onOpenSelected ? (
+            <button
+              type="button"
+              className="text-left text-blue-600 dark:text-blue-400 hover:underline truncate max-w-full"
+              title={t('lit.openTaskDetails')}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenSelected(Number(value));
+              }}
+            >
+              {selectedLabel}
+            </button>
+          ) : selectedLabel ? (
+            selectedLabel
+          ) : (
+            resolvedPlaceholder
+          )}
         </span>
-        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </div>

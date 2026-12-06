@@ -2208,6 +2208,7 @@ export default function CalendarTab({ tasks: _tasks, timeEntries, callRecords, t
 
       {showTaskDetailsModal && detailsTask && detailsProject && (
         <TaskDetailModal
+          key={detailsTask.Id}
           projectId={detailsProject.Id}
           organizationId={detailsProject.OrganizationId}
           task={detailsTask}

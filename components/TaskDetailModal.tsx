@@ -546,43 +546,105 @@ export default function TaskDetailModal({
 
   // Get available tasks for Parent Task dropdown (exclude self and descendants)
   const getAvailableParentTasks = (): { id: number; label: string }[] => {
+    let options: { id: number; label: string }[] = [];
     if (!task?.Id) {
       // Creating new task - all tasks are available
-      return tasks.map(t => ({
-        id: t.Id,
-        label: t.TaskName,
+      options = tasks.map((entry) => ({
+        id: entry.Id,
+        label: entry.TaskName,
       }));
+    } else {
+      // Editing existing task - exclude self and descendants
+      const descendants = getDescendants(task.Id);
+      const excludeIds = [task.Id, ...descendants];
+      options = tasks
+        .filter((entry) => !excludeIds.includes(entry.Id))
+        .map((entry) => ({
+          id: entry.Id,
+          label: entry.TaskName,
+        }));
     }
-    
-    // Editing existing task - exclude self and descendants
-    const descendants = getDescendants(task.Id);
-    const excludeIds = [task.Id, ...descendants];
-    
-    return tasks
-      .filter(t => !excludeIds.includes(t.Id))
-      .map(t => ({
-        id: t.Id,
-        label: t.TaskName,
-      }));
+
+    const selectedId =
+      typeof formData.parentTaskId === 'number' ? formData.parentTaskId : undefined;
+    if (
+      selectedId != null &&
+      !options.some((option) => Number(option.id) === Number(selectedId))
+    ) {
+      const fromList = tasks.find((entry) => Number(entry.Id) === Number(selectedId));
+      options = [
+        {
+          id: selectedId,
+          label: fromList?.TaskName || String((task as Task & { ParentTaskName?: string })?.ParentTaskName || `#${selectedId}`),
+        },
+        ...options,
+      ];
+    }
+    return options;
   };
 
   // Get available tasks for Depends On dropdown (exclude self)
   const getAvailableDependencyTasks = (): { id: number; label: string }[] => {
+    let options: { id: number; label: string }[] = [];
     if (!task?.Id) {
-      // Creating new task - all tasks are available
-      return tasks.map(t => ({
-        id: t.Id,
-        label: t.TaskName,
+      options = tasks.map((entry) => ({
+        id: entry.Id,
+        label: entry.TaskName,
       }));
+    } else {
+      options = tasks
+        .filter((entry) => entry.Id !== task.Id)
+        .map((entry) => ({
+          id: entry.Id,
+          label: entry.TaskName,
+        }));
     }
-    
-    // Editing existing task - exclude self
-    return tasks
-      .filter(t => t.Id !== task.Id)
-      .map(t => ({
-        id: t.Id,
-        label: t.TaskName,
-      }));
+
+    const selectedId =
+      typeof formData.dependsOnTaskId === 'number' ? formData.dependsOnTaskId : undefined;
+    if (
+      selectedId != null &&
+      !options.some((option) => Number(option.id) === Number(selectedId))
+    ) {
+      const fromList = tasks.find((entry) => Number(entry.Id) === Number(selectedId));
+      options = [
+        {
+          id: selectedId,
+          label: fromList?.TaskName || task?.DependsOnTaskName || `#${selectedId}`,
+        },
+        ...options,
+      ];
+    }
+    return options;
+  };
+
+  /** Close this modal first, then open the target so all detail state remounts cleanly. */
+  const navigateToTask = (target: Task) => {
+    if (!onOpenTask) return;
+    if (task?.Id != null && Number(target.Id) === Number(task.Id)) return;
+    onClose();
+    window.setTimeout(() => {
+      onOpenTask(target);
+    }, 0);
+  };
+
+  const openRelatedTask = (taskId: number | undefined | null) => {
+    if (!onOpenTask || taskId == null || !Number.isFinite(Number(taskId))) return;
+    const id = Number(taskId);
+    if (task?.Id != null && id === Number(task.Id)) return;
+    const local = tasks.find((entry) => Number(entry.Id) === id);
+    if (local) {
+      navigateToTask(local);
+      return;
+    }
+    void (async () => {
+      try {
+        const res = await tasksApi.getById(id, token);
+        if (res.task) navigateToTask(res.task);
+      } catch {
+        // keep UI quiet if related task cannot be opened
+      }
+    })();
   };
 
   const loadTaskStatuses = async () => {
@@ -3551,6 +3613,7 @@ export default function TaskDetailModal({
                     options={getAvailableParentTasks()}
                     placeholder={t('lit.noParentTopLevelTask')}
                     emptyMessage={t('lit.noTasksAvailable')}
+                    onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                   />
                 </div>
                 )}
@@ -3566,6 +3629,8 @@ export default function TaskDetailModal({
                     options={getAvailableDependencyTasks()}
                     placeholder={t('lit.noDependency')}
                     emptyMessage={t('lit.noTasksAvailable')}
+                    selectedLabelFallback={task?.DependsOnTaskName || undefined}
+                    onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                   />
                 </div>
                 )}
@@ -3602,6 +3667,7 @@ export default function TaskDetailModal({
                   options={getAvailableParentTasks()}
                   placeholder={t('lit.noParentTopLevelTask')}
                   emptyMessage={t('lit.noTasksAvailable')}
+                  onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                 />
                 <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.selectAParentTaskToCreateASubtaskSupportsMultiLevelHierarchy')}
@@ -3620,6 +3686,8 @@ export default function TaskDetailModal({
                   options={getAvailableDependencyTasks()}
                   placeholder={t('lit.noDependency')}
                   emptyMessage={t('lit.noTasksAvailable')}
+                  selectedLabelFallback={task?.DependsOnTaskName || undefined}
+                  onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                 />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.thisTaskCannotStartUntilTheSelectedTaskIsCompleted')}
@@ -3703,7 +3771,7 @@ export default function TaskDetailModal({
                       <button
                         key={child.Id}
                         type="button"
-                        onClick={() => onOpenTask?.(child)}
+                        onClick={() => navigateToTask(child)}
                         disabled={!onOpenTask}
                         className={`w-full px-3 py-2 flex items-center justify-between gap-3 text-left ${onOpenTask ? 'hover:bg-gray-50 dark:hover:bg-gray-700/40 cursor-pointer' : 'cursor-default'}`}
                         title={onOpenTask ? t('lit.openTaskDetails') : undefined}
@@ -4545,20 +4613,7 @@ export default function TaskDetailModal({
                               onTaskClick={
                                 onOpenTask
                                   ? (taskId) => {
-                                      if (Number(taskId) === Number(task?.Id)) return;
-                                      const local = tasks.find((entry) => Number(entry.Id) === Number(taskId));
-                                      if (local) {
-                                        onOpenTask(local);
-                                        return;
-                                      }
-                                      void (async () => {
-                                        try {
-                                          const res = await tasksApi.getById(taskId, token);
-                                          if (res.task) onOpenTask(res.task);
-                                        } catch {
-                                          // keep badge informative if open fails
-                                        }
-                                      })();
+                                      openRelatedTask(taskId);
                                     }
                                   : undefined
                               }

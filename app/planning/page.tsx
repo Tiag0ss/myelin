@@ -11289,6 +11289,7 @@ export default function PlanningPage() {
           if (!selectedProject) return null;
           return (
             <TaskDetailModal
+              key={selectedTask.Id}
               projectId={selectedTask.ProjectId}
               organizationId={selectedProject.OrganizationId}
               task={selectedTask}
