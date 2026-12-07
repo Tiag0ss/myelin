@@ -296,6 +296,18 @@
         "Administration → Branding → Help URL — when set, the User Manual menu opens that link instead of the built-in /docs page",
         "Synapse import manual wiki links show readable titles instead of file paths"
       ]
+    },
+    {
+      "version": "1.5.2",
+      "date": "2026-12-07",
+      "title": "Richer addon contribution widgets",
+      "items": [
+        "Addon hosts support more contribution types out of the box — help, heading, divider, link, badge, markdown, number, date, datetime, radio, multiselect, file, and JSON fields",
+        "Buttons and badges can use primary, secondary, or danger variants",
+        "Addon UI kit gains matching helpers (number/date fields, radio groups, file, markdown, JSON, heading, divider, badge, link)",
+        "Myelin Addon SDK 0.3.2 — modular wizards, Add object in this module, Validate / Package ZIP, templates, explorer tree, CodeLens, and catalog IntelliSense for the new types",
+        "Addon Devtools focuses on the host mount and tab you are looking at, instead of dumping every contribution"
+      ]
     }
   ]
 }
