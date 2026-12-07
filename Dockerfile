@@ -28,7 +28,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
-    openjdk-17-jdk-headless \
+    openjdk-21-jdk-headless \
     unzip \
     && corepack enable && corepack prepare pnpm@9.15.9 --activate \
     && rm -rf /var/lib/apt/lists/*
