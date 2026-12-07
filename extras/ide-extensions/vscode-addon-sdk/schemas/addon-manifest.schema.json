@@ -138,10 +138,23 @@
             "type": "string",
             "enum": [
               "button",
+              "link",
               "text",
               "textarea",
+              "number",
+              "date",
+              "datetime",
               "select",
+              "multiselect",
+              "radio",
               "checkbox",
+              "file",
+              "json",
+              "help",
+              "heading",
+              "divider",
+              "badge",
+              "markdown",
               "tab",
               "panel"
             ]

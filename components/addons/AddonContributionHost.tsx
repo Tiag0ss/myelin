@@ -16,6 +16,11 @@ import {
   unregisterHostMount,
 } from '@/lib/addons/hostFocus';
 import { runWithAddonKey } from '@/lib/addons/apiClient';
+import {
+  badgeVariantClass,
+  buttonVariantClass,
+  renderSimpleMarkdown,
+} from '@/lib/addons/simpleMarkdown';
 
 type Props = {
   target: string;
@@ -28,6 +33,10 @@ type Props = {
   /** When set, only render tab panels whose tabId/id matches. */
   activeTabId?: string;
 };
+
+const fieldInputClass =
+  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm';
+const fieldLabelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
 
 function isVisible(c: ContributionDef, ctx: AddonContext): boolean {
   if (!c.when) return true;
@@ -42,6 +51,24 @@ function resolveRegionList(region?: string, regions?: string[]): string[] {
   if (regions && regions.length > 0) return regions;
   if (region) return [region];
   return [];
+}
+
+function FieldLabel({ label }: { label?: string }) {
+  if (!label) return null;
+  return <label className={fieldLabelClass}>{label}</label>;
+}
+
+function runChange(c: ContributionDef, ctx: AddonContext, value: unknown) {
+  setAddonFieldValue(c.id, value);
+  void Promise.resolve(runWithAddonKey(c.addonKey, () => c.onChange?.(ctx, value))).catch((err) =>
+    console.error('[MyelinAddon] onChange failed', c.id, err)
+  );
+}
+
+function runClick(c: ContributionDef, ctx: AddonContext, value?: unknown) {
+  void Promise.resolve(runWithAddonKey(c.addonKey, () => c.onClick?.(ctx, value))).catch((err) =>
+    console.error('[MyelinAddon] onClick failed', c.id, err)
+  );
 }
 
 export default function AddonContributionHost({
@@ -140,61 +167,160 @@ export default function AddonContributionHost({
             <button
               key={c.id}
               type="button"
-              className="inline-flex items-center h-10 px-4 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
-              onClick={() => {
-                void Promise.resolve(runWithAddonKey(c.addonKey, () => c.onClick?.(ctx))).catch((err) =>
-                  console.error('[MyelinAddon] onClick failed', c.id, err)
-                );
-              }}
+              className={buttonVariantClass(c.variant)}
+              onClick={() => runClick(c, ctx)}
             >
               {c.label || c.id}
             </button>
           );
         }
-        if (c.type === 'text' || c.type === 'textarea') {
+
+        if (c.type === 'link') {
+          const href = c.href || '#';
+          return (
+            <a
+              key={c.id}
+              href={href}
+              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              onClick={(e) => {
+                if (c.onClick) {
+                  e.preventDefault();
+                  runClick(c, ctx, href);
+                }
+              }}
+            >
+              {c.label || href}
+            </a>
+          );
+        }
+
+        if (c.type === 'help') {
+          return (
+            <p key={c.id} className="text-sm text-gray-500 dark:text-gray-400">
+              {c.content || c.label || ''}
+            </p>
+          );
+        }
+
+        if (c.type === 'heading') {
+          return (
+            <h3
+              key={c.id}
+              className="text-sm font-semibold text-gray-900 dark:text-gray-100"
+            >
+              {c.content || c.label || c.id}
+            </h3>
+          );
+        }
+
+        if (c.type === 'divider') {
+          return (
+            <hr
+              key={c.id}
+              className="border-0 border-t border-gray-200 dark:border-gray-700 my-1"
+              aria-hidden
+            />
+          );
+        }
+
+        if (c.type === 'badge') {
+          return (
+            <span key={c.id} className={badgeVariantClass(c.variant)}>
+              {c.content || c.label || c.id}
+            </span>
+          );
+        }
+
+        if (c.type === 'markdown') {
+          return (
+            <div
+              key={c.id}
+              className="text-sm text-gray-700 dark:text-gray-300 prose-sm"
+              dangerouslySetInnerHTML={{
+                __html: renderSimpleMarkdown(c.content || c.label || ''),
+              }}
+            />
+          );
+        }
+
+        if (c.type === 'text' || c.type === 'textarea' || c.type === 'number') {
           const shared = {
-            className:
-              'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm',
+            className: fieldInputClass + (c.type === 'textarea' ? ' min-h-[80px]' : ''),
             placeholder: c.placeholder,
-            defaultValue: String(getAddonFieldValues()[c.id] ?? ''),
+            defaultValue: String(getAddonFieldValues()[c.id] ?? c.content ?? ''),
+            min: c.min as number | string | undefined,
+            max: c.max as number | string | undefined,
+            step: c.step as number | string | undefined,
             onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-              setAddonFieldValue(c.id, e.target.value);
-              void Promise.resolve(c.onChange?.(ctx, e.target.value)).catch((err) =>
-                console.error('[MyelinAddon] onChange failed', c.id, err)
-              );
+              const raw = e.target.value;
+              const value = c.type === 'number' ? (raw === '' ? null : Number(raw)) : raw;
+              runChange(c, ctx, value);
             },
           };
           return (
             <div key={c.id}>
-              {c.label && (
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {c.label}
-                </label>
-              )}
+              <FieldLabel label={c.label} />
               {c.type === 'textarea' ? (
-                <textarea {...shared} className={shared.className + ' min-h-[80px]'} />
+                <textarea {...shared} />
               ) : (
-                <input type="text" {...shared} />
+                <input type={c.type === 'number' ? 'number' : 'text'} {...shared} />
               )}
             </div>
           );
         }
+
+        if (c.type === 'date' || c.type === 'datetime') {
+          return (
+            <div key={c.id}>
+              <FieldLabel label={c.label} />
+              <input
+                type={c.type === 'datetime' ? 'datetime-local' : 'date'}
+                className={fieldInputClass}
+                defaultValue={String(getAddonFieldValues()[c.id] ?? c.content ?? '')}
+                min={c.min != null ? String(c.min) : undefined}
+                max={c.max != null ? String(c.max) : undefined}
+                onChange={(e) => runChange(c, ctx, e.target.value)}
+              />
+            </div>
+          );
+        }
+
         if (c.type === 'select') {
           return (
             <div key={c.id}>
-              {c.label && (
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {c.label}
-                </label>
-              )}
+              <FieldLabel label={c.label} />
               <select
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm"
+                className={fieldInputClass}
                 defaultValue={String(getAddonFieldValues()[c.id] ?? '')}
+                onChange={(e) => runChange(c, ctx, e.target.value)}
+              >
+                {(c.options || []).map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        }
+
+        if (c.type === 'multiselect') {
+          const stored = getAddonFieldValues()[c.id];
+          const selected = Array.isArray(stored)
+            ? stored.map(String)
+            : typeof stored === 'string' && stored
+              ? stored.split(',')
+              : [];
+          return (
+            <div key={c.id}>
+              <FieldLabel label={c.label} />
+              <select
+                multiple
+                className={fieldInputClass + ' min-h-[88px]'}
+                defaultValue={selected}
                 onChange={(e) => {
-                  setAddonFieldValue(c.id, e.target.value);
-                  void Promise.resolve(c.onChange?.(ctx, e.target.value)).catch((err) =>
-                    console.error('[MyelinAddon] onChange failed', c.id, err)
-                  );
+                  const values = Array.from(e.target.selectedOptions).map((o) => o.value);
+                  runChange(c, ctx, values);
                 }}
               >
                 {(c.options || []).map((o) => (
@@ -206,23 +332,97 @@ export default function AddonContributionHost({
             </div>
           );
         }
+
+        if (c.type === 'radio') {
+          const current = String(getAddonFieldValues()[c.id] ?? c.content ?? '');
+          return (
+            <fieldset key={c.id} className="space-y-1.5">
+              {c.label && (
+                <legend className={fieldLabelClass}>{c.label}</legend>
+              )}
+              {(c.options || []).map((o) => (
+                <label
+                  key={o.value}
+                  className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"
+                >
+                  <input
+                    type="radio"
+                    name={c.id}
+                    value={o.value}
+                    defaultChecked={current === o.value}
+                    onChange={() => runChange(c, ctx, o.value)}
+                  />
+                  {o.label}
+                </label>
+              ))}
+            </fieldset>
+          );
+        }
+
         if (c.type === 'checkbox') {
           return (
-            <label key={c.id} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <label
+              key={c.id}
+              className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"
+            >
               <input
                 type="checkbox"
                 defaultChecked={!!getAddonFieldValues()[c.id]}
-                onChange={(e) => {
-                  setAddonFieldValue(c.id, e.target.checked);
-                  void Promise.resolve(c.onChange?.(ctx, e.target.checked)).catch((err) =>
-                    console.error('[MyelinAddon] onChange failed', c.id, err)
-                  );
-                }}
+                onChange={(e) => runChange(c, ctx, e.target.checked)}
               />
               {c.label || c.id}
             </label>
           );
         }
+
+        if (c.type === 'file') {
+          return (
+            <div key={c.id}>
+              <FieldLabel label={c.label} />
+              <input
+                type="file"
+                accept={c.accept}
+                multiple={!!c.multiple}
+                className="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-sm"
+                onChange={(e) => {
+                  const files = e.target.files ? Array.from(e.target.files) : [];
+                  const value = c.multiple ? files : files[0] || null;
+                  runChange(c, ctx, value);
+                }}
+              />
+            </div>
+          );
+        }
+
+        if (c.type === 'json') {
+          const stored = getAddonFieldValues()[c.id];
+          const initial =
+            typeof stored === 'string'
+              ? stored
+              : stored != null
+                ? JSON.stringify(stored, null, 2)
+                : c.content || '{\n  \n}';
+          return (
+            <div key={c.id}>
+              <FieldLabel label={c.label} />
+              <textarea
+                className={fieldInputClass + ' min-h-[120px] font-mono text-xs'}
+                placeholder={c.placeholder || '{ }'}
+                defaultValue={initial}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  try {
+                    const parsed = JSON.parse(raw);
+                    runChange(c, ctx, parsed);
+                  } catch {
+                    setAddonFieldValue(c.id, raw);
+                  }
+                }}
+              />
+            </div>
+          );
+        }
+
         if (c.type === 'panel' || c.type === 'tab') {
           return (
             <div
@@ -234,6 +434,7 @@ export default function AddonContributionHost({
             />
           );
         }
+
         return null;
       })}
     </div>

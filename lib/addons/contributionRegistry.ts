@@ -19,9 +19,22 @@ export type ContributionDef = {
   type: KnownContributionType | string;
   order?: number;
   label?: string;
+  /** Static / rich content for help, heading, markdown, badge, json default. */
+  content?: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
   tabId?: string;
+  /** For type: 'link' (and optional button navigation). */
+  href?: string;
+  /** button: primary | secondary | danger */
+  variant?: 'primary' | 'secondary' | 'danger';
+  /** file input accept attribute, e.g. image/*,.pdf */
+  accept?: string;
+  /** file / multiselect */
+  multiple?: boolean;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
   when?: (ctx: AddonContext) => boolean;
   onClick?: (ctx: AddonContext, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: AddonContext, value: unknown) => void | Promise<void>;

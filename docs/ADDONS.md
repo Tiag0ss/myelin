@@ -148,7 +148,7 @@ MyelinAddon.register({
 | `on(event, handler)` | Client event bus |
 | `api.get/post/put/patch/delete` | Session JWT `/api/...` (honours `permissions[]`) |
 | `api.addonData.*` | CRUD for this addon’s `Addon_*` tables |
-| `ui.toast` / `ui.confirm` / `ui.button` / fields / `helpText` | Host UI kit (no `alert`/`confirm`) |
+| `ui.toast` / `ui.confirm` / `ui.button` / fields / `helpText` / `heading` / `divider` / `badge` / `link` / `markdown` / `jsonField` | Host UI kit (no `alert`/`confirm`) |
 | `getContext()` | Snapshot context (user, org, open task/ticket, …) |
 
 **Menus:** AppShell is the live left sidebar. `registerMenu` hrefs must stay under `/addons/<id>/...`.  
@@ -163,13 +163,23 @@ MyelinAddon.contribute({
   id: 'my-addon.widget-1',       // unique
   target: 'projects.page',       // screen (see matrix below)
   region: 'header',              // slot
-  type: 'panel' | 'button' | 'text' | 'textarea' | 'select' | 'checkbox' | 'tab',
+  type: 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime'
+      | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json'
+      | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'tab' | 'panel',
   order: 10,
   label: '…',
+  content: '…',          // help / heading / badge / markdown / json default
+  href: 'https://…',     // link
+  variant: 'primary',    // button / badge: primary | secondary | danger
+  accept: 'image/*,.pdf', // file
+  multiple: false,       // file / multiselect
+  options: [{ value, label }], // select / multiselect / radio
   when: (ctx) => !ctx.isCustomerUser,  // optional
   onClick / onChange / render: …,
 });
 ```
+
+Field values are stored in `ctx.addonFieldValues[id]` (and via `onChange`). Use `type: 'panel'` + `MyelinAddon.ui.*` when you need a custom layout.
 
 Host components:
 

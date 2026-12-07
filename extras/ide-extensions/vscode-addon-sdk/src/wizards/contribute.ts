@@ -4,6 +4,7 @@ import { loadCatalog } from '../catalog';
 import { writeFeatureModule } from '../codegen/featureModule';
 import { rebuildFrontendBundle } from '../codegen/mainJs';
 import { upsertContribution, upsertPermission } from '../codegen/manifestEdit';
+import { contributionStub } from '../codegen/stubs';
 import { contributionFileSlug, slugify } from '../naming';
 import { suggestedRegionsForTarget } from '../regionHints';
 
@@ -102,84 +103,6 @@ async function pickType(extensionPath: string, region: string): Promise<string |
   return pick?.label;
 }
 
-function stubBody(
-  contribId: string,
-  target: string,
-  region: string,
-  type: string,
-  label: string
-): string {
-  if (type === 'tab') {
-    const tabId = slugify(label) || 'extra';
-    return (
-      `MyelinAddon.contribute({\n` +
-      `  id: ${JSON.stringify(contribId)},\n` +
-      `  target: ${JSON.stringify(target)},\n` +
-      `  region: 'tabs',\n` +
-      `  type: 'tab',\n` +
-      `  tabId: ${JSON.stringify(tabId)},\n` +
-      `  label: ${JSON.stringify(label)},\n` +
-      `  order: 50,\n` +
-      `});\n` +
-      `\n` +
-      `MyelinAddon.contribute({\n` +
-      `  id: ${JSON.stringify(contribId + '.body')},\n` +
-      `  target: ${JSON.stringify(target)},\n` +
-      `  region: ${JSON.stringify('tab.' + tabId)},\n` +
-      `  type: 'panel',\n` +
-      `  order: 10,\n` +
-      `  render(el) {\n` +
-      `    MyelinAddon.ui.helpText(el, ${JSON.stringify(label + ' tab body')});\n` +
-      `  },\n` +
-      `});\n`
-    );
-  }
-
-  if (type === 'button') {
-    return (
-      `MyelinAddon.contribute({\n` +
-      `  id: ${JSON.stringify(contribId)},\n` +
-      `  target: ${JSON.stringify(target)},\n` +
-      `  region: ${JSON.stringify(region)},\n` +
-      `  type: 'button',\n` +
-      `  label: ${JSON.stringify(label)},\n` +
-      `  order: 10,\n` +
-      `  onClick() {\n` +
-      `    MyelinAddon.ui.toast({ type: 'info', message: ${JSON.stringify(label)} });\n` +
-      `  },\n` +
-      `});\n`
-    );
-  }
-
-  if (type === 'text' || type === 'textarea' || type === 'select' || type === 'checkbox') {
-    return (
-      `MyelinAddon.contribute({\n` +
-      `  id: ${JSON.stringify(contribId)},\n` +
-      `  target: ${JSON.stringify(target)},\n` +
-      `  region: ${JSON.stringify(region)},\n` +
-      `  type: ${JSON.stringify(type)},\n` +
-      `  label: ${JSON.stringify(label)},\n` +
-      `  order: 10,\n` +
-      `  // Optional: MyelinAddon.on('entity:beforeSave', …) / afterSave\n` +
-      `});\n`
-    );
-  }
-
-  // panel (default)
-  return (
-    `MyelinAddon.contribute({\n` +
-    `  id: ${JSON.stringify(contribId)},\n` +
-    `  target: ${JSON.stringify(target)},\n` +
-    `  region: ${JSON.stringify(region)},\n` +
-    `  type: 'panel',\n` +
-    `  order: 10,\n` +
-    `  render(el) {\n` +
-    `    MyelinAddon.ui.helpText(el, ${JSON.stringify(label)});\n` +
-    `  },\n` +
-    `});\n`
-  );
-}
-
 async function runContributeWizard(
   extensionPath: string,
   mode: 'view' | 'modal',
@@ -215,7 +138,7 @@ async function runContributeWizard(
   const fileSlug = contributionFileSlug(target.id, region, slug);
   const key = `contributions/${fileSlug}`;
 
-  const body = stubBody(contribId, target.id, region, type, label.trim());
+  const body = contributionStub(contribId, target.id, region, type, label.trim());
   const file = writeFeatureModule(pkg.root, key, body);
   upsertContribution(pkg, {
     id: contribId,

@@ -23,7 +23,7 @@ Command Palette → **Extensions: Install from VSIX…**
 | CodeLens on `frontend/main.js` | **Open module** / **Remove** per `MyelinAddonModules['…']` call |
 | Completions / hover / diagnostics | Addon JS under a package with `manifest.json` + `hostApi` |
 | Lean scaffold + templates | Blank · Notes panel · Extra tab · Modal field |
-| Context menus | Right-click `manifest.json` → contribute / menu / page / table / validate / ZIP |
+| Context menus | Right-click `manifest.json` → package wizards; right-click a **module** `.js` → **Add object in this module…** (object + region into that file) |
 | Modular codegen | `frontend/pages\|menus\|contributions/*.js` → generated `main.js` |
 | Rebuild on save | Saving a `//@myelin-module` file rebuilds the bundle |
 | Tables | Create / add field / delete field (`Addon_*`) |

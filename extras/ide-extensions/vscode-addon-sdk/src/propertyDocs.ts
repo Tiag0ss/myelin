@@ -4,7 +4,15 @@ export const PROPERTY_DOCS: Record<string, string> = {
   target: 'Host screen or modal that mounts the contribution. Must be a known host target.',
   region:
     'Slot on the target. Fixed regions (`header`, `actions`, `details.end`, …) or `tab.<tabId>` / `tab.body`.',
-  type: 'Contribution widget type: `panel` | `button` | `text` | `textarea` | `select` | `checkbox` | `tab`.',
+  type: 'Contribution widget type: button, link, text, textarea, number, date, datetime, select, multiselect, radio, checkbox, file, json, help, heading, divider, badge, markdown, tab, panel.',
+  content: 'Static text / markdown / JSON default for help, heading, badge, markdown, json.',
+  href: 'URL for `type: link`, or menu href under `/addons/<id>/…`.',
+  variant: 'Visual style for button/badge: primary | secondary | danger.',
+  accept: 'File input accept filter (e.g. image/*,.pdf).',
+  multiple: 'Allow multiple values for file / multiselect.',
+  min: 'Minimum for number/date/datetime.',
+  max: 'Maximum for number/date/datetime.',
+  step: 'Step for number inputs.',
   order: 'Sort order among contributions in the same region (lower first).',
   label: 'Visible label for buttons, fields, and tabs.',
   placeholder: 'Placeholder text for text / textarea / select fields.',
@@ -17,7 +25,6 @@ export const PROPERTY_DOCS: Record<string, string> = {
   render: 'Custom DOM renderer `(el, ctx) => void | disposer` for `panel` / `tab`.',
   path: 'Page path under `/addons/<id>/…` (no leading slash in registerPage).',
   title: 'Page title shown in the shell.',
-  href: 'Menu link. Must stay under `/addons/<id>/…`.',
   section: 'Optional menu section hint.',
   icon: 'Optional menu icon hint.',
   addonKey: 'Usually inferred from `register({ id })`; rarely set manually.',
@@ -32,7 +39,7 @@ export const API_MEMBER_DOCS: Record<string, string> = {
   emit: 'Emit a client event (rare in addons).',
   getContext: 'Snapshot of user / org / open task / ticket / activeTab.',
   api: 'Session JWT HTTP helpers + `api.addonData` for Addon_* tables.',
-  ui: 'Host UI kit: toast, confirm, button, textField, textarea, select, checkbox, helpText.',
+  ui: 'Host UI kit: toast, confirm, button, textField, numberField, dateField, textarea, select, multiselect, radioGroup, checkbox, file, helpText, heading, divider, badge, link, markdown, jsonField.',
   hostApi: 'Host major version (must match manifest `hostApi`).',
 };
 

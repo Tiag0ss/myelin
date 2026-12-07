@@ -100,11 +100,24 @@ const REGION_DOCS = {
 };
 
 const TYPE_DOCS = {
-  button: 'Clickable button contribution',
+  button: 'Clickable button (variant: primary | secondary | danger)',
+  link: 'Anchor / navigation link (href)',
   text: 'Single-line text field',
   textarea: 'Multi-line text field',
+  number: 'Numeric input (min/max/step)',
+  date: 'Date picker (YYYY-MM-DD)',
+  datetime: 'Date + time picker (datetime-local)',
   select: 'Dropdown select',
+  multiselect: 'Multi-select list (value: string[])',
+  radio: 'Radio group (options)',
   checkbox: 'Checkbox field',
+  file: 'File picker (accept, multiple)',
+  json: 'JSON editor (parses on valid input)',
+  help: 'Muted help / description text (content)',
+  heading: 'Section heading (content/label)',
+  divider: 'Horizontal rule separator',
+  badge: 'Compact status badge (variant)',
+  markdown: 'Safe markdown subset (content)',
   tab: 'Extra PageTabs entry (needs tabId)',
   panel: 'Custom HTML panel via render()',
 };
@@ -257,9 +270,18 @@ export type ContributionDef<T extends string = string> = {
   type: KnownContributionType | string;
   order?: number;
   label?: string;
+  /** Static / rich content for help, heading, markdown, badge, json default. */
+  content?: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
   tabId?: string;
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'danger';
+  accept?: string;
+  multiple?: boolean;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
   when?: (ctx: CtxForTarget<T>) => boolean;
   onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
@@ -305,11 +327,37 @@ export type AddonUi = {
   confirm: (opts: { title: string; message: string }) => Promise<boolean>;
   button: (
     parent: HTMLElement,
-    opts: { label: string; onClick?: () => void; className?: string }
+    opts: {
+      label: string;
+      onClick?: () => void;
+      className?: string;
+      variant?: 'primary' | 'secondary' | 'danger';
+    }
   ) => HTMLButtonElement;
   textField: (
     parent: HTMLElement,
     opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }
+  ) => HTMLInputElement;
+  numberField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: number | string;
+      placeholder?: string;
+      min?: number;
+      max?: number;
+      step?: number;
+      onChange?: (v: number | null) => void;
+    }
+  ) => HTMLInputElement;
+  dateField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string;
+      includeTime?: boolean;
+      onChange?: (v: string) => void;
+    }
   ) => HTMLInputElement;
   textarea: (
     parent: HTMLElement,
@@ -324,11 +372,54 @@ export type AddonUi = {
       onChange?: (v: string) => void;
     }
   ) => HTMLSelectElement;
+  multiselect: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string[];
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string[]) => void;
+    }
+  ) => HTMLSelectElement;
+  radioGroup: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      name: string;
+      value?: string;
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string) => void;
+    }
+  ) => HTMLFieldSetElement;
   checkbox: (
     parent: HTMLElement,
     opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }
   ) => HTMLInputElement;
+  file: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      accept?: string;
+      multiple?: boolean;
+      onChange?: (files: File[]) => void;
+    }
+  ) => HTMLInputElement;
   helpText: (parent: HTMLElement, text: string) => HTMLParagraphElement;
+  heading: (parent: HTMLElement, text: string) => HTMLHeadingElement;
+  divider: (parent: HTMLElement) => HTMLHRElement;
+  badge: (
+    parent: HTMLElement,
+    opts: { label: string; variant?: 'primary' | 'secondary' | 'danger' }
+  ) => HTMLSpanElement;
+  link: (
+    parent: HTMLElement,
+    opts: { label: string; href: string; onClick?: () => void }
+  ) => HTMLAnchorElement;
+  markdown: (parent: HTMLElement, source: string) => HTMLDivElement;
+  jsonField: (
+    parent: HTMLElement,
+    opts: { label?: string; value?: unknown; onChange?: (v: unknown) => void }
+  ) => HTMLTextAreaElement;
 };
 
 export type MyelinAddonHost = {

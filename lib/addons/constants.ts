@@ -88,11 +88,28 @@ export function isKnownContributionRegion(region: string): boolean {
 }
 
 export const KNOWN_CONTRIBUTION_TYPES = [
+  // Actions / chrome
   'button',
+  'link',
+  // Fields
   'text',
   'textarea',
+  'number',
+  'date',
+  'datetime',
   'select',
+  'multiselect',
+  'radio',
   'checkbox',
+  'file',
+  'json',
+  // Layout / display
+  'help',
+  'heading',
+  'divider',
+  'badge',
+  'markdown',
+  // Composite
   'tab',
   'panel',
 ] as const;

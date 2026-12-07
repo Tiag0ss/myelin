@@ -10,6 +10,7 @@ import { registerDiagnostics } from './diagnostics';
 import { registerHoverProvider } from './hovers';
 import { scaffoldAddonPackage } from './scaffold';
 import { wizardApplyTemplate } from './templates';
+import { wizardAddObjectInModule } from './wizards/addObjectInModule';
 import { wizardContributeToModal, wizardContributeToView } from './wizards/contribute';
 import { wizardAddMenu } from './wizards/menus';
 import { wizardPackageZip } from './wizards/packageZip';
@@ -192,6 +193,18 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand('myelinAddon.rebuildBundle', (uri?: vscode.Uri) =>
       rebuildBundleCmd(uri)
+    ),
+    vscode.commands.registerCommand(
+      'myelinAddon.addObjectInModule',
+      (arg?: vscode.Uri | { resource?: string; pkgRoot?: string }) => {
+        let uri: vscode.Uri | undefined;
+        if (arg instanceof vscode.Uri) uri = arg;
+        else if (arg && typeof arg === 'object') {
+          if (arg.resource) uri = vscode.Uri.file(arg.resource);
+          else if (arg.pkgRoot) uri = vscode.Uri.file(arg.pkgRoot);
+        }
+        return wizardAddObjectInModule(extPath, uri);
+      }
     ),
     // Auto-rebuild when saving modular feature sources
     vscode.workspace.onDidSaveTextDocument((doc) => {

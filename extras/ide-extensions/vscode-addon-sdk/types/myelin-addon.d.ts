@@ -10,7 +10,7 @@ export type KnownContributionRegion =
   | 'actions' | 'tabs' | 'footer' | 'header' | 'details.afterTitle' | 'details.afterDescription' | 'details.beforeStatus' | 'details.afterAssignees' | 'details.afterEffort' | 'details.beforeCustomFields' | 'details.end' | 'sidebar' | 'fields' | 'tab.body'
   | `tab.${string}`;
 
-export type KnownContributionType = 'button' | 'text' | 'textarea' | 'select' | 'checkbox' | 'tab' | 'panel';
+export type KnownContributionType = 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json' | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'tab' | 'panel';
 
 export type AddonSaveEntity = 'task' | 'ticket' | 'time-entry' | 'call-record' | 'customer' | 'project' | 'timer' | 'allocation' | 'expense' | 'memo' | 'user' | 'organization' | 'application' | 'product';
 
@@ -56,9 +56,18 @@ export type ContributionDef<T extends string = string> = {
   type: KnownContributionType | string;
   order?: number;
   label?: string;
+  /** Static / rich content for help, heading, markdown, badge, json default. */
+  content?: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
   tabId?: string;
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'danger';
+  accept?: string;
+  multiple?: boolean;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
   when?: (ctx: CtxForTarget<T>) => boolean;
   onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
@@ -104,11 +113,37 @@ export type AddonUi = {
   confirm: (opts: { title: string; message: string }) => Promise<boolean>;
   button: (
     parent: HTMLElement,
-    opts: { label: string; onClick?: () => void; className?: string }
+    opts: {
+      label: string;
+      onClick?: () => void;
+      className?: string;
+      variant?: 'primary' | 'secondary' | 'danger';
+    }
   ) => HTMLButtonElement;
   textField: (
     parent: HTMLElement,
     opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }
+  ) => HTMLInputElement;
+  numberField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: number | string;
+      placeholder?: string;
+      min?: number;
+      max?: number;
+      step?: number;
+      onChange?: (v: number | null) => void;
+    }
+  ) => HTMLInputElement;
+  dateField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string;
+      includeTime?: boolean;
+      onChange?: (v: string) => void;
+    }
   ) => HTMLInputElement;
   textarea: (
     parent: HTMLElement,
@@ -123,11 +158,54 @@ export type AddonUi = {
       onChange?: (v: string) => void;
     }
   ) => HTMLSelectElement;
+  multiselect: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string[];
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string[]) => void;
+    }
+  ) => HTMLSelectElement;
+  radioGroup: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      name: string;
+      value?: string;
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string) => void;
+    }
+  ) => HTMLFieldSetElement;
   checkbox: (
     parent: HTMLElement,
     opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }
   ) => HTMLInputElement;
+  file: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      accept?: string;
+      multiple?: boolean;
+      onChange?: (files: File[]) => void;
+    }
+  ) => HTMLInputElement;
   helpText: (parent: HTMLElement, text: string) => HTMLParagraphElement;
+  heading: (parent: HTMLElement, text: string) => HTMLHeadingElement;
+  divider: (parent: HTMLElement) => HTMLHRElement;
+  badge: (
+    parent: HTMLElement,
+    opts: { label: string; variant?: 'primary' | 'secondary' | 'danger' }
+  ) => HTMLSpanElement;
+  link: (
+    parent: HTMLElement,
+    opts: { label: string; href: string; onClick?: () => void }
+  ) => HTMLAnchorElement;
+  markdown: (parent: HTMLElement, source: string) => HTMLDivElement;
+  jsonField: (
+    parent: HTMLElement,
+    opts: { label?: string; value?: unknown; onChange?: (v: unknown) => void }
+  ) => HTMLTextAreaElement;
 };
 
 export type MyelinAddonHost = {

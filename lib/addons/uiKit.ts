@@ -1,8 +1,30 @@
+import {
+  badgeVariantClass,
+  buttonVariantClass,
+  renderSimpleMarkdown,
+} from './simpleMarkdown';
+
 const inputClass =
   'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm';
-const buttonClass =
-  'inline-flex items-center h-10 px-4 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50';
 const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
+
+function appendLabeled(
+  parent: HTMLElement,
+  label: string | undefined,
+  control: HTMLElement
+): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'mb-3';
+  if (label) {
+    const lab = document.createElement('label');
+    lab.className = labelClass;
+    lab.textContent = label;
+    wrap.appendChild(lab);
+  }
+  wrap.appendChild(control);
+  parent.appendChild(wrap);
+  return wrap;
+}
 
 export type ToastFn = (opts: { type: 'success' | 'error' | 'info'; message: string; title?: string }) => void;
 export type ConfirmFn = (opts: { title: string; message: string }) => Promise<boolean>;
@@ -18,50 +40,83 @@ export function bindAddonUiHosts(opts: { toast: ToastFn; confirm: ConfirmFn }): 
 export const addonUi = {
   toast: (opts: { type: 'success' | 'error' | 'info'; message: string; title?: string }) => toastFn(opts),
   confirm: (opts: { title: string; message: string }) => confirmFn(opts),
-  button: (parent: HTMLElement, opts: { label: string; onClick?: () => void; className?: string }) => {
+  button: (
+    parent: HTMLElement,
+    opts: {
+      label: string;
+      onClick?: () => void;
+      className?: string;
+      variant?: 'primary' | 'secondary' | 'danger';
+    }
+  ) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = opts.className || buttonClass;
+    btn.className = opts.className || buttonVariantClass(opts.variant);
     btn.textContent = opts.label;
     if (opts.onClick) btn.addEventListener('click', () => opts.onClick?.());
     parent.appendChild(btn);
     return btn;
   },
   textField: (parent: HTMLElement, opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'mb-3';
-    if (opts.label) {
-      const lab = document.createElement('label');
-      lab.className = labelClass;
-      lab.textContent = opts.label;
-      wrap.appendChild(lab);
-    }
     const input = document.createElement('input');
     input.type = 'text';
     input.className = inputClass;
     input.value = opts.value || '';
     if (opts.placeholder) input.placeholder = opts.placeholder;
     input.addEventListener('input', () => opts.onChange?.(input.value));
-    wrap.appendChild(input);
-    parent.appendChild(wrap);
+    appendLabeled(parent, opts.label, input);
+    return input;
+  },
+  numberField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: number | string;
+      placeholder?: string;
+      min?: number;
+      max?: number;
+      step?: number;
+      onChange?: (v: number | null) => void;
+    }
+  ) => {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.className = inputClass;
+    if (opts.value != null) input.value = String(opts.value);
+    if (opts.placeholder) input.placeholder = opts.placeholder;
+    if (opts.min != null) input.min = String(opts.min);
+    if (opts.max != null) input.max = String(opts.max);
+    if (opts.step != null) input.step = String(opts.step);
+    input.addEventListener('input', () => {
+      opts.onChange?.(input.value === '' ? null : Number(input.value));
+    });
+    appendLabeled(parent, opts.label, input);
+    return input;
+  },
+  dateField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string;
+      includeTime?: boolean;
+      onChange?: (v: string) => void;
+    }
+  ) => {
+    const input = document.createElement('input');
+    input.type = opts.includeTime ? 'datetime-local' : 'date';
+    input.className = inputClass;
+    if (opts.value) input.value = opts.value;
+    input.addEventListener('change', () => opts.onChange?.(input.value));
+    appendLabeled(parent, opts.label, input);
     return input;
   },
   textarea: (parent: HTMLElement, opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'mb-3';
-    if (opts.label) {
-      const lab = document.createElement('label');
-      lab.className = labelClass;
-      lab.textContent = opts.label;
-      wrap.appendChild(lab);
-    }
     const input = document.createElement('textarea');
     input.className = inputClass + ' min-h-[80px]';
     input.value = opts.value || '';
     if (opts.placeholder) input.placeholder = opts.placeholder;
     input.addEventListener('input', () => opts.onChange?.(input.value));
-    wrap.appendChild(input);
-    parent.appendChild(wrap);
+    appendLabeled(parent, opts.label, input);
     return input;
   },
   select: (
@@ -73,14 +128,6 @@ export const addonUi = {
       onChange?: (v: string) => void;
     }
   ) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'mb-3';
-    if (opts.label) {
-      const lab = document.createElement('label');
-      lab.className = labelClass;
-      lab.textContent = opts.label;
-      wrap.appendChild(lab);
-    }
     const select = document.createElement('select');
     select.className = inputClass;
     for (const o of opts.options) {
@@ -91,9 +138,70 @@ export const addonUi = {
     }
     if (opts.value) select.value = opts.value;
     select.addEventListener('change', () => opts.onChange?.(select.value));
-    wrap.appendChild(select);
-    parent.appendChild(wrap);
+    appendLabeled(parent, opts.label, select);
     return select;
+  },
+  multiselect: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: string[];
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string[]) => void;
+    }
+  ) => {
+    const select = document.createElement('select');
+    select.className = inputClass + ' min-h-[88px]';
+    select.multiple = true;
+    const selected = new Set(opts.value || []);
+    for (const o of opts.options) {
+      const opt = document.createElement('option');
+      opt.value = o.value;
+      opt.textContent = o.label;
+      opt.selected = selected.has(o.value);
+      select.appendChild(opt);
+    }
+    select.addEventListener('change', () => {
+      opts.onChange?.(Array.from(select.selectedOptions).map((o) => o.value));
+    });
+    appendLabeled(parent, opts.label, select);
+    return select;
+  },
+  radioGroup: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      name: string;
+      value?: string;
+      options: Array<{ value: string; label: string }>;
+      onChange?: (v: string) => void;
+    }
+  ) => {
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'mb-3 space-y-1.5';
+    if (opts.label) {
+      const legend = document.createElement('legend');
+      legend.className = labelClass;
+      legend.textContent = opts.label;
+      fieldset.appendChild(legend);
+    }
+    for (const o of opts.options) {
+      const lab = document.createElement('label');
+      lab.className = 'flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = opts.name;
+      input.value = o.value;
+      input.checked = opts.value === o.value;
+      input.addEventListener('change', () => {
+        if (input.checked) opts.onChange?.(o.value);
+      });
+      lab.appendChild(input);
+      lab.appendChild(document.createTextNode(o.label));
+      fieldset.appendChild(lab);
+    }
+    parent.appendChild(fieldset);
+    return fieldset;
   },
   checkbox: (parent: HTMLElement, opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }) => {
     const wrap = document.createElement('label');
@@ -107,11 +215,102 @@ export const addonUi = {
     parent.appendChild(wrap);
     return input;
   },
+  file: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      accept?: string;
+      multiple?: boolean;
+      onChange?: (files: File[]) => void;
+    }
+  ) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.className =
+      'block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-sm';
+    if (opts.accept) input.accept = opts.accept;
+    if (opts.multiple) input.multiple = true;
+    input.addEventListener('change', () => {
+      opts.onChange?.(input.files ? Array.from(input.files) : []);
+    });
+    appendLabeled(parent, opts.label, input);
+    return input;
+  },
   helpText: (parent: HTMLElement, text: string) => {
     const p = document.createElement('p');
     p.className = 'text-sm text-gray-500 dark:text-gray-400 mb-2';
     p.textContent = text;
     parent.appendChild(p);
     return p;
+  },
+  heading: (parent: HTMLElement, text: string) => {
+    const h = document.createElement('h3');
+    h.className = 'text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2';
+    h.textContent = text;
+    parent.appendChild(h);
+    return h;
+  },
+  divider: (parent: HTMLElement) => {
+    const hr = document.createElement('hr');
+    hr.className = 'border-0 border-t border-gray-200 dark:border-gray-700 my-3';
+    parent.appendChild(hr);
+    return hr;
+  },
+  badge: (
+    parent: HTMLElement,
+    opts: { label: string; variant?: 'primary' | 'secondary' | 'danger' }
+  ) => {
+    const span = document.createElement('span');
+    span.className = badgeVariantClass(opts.variant) + ' mb-2';
+    span.textContent = opts.label;
+    parent.appendChild(span);
+    return span;
+  },
+  link: (parent: HTMLElement, opts: { label: string; href: string; onClick?: () => void }) => {
+    const a = document.createElement('a');
+    a.href = opts.href;
+    a.className = 'text-sm text-blue-600 dark:text-blue-400 hover:underline mb-2 inline-block';
+    a.textContent = opts.label;
+    if (opts.onClick) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        opts.onClick?.();
+      });
+    }
+    parent.appendChild(a);
+    return a;
+  },
+  markdown: (parent: HTMLElement, source: string) => {
+    const div = document.createElement('div');
+    div.className = 'text-sm text-gray-700 dark:text-gray-300 mb-2';
+    div.innerHTML = renderSimpleMarkdown(source);
+    parent.appendChild(div);
+    return div;
+  },
+  jsonField: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      value?: unknown;
+      onChange?: (v: unknown) => void;
+    }
+  ) => {
+    const input = document.createElement('textarea');
+    input.className = inputClass + ' min-h-[120px] font-mono text-xs';
+    input.value =
+      typeof opts.value === 'string'
+        ? opts.value
+        : opts.value != null
+          ? JSON.stringify(opts.value, null, 2)
+          : '{\n  \n}';
+    input.addEventListener('input', () => {
+      try {
+        opts.onChange?.(JSON.parse(input.value));
+      } catch {
+        // keep typing until valid JSON
+      }
+    });
+    appendLabeled(parent, opts.label, input);
+    return input;
   },
 };

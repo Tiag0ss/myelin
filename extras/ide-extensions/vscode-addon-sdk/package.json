@@ -2,7 +2,7 @@
   "name": "myelin-addon-sdk",
   "displayName": "Myelin Addon SDK",
   "description": "IntelliSense, modular wizards, manifest schema, scaffold, validate, and ZIP for Myelin Addon SDK packages.",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "publisher": "myelin",
   "engines": {
     "vscode": "^1.85.0"
@@ -25,7 +25,8 @@
     "onCommand:myelinAddon.validate",
     "onCommand:myelinAddon.packageZip",
     "onCommand:myelinAddon.applyTemplate",
-    "onCommand:myelinAddon.rebuildBundle"
+    "onCommand:myelinAddon.rebuildBundle",
+    "onCommand:myelinAddon.addObjectInModule"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -77,6 +78,10 @@
       {
         "command": "myelinAddon.rebuildBundle",
         "title": "Myelin Addon: Rebuild frontend bundle"
+      },
+      {
+        "command": "myelinAddon.addObjectInModule",
+        "title": "Myelin Addon: Add object in this module…"
       },
       {
         "command": "myelinAddon.tree.refresh",
@@ -151,6 +156,11 @@
           "group": "2_data@1"
         },
         {
+          "command": "myelinAddon.addObjectInModule",
+          "when": "view == myelinAddon.packagesView && viewItem == module",
+          "group": "1_edit@1"
+        },
+        {
           "command": "myelinAddon.tree.removeModule",
           "when": "view == myelinAddon.packagesView && viewItem == module",
           "group": "3_edit@1"
@@ -161,12 +171,29 @@
           "submenu": "myelinAddon.explorer",
           "when": "resourceFilename == manifest.json || resourcePath =~ /addons[/\\\\][^/\\\\]+$/",
           "group": "myelinAddon@1"
+        },
+        {
+          "submenu": "myelinAddon.moduleMenu",
+          "when": "resourcePath =~ /frontend[/\\\\](pages|menus|contributions)[/\\\\].+\\.js$/",
+          "group": "myelinAddon@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "myelinAddon.moduleMenu",
+          "when": "resourcePath =~ /frontend[/\\\\](pages|menus|contributions)[/\\\\].+\\.js$/",
+          "group": "myelinAddon@1"
         }
       ],
       "editor/title/context": [
         {
           "submenu": "myelinAddon.explorer",
           "when": "resourceFilename == manifest.json",
+          "group": "myelinAddon@1"
+        },
+        {
+          "submenu": "myelinAddon.moduleMenu",
+          "when": "resourcePath =~ /frontend[/\\\\](pages|menus|contributions)[/\\\\].+\\.js$/",
           "group": "myelinAddon@1"
         }
       ],
@@ -207,11 +234,29 @@
           "command": "myelinAddon.packageZip",
           "group": "3_ship@3"
         }
+      ],
+      "myelinAddon.moduleMenu": [
+        {
+          "command": "myelinAddon.addObjectInModule",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "myelinAddon.rebuildBundle",
+          "group": "2_ship@1"
+        },
+        {
+          "command": "myelinAddon.validate",
+          "group": "2_ship@2"
+        }
       ]
     },
     "submenus": [
       {
         "id": "myelinAddon.explorer",
+        "label": "Myelin Addon"
+      },
+      {
+        "id": "myelinAddon.moduleMenu",
         "label": "Myelin Addon"
       }
     ],

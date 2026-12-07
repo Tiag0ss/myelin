@@ -1,0 +1,201 @@
+import { slugify } from '../naming';
+
+const OPTION_LINES =
+  `  options: [{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }],\n`;
+
+/** Generate a contribute(...) stub for a given type. */
+export function contributionStub(
+  contribId: string,
+  target: string,
+  region: string,
+  type: string,
+  label: string
+): string {
+  if (type === 'tab') {
+    const tabId = slugify(label) || 'extra';
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: 'tabs',\n` +
+      `  type: 'tab',\n` +
+      `  tabId: ${JSON.stringify(tabId)},\n` +
+      `  label: ${JSON.stringify(label)},\n` +
+      `  order: 50,\n` +
+      `});\n` +
+      `\n` +
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId + '.body')},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify('tab.' + tabId)},\n` +
+      `  type: 'panel',\n` +
+      `  order: 10,\n` +
+      `  render(el) {\n` +
+      `    MyelinAddon.ui.helpText(el, ${JSON.stringify(label + ' tab body')});\n` +
+      `  },\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'button') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'button',\n` +
+      `  label: ${JSON.stringify(label)},\n` +
+      `  variant: 'primary', // primary | secondary | danger\n` +
+      `  order: 10,\n` +
+      `  onClick() {\n` +
+      `    MyelinAddon.ui.toast({ type: 'info', message: ${JSON.stringify(label)} });\n` +
+      `  },\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'link') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'link',\n` +
+      `  label: ${JSON.stringify(label)},\n` +
+      `  href: 'https://example.com',\n` +
+      `  order: 10,\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'help' || type === 'heading' || type === 'markdown' || type === 'badge') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: ${JSON.stringify(type)},\n` +
+      (type === 'badge' ? `  variant: 'primary',\n` : '') +
+      `  content: ${JSON.stringify(
+        type === 'markdown' ? `**${label}** — short note` : label
+      )},\n` +
+      (type !== 'help' && type !== 'markdown' ? `  label: ${JSON.stringify(label)},\n` : '') +
+      `  order: 10,\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'divider') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'divider',\n` +
+      `  order: 10,\n` +
+      `});\n`
+    );
+  }
+
+  if (
+    type === 'text' ||
+    type === 'textarea' ||
+    type === 'number' ||
+    type === 'date' ||
+    type === 'datetime' ||
+    type === 'select' ||
+    type === 'multiselect' ||
+    type === 'radio' ||
+    type === 'checkbox' ||
+    type === 'file' ||
+    type === 'json'
+  ) {
+    let extra = '';
+    if (type === 'select' || type === 'multiselect' || type === 'radio') {
+      extra = OPTION_LINES;
+    }
+    if (type === 'file') {
+      extra = `  accept: '.pdf,image/*',\n  multiple: false,\n`;
+    }
+    if (type === 'number') {
+      extra = `  min: 0,\n  step: 1,\n`;
+    }
+    if (type === 'json') {
+      extra = `  content: '{\\n  \"key\": \"value\"\\n}',\n`;
+    }
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: ${JSON.stringify(type)},\n` +
+      `  label: ${JSON.stringify(label)},\n` +
+      extra +
+      `  order: 10,\n` +
+      `  // Optional: MyelinAddon.on('entity:beforeSave', …) / afterSave\n` +
+      `});\n`
+    );
+  }
+
+  return (
+    `MyelinAddon.contribute({\n` +
+    `  id: ${JSON.stringify(contribId)},\n` +
+    `  target: ${JSON.stringify(target)},\n` +
+    `  region: ${JSON.stringify(region)},\n` +
+    `  type: 'panel',\n` +
+    `  order: 10,\n` +
+    `  render(el) {\n` +
+    `    MyelinAddon.ui.helpText(el, ${JSON.stringify(label)});\n` +
+    `  },\n` +
+    `});\n`
+  );
+}
+
+/** UI kit snippet for page module render(el) bodies. */
+export function pageUiStub(kind: string, label: string): string {
+  if (kind === 'button') {
+    return (
+      `    MyelinAddon.ui.button(el, {\n` +
+      `      label: ${JSON.stringify(label)},\n` +
+      `      variant: 'primary',\n` +
+      `      onClick() {\n` +
+      `        MyelinAddon.ui.toast({ type: 'info', message: ${JSON.stringify(label)} });\n` +
+      `      },\n` +
+      `    });\n`
+    );
+  }
+  if (kind === 'textField') {
+    return (
+      `    MyelinAddon.ui.textField(el, {\n` +
+      `      label: ${JSON.stringify(label)},\n` +
+      `      placeholder: '',\n` +
+      `    });\n`
+    );
+  }
+  if (kind === 'textarea') {
+    return (
+      `    MyelinAddon.ui.textarea(el, {\n` +
+      `      label: ${JSON.stringify(label)},\n` +
+      `      placeholder: '',\n` +
+      `    });\n`
+    );
+  }
+  if (kind === 'numberField') {
+    return (
+      `    MyelinAddon.ui.numberField(el, {\n` +
+      `      label: ${JSON.stringify(label)},\n` +
+      `      min: 0,\n` +
+      `    });\n`
+    );
+  }
+  if (kind === 'heading') {
+    return `    MyelinAddon.ui.heading(el, ${JSON.stringify(label)});\n`;
+  }
+  if (kind === 'divider') {
+    return `    MyelinAddon.ui.divider(el);\n`;
+  }
+  if (kind === 'markdown') {
+    return `    MyelinAddon.ui.markdown(el, ${JSON.stringify(`**${label}**`)} );\n`;
+  }
+  return `    MyelinAddon.ui.helpText(el, ${JSON.stringify(label)});\n`;
+}

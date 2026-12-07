@@ -1,6 +1,6 @@
 {
   "hostApi": 1,
-  "generatedAt": "2026-12-07T15:13:03.700Z",
+  "generatedAt": "2026-12-07T16:47:51.287Z",
   "maxZipBytes": 26214400,
   "coreTables": [
     "ActiveTimers",
@@ -374,7 +374,11 @@
   "types": [
     {
       "id": "button",
-      "documentation": "Clickable button contribution"
+      "documentation": "Clickable button (variant: primary | secondary | danger)"
+    },
+    {
+      "id": "link",
+      "documentation": "Anchor / navigation link (href)"
     },
     {
       "id": "text",
@@ -385,12 +389,60 @@
       "documentation": "Multi-line text field"
     },
     {
+      "id": "number",
+      "documentation": "Numeric input (min/max/step)"
+    },
+    {
+      "id": "date",
+      "documentation": "Date picker (YYYY-MM-DD)"
+    },
+    {
+      "id": "datetime",
+      "documentation": "Date + time picker (datetime-local)"
+    },
+    {
       "id": "select",
       "documentation": "Dropdown select"
     },
     {
+      "id": "multiselect",
+      "documentation": "Multi-select list (value: string[])"
+    },
+    {
+      "id": "radio",
+      "documentation": "Radio group (options)"
+    },
+    {
       "id": "checkbox",
       "documentation": "Checkbox field"
+    },
+    {
+      "id": "file",
+      "documentation": "File picker (accept, multiple)"
+    },
+    {
+      "id": "json",
+      "documentation": "JSON editor (parses on valid input)"
+    },
+    {
+      "id": "help",
+      "documentation": "Muted help / description text (content)"
+    },
+    {
+      "id": "heading",
+      "documentation": "Section heading (content/label)"
+    },
+    {
+      "id": "divider",
+      "documentation": "Horizontal rule separator"
+    },
+    {
+      "id": "badge",
+      "documentation": "Compact status badge (variant)"
+    },
+    {
+      "id": "markdown",
+      "documentation": "Safe markdown subset (content)"
     },
     {
       "id": "tab",
