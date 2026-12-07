@@ -19,6 +19,8 @@ data class PmSettingsState(
     var kanbanLayout: String = "horizontal",
     var kanbanHiddenStatuses: String = "",
     var kanbanMaxVisibleCards: Int = 2,
+    /** auto | synapse-dark | synapse-light | catppuccin-* | ocean-* | forest-* */
+    var kanbanTheme: String = "auto",
     var aiInProgressStatusId: Int = 0,
     /**
      * Durable fallback for the API token.

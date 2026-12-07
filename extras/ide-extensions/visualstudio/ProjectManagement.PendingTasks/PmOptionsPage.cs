@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.VisualStudio.Shell;
@@ -14,6 +15,7 @@ namespace ProjectManagement.PendingTasks
         private int _selectedProjectId;
         private string _selectedSprintFilter = "all";
         private string _kanbanLayout = "horizontal";
+        private string _kanbanTheme = "auto";
         private string _kanbanHiddenStatuses = "";
         private int _kanbanMaxVisibleCards = 2;
         private int _aiInProgressStatusId;
@@ -74,6 +76,15 @@ namespace ProjectManagement.PendingTasks
         }
 
         [Category("Kanban")]
+        [DisplayName("Theme")]
+        [Description("auto | synapse-dark | synapse-light | catppuccin-dark | catppuccin-light | ocean-dark | ocean-light | forest-dark | forest-light")]
+        public string KanbanTheme
+        {
+            get => _kanbanTheme;
+            set => _kanbanTheme = NormalizeTheme(value);
+        }
+
+        [Category("Kanban")]
         [DisplayName("Hidden statuses")]
         [Description("Status names to hide, separated by semicolons (case-insensitive). Example: Done; Cancelled")]
         public string KanbanHiddenStatuses
@@ -104,5 +115,24 @@ namespace ProjectManagement.PendingTasks
         [DisplayName("Full-context prompt template")]
         [Description("Optional. Placeholders: {TaskName} {ProjectName} {StatusName} {PriorityName} {DueDate} {DescriptionPlain} {AppUrl}")]
         public string AiPromptTemplate { get; set; } = "";
+
+        private static readonly HashSet<string> ThemeValues = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "auto",
+            "synapse-dark",
+            "synapse-light",
+            "catppuccin-dark",
+            "catppuccin-light",
+            "ocean-dark",
+            "ocean-light",
+            "forest-dark",
+            "forest-light",
+        };
+
+        internal static string NormalizeTheme(string? value)
+        {
+            var v = (value ?? "auto").Trim().ToLowerInvariant();
+            return ThemeValues.Contains(v) ? v : "auto";
+        }
     }
 }

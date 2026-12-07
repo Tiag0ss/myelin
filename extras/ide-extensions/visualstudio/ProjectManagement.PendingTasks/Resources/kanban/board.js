@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  /** @type {{ baseUrl: string, token: string, selectedProjectId: number | null, selectedSprintFilter: string | number | null, proxyViaHost: boolean, layout: string, hiddenStatuses: string, maxVisibleCards: number, aiInProgressStatusId: number }} */
+  /** @type {{ baseUrl: string, token: string, selectedProjectId: number | null, selectedSprintFilter: string | number | null, proxyViaHost: boolean, layout: string, hiddenStatuses: string, maxVisibleCards: number, aiInProgressStatusId: number, theme: string, ideDark: boolean | null }} */
   let config = {
     baseUrl: '',
     token: '',
@@ -12,7 +12,62 @@
     hiddenStatuses: '',
     maxVisibleCards: 2,
     aiInProgressStatusId: 0,
+    theme: 'auto',
+    ideDark: null,
   };
+
+  var THEME_PALETTES = { synapse: 1, catppuccin: 1, ocean: 1, forest: 1 };
+
+  /**
+   * @param {string} themeKey
+   * @param {boolean | null | undefined} ideDark
+   */
+  function applyTheme(themeKey, ideDark) {
+    var root = document.documentElement;
+    var key = String(themeKey || 'auto').toLowerCase().trim();
+    var palette = 'synapse';
+    var mode = /** @type {'light' | 'dark' | null} */ (null);
+
+    if (key === 'auto' || key === '') {
+      palette = 'synapse';
+      mode = null;
+    } else {
+      var m = key.match(/^(synapse|catppuccin|ocean|forest)-(light|dark)$/);
+      if (m) {
+        palette = m[1];
+        mode = /** @type {'light' | 'dark'} */ (m[2]);
+      } else if (THEME_PALETTES[key]) {
+        palette = key;
+        mode = null;
+      }
+    }
+
+    var dark;
+    if (mode === 'dark') dark = true;
+    else if (mode === 'light') dark = false;
+    else if (typeof ideDark === 'boolean') dark = ideDark;
+    else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    root.setAttribute('data-theme-palette', palette);
+    root.classList.remove('light', 'dark');
+    root.classList.add(dark ? 'dark' : 'light');
+  }
+
+  applyTheme(config.theme, config.ideDark);
+
+  if (window.matchMedia) {
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        if (!config.theme || config.theme === 'auto' || !/-(light|dark)$/.test(config.theme)) {
+          if (typeof config.ideDark !== 'boolean') {
+            applyTheme(config.theme, config.ideDark);
+          }
+        }
+      });
+    } catch (_) {
+      /* older engines */
+    }
+  }
 
   /** @type {Array<{ Id: number, ProjectName?: string, Name?: string, OrganizationId?: number, OrganizationName?: string }>} */
   let projects = [];
@@ -36,6 +91,21 @@
   let draggedTaskId = null;
   /** @type {number | null} */
   let draggedOverTaskId = null;
+  /**
+   * Pointer-based drag (HTML5 DnD is unreliable in Rider/JCEF).
+   * @type {{
+   *   taskId: number,
+   *   pointerId: number,
+   *   startX: number,
+   *   startY: number,
+   *   offsetX: number,
+   *   offsetY: number,
+   *   active: boolean,
+   *   sourceCard: HTMLElement,
+   *   ghost: HTMLElement | null
+   * } | null}
+   */
+  let pointerDrag = null;
   /** @type {Map<string, { resolve: Function, reject: Function }>} */
   const pendingApi = new Map();
   let apiSeq = 0;
@@ -831,24 +901,6 @@
       body.className = 'column-body';
       body.dataset.statusId = String(status.Id);
 
-      body.addEventListener('dragover', function (e) {
-        e.preventDefault();
-        col.classList.add('drag-over');
-      });
-      body.addEventListener('dragleave', function () {
-        col.classList.remove('drag-over');
-      });
-      body.addEventListener('drop', function (e) {
-        e.preventDefault();
-        col.classList.remove('drag-over');
-        const targetCard = e.target.closest && e.target.closest('.card');
-        if (targetCard && targetCard.dataset.taskId) {
-          void dropOnTask(Number(targetCard.dataset.taskId));
-        } else {
-          void dropOnColumn(Number(status.Id));
-        }
-      });
-
       const shown = limit > 0 ? colTasks.slice(0, limit) : colTasks;
       shown.forEach(function (task) {
         body.appendChild(buildCard(task));
@@ -874,10 +926,103 @@
     });
   }
 
+  function clearDragHighlights() {
+    document.querySelectorAll('.card.drag-over, .column.drag-over').forEach(function (n) {
+      n.classList.remove('drag-over');
+    });
+  }
+
+  function updateDragHover(clientX, clientY) {
+    clearDragHighlights();
+    const under = document.elementFromPoint(clientX, clientY);
+    if (!under || !under.closest) return;
+    const card = under.closest('.card');
+    const column = under.closest('.column');
+    if (card && card.dataset.taskId && Number(card.dataset.taskId) !== Number(draggedTaskId)) {
+      card.classList.add('drag-over');
+      draggedOverTaskId = Number(card.dataset.taskId);
+    } else {
+      draggedOverTaskId = null;
+    }
+    if (column) column.classList.add('drag-over');
+  }
+
+  function endPointerDrag(clientX, clientY) {
+    if (!pointerDrag) return;
+    const taskId = pointerDrag.taskId;
+    const wasActive = pointerDrag.active;
+    if (pointerDrag.ghost && pointerDrag.ghost.parentNode) {
+      pointerDrag.ghost.parentNode.removeChild(pointerDrag.ghost);
+    }
+    if (pointerDrag.sourceCard) {
+      pointerDrag.sourceCard.classList.remove('card-dragging');
+    }
+    document.body.classList.remove('is-dragging');
+    clearDragHighlights();
+    pointerDrag = null;
+
+    if (!wasActive) {
+      draggedTaskId = null;
+      draggedOverTaskId = null;
+      return;
+    }
+
+    draggedTaskId = taskId;
+    const under = document.elementFromPoint(clientX, clientY);
+    const targetCard = under && under.closest ? under.closest('.card') : null;
+    const colBody = under && under.closest ? under.closest('.column-body') : null;
+    if (targetCard && targetCard.dataset.taskId && Number(targetCard.dataset.taskId) !== Number(taskId)) {
+      void dropOnTask(Number(targetCard.dataset.taskId));
+    } else if (colBody && colBody.dataset.statusId) {
+      void dropOnColumn(Number(colBody.dataset.statusId));
+    } else {
+      draggedTaskId = null;
+      draggedOverTaskId = null;
+    }
+  }
+
+  function onPointerDragMove(e) {
+    if (!pointerDrag || e.pointerId !== pointerDrag.pointerId) return;
+    const dx = e.clientX - pointerDrag.startX;
+    const dy = e.clientY - pointerDrag.startY;
+    if (!pointerDrag.active) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      pointerDrag.active = true;
+      document.body.classList.add('is-dragging');
+      pointerDrag.sourceCard.classList.add('card-dragging');
+      const ghost = pointerDrag.sourceCard.cloneNode(true);
+      ghost.classList.add('card-ghost');
+      ghost.style.width = pointerDrag.sourceCard.getBoundingClientRect().width + 'px';
+      document.body.appendChild(ghost);
+      pointerDrag.ghost = /** @type {HTMLElement} */ (ghost);
+    }
+    e.preventDefault();
+    if (pointerDrag.ghost) {
+      pointerDrag.ghost.style.left = e.clientX - pointerDrag.offsetX + 'px';
+      pointerDrag.ghost.style.top = e.clientY - pointerDrag.offsetY + 'px';
+    }
+    // Hide ghost briefly so elementFromPoint sees the board underneath.
+    if (pointerDrag.ghost) pointerDrag.ghost.style.visibility = 'hidden';
+    updateDragHover(e.clientX, e.clientY);
+    if (pointerDrag.ghost) pointerDrag.ghost.style.visibility = 'visible';
+  }
+
+  function onPointerDragUp(e) {
+    if (!pointerDrag || e.pointerId !== pointerDrag.pointerId) return;
+    try {
+      pointerDrag.sourceCard.releasePointerCapture(e.pointerId);
+    } catch (_) {
+      /* ignore */
+    }
+    window.removeEventListener('pointermove', onPointerDragMove, true);
+    window.removeEventListener('pointerup', onPointerDragUp, true);
+    window.removeEventListener('pointercancel', onPointerDragUp, true);
+    endPointerDrag(e.clientX, e.clientY);
+  }
+
   function buildCard(task) {
     const card = document.createElement('article');
     card.className = 'card';
-    card.draggable = true;
     card.dataset.taskId = String(task.Id);
     if (task.PriorityColor) card.style.borderLeftColor = task.PriorityColor;
     const isRunning = activeTimer && Number(activeTimer.TaskId) === Number(task.Id);
@@ -980,33 +1125,33 @@
     actions.appendChild(commitBtn);
     actions.appendChild(appBtn);
 
-    card.addEventListener('dragstart', function (e) {
+    card.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.isPrimary === false) return;
+      if (e.target && e.target.closest && e.target.closest('button, a, input, textarea, select')) {
+        return;
+      }
+      if (pointerDrag) return;
+      const rect = card.getBoundingClientRect();
+      pointerDrag = {
+        taskId: Number(task.Id),
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        active: false,
+        sourceCard: card,
+        ghost: null,
+      };
       draggedTaskId = Number(task.Id);
-      e.dataTransfer.setData('text/plain', String(task.Id));
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    card.addEventListener('dragend', function () {
-      draggedTaskId = null;
-      draggedOverTaskId = null;
-      document.querySelectorAll('.card.drag-over').forEach(function (n) {
-        n.classList.remove('drag-over');
-      });
-    });
-    card.addEventListener('dragover', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      draggedOverTaskId = Number(task.Id);
-      card.classList.add('drag-over');
-    });
-    card.addEventListener('dragleave', function () {
-      card.classList.remove('drag-over');
-      if (draggedOverTaskId === Number(task.Id)) draggedOverTaskId = null;
-    });
-    card.addEventListener('drop', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      card.classList.remove('drag-over');
-      void dropOnTask(Number(task.Id));
+      try {
+        card.setPointerCapture(e.pointerId);
+      } catch (_) {
+        /* ignore */
+      }
+      window.addEventListener('pointermove', onPointerDragMove, true);
+      window.addEventListener('pointerup', onPointerDragUp, true);
+      window.addEventListener('pointercancel', onPointerDragUp, true);
     });
 
     card.appendChild(title);
@@ -1257,6 +1402,15 @@
     config.maxVisibleCards = Number.isFinite(maxCards) ? maxCards : 2;
     const aiStatus = Number(msg.aiInProgressStatusId);
     config.aiInProgressStatusId = Number.isFinite(aiStatus) && aiStatus > 0 ? aiStatus : 0;
+    if (msg.theme !== undefined && msg.theme !== null && String(msg.theme).trim() !== '') {
+      config.theme = String(msg.theme).toLowerCase().trim();
+    }
+    if (msg.ideDark === true || msg.ideDark === false) {
+      config.ideDark = msg.ideDark;
+    } else if (msg.ideDark === null) {
+      config.ideDark = null;
+    }
+    applyTheme(config.theme, config.ideDark);
     if (msg.selectedProjectId !== undefined && msg.selectedProjectId !== null && msg.selectedProjectId !== '') {
       config.selectedProjectId = Number(msg.selectedProjectId) || null;
     }

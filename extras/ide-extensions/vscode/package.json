@@ -92,6 +92,22 @@
           "default": "horizontal",
           "description": "Kanban layout: horizontal columns (side-by-side) or vertical stacked status sections"
         },
+        "projectManagement.kanbanTheme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "synapse-dark",
+            "synapse-light",
+            "catppuccin-dark",
+            "catppuccin-light",
+            "ocean-dark",
+            "ocean-light",
+            "forest-dark",
+            "forest-light"
+          ],
+          "default": "auto",
+          "description": "Myelin Kanban theme palette (auto = Synapse following the IDE color theme)"
+        },
         "projectManagement.kanbanHiddenStatuses": {
           "type": "string",
           "default": "",

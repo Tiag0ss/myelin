@@ -3,9 +3,37 @@
   <name>Myelin — Kanban</name>
   <vendor>Myelin</vendor>
   <description><![CDATA[
-    Project Kanban board in a tool window via API token (pt_). Select a project, drag cards to change status.
-    Send to AI copies a prompt to the clipboard (JetBrains AI has no stable public prefill API in v1).
+    <h2>Myelin — Kanban</h2>
+    <p>Project Kanban board in a Rider tool window, backed by your Myelin instance via an API token (<code>pt_…</code>).</p>
+    <ul>
+      <li>Pick a project and drag cards between statuses</li>
+      <li>Reorder cards within a column</li>
+      <li>Start/stop timers, copy commit messages, open tasks in the browser</li>
+      <li>Send to AI copies a prompt to the clipboard</li>
+    </ul>
+    <p><b>Setup:</b> Settings → Tools → Myelin → Base URL + API token, then open <b>View → Tool Windows → Myelin Kanban</b>.</p>
   ]]></description>
+  <change-notes><![CDATA[
+    <h3>0.3.8</h3>
+    <ul>
+      <li>Fixed Plugins dialog What’s New / Overview notes markup</li>
+      <li>Myelin theme palettes (Synapse, Catppuccin, Ocean, Forest) in Settings → Tools → Myelin</li>
+    </ul>
+    <h3>0.3.6</h3>
+    <ul>
+      <li>Pointer-based card dragging (fixes drag-and-drop in Rider/JCEF)</li>
+      <li>Compatible with Rider 2026.3 (build 263+)</li>
+    </ul>
+    <h3>0.3.5</h3>
+    <ul>
+      <li>Raised IDE compatibility through build 269.*</li>
+    </ul>
+    <h3>0.3.4</h3>
+    <ul>
+      <li>JCEF module dependency for 2026.2+</li>
+      <li>Kanban board polish and host bridge updates</li>
+    </ul>
+  ]]></change-notes>
 
   <depends>com.intellij.modules.platform</depends>
   <!-- Required since 2026.2: JCEF moved out of the core platform into Web Browser (JCEF). -->

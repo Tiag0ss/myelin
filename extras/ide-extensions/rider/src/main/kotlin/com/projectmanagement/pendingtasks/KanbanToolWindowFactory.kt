@@ -12,6 +12,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.content.ContentFactory
+import com.intellij.ui.JBColor
 import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
@@ -19,6 +20,7 @@ import java.awt.BorderLayout
 import java.awt.Desktop
 import java.awt.datatransfer.StringSelection
 import java.net.URI
+import java.util.Collections
 import javax.swing.JOptionPane
 import javax.swing.JPanel
 import javax.swing.SwingUtilities
@@ -44,6 +46,7 @@ class KanbanPanel : JPanel(BorderLayout()), com.intellij.openapi.Disposable {
             SwingUtilities.invokeLater { handleBoardMessage(request) }
             null
         }
+        activePanels.add(this)
     }
 
     fun bootstrap() {
@@ -56,7 +59,20 @@ class KanbanPanel : JPanel(BorderLayout()), com.intellij.openapi.Disposable {
     }
 
     override fun dispose() {
+        activePanels.remove(this)
         Disposer.dispose(browser)
+    }
+
+    companion object {
+        private val activePanels: MutableSet<KanbanPanel> =
+            Collections.synchronizedSet(mutableSetOf())
+
+        fun notifySettingsChanged() {
+            val panels = synchronized(activePanels) { activePanels.toList() }
+            SwingUtilities.invokeLater {
+                panels.forEach { it.pushConfig() }
+            }
+        }
     }
 
     private fun buildHtml(): String {
@@ -150,6 +166,7 @@ class KanbanPanel : JPanel(BorderLayout()), com.intellij.openapi.Disposable {
         val selected = settings.selectedProjectId.takeIf { it > 0 }
         val sprintFilter = settings.selectedSprintFilter.ifBlank { "all" }
         val layout = if (settings.kanbanLayout.equals("vertical", ignoreCase = true)) "vertical" else "horizontal"
+        val theme = PmSettingsConfigurable.normalizeTheme(settings.kanbanTheme)
         val payload = gson.toJson(
             mapOf(
                 "type" to "config",
@@ -161,7 +178,9 @@ class KanbanPanel : JPanel(BorderLayout()), com.intellij.openapi.Disposable {
                 "layout" to layout,
                 "hiddenStatuses" to settings.kanbanHiddenStatuses,
                 "maxVisibleCards" to settings.kanbanMaxVisibleCards,
-                "aiInProgressStatusId" to settings.aiInProgressStatusId
+                "aiInProgressStatusId" to settings.aiInProgressStatusId,
+                "theme" to theme,
+                "ideDark" to !JBColor.isBright(),
             )
         )
         postToBoard(payload)

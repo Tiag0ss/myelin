@@ -78,6 +78,21 @@ namespace ProjectManagement.PendingTasks
             }
         }
 
+        private static bool IsIdeDark()
+        {
+            try
+            {
+                // Best-effort: Visual Studio shell dark theme vs light.
+                return !SystemParameters.HighContrast &&
+                       Application.Current?.Resources != null &&
+                       SystemParameters.WindowGlassColor.R < 128;
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
         private static string ReadSiblingResource(string fileName)
         {
             var asmDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
@@ -173,7 +188,9 @@ namespace ProjectManagement.PendingTasks
                 layout = opt?.KanbanLayout ?? "horizontal",
                 hiddenStatuses = opt?.KanbanHiddenStatuses ?? "",
                 maxVisibleCards = opt?.KanbanMaxVisibleCards ?? 2,
-                aiInProgressStatusId = opt?.AiInProgressStatusId ?? 0
+                aiInProgressStatusId = opt?.AiInProgressStatusId ?? 0,
+                theme = PmOptionsPage.NormalizeTheme(opt?.KanbanTheme),
+                ideDark = IsIdeDark()
             };
             _webView.CoreWebView2.PostWebMessageAsJson(JsonConvert.SerializeObject(payload));
             await System.Threading.Tasks.Task.CompletedTask;

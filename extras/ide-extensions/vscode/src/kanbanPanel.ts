@@ -48,6 +48,35 @@ export function getKanbanMaxVisibleCards(): number {
   return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 2;
 }
 
+const KANBAN_THEMES = new Set([
+  'auto',
+  'synapse-dark',
+  'synapse-light',
+  'catppuccin-dark',
+  'catppuccin-light',
+  'ocean-dark',
+  'ocean-light',
+  'forest-dark',
+  'forest-light',
+]);
+
+export function getKanbanTheme(): string {
+  const v = (
+    vscode.workspace.getConfiguration('projectManagement').get<string>('kanbanTheme', 'auto') ||
+    'auto'
+  )
+    .trim()
+    .toLowerCase();
+  return KANBAN_THEMES.has(v) ? v : 'auto';
+}
+
+export function getIdeDark(): boolean {
+  const kind = vscode.window.activeColorTheme.kind;
+  return (
+    kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast
+  );
+}
+
 /**
  * Hosts the Kanban board in an editor tab (WebviewPanel) — not the narrow sidebar.
  */
@@ -272,6 +301,8 @@ export class KanbanPanel {
       hiddenStatuses: getKanbanHiddenStatuses(),
       maxVisibleCards: getKanbanMaxVisibleCards(),
       aiInProgressStatusId: getAiInProgressStatusId(),
+      theme: getKanbanTheme(),
+      ideDark: getIdeDark(),
     });
     if (forceRefresh) {
       await this.post({ type: 'refresh' });

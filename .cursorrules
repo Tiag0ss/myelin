@@ -1,6 +1,13 @@
 # Commit messages: NEVER mention unit tests, test files, Jest, coverage, or "add tests".
 # Describe only the product/behavior change. Tests may still be committed; just omit them from the message.
+
 # >>> PM-ACTIVE-TASK:START
-# Managed by Project Management Kanban extension — do not edit this block by hand.
-# No active PM tasks since the last commit.
+# Managed by Myelin Kanban extension — do not edit this block by hand.
+# Cursor "Generate commit message" reads .cursorrules (not .cursor/rules).
+When generating a Git commit message for this repository, include ALL of these task references
+(tasks worked on since the last successful commit):
+- Task #1414 - Improve IDE Extensions
+Always keep every of these references in the message: Task #1414.
+Prefer starting the subject with the most recently activated task, then briefly describe the staged changes.
+If more than one task is listed, put the others in the subject or body — do not drop any Task #Id.
 # >>> PM-ACTIVE-TASK:END

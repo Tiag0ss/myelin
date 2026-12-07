@@ -63,11 +63,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (
         event.affectsConfiguration('projectManagement.baseUrl') ||
         event.affectsConfiguration('projectManagement.kanbanLayout') ||
+        event.affectsConfiguration('projectManagement.kanbanTheme') ||
         event.affectsConfiguration('projectManagement.kanbanHiddenStatuses') ||
         event.affectsConfiguration('projectManagement.kanbanMaxVisibleCards')
       ) {
         void KanbanPanel.current?.refresh();
       }
+    }),
+    vscode.window.onDidChangeActiveColorTheme(() => {
+      void KanbanPanel.current?.refresh();
     })
   );
 }

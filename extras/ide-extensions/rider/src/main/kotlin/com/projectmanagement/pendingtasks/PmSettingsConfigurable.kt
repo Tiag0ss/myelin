@@ -20,6 +20,7 @@ class PmSettingsConfigurable : Configurable {
     private lateinit var tokenField: JPasswordField
     private lateinit var refreshSpinner: JSpinner
     private lateinit var layoutCombo: JComboBox<String>
+    private lateinit var themeCombo: JComboBox<String>
     private lateinit var hiddenStatusesField: JTextField
     private lateinit var maxCardsSpinner: JSpinner
     private lateinit var aiInProgressSpinner: JSpinner
@@ -31,6 +32,7 @@ class PmSettingsConfigurable : Configurable {
         tokenField = JPasswordField()
         refreshSpinner = JSpinner(SpinnerNumberModel(300, 0, 86400, 30))
         layoutCombo = JComboBox(arrayOf("horizontal", "vertical"))
+        themeCombo = JComboBox(THEME_OPTIONS)
         hiddenStatusesField = JTextField()
         maxCardsSpinner = JSpinner(SpinnerNumberModel(2, 0, 500, 1))
         aiInProgressSpinner = JSpinner(SpinnerNumberModel(0, 0, 1_000_000, 1))
@@ -58,6 +60,7 @@ class PmSettingsConfigurable : Configurable {
         row("API token (pt_…)", tokenField)
         row("Refresh interval (seconds)", refreshSpinner)
         row("Kanban layout", layoutCombo)
+        row("Kanban theme", themeCombo)
         row("Hidden statuses (; separated)", hiddenStatusesField)
         row("Max visible cards (0=all)", maxCardsSpinner)
         row("AI In Progress status Id (0=auto)", aiInProgressSpinner)
@@ -79,6 +82,7 @@ class PmSettingsConfigurable : Configurable {
         return baseUrlField.text.trimEnd('/') != s.baseUrl.trimEnd('/') ||
             refreshSpinner.value != s.refreshIntervalSeconds ||
             (layoutCombo.selectedItem as String) != s.kanbanLayout ||
+            normalizeTheme(themeCombo.selectedItem as String) != normalizeTheme(s.kanbanTheme) ||
             hiddenStatusesField.text != s.kanbanHiddenStatuses ||
             maxCardsSpinner.value != s.kanbanMaxVisibleCards ||
             aiInProgressSpinner.value != s.aiInProgressStatusId ||
@@ -90,11 +94,13 @@ class PmSettingsConfigurable : Configurable {
         service.state.baseUrl = baseUrlField.text.trim().trimEnd('/')
         service.state.refreshIntervalSeconds = refreshSpinner.value as Int
         service.state.kanbanLayout = layoutCombo.selectedItem as String
+        service.state.kanbanTheme = normalizeTheme(themeCombo.selectedItem as String)
         service.state.kanbanHiddenStatuses = hiddenStatusesField.text
         service.state.kanbanMaxVisibleCards = maxCardsSpinner.value as Int
         service.state.aiInProgressStatusId = aiInProgressSpinner.value as Int
         // Always write the field value (including clear) so persistence stays in sync.
         PmSettingsService.setApiToken(String(tokenField.password))
+        KanbanPanel.notifySettingsChanged()
     }
 
     override fun reset() {
@@ -103,8 +109,28 @@ class PmSettingsConfigurable : Configurable {
         tokenField.text = PmSettingsService.getApiToken()
         refreshSpinner.value = s.refreshIntervalSeconds
         layoutCombo.selectedItem = if (s.kanbanLayout == "vertical") "vertical" else "horizontal"
+        themeCombo.selectedItem = normalizeTheme(s.kanbanTheme)
         hiddenStatusesField.text = s.kanbanHiddenStatuses
         maxCardsSpinner.value = s.kanbanMaxVisibleCards
         aiInProgressSpinner.value = s.aiInProgressStatusId
+    }
+
+    companion object {
+        val THEME_OPTIONS = arrayOf(
+            "auto",
+            "synapse-dark",
+            "synapse-light",
+            "catppuccin-dark",
+            "catppuccin-light",
+            "ocean-dark",
+            "ocean-light",
+            "forest-dark",
+            "forest-light",
+        )
+
+        fun normalizeTheme(raw: String?): String {
+            val v = (raw ?: "auto").trim().lowercase()
+            return if (THEME_OPTIONS.contains(v)) v else "auto"
+        }
     }
 }
