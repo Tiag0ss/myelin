@@ -2,6 +2,7 @@
 
 import AppShell from '@/components/AppShell';
 import AddonRuntimeLoader from '@/components/addons/AddonRuntimeLoader';
+import AddonDevtools from '@/components/addons/AddonDevtools';
 import GlobalGridEnhancer from '@/components/GlobalGridEnhancer';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { ActiveOrganizationProvider } from '@/contexts/ActiveOrganizationContext';
@@ -59,6 +60,7 @@ export default function AuthenticatedAppGate({ children }: { children: ReactNode
     <ActiveOrganizationProvider>
       <GlobalGridEnhancer />
       <AddonRuntimeLoader />
+      <AddonDevtools />
       <AppShell>{children}</AppShell>
     </ActiveOrganizationProvider>
   );

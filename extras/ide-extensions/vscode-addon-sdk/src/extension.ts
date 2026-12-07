@@ -1,10 +1,21 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { findAddonRootFromPath, resolveAddonPackage } from './addonRoot';
+import { registerAddonTree } from './addonTree';
+import { registerCodeLens } from './codeLens';
 import { registerCompletionProvider } from './completions';
+import { rebuildFrontendBundle } from './codegen/mainJs';
 import { registerDiagnostics } from './diagnostics';
 import { registerHoverProvider } from './hovers';
 import { scaffoldAddonPackage } from './scaffold';
+import { wizardApplyTemplate } from './templates';
+import { wizardContributeToModal, wizardContributeToView } from './wizards/contribute';
+import { wizardAddMenu } from './wizards/menus';
+import { wizardPackageZip } from './wizards/packageZip';
+import { wizardAddPage } from './wizards/pages';
+import { wizardTables } from './wizards/tables';
+import { registerPackageDiagnostics, wizardValidate } from './wizards/validate';
 
 async function openSdkDocs(): Promise<void> {
   const folders = vscode.workspace.workspaceFolders;
@@ -17,9 +28,7 @@ async function openSdkDocs(): Promise<void> {
     }
   }
   await vscode.env.openExternal(
-    vscode.Uri.parse(
-      'https://github.com/search?q=Myelin+ADDONS.md&type=code'
-    )
+    vscode.Uri.parse('https://github.com/search?q=Myelin+ADDONS.md&type=code')
   );
   vscode.window.showInformationMessage(
     'docs/ADDONS.md not found in workspace — opened a search link. Prefer opening the Myelin repo.'
@@ -132,10 +141,22 @@ async function injectTypings(context: vscode.ExtensionContext): Promise<void> {
   );
 }
 
+async function rebuildBundleCmd(uri?: vscode.Uri): Promise<void> {
+  const pkg = await resolveAddonPackage(uri);
+  if (!pkg) return;
+  const main = rebuildFrontendBundle(pkg.root, pkg.manifest.id);
+  vscode.window.showInformationMessage(`Rebuilt ${path.relative(pkg.root, main)}`);
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   registerCompletionProvider(context);
   registerHoverProvider(context);
   registerDiagnostics(context);
+  registerPackageDiagnostics(context);
+  registerAddonTree(context, context.extensionPath);
+  registerCodeLens(context);
+
+  const extPath = context.extensionPath;
 
   context.subscriptions.push(
     vscode.commands.registerCommand('myelinAddon.scaffold', () =>
@@ -144,7 +165,46 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('myelinAddon.openDocs', () => openSdkDocs()),
     vscode.commands.registerCommand('myelinAddon.injectTypings', () =>
       injectTypings(context)
-    )
+    ),
+    vscode.commands.registerCommand('myelinAddon.addPage', (uri?: vscode.Uri) =>
+      wizardAddPage(uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.addMenu', (uri?: vscode.Uri) =>
+      wizardAddMenu(uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.contributeView', (uri?: vscode.Uri) =>
+      wizardContributeToView(extPath, uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.contributeModal', (uri?: vscode.Uri) =>
+      wizardContributeToModal(extPath, uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.tables', (uri?: vscode.Uri) =>
+      wizardTables(uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.validate', (uri?: vscode.Uri) =>
+      wizardValidate(extPath, uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.packageZip', (uri?: vscode.Uri) =>
+      wizardPackageZip(extPath, uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.applyTemplate', (uri?: vscode.Uri) =>
+      wizardApplyTemplate(uri)
+    ),
+    vscode.commands.registerCommand('myelinAddon.rebuildBundle', (uri?: vscode.Uri) =>
+      rebuildBundleCmd(uri)
+    ),
+    // Auto-rebuild when saving modular feature sources
+    vscode.workspace.onDidSaveTextDocument((doc) => {
+      const fsPath = doc.uri.fsPath;
+      if (!/frontend[/\\](pages|menus|contributions)[/\\].+\.js$/i.test(fsPath)) {
+        return;
+      }
+      const text = doc.getText();
+      if (!/\/\/\s*@myelin-module\s+\S+/.test(text)) return;
+      const pkg = findAddonRootFromPath(fsPath);
+      if (!pkg) return;
+      rebuildFrontendBundle(pkg.root, pkg.manifest.id);
+    })
   );
 }
 

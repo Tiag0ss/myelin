@@ -122,6 +122,8 @@ import {
 } from './modules/addons/catalog';
 import { bumpAddonsReloadToken, reloadDevAddons, scanDevAddons } from './modules/addons/devLoader';
 import { startAddonDevWatcher } from './modules/addons/backendRuntime';
+import { rebuildDevFrontendBundles } from './modules/addons/frontendBundle';
+import { getDevAddonScanRoots } from './modules/addons/paths';
 
 dotenv.config();
 
@@ -162,6 +164,7 @@ async function initializeDatabase() {
     scanDevAddons();
     await syncActiveAddonTables();
     startAddonDevWatcher(async () => {
+      rebuildDevFrontendBundles(getDevAddonScanRoots());
       const rows = await loadInstalledEnabledRows();
       const installedTables = collectInstalledTableNames(rows.filter((r) => r.IsEnabled));
       reloadDevAddons(installedTables);

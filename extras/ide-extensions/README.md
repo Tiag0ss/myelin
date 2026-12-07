@@ -3,7 +3,7 @@
 | Kind | Folder | Purpose |
 |------|--------|---------|
 | Kanban companion | [`vscode/`](./vscode/), [`rider/`](./rider/), [`visualstudio/`](./visualstudio/) | Project Kanban via REST + `pt_` API tokens. Shared board UI: [`shared-kanban/`](./shared-kanban/). |
-| **Addon SDK authoring** | [`vscode-addon-sdk/`](./vscode-addon-sdk/) | IntelliSense, manifest schema, snippets, scaffold for Addon packages (no API token). |
+| **Addon SDK authoring** | [`vscode-addon-sdk/`](./vscode-addon-sdk/) | IntelliSense, modular wizards, templates, validate/ZIP, scaffold for Addon packages (no API token). |
 
 ## Kanban companions
 

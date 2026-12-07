@@ -45,6 +45,7 @@ export default function AddonRuntimeLoader() {
     resolve: (v: boolean) => void;
   } | null>(null);
   const reloadTokenRef = useRef<string>('');
+  const [devMode, setDevMode] = useState(false);
 
   useEffect(() => {
     installMyelinAddonGlobal();
@@ -90,6 +91,7 @@ export default function AddonRuntimeLoader() {
         const json = await res.json();
         if (!json?.success || cancelled) return;
         const reloadToken = String(json.data?.reloadToken || '');
+        setDevMode(!!json.data?.devMode);
         const addons = (json.data?.addons || []) as ActiveAddon[];
 
         if (reloadToken && reloadToken !== reloadTokenRef.current) {
@@ -181,9 +183,9 @@ export default function AddonRuntimeLoader() {
       } catch {
         // ignore
       }
-    }, 8000);
+    }, devMode ? 2000 : 8000);
     return () => window.clearInterval(id);
-  }, [token, isCustomerUser]);
+  }, [token, isCustomerUser, devMode]);
 
   useEffect(() => {
     if (!token || isCustomerUser) return;

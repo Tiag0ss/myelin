@@ -23,14 +23,35 @@ export type AddonContext = {
   activeTab?: string;
   task?: Record<string, unknown> | null;
   ticket?: Record<string, unknown> | null;
+  project?: Record<string, unknown> | null;
+  customer?: Record<string, unknown> | null;
   addonFieldValues?: Record<string, unknown>;
   [key: string]: unknown;
 };
 
-export type ContributionDef = {
+/** Per-target context hints for contribute callbacks (best-effort). */
+export type ContributionContextByTarget = {
+  'task.detail': AddonContext & { task?: Record<string, unknown> | null; activeTab?: string };
+  'ticket.detail': AddonContext & { ticket?: Record<string, unknown> | null; activeTab?: string };
+  'project.detail': AddonContext & { project?: Record<string, unknown> | null; activeTab?: string };
+  'customer.detail': AddonContext & { customer?: Record<string, unknown> | null };
+  'projects.page': AddonContext;
+  'tickets.page': AddonContext;
+  'time-entry.form': AddonContext;
+  'project.form': AddonContext;
+  'customer.form': AddonContext;
+  'ticket.form': AddonContext;
+  [target: string]: AddonContext;
+};
+
+export type CtxForTarget<T extends string> = T extends keyof ContributionContextByTarget
+  ? ContributionContextByTarget[T]
+  : AddonContext;
+
+export type ContributionDef<T extends string = string> = {
   id: string;
   addonKey?: string;
-  target: KnownContributionTarget | string;
+  target: T | KnownContributionTarget | string;
   region: KnownContributionRegion | string;
   type: KnownContributionType | string;
   order?: number;
@@ -38,11 +59,11 @@ export type ContributionDef = {
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
   tabId?: string;
-  when?: (ctx: AddonContext) => boolean;
-  onClick?: (ctx: AddonContext, value?: unknown) => void | Promise<void>;
-  onChange?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
-  onSubmit?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
-  render?: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
+  when?: (ctx: CtxForTarget<T>) => boolean;
+  onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
+  onChange?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
+  onSubmit?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
+  render?: (el: HTMLElement, ctx: CtxForTarget<T>) => void | (() => void);
 };
 
 export type PageDef = {
@@ -114,7 +135,7 @@ export type MyelinAddonHost = {
   register: (opts: { id: string; setup: () => void }) => void;
   on: (event: string, handler: (payload: unknown) => void | Promise<void>) => () => void;
   emit: (event: string, payload?: unknown) => void;
-  contribute: (def: ContributionDef) => () => void;
+  contribute: <T extends string>(def: ContributionDef<T>) => () => void;
   registerPage: (def: PageDef) => () => void;
   registerMenu: (def: MenuDef) => () => void;
   getContext: () => AddonContext;

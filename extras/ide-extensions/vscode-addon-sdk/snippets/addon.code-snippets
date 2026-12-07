@@ -71,5 +71,57 @@
       "MyelinAddon.ui.toast({ type: '${1|info,success,error|}', message: '${2:Message}' });"
     ],
     "description": "MyelinAddon.ui.toast"
+  },
+  "Myelin Addon module page": {
+    "prefix": "mad-module-page",
+    "body": [
+      "// @myelin-module pages/${1:home}",
+      "MyelinAddon.registerPage({",
+      "  path: '${1:home}',",
+      "  title: '${2:Title}',",
+      "  render(el) {",
+      "    MyelinAddon.ui.helpText(el, '${3:Help}');",
+      "  },",
+      "});",
+      "",
+      "MyelinAddon.registerMenu({",
+      "  id: '${4:my-addon}.${1:home}',",
+      "  label: '${2:Title}',",
+      "  href: '/addons/${4:my-addon}/${1:home}',",
+      "  order: 10,",
+      "});",
+      "$0"
+    ],
+    "description": "Feature module: page + Extensions menu"
+  },
+  "Myelin Addon module contribute": {
+    "prefix": "mad-module-contribute",
+    "body": [
+      "// @myelin-module contributions/${1:target__region__slug}",
+      "MyelinAddon.contribute({",
+      "  id: '${2:my-addon.widget}',",
+      "  target: '${3:projects.page}',",
+      "  region: '${4:header}',",
+      "  type: 'panel',",
+      "  order: 10,",
+      "  render(el) {",
+      "    MyelinAddon.ui.helpText(el, '${5:Panel}');",
+      "    $0",
+      "  },",
+      "});"
+    ],
+    "description": "Feature module: contribute panel"
+  },
+  "Myelin Addon addonData CRUD": {
+    "prefix": "mad-addon-data",
+    "body": [
+      "MyelinAddon.api.addonData.list('${1:Addon_MyAddon_Notes}').then((rows) => {",
+      "  $0",
+      "});",
+      "// MyelinAddon.api.addonData.create('${1}', { Note: '…' });",
+      "// MyelinAddon.api.addonData.update('${1}', id, { Note: '…' });",
+      "// MyelinAddon.api.addonData.remove('${1}', id);"
+    ],
+    "description": "MyelinAddon.api.addonData list/create/update/remove"
   }
 }

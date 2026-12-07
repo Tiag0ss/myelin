@@ -57,6 +57,10 @@ export function isAddonErrored(addonKey: string): boolean {
   return erroredAddons.has(addonKey);
 }
 
+export function listErroredAddonKeys(): string[] {
+  return Array.from(erroredAddons);
+}
+
 function bindContributionHandlers(
   def: ContributionDef,
   addonKey: string

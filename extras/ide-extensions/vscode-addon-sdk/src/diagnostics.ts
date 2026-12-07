@@ -34,21 +34,67 @@ function findStringProps(text: string): StringHit[] {
   return hits;
 }
 
-/** Approximate: is this offset inside a MyelinAddon.contribute({ ... }) call? */
+/**
+ * Brace depth of the contribute({ … }) config object at `offset`.
+ * 1 = top-level props (id/target/region/type). Nested callbacks / toast({ type })
+ * are depth >= 2 and must not use contribution-type rules.
+ */
+function getContributeConfigDepth(text: string, offset: number): number | null {
+  const before = text.slice(0, offset);
+  let searchFrom = before.length;
+  while (searchFrom > 0) {
+    const idx = before.lastIndexOf('contribute', searchFrom - 1);
+    if (idx < 0) return null;
+    const after = before.slice(idx);
+    const callMatch = after.match(/^contribute\s*\(/);
+    if (!callMatch) {
+      searchFrom = idx;
+      continue;
+    }
+    let i = idx + callMatch[0].length;
+    while (i < offset && /\s/.test(text[i] || '')) i++;
+    if (text[i] !== '{') {
+      searchFrom = idx;
+      continue;
+    }
+    const objStart = i;
+    let depth = 0;
+    for (let j = objStart; j < offset; j++) {
+      const ch = text[j];
+      if (ch === '"' || ch === "'" || ch === '`') {
+        const q = ch;
+        j++;
+        while (j < offset) {
+          if (text[j] === '\\') {
+            j += 2;
+            continue;
+          }
+          if (text[j] === q) break;
+          j++;
+        }
+        continue;
+      }
+      if (ch === '/' && text[j + 1] === '/') {
+        j += 2;
+        while (j < offset && text[j] !== '\n') j++;
+        continue;
+      }
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+    }
+    if (depth >= 1) return depth;
+    searchFrom = idx;
+  }
+  return null;
+}
+
 function inContributeCall(text: string, offset: number): boolean {
-  const before = text.slice(Math.max(0, offset - 800), offset);
-  const idx = before.lastIndexOf('contribute');
-  if (idx < 0) return false;
-  const slice = before.slice(idx);
-  // contribute( … {  with no closing }) after the last {
-  if (!/contribute\s*\(/.test(slice)) return false;
-  const open = slice.lastIndexOf('{');
-  if (open < 0) return false;
-  // If we closed the object before offset, not inside
-  const afterOpen = slice.slice(open);
-  const closes = (afterOpen.match(/\}/g) || []).length;
-  const opens = (afterOpen.match(/\{/g) || []).length;
-  return opens > closes;
+  return getContributeConfigDepth(text, offset) !== null;
+}
+
+/** Only top-level contribute({ type/target/region }) — not toast({ type: 'info' }). */
+function inContributeTopLevelProp(text: string, offset: number): boolean {
+  return getContributeConfigDepth(text, offset) === 1;
 }
 
 function inOnCall(text: string, offset: number): boolean {
@@ -85,7 +131,7 @@ function validateDocument(
   for (const hit of findStringProps(text)) {
     const range = rangeFromOffsets(doc, hit.valueStart, hit.valueEnd);
 
-    if (hit.key === 'target' && inContributeCall(text, hit.valueStart)) {
+    if (hit.key === 'target' && inContributeTopLevelProp(text, hit.valueStart)) {
       if (hit.value && !targets.has(hit.value)) {
         const d = new vscode.Diagnostic(
           range,
@@ -98,7 +144,7 @@ function validateDocument(
       }
     }
 
-    if (hit.key === 'region' && inContributeCall(text, hit.valueStart)) {
+    if (hit.key === 'region' && inContributeTopLevelProp(text, hit.valueStart)) {
       if (hit.value && !isValidRegion(hit.value, regions)) {
         const d = new vscode.Diagnostic(
           range,
@@ -111,7 +157,7 @@ function validateDocument(
       }
     }
 
-    if (hit.key === 'type' && inContributeCall(text, hit.valueStart)) {
+    if (hit.key === 'type' && inContributeTopLevelProp(text, hit.valueStart)) {
       if (hit.value && !types.has(hit.value)) {
         const d = new vscode.Diagnostic(
           range,
@@ -195,6 +241,7 @@ function validateDocument(
     }
   }
 
+  void inContributeCall;
   void inOnCall; // reserved for future tighter scoping
   collection.set(doc.uri, diagnostics);
 }

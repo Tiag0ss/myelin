@@ -1,8 +1,8 @@
 {
   "name": "myelin-addon-sdk",
   "displayName": "Myelin Addon SDK",
-  "description": "IntelliSense, snippets, manifest schema, and scaffold for Myelin Addon SDK packages.",
-  "version": "0.1.1",
+  "description": "IntelliSense, modular wizards, manifest schema, scaffold, validate, and ZIP for Myelin Addon SDK packages.",
+  "version": "0.3.0",
   "publisher": "myelin",
   "engines": {
     "vscode": "^1.85.0"
@@ -16,7 +16,16 @@
     "workspaceContains:**/manifest.json",
     "onCommand:myelinAddon.scaffold",
     "onCommand:myelinAddon.openDocs",
-    "onCommand:myelinAddon.injectTypings"
+    "onCommand:myelinAddon.injectTypings",
+    "onCommand:myelinAddon.addPage",
+    "onCommand:myelinAddon.addMenu",
+    "onCommand:myelinAddon.contributeView",
+    "onCommand:myelinAddon.contributeModal",
+    "onCommand:myelinAddon.tables",
+    "onCommand:myelinAddon.validate",
+    "onCommand:myelinAddon.packageZip",
+    "onCommand:myelinAddon.applyTemplate",
+    "onCommand:myelinAddon.rebuildBundle"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -32,6 +41,178 @@
       {
         "command": "myelinAddon.injectTypings",
         "title": "Myelin Addon: Inject typings into workspace"
+      },
+      {
+        "command": "myelinAddon.addPage",
+        "title": "Myelin Addon: Add addon page…"
+      },
+      {
+        "command": "myelinAddon.addMenu",
+        "title": "Myelin Addon: Add Extensions menu…"
+      },
+      {
+        "command": "myelinAddon.contributeView",
+        "title": "Myelin Addon: Contribute to view…"
+      },
+      {
+        "command": "myelinAddon.contributeModal",
+        "title": "Myelin Addon: Contribute to modal…"
+      },
+      {
+        "command": "myelinAddon.tables",
+        "title": "Myelin Addon: Add / edit table…"
+      },
+      {
+        "command": "myelinAddon.validate",
+        "title": "Myelin Addon: Validate package"
+      },
+      {
+        "command": "myelinAddon.packageZip",
+        "title": "Myelin Addon: Package ZIP…"
+      },
+      {
+        "command": "myelinAddon.applyTemplate",
+        "title": "Myelin Addon: Apply template…"
+      },
+      {
+        "command": "myelinAddon.rebuildBundle",
+        "title": "Myelin Addon: Rebuild frontend bundle"
+      },
+      {
+        "command": "myelinAddon.tree.refresh",
+        "title": "Myelin Addon: Refresh explorer tree",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "myelinAddon.tree.addPage",
+        "title": "Myelin Addon: Add page (tree)"
+      },
+      {
+        "command": "myelinAddon.tree.addMenu",
+        "title": "Myelin Addon: Add menu (tree)"
+      },
+      {
+        "command": "myelinAddon.tree.contribute",
+        "title": "Myelin Addon: Contribute (tree)"
+      },
+      {
+        "command": "myelinAddon.tree.tables",
+        "title": "Myelin Addon: Tables (tree)"
+      },
+      {
+        "command": "myelinAddon.tree.removeModule",
+        "title": "Myelin Addon: Remove module"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "myelinAddon",
+          "title": "Myelin Addon",
+          "icon": "$(extensions)"
+        }
+      ]
+    },
+    "views": {
+      "myelinAddon": [
+        {
+          "id": "myelinAddon.packagesView",
+          "name": "Packages"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "myelinAddon.tree.refresh",
+          "when": "view == myelinAddon.packagesView",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "myelinAddon.tree.addPage",
+          "when": "view == myelinAddon.packagesView && viewItem == root",
+          "group": "1_ui@1"
+        },
+        {
+          "command": "myelinAddon.tree.addMenu",
+          "when": "view == myelinAddon.packagesView && viewItem == root",
+          "group": "1_ui@2"
+        },
+        {
+          "command": "myelinAddon.tree.contribute",
+          "when": "view == myelinAddon.packagesView && viewItem == root",
+          "group": "1_ui@3"
+        },
+        {
+          "command": "myelinAddon.tree.tables",
+          "when": "view == myelinAddon.packagesView && viewItem == root",
+          "group": "2_data@1"
+        },
+        {
+          "command": "myelinAddon.tree.removeModule",
+          "when": "view == myelinAddon.packagesView && viewItem == module",
+          "group": "3_edit@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "myelinAddon.explorer",
+          "when": "resourceFilename == manifest.json || resourcePath =~ /addons[/\\\\][^/\\\\]+$/",
+          "group": "myelinAddon@1"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "submenu": "myelinAddon.explorer",
+          "when": "resourceFilename == manifest.json",
+          "group": "myelinAddon@1"
+        }
+      ],
+      "myelinAddon.explorer": [
+        {
+          "command": "myelinAddon.addMenu",
+          "group": "1_ui@1"
+        },
+        {
+          "command": "myelinAddon.addPage",
+          "group": "1_ui@2"
+        },
+        {
+          "command": "myelinAddon.contributeView",
+          "group": "1_ui@3"
+        },
+        {
+          "command": "myelinAddon.contributeModal",
+          "group": "1_ui@4"
+        },
+        {
+          "command": "myelinAddon.tables",
+          "group": "2_data@1"
+        },
+        {
+          "command": "myelinAddon.applyTemplate",
+          "group": "2_data@2"
+        },
+        {
+          "command": "myelinAddon.rebuildBundle",
+          "group": "3_ship@1"
+        },
+        {
+          "command": "myelinAddon.validate",
+          "group": "3_ship@2"
+        },
+        {
+          "command": "myelinAddon.packageZip",
+          "group": "3_ship@3"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "myelinAddon.explorer",
+        "label": "Myelin Addon"
       }
     ],
     "jsonValidation": [

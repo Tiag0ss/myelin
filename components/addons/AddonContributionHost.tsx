@@ -10,6 +10,11 @@ import {
   type ContributionDef,
 } from '@/lib/addons/contributionRegistry';
 import { getAddonHostContext } from '@/lib/addons/host';
+import {
+  registerHostMount,
+  setFocusedHostMount,
+  unregisterHostMount,
+} from '@/lib/addons/hostFocus';
 import { runWithAddonKey } from '@/lib/addons/apiClient';
 
 type Props = {
@@ -49,10 +54,24 @@ export default function AddonContributionHost({
 }: Props) {
   const [, bump] = useState(0);
   const panelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const mountIdRef = useRef(
+    `host-${target}-${Math.random().toString(36).slice(2, 10)}`
+  );
   const regionList = resolveRegionList(region, regions);
   const regionKey = regionList.join('|');
 
   useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
+
+  useEffect(() => {
+    const mountId = mountIdRef.current;
+    registerHostMount({
+      mountId,
+      target,
+      regions: resolveRegionList(region, regions),
+      activeTabId,
+    });
+    return () => unregisterHostMount(mountId);
+  }, [target, region, regions, regionKey, activeTabId]);
 
   const ctx: AddonContext = useMemo(
     () => ({
@@ -109,7 +128,12 @@ export default function AddonContributionHost({
   if (items.length === 0) return null;
 
   return (
-    <div className={className || 'space-y-3'}>
+    <div
+      className={className || 'space-y-3'}
+      data-addon-host={target}
+      data-addon-regions={regionKey}
+      onPointerDownCapture={() => setFocusedHostMount(mountIdRef.current)}
+    >
       {items.map((c) => {
         if (c.type === 'button') {
           return (

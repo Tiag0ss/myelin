@@ -12,6 +12,9 @@ export type AddonSdkCatalog = {
   types: CatalogItem[];
   events: CatalogItem[];
   saveEntities: string[];
+  /** Core system table names (collision check for Addon_* tables). */
+  coreTables?: string[];
+  maxZipBytes?: number;
 };
 
 let cached: AddonSdkCatalog | null = null;

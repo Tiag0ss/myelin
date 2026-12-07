@@ -147,3 +147,44 @@ export function getPage(addonKey: string, path: string): PageDef | null {
 export function listPages(addonKey?: string): PageDef[] {
   return Array.from(pages.values()).filter((p) => (addonKey ? p.addonKey === addonKey : true));
 }
+
+/** Serializable snapshot for Addon Devtools (no functions). */
+export function debugRegistrySnapshot(): {
+  contributions: Array<{
+    id: string;
+    addonKey: string;
+    target: string;
+    region: string;
+    type: string;
+    order?: number;
+    label?: string;
+    tabId?: string;
+  }>;
+  menus: Array<{ id: string; addonKey: string; label: string; href: string; order?: number }>;
+  pages: Array<{ addonKey: string; path: string; title: string }>;
+} {
+  return {
+    contributions: Array.from(contributions.values()).map((c) => ({
+      id: c.id,
+      addonKey: c.addonKey,
+      target: String(c.target),
+      region: String(c.region),
+      type: String(c.type),
+      order: c.order,
+      label: c.label,
+      tabId: c.tabId,
+    })),
+    menus: Array.from(menus.values()).map((m) => ({
+      id: m.id,
+      addonKey: m.addonKey,
+      label: m.label,
+      href: m.href,
+      order: m.order,
+    })),
+    pages: Array.from(pages.values()).map((p) => ({
+      addonKey: p.addonKey,
+      path: p.path,
+      title: p.title,
+    })),
+  };
+}

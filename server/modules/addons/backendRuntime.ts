@@ -204,12 +204,17 @@ export function startAddonDevWatcher(onChange: () => Promise<void>): void {
     try {
       fs.watch(root, { recursive: true }, (_event, filename) => {
         if (!filename) return;
-        const name = String(filename);
+        const name = String(filename).replace(/\\/g, '/');
+        // Ignore the generated bundle write itself looping (main.js) only when
+        // a modular source or schema/manifest changed — still watch main.js for
+        // non-modular addons edited by hand.
         if (
-          name.endsWith('main.js') ||
           name.endsWith('manifest.json') ||
-          name.includes(`${path.sep}tables${path.sep}`) ||
-          name.endsWith('.json')
+          name.includes('/tables/') ||
+          name.endsWith('.json') ||
+          /(^|\/)frontend\/(pages|menus|contributions)\/.+\.js$/.test(name) ||
+          /(^|\/)frontend\/main\.js$/.test(name) ||
+          /(^|\/)backend\/.+\.js$/.test(name)
         ) {
           schedule();
         }

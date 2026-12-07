@@ -25,9 +25,11 @@ import {
   scanDevAddons,
 } from './devLoader';
 import {
+  getDevAddonScanRoots,
   getRepoRoot,
   isAddonsDevModeEnabled,
 } from './paths';
+import { rebuildDevFrontendBundles } from './frontendBundle';
 import {
   assertAddonOwnsTable,
   deleteAddonRow,
@@ -239,6 +241,7 @@ router.post('/dev/reload', authenticateToken, requireAdmin, async (_req: AuthReq
     if (!isAddonsDevModeEnabled()) {
       return res.status(400).json({ success: false, message: 'Addon dev mode is not enabled' });
     }
+    rebuildDevFrontendBundles(getDevAddonScanRoots());
     const rows = await loadInstalledEnabledRows();
     const installedTables = collectInstalledTableNames(rows.filter((r) => r.IsEnabled));
     reloadDevAddons(installedTables);

@@ -1,6 +1,6 @@
 # Myelin Addon SDK (VS Code / Cursor)
 
-Authoring helper for Myelin Addon SDK packages (`docs/ADDONS.md` in the Myelin repo): IntelliSense, completions, `manifest.json` schema, snippets, and scaffold.
+Authoring helper for Myelin Addon SDK packages (`docs/ADDONS.md`): IntelliSense, Activity Bar explorer, CodeLens, modular wizards, templates, validate/ZIP, and scaffold.
 
 This is **not** the Kanban companion (`extras/ide-extensions/vscode`). No API token required.
 
@@ -13,37 +13,52 @@ pnpm run package
 # → myelin-addon-sdk-<version>.vsix
 ```
 
-Command Palette → **Extensions: Install from VSIX…** → pick the `.vsix`.
-
-Works in **VS Code** and **Cursor**.
+Command Palette → **Extensions: Install from VSIX…**
 
 ## Features
 
 | Feature | How |
 |---------|-----|
-| Completions for `target` / `region` / `type` / `.on('…')` | Open `frontend/main.js` under an addon package (`manifest.json` with `hostApi`) |
-| Hover tooltips | Hover property names (`target`, `region`, `type`, …), values, and `MyelinAddon.*` members |
-| Diagnostics | Squiggles for unknown `target` / `region` / `type`, missing `contribute` fields, bad menu `href`, odd event names |
-| `MyelinAddon` typings | **Myelin Addon: Inject typings into workspace** (or scaffold copies `myelin-addon.d.ts`) |
-| `manifest.json` validation | Schema for `extras/addons/*/manifest.json` (and common install paths) |
-| Snippets | Prefix `mad-` — register, contribute, page, menu, save lifecycle, toast |
-| Scaffold | **Myelin Addon: Scaffold package** → creates `extras/addons/<id>/` |
-| Docs | **Myelin Addon: Open SDK docs** → opens `docs/ADDONS.md` when present |
+| Activity Bar **Myelin Addon** tree | Packages → pages / menus / contributions / tables; context actions |
+| CodeLens on `frontend/main.js` | **Open module** / **Remove** per `MyelinAddonModules['…']` call |
+| Completions / hover / diagnostics | Addon JS under a package with `manifest.json` + `hostApi` |
+| Lean scaffold + templates | Blank · Notes panel · Extra tab · Modal field |
+| Context menus | Right-click `manifest.json` → contribute / menu / page / table / validate / ZIP |
+| Modular codegen | `frontend/pages\|menus\|contributions/*.js` → generated `main.js` |
+| Rebuild on save | Saving a `//@myelin-module` file rebuilds the bundle |
+| Tables | Create / add field / delete field (`Addon_*`) |
+| Validate | Output + **Problems** on `manifest.json`; core table collision check |
+| Snippets | `mad-`, `mad-module-*`, `mad-addon-data` |
+
+## Modular layout
+
+Host loads **one** script (`frontend/main.js`). Modules are the source of truth:
+
+```text
+frontend/pages|menus|contributions/*.js   # // @myelin-module <key>
+frontend/main.js                          # GENERATED
+tables/Addon_….json
+manifest.json
+```
+
+In **ADDONS_DEV**, the server also rebuilds modular bundles on filesystem watch and bumps the reload token (browser polls faster in `devMode`). **Addon Devtools** (bottom-right in development, or `localStorage.myelinAddonDevtools=1` / `#addon-devtools`) shows contributions on the **focused page/modal/tab** (not a global dump) and can reload.
 
 ## Regenerate catalog
-
-After changing `lib/addons/constants.ts` or save entities in the Myelin repo:
 
 ```bash
 pnpm run generate
 ```
 
-Updates `data/catalog.json`, `types/myelin-addon.d.ts`, and `schemas/addon-manifest.schema.json`.
+Updates `data/catalog.json` (incl. `coreTables`), `types/myelin-addon.d.ts` (incl. `CtxForTarget` / `ContributionContextByTarget`), and the manifest schema.
 
 ## Dev
 
 ```bash
 pnpm install --ignore-workspace
 pnpm run compile
-# F5 from this folder (Extension Development Host)
+# F5 Extension Development Host
 ```
+
+## Out of scope (still)
+
+Marketplace / signing for packaged addons — deferred until distribution is stable.
