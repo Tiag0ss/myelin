@@ -21,8 +21,8 @@ java {
 }
 
 kotlin {
-    // Prefer a local JDK 21+ for the Gradle JVM; emit Java 17 bytecode for the IDE.
-    jvmToolchain(21)
+    // Match Debian bookworm CI (openjdk-17); bytecode target stays 17 below.
+    jvmToolchain(17)
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
