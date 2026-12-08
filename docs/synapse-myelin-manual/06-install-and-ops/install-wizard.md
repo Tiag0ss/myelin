@@ -11,8 +11,8 @@ First-boot path for a new Myelin instance. Completing it creates the first admin
 ```mermaid
 flowchart TD
   A[Open Myelin URL] --> B{Admin user exists?}
-  B -->|No| C[/install wizard]
-  B -->|Yes| L[/login]
+  B -->|No| C[install wizard]
+  B -->|Yes| L[login]
   C --> D[Admin account]
   D --> E[Initial organization]
   E --> F[Optional SMTP]

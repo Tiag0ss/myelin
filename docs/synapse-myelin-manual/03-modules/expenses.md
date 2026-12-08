@@ -25,7 +25,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Exp[/expenses] --> Proj[Project Overview totals]
+  Exp[expenses] --> Proj[Project Overview totals]
   Exp --> Rep[Reporting Expenses + Extract]
   Exp --> Dash[Dashboard pending badge]
 ```

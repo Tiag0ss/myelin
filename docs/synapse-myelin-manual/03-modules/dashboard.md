@@ -26,9 +26,9 @@ flowchart TD
 flowchart LR
   Card[KPI card] --> Drill[Drill-down list]
   Drill -->|Task / time| Modal[Task detail modal]
-  Drill -->|Project| Proj[/projects/id]
-  Drill -->|Customer| Cust[/customers/id]
-  Drill -->|Ticket| Tkt[/tickets/id]
+  Drill -->|Project| Proj[projects/id]
+  Drill -->|Customer| Cust[customers/id]
+  Drill -->|Ticket| Tkt[tickets/id]
 ```
 
 ## 1 — Open and orient (internal users)

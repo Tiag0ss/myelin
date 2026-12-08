@@ -11,7 +11,7 @@ Optional Electron shell around Myelin for a desktop window experience (timers an
 ```mermaid
 flowchart TD
   Build[desktop-builder / CI] --> Rel[extras/release packages]
-  Rel --> API[/api/downloads catalog]
+  Rel --> API[api/downloads catalog]
   API --> User[Install on OS]
   User --> URL[Point at Myelin base URL]
   URL --> Login[Sign in as usual]

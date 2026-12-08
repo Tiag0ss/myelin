@@ -6,7 +6,7 @@
 
 This vault is the end-user and operator guide for **Myelin**. Import the ZIP into a Synapse vault, then replace screenshot placeholders under `media/` with real PNGs.
 
-Core how-tos include **Mermaid** diagrams (`mermaid` fenced code blocks). Synapse renders them in the note body after import.
+Core how-tos include **Mermaid** diagrams (`mermaid` fenced code blocks). Synapse renders them in the note body after import. Do **not** start Mermaid node labels with `/` (e.g. use `WH[api/webhooks/…]`, not `WH[/api/webhooks/…]`) — Synapse treats that as a broken wiki path.
 
 ## Accuracy note
 

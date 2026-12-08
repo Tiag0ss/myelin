@@ -12,8 +12,8 @@ Go-live and upgrade checklist grounded in `README.md`, `Dockerfile`, and `docker
 flowchart TD
   Secrets[Secrets + DB] --> URLs[HTTPS URLs + CORS]
   URLs --> Boot[Compose / image up]
-  Boot --> Live[/health/live]
-  Live --> Ready[/health]
+  Boot --> Live[health/live]
+  Live --> Ready[health]
   Ready --> Wizard{First boot?}
   Wizard -->|Yes| Install[Install wizard]
   Wizard -->|No| Login[Login]

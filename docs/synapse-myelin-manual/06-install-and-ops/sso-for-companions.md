@@ -10,9 +10,9 @@ Minimal OAuth-style handoff so companion apps (e.g. **Synapse**) reuse Myelin us
 
 ```mermaid
 flowchart TD
-  Comp[Companion] --> Auth[/sso/authorize]
+  Comp[Companion] --> Auth[sso/authorize]
   Auth --> Login{Logged in on Myelin?}
-  Login -->|No| PMLogin[/login + returnUrl]
+  Login -->|No| PMLogin[login + returnUrl]
   Login -->|Yes| Hand[POST /api/sso/handoff → one-time code]
   PMLogin --> Hand
   Hand --> Exch[Companion POST /api/sso/token]

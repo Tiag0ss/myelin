@@ -18,7 +18,7 @@ A **task does not have to come from a ticket**. Many teams create tasks directly
 
 ```mermaid
 flowchart TD
-  List[/projects] --> Open[Open project]
+  List[projects] --> Open[Open project]
   Open --> Tabs[Project tabs]
   Tabs --> OV[Overview]
   Tabs --> TK[Tasks]

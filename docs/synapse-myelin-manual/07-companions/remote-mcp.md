@@ -10,7 +10,7 @@ Myelin exposes a **Streamable HTTP** MCP server so agents can resolve repo → a
 
 ```mermaid
 flowchart TD
-  Cursor[Cursor MCP client] --> URL["/api/mcp + Bearer pt_"]
+  Cursor[Cursor MCP client] --> URL["api/mcp + Bearer pt_"]
   URL --> Scope[resolve_context]
   Scope --> Tasks[list/get/create/update tasks]
   Scope --> Sprints[list/get/sprint_update]

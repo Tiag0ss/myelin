@@ -12,14 +12,14 @@ Maintain client records internally; give customers a **narrow** portal for ticke
 
 ```mermaid
 flowchart TD
-  Internal[Internal user] --> Cust[/customers]
+  Internal[Internal user] --> Cust[customers]
   Cust --> Fields[Contacts · orgs · apps · default support]
   Cust --> Hist[History tab]
   Portal[Customer user login] --> Dash[Portal Dashboard]
   Dash --> Att[Needs your attention]
   Dash --> Stats[Ticket stats]
   Dash --> Proj[Visible projects]
-  Dash --> Tkt[/tickets]
+  Dash --> Tkt[tickets]
   Tkt --> Create[Create ticket without project]
 ```
 

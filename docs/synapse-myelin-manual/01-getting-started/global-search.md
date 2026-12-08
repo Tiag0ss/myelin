@@ -16,10 +16,10 @@ flowchart TD
   B --> C[Debounced query]
   C --> D{Results}
   D -->|Tasks| T[Open project?task=… / task modal]
-  D -->|Tickets| K[/tickets/:id]
-  D -->|Projects| P[/projects/:id]
-  D -->|Organizations| O[/organizations/:id]
-  D -->|Users| U[/users/:id]
+  D -->|Tickets| K[tickets/:id]
+  D -->|Projects| P[projects/:id]
+  D -->|Organizations| O[organizations/:id]
+  D -->|Users| U[users/:id]
   D -->|Empty| E[No results message]
   C --> L[Load more if offered]
 ```

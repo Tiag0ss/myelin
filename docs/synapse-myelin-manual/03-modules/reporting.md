@@ -10,7 +10,7 @@ Unified reporting for organization health, portfolio, delivery, capacity, data q
 
 ```mermaid
 flowchart TD
-  Hub[/reporting] --> Org[Organization]
+  Hub[reporting] --> Org[Organization]
   Hub --> Port[Portfolio]
   Hub --> Del[Delivery]
   Hub --> Cap[Capacity]
@@ -18,7 +18,7 @@ flowchart TD
   Hub --> Exp[Expenses]
   Hub --> Ext[Extract CSV]
   Hub --> Explore[Explore pivots]
-  WS[/work-summary] --> Digests[Daily / weekly emails]
+  WS[work-summary] --> Digests[Daily / weekly emails]
 ```
 
 ```mermaid

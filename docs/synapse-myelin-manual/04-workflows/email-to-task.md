@@ -21,7 +21,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Token[pt_ API token] --> WH[/api/webhooks/email-task-queue]
+  Token[pt_ API token] --> WH[api/webhooks/email-task-queue]
   MsgId[ExternalMessageId] --> Dedup[Idempotent retries]
 ```
 
