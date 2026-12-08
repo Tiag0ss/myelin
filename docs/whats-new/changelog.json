@@ -319,7 +319,7 @@
         "Board and widget interactions emit a consistent event bus (plus contribution callbacks); docs include a callback vs bus matrix",
         "Form bridge explainer and live probe in the sample; host contribution handlers bind addon context consistently",
         "Sample package renamed to Sample SDK (sample-sdk) — one Extensions menu with nested Boards and Widgets demos",
-        "IDE Addon SDK catalog and typings cover the new types, events, and Sample SDK id"
+        "Myelin Addon SDK 0.4.1 for Cursor/VS Code — catalog and typings for boards, widgets, bus events, and Sample SDK; install from Downloads or extras/release"
       ]
     }
   ]
