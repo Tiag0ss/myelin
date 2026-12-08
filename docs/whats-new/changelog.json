@@ -308,6 +308,19 @@
         "Myelin Addon SDK 0.3.2 — modular wizards, Add object in this module, Validate / Package ZIP, templates, explorer tree, CodeLens, and catalog IntelliSense for the new types",
         "Addon Devtools focuses on the host mount and tab you are looking at, instead of dumping every contribution"
       ]
+    },
+    {
+      "version": "1.6.0",
+      "date": "2026-12-08",
+      "title": "Addon SDK boards, widgets, and Sample SDK",
+      "items": [
+        "Addon boards — kanban (filters, column picker), Planning-like gantt (scales, tree levels, toolbar), table (row actions, optional grid enhancer), list, and chart (bar / line / donut with kind picker)",
+        "New contribution widgets — empty state with CTAs, metric strip, hierarchical tree, and activity timeline (contribute and MyelinAddon.ui.*)",
+        "Board and widget interactions emit a consistent event bus (plus contribution callbacks); docs include a callback vs bus matrix",
+        "Form bridge explainer and live probe in the sample; host contribution handlers bind addon context consistently",
+        "Sample package renamed to Sample SDK (sample-sdk) — one Extensions menu with nested Boards and Widgets demos",
+        "IDE Addon SDK catalog and typings cover the new types, events, and Sample SDK id"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Myelin manual (Synapse vault)
 
-**Manual version:** 1.5.2  
+**Manual version:** 1.6.0  
 **Date:** 2026-12-08  
 **Language:** English
 
