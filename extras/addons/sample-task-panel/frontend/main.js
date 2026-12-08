@@ -11,6 +11,12 @@
   var noteDraft = '';
   var ADDON_ID = 'sample-task-panel';
   var FIELD_ID = 'sample-task-panel.note-field';
+  /** Session bus log for Status tab (survives ui.tabs remounts). */
+  var sessionBusLog = [];
+  function pushSessionBus(line) {
+    sessionBusLog.unshift(new Date().toLocaleTimeString() + '  ' + line);
+    if (sessionBusLog.length > 40) sessionBusLog.length = 40;
+  }
 
   /**
    * Note composer on every host. Prefer `header` (AddonPageChrome); detail slots
@@ -900,10 +906,137 @@
         },
       });
 
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.sample-metrics',
+        target: 'project.detail',
+        region: 'tab.sample-boards',
+        type: 'metric',
+        order: 55,
+        items: [
+          { id: 'open', label: 'Open', value: 3, trend: 'up', color: '#2563eb' },
+          { id: 'done', label: 'Done', value: 8, trend: 'flat', color: '#059669' },
+        ],
+        onItemClick: function (_ctx, payload) {
+          MyelinAddon.ui.toast({
+            type: 'info',
+            message: 'Metric: ' + ((payload && payload.metricId) || '?'),
+          });
+        },
+      });
+
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.sample-tree',
+        target: 'project.detail',
+        region: 'tab.sample-boards',
+        type: 'tree',
+        order: 56,
+        items: [
+          { id: 'root', label: 'Workstream' },
+          { id: 'c1', parentId: 'root', label: 'Discovery' },
+          { id: 'c2', parentId: 'root', label: 'Build' },
+        ],
+        onItemClick: function (_ctx, payload) {
+          MyelinAddon.ui.toast({
+            type: 'info',
+            message: 'Tree: ' + ((payload && payload.itemId) || '?'),
+          });
+        },
+      });
+
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.sample-timeline',
+        target: 'project.detail',
+        region: 'tab.sample-boards',
+        type: 'timeline',
+        order: 57,
+        items: [
+          { id: 'tl1', title: 'Kickoff', at: '2026-12-01', color: '#3b82f6' },
+          { id: 'tl2', title: 'First risk', subtitle: 'Vendor delay', at: '2026-12-03', color: '#ef4444' },
+        ],
+        onItemClick: function (_ctx, payload) {
+          MyelinAddon.ui.toast({
+            type: 'info',
+            message: 'Timeline: ' + ((payload && payload.itemId) || '?'),
+          });
+        },
+      });
+
+      MyelinAddon.contribute({
+        id: 'sample-task-panel.sample-empty',
+        target: 'project.detail',
+        region: 'tab.sample-boards',
+        type: 'emptyState',
+        order: 58,
+        label: 'No more sample boards',
+        content: 'Use Extensions → Sample Task Panel → Widgets for richer demos.',
+        toolbarActions: [{ id: 'open-widgets', label: 'Open demos', variant: 'secondary' }],
+        onToolbarAction: function () {
+          MyelinAddon.navigate('/addons/sample-task-panel/demos');
+        },
+      });
+
       MyelinAddon.on('kanban:itemMove', function (ev) {
+        pushSessionBus(
+          'kanban:itemMove ' +
+            ((ev && ev.itemId) || '?') +
+            ' → ' +
+            ((ev && ev.toColumnId) || '?')
+        );
         if (typeof console !== 'undefined' && console.debug) {
           console.debug('[sample-task-panel] bus kanban:itemMove', ev);
         }
+      });
+      MyelinAddon.on('kanban:filterChange', function (ev) {
+        pushSessionBus(
+          'kanban:filterChange ' +
+            ((ev && ev.filterId) || '?') +
+            '=' +
+            JSON.stringify(ev && ev.value)
+        );
+      });
+      MyelinAddon.on('gantt:scaleChange', function (ev) {
+        pushSessionBus('gantt:scaleChange ' + ((ev && ev.scale) || '?'));
+      });
+      MyelinAddon.on('table:rowAction', function (ev) {
+        pushSessionBus(
+          'table:rowAction ' +
+            ((ev && ev.actionId) || '?') +
+            ' @ ' +
+            ((ev && ev.rowId) || '?')
+        );
+      });
+      MyelinAddon.on('list:rowAction', function (ev) {
+        pushSessionBus(
+          'list:rowAction ' +
+            ((ev && ev.actionId) || '?') +
+            ' @ ' +
+            ((ev && ev.itemId) || '?')
+        );
+      });
+      MyelinAddon.on('chart:kindChange', function (ev) {
+        pushSessionBus('chart:kindChange ' + ((ev && ev.kind) || '?'));
+      });
+      MyelinAddon.on('chart:pointClick', function (ev) {
+        pushSessionBus(
+          'chart:pointClick ' +
+            ((ev && ev.seriesName) || '?') +
+            ' @ ' +
+            ((ev && ev.label) || '?') +
+            '=' +
+            ((ev && ev.value) || '?')
+        );
+      });
+      MyelinAddon.on('emptyState:action', function (ev) {
+        pushSessionBus('emptyState:action ' + ((ev && ev.actionId) || '?'));
+      });
+      MyelinAddon.on('metric:click', function (ev) {
+        pushSessionBus('metric:click ' + ((ev && ev.metricId) || '?'));
+      });
+      MyelinAddon.on('tree:select', function (ev) {
+        pushSessionBus('tree:select ' + ((ev && ev.itemId) || '?'));
+      });
+      MyelinAddon.on('timeline:itemClick', function (ev) {
+        pushSessionBus('timeline:itemClick ' + ((ev && ev.itemId) || '?'));
       });
 
       // Single Extensions menu → one page with ui.tabs sections
@@ -936,6 +1069,41 @@
                         type: 'success',
                         message: 'Sample Task Panel OK',
                       });
+                    },
+                  });
+
+                  MyelinAddon.ui.heading(panel, 'Events (bus)');
+                  MyelinAddon.ui.markdown(
+                    panel,
+                    'Boards use **callbacks** and also emit bus events via `MyelinAddon.on(...)`.\n\n' +
+                      'Session listeners (always on) fill the log below:\n' +
+                      '`kanban:*`, `gantt:scaleChange`, `table|list:rowAction`, `chart:*`, `emptyState:action`, `metric:click`, `tree:select`, `timeline:itemClick`.\n\n' +
+                      'Also: `{entity}:beforeSave` / `afterSave` (console), `form.subscribe("*")` on Task Detail.\n\n' +
+                      'Try **Boards** / **Widgets**, then return here and **Refresh log**. Full matrix: docs/ADDONS.md.'
+                  );
+                  var eventLog = document.createElement('pre');
+                  eventLog.className =
+                    'text-xs p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 overflow-x-auto max-h-48 whitespace-pre-wrap';
+                  function paintLog() {
+                    eventLog.textContent = sessionBusLog.length
+                      ? sessionBusLog.join('\n')
+                      : 'No bus events yet — use Boards (drag, filters, chart kind, row actions).';
+                  }
+                  paintLog();
+                  panel.appendChild(eventLog);
+                  var logRow = document.createElement('div');
+                  logRow.className = 'flex flex-wrap gap-2 my-2';
+                  panel.appendChild(logRow);
+                  MyelinAddon.ui.button(logRow, {
+                    label: 'Refresh log',
+                    variant: 'secondary',
+                    onClick: paintLog,
+                  });
+                  MyelinAddon.ui.button(logRow, {
+                    label: 'Clear log',
+                    onClick: function () {
+                      sessionBusLog.length = 0;
+                      paintLog();
                     },
                   });
                 },
@@ -1583,6 +1751,131 @@
                               kind: 'donut',
                               labels: ['Open', 'Done'],
                               series: [{ name: 'Risks', values: [2, 1] }],
+                            },
+                          });
+                        },
+                      },
+                    ],
+                  });
+                },
+              },
+              {
+                id: 'widgets',
+                label: 'Widgets',
+                render: function (panel) {
+                  MyelinAddon.ui.helpText(
+                    panel,
+                    'Phase-2 host widgets: emptyState, metric, tree, timeline (contribute + ui.*).'
+                  );
+                  MyelinAddon.ui.tabs(panel, {
+                    activeId: 'empty',
+                    tabs: [
+                      {
+                        id: 'empty',
+                        label: 'Empty',
+                        render: function (sub) {
+                          MyelinAddon.ui.emptyState(sub, {
+                            label: 'No risks yet',
+                            content: 'Create a risk card from the Kanban demo, or wire addonData.create in your package.',
+                            toolbarActions: [
+                              { id: 'create', label: 'Create risk', variant: 'primary' },
+                              { id: 'docs', label: 'Open docs', variant: 'secondary' },
+                            ],
+                            onToolbarAction: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'emptyState: ' + ((payload && payload.actionId) || '?'),
+                              });
+                              if (payload && payload.actionId === 'docs') {
+                                MyelinAddon.navigate('/docs');
+                              }
+                            },
+                          });
+                        },
+                      },
+                      {
+                        id: 'metric',
+                        label: 'Metric',
+                        render: function (sub) {
+                          MyelinAddon.ui.metric(sub, {
+                            items: [
+                              { id: 'open', label: 'Open risks', value: 3, trend: 'up', hint: 'vs last week', color: '#2563eb' },
+                              { id: 'watch', label: 'Watching', value: 1, trend: 'flat', color: '#d97706' },
+                              { id: 'done', label: 'Closed', value: 12, trend: 'down', hint: 'this sprint', color: '#059669' },
+                              { id: 'hrs', label: 'Hours logged', value: '42:00:00', color: '#7c3aed' },
+                            ],
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'metric: ' + ((payload && payload.metricId) || '?'),
+                              });
+                            },
+                          });
+                        },
+                      },
+                      {
+                        id: 'tree',
+                        label: 'Tree',
+                        render: function (sub) {
+                          MyelinAddon.ui.tree(sub, {
+                            items: [
+                              { id: 'epics', label: 'Epics', badge: '2' },
+                              { id: 'e1', parentId: 'epics', label: 'Release train', subtitle: 'Q1', color: '#4f46e5' },
+                              { id: 'e1a', parentId: 'e1', label: 'API hardening' },
+                              { id: 'e1b', parentId: 'e1', label: 'UI polish' },
+                              { id: 'e2', parentId: 'epics', label: 'Ops readiness', color: '#059669' },
+                              { id: 'risks', label: 'Risks', expanded: false },
+                              { id: 'r1', parentId: 'risks', label: 'Vendor delay', badge: 'High' },
+                            ],
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'tree select: ' + ((payload && payload.itemId) || '?'),
+                              });
+                            },
+                            onChange: function (payload) {
+                              if (payload && payload.type === 'tree:toggle' && typeof console !== 'undefined' && console.debug) {
+                                console.debug('[sample-task-panel] tree toggle', payload);
+                              }
+                            },
+                          });
+                        },
+                      },
+                      {
+                        id: 'timeline',
+                        label: 'Timeline',
+                        render: function (sub) {
+                          MyelinAddon.ui.timeline(sub, {
+                            items: [
+                              {
+                                id: 't1',
+                                title: 'Risk opened',
+                                subtitle: 'Vendor delay logged by Ada',
+                                at: '2026-12-01 09:15',
+                                color: '#ef4444',
+                                badge: 'Risk',
+                              },
+                              {
+                                id: 't2',
+                                title: 'Moved to Watching',
+                                subtitle: 'Waiting on EU warehouse',
+                                at: '2026-12-03 14:02',
+                                color: '#d97706',
+                              },
+                              {
+                                id: 't3',
+                                title: 'Note added',
+                                subtitle: 'Follow-up Friday',
+                                at: '2026-12-05 11:40',
+                                color: '#3b82f6',
+                                badge: 'Note',
+                              },
+                            ],
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'timeline: ' + ((payload && payload.itemId) || '?'),
+                              });
                             },
                           });
                         },

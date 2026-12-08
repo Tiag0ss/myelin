@@ -115,6 +115,11 @@ export const KNOWN_CONTRIBUTION_TYPES = [
   'table',
   'list',
   'chart',
+  // Widgets (hostApi 2)
+  'emptyState',
+  'metric',
+  'tree',
+  'timeline',
   // Composite
   'tab',
   'panel',

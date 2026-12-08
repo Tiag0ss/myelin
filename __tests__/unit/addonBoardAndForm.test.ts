@@ -24,7 +24,17 @@ describe('addon boards + form bridge', () => {
 
   it('exposes hostApi 2 and board contribution types', () => {
     expect(HOST_API_VERSION).toBe(2);
-    for (const t of ['kanban', 'gantt', 'table', 'list', 'chart']) {
+    for (const t of [
+      'kanban',
+      'gantt',
+      'table',
+      'list',
+      'chart',
+      'emptyState',
+      'metric',
+      'tree',
+      'timeline',
+    ]) {
       expect(KNOWN_CONTRIBUTION_TYPES).toContain(t);
     }
   });

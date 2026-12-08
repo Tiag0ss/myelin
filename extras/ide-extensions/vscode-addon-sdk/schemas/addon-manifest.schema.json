@@ -160,6 +160,10 @@
               "table",
               "list",
               "chart",
+              "emptyState",
+              "metric",
+              "tree",
+              "timeline",
               "tab",
               "panel"
             ]

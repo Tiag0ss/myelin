@@ -10,7 +10,7 @@ export type KnownContributionRegion =
   | 'actions' | 'tabs' | 'footer' | 'header' | 'details.afterTitle' | 'details.afterDescription' | 'details.beforeStatus' | 'details.afterAssignees' | 'details.afterEffort' | 'details.beforeCustomFields' | 'details.end' | 'sidebar' | 'fields' | 'tab.body'
   | `tab.${string}`;
 
-export type KnownContributionType = 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json' | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'kanban' | 'gantt' | 'table' | 'list' | 'chart' | 'tab' | 'panel';
+export type KnownContributionType = 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json' | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'kanban' | 'gantt' | 'table' | 'list' | 'chart' | 'emptyState' | 'metric' | 'tree' | 'timeline' | 'tab' | 'panel';
 
 export type AddonSaveEntity = 'task' | 'ticket' | 'time-entry' | 'call-record' | 'customer' | 'project' | 'timer' | 'allocation' | 'expense' | 'memo' | 'user' | 'organization' | 'application' | 'product';
 
@@ -48,6 +48,8 @@ export type CtxForTarget<T extends string> = T extends keyof ContributionContext
   ? ContributionContextByTarget[T]
   : AddonContext;
 
+export type KnownAddonEventName = 'task:opened' | 'task:closed' | 'task:tabChanged' | 'ticket:opened' | 'ticket:closed' | 'ticket:tabChanged' | 'planning:opened' | 'planning:closed' | 'reporting:opened' | 'reporting:closed' | 'task:saveFailed' | 'kanban:itemClick' | 'kanban:itemMove' | 'kanban:filterChange' | 'kanban:columnVisibility' | 'kanban:toolbarAction' | 'gantt:itemClick' | 'gantt:itemMove' | 'gantt:itemResize' | 'gantt:scaleChange' | 'gantt:rangeChange' | 'gantt:toolbarAction' | 'table:rowClick' | 'table:rowAction' | 'table:selectionChange' | 'list:itemClick' | 'list:rowAction' | 'list:selectionChange' | 'chart:pointClick' | 'chart:kindChange' | 'emptyState:action' | 'metric:click' | 'tree:select' | 'tree:toggle' | 'timeline:itemClick' | 'task:beforeSave' | 'task:afterSave' | 'task:saved' | 'ticket:beforeSave' | 'ticket:afterSave' | 'ticket:saved' | 'time-entry:beforeSave' | 'time-entry:afterSave' | 'time-entry:saved' | 'call-record:beforeSave' | 'call-record:afterSave' | 'call-record:saved' | 'customer:beforeSave' | 'customer:afterSave' | 'customer:saved' | 'project:beforeSave' | 'project:afterSave' | 'project:saved' | 'timer:beforeSave' | 'timer:afterSave' | 'timer:saved' | 'allocation:beforeSave' | 'allocation:afterSave' | 'allocation:saved' | 'expense:beforeSave' | 'expense:afterSave' | 'expense:saved' | 'memo:beforeSave' | 'memo:afterSave' | 'memo:saved' | 'user:beforeSave' | 'user:afterSave' | 'user:saved' | 'organization:beforeSave' | 'organization:afterSave' | 'organization:saved' | 'application:beforeSave' | 'application:afterSave' | 'application:saved' | 'product:beforeSave' | 'product:afterSave' | 'product:saved' | string;
+
 export type ContributionDef<T extends string = string> = {
   id: string;
   addonKey?: string;
@@ -76,14 +78,12 @@ export type ContributionDef<T extends string = string> = {
   rangeStart?: string;
   rangeEnd?: string;
   showToolbar?: boolean;
-  /** Gantt/Kanban toolbar actions (options zone). Not the same as select `options`. */
   toolbarActions?: Array<{
     id: string;
     label: string;
     variant?: 'primary' | 'secondary' | 'danger';
     disabled?: boolean;
   }>;
-  /** Kanban filter bar — host matching when `field` is set; always emits onFilterChange. */
   filters?: Array<{
     id: string;
     label: string;
@@ -94,17 +94,9 @@ export type ContributionDef<T extends string = string> = {
     value?: string | string[] | boolean | null;
   }>;
   showColumnPicker?: boolean;
-  /**
-   * Table only: participate in the host GlobalGridEnhancer (column show/hide, order, resize, sort).
-   * Default true. Set `false` to opt out.
-   */
+  /** Table: GlobalGridEnhancer participation (default true). */
   gridEnhancer?: boolean;
-  /**
-   * Table/list per-row actions (text and/or allowlisted Lucide icon).
-   * Click → `onRowAction`. Rows/items may override with their own `actions` array.
-   * Icons: Check, Copy, Download, Eye, ExternalLink, MoreHorizontal, Pencil, Plus,
-   * RefreshCw, Settings, Trash2, X (+ aliases Edit, Delete, View, Open).
-   */
+  /** Table/list row actions (icon / text / both). */
   rowActions?: Array<{
     id: string;
     label: string;
@@ -118,9 +110,7 @@ export type ContributionDef<T extends string = string> = {
     labels: string[];
     series: Array<{ name: string; values: number[]; color?: string }>;
   };
-  /** Chart: allowlisted kinds for the kind picker. Default bar|line|donut. */
   chartKinds?: Array<'bar' | 'line' | 'donut'>;
-  /** Chart: show Bar / Line / Donut switcher. Default true when more than one kind. */
   showKindPicker?: boolean;
   when?: (ctx: CtxForTarget<T>) => boolean;
   onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
@@ -319,7 +309,15 @@ export type AddonUi = {
     render: (el: HTMLElement) => void | (() => void);
     size?: 'sm' | 'md' | 'lg' | 'xl';
   }) => { close: () => void };
-  /** In-page tabs (PageTabs look) for addon pages / panels. */
+  kanban: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  gantt: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  table: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  list: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  chart: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  emptyState: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  metric: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  tree: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  timeline: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
   tabs: (
     parent: HTMLElement,
     opts: {
@@ -327,80 +325,12 @@ export type AddonUi = {
         id: string;
         label: string;
         disabled?: boolean;
-        render?: (panel: HTMLElement) => void | (() => void);
+        render: (el: HTMLElement) => void | (() => void);
       }>;
       activeId?: string;
       onChange?: (id: string) => void;
     }
   ) => { getActive: () => string; setActive: (id: string) => void; destroy: () => void };
-  kanban: (
-    parent: HTMLElement,
-    opts: {
-      columns: Array<{ id: string; label: string; color?: string }>;
-      items: unknown[];
-      filters?: Array<{
-        id: string;
-        label: string;
-        type: 'select' | 'multiselect' | 'search' | 'toggle';
-        options?: Array<{ value: string; label: string }>;
-        placeholder?: string;
-        field?: string;
-        value?: string | string[] | boolean | null;
-      }>;
-      showToolbar?: boolean;
-      showColumnPicker?: boolean;
-      toolbarActions?: Array<{
-        id: string;
-        label: string;
-        variant?: 'primary' | 'secondary' | 'danger';
-        disabled?: boolean;
-      }>;
-      onItemClick?: (payload: unknown) => void;
-      onItemMove?: (payload: unknown) => void;
-      onFilterChange?: (payload: {
-        filterId: string;
-        value: unknown;
-        filters: Record<string, unknown>;
-      }) => void;
-      onColumnVisibilityChange?: (payload: {
-        hiddenColumnIds: string[];
-        visibleColumnIds: string[];
-      }) => void;
-      onToolbarAction?: (payload: { actionId: string }) => void;
-    }
-  ) => ContributionController;
-  gantt: (
-    parent: HTMLElement,
-    opts: {
-      items: unknown[];
-      scale?: 'day' | 'week' | 'month' | 'custom';
-      scales?: Array<'day' | 'week' | 'month' | 'custom'>;
-      rangeStart?: string;
-      rangeEnd?: string;
-      showToolbar?: boolean;
-      toolbarActions?: Array<{
-        id: string;
-        label: string;
-        variant?: 'primary' | 'secondary' | 'danger';
-        disabled?: boolean;
-      }>;
-      onItemClick?: (payload: unknown) => void;
-      onItemMove?: (payload: unknown) => void;
-      onItemResize?: (payload: unknown) => void;
-      onToolbarAction?: (payload: { actionId: string }) => void;
-      onScaleChange?: (payload: { scale: 'day' | 'week' | 'month' | 'custom' }) => void;
-      onRangeChange?: (payload: {
-        start: string;
-        end: string;
-        days: number;
-        scale: 'day' | 'week' | 'month' | 'custom';
-      }) => void;
-      renderToolbar?: (el: HTMLElement) => void | (() => void);
-    }
-  ) => ContributionController;
-  table: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
-  list: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
-  chart: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
 };
 
 export type AddonFormApi = {
@@ -413,7 +343,7 @@ export type AddonFormApi = {
 export type MyelinAddonHost = {
   hostApi: 2;
   register: (opts: { id: string; setup: () => void }) => void;
-  on: (event: string, handler: (payload: unknown) => void | Promise<void>) => () => void;
+  on: (event: KnownAddonEventName, handler: (payload: unknown) => void | Promise<void>) => () => void;
   emit: (event: string, payload?: unknown) => void;
   contribute: <T extends string>(def: ContributionDef<T>) => ContributionController;
   registerPage: (def: PageDef) => () => void;

@@ -193,10 +193,11 @@ function validateDocument(
     const valueStart = om.index + om[0].indexOf(quote) + 1;
     if (!value) continue;
     // Allow unknown custom events as info-only? Prefer warn for typos of known patterns
-    const looksLifecycle =
+    const looksKnownFamily =
       /:(beforeSave|afterSave|saved|opened|closed|tabChanged|saveFailed)$/.test(value) ||
+      /^(kanban|gantt|table|list|chart):/.test(value) ||
       events.has(value);
-    if (looksLifecycle && !events.has(value)) {
+    if (looksKnownFamily && !events.has(value)) {
       const d = new vscode.Diagnostic(
         rangeFromOffsets(doc, valueStart, valueStart + value.length),
         `Event '${value}' is not in the known Addon event catalog (may still work if you emit it yourself).`,

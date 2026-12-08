@@ -76,6 +76,48 @@ export type AddonChartData = {
   series: AddonChartSeries[];
 };
 
+/** emptyState primary/secondary actions (also accept board toolbarActions). */
+export type AddonEmptyStateAction = {
+  id: string;
+  label: string;
+  variant?: 'primary' | 'secondary' | 'danger';
+  disabled?: boolean;
+};
+
+export type AddonMetricItem = {
+  id: string;
+  label: string;
+  value: string | number;
+  hint?: string;
+  /** Optional trend affordance */
+  trend?: 'up' | 'down' | 'flat';
+  color?: string;
+  meta?: Record<string, unknown>;
+};
+
+export type AddonTreeItem = {
+  id: string;
+  label: string;
+  subtitle?: string;
+  parentId?: string | null;
+  /** Initial expand when this node has children (default true). */
+  expanded?: boolean;
+  color?: string;
+  badge?: string;
+  meta?: Record<string, unknown>;
+};
+
+export type AddonTimelineItem = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** ISO date/time or display string */
+  at: string;
+  color?: string;
+  badge?: string;
+  meta?: Record<string, unknown>;
+};
+
 export type BoardChangeType = 'click' | 'move' | 'resize' | 'selection' | 'sort';
 
 export type ContributionController = {

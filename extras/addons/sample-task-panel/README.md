@@ -7,7 +7,7 @@ Demo addon for validating Myelin’s Addon SDK — **one Extensions menu** with 
 | Surface | What to look for |
 |---------|------------------|
 | AppShell sidebar **Extensions** | **Sample Task Panel** only → `/addons/sample-task-panel/demos` |
-| `/addons/sample-task-panel/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards (nested: Kanban / Gantt / Table / List / Chart) · Form bridge |
+| `/addons/sample-task-panel/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards · **Widgets** (empty/metric/tree/timeline) · Form bridge |
 | Every major page / detail / domain modal | Note composer (recent notes + textarea + **Save note**) |
 | Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab; actions **Prefix title (form)** + **Sample modal** |
 | Project Detail → **Sample boards** tab | `contribute()` kanban / gantt / table / list / chart |

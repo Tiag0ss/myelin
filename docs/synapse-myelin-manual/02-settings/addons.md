@@ -509,6 +509,10 @@ MyelinAddon.contribute({
 });
 ```
 
+**Events:** boards/widgets expose both **callbacks** (`onItemMove`, `onRowAction`, …) and **bus** names (`kanban:itemMove`, `table:rowAction`, `metric:click`, `tree:select`, …). Entity saves use `{entity}:beforeSave` / `afterSave`. Field widgets and buttons are callback-only unless you `MyelinAddon.emit` yourself. Full matrix: [docs/ADDONS.md](../../ADDONS.md) → “Callback vs bus event matrix”.
+
+**Widgets (hostApi 2):** `emptyState` (title/body/CTAs), `metric` (KPI strip), `tree` (`parentId` hierarchy), `timeline` (activity feed) — also as `MyelinAddon.ui.*`.
+
 ### Catalog — `MyelinAddon.ui.*` (custom layout inside panel / page / overlay)
 
 ```js

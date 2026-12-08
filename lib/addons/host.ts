@@ -93,6 +93,14 @@ function bindContributionHandlers(
     onItemClick: wrapFn(def.onItemClick),
     onItemMove: wrapFn(def.onItemMove),
     onItemResize: wrapFn(def.onItemResize),
+    onToolbarAction: wrapFn(def.onToolbarAction),
+    onFilterChange: wrapFn(def.onFilterChange),
+    onColumnVisibilityChange: wrapFn(def.onColumnVisibilityChange),
+    onRowAction: wrapFn(def.onRowAction),
+    onKindChange: wrapFn(def.onKindChange),
+    onScaleChange: wrapFn(def.onScaleChange),
+    onRangeChange: wrapFn(def.onRangeChange),
+    renderToolbar: wrapFn(def.renderToolbar),
     render: wrapFn(def.render),
   };
 }

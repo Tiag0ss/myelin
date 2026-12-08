@@ -118,11 +118,15 @@ const TYPE_DOCS = {
   divider: 'Horizontal rule separator',
   badge: 'Compact status badge (variant)',
   markdown: 'Safe markdown subset (content)',
-  kanban: 'Custom-data kanban board (columns/items + move/click events)',
-  gantt: 'Custom-data gantt (items start/end + move/resize/click events)',
-  table: 'Tabular rows with selection events',
-  list: 'Selectable list items',
-  chart: 'Simple bar/line/donut chart',
+  kanban: 'Custom-data kanban (filters, column picker, toolbar, move/click bus events)',
+  gantt: 'Custom-data gantt (scales, tree, toolbar, move/resize/click bus events)',
+  table: 'Tabular rows (rowActions, gridEnhancer, click/selection/action bus events)',
+  list: 'Selectable list (rowActions, click/selection/action bus events)',
+  chart: 'Bar / line / donut chart (kind picker + pointClick / kindChange)',
+  emptyState: 'Empty placeholder with title, body, and CTA toolbarActions',
+  metric: 'KPI / metric strip (items with label, value, trend)',
+  tree: 'Hierarchical tree (parentId, expand/select events)',
+  timeline: 'Activity timeline (items with at / title)',
   tab: 'Extra PageTabs entry (needs tabId)',
   panel: 'Custom HTML panel via render()',
 };
@@ -135,14 +139,33 @@ const lifecycleSrc = fs.readFileSync(
   path.join(repoRoot, 'lib/addons/lifecycleEvents.ts'),
   'utf8'
 );
+const boardEventsSrc = fs.readFileSync(
+  path.join(repoRoot, 'lib/addons/boardEvents.ts'),
+  'utf8'
+);
 
 const hostApi = extractNumberConst(constantsSrc, 'HOST_API_VERSION');
 const targets = extractStringArray(constantsSrc, 'KNOWN_CONTRIBUTION_TARGETS');
 const regions = extractStringArray(constantsSrc, 'KNOWN_CONTRIBUTION_REGIONS');
 const types = extractStringArray(constantsSrc, 'KNOWN_CONTRIBUTION_TYPES');
 const saveEntities = extractStringArray(lifecycleSrc, 'ADDON_SAVE_ENTITIES');
+const boardEvents = extractStringArray(boardEventsSrc, 'ADDON_BOARD_EVENTS');
 
-const clientEvents = [
+function extractBoardEventDocs(source) {
+  const docs = {};
+  const block = source.match(
+    /export const ADDON_BOARD_EVENT_DOCS[^=]*=\s*\{([\s\S]*?)\}\s*;/
+  );
+  if (!block) return docs;
+  for (const m of block[1].matchAll(/'([^']+)':\s*'([^']*)'/g)) {
+    docs[m[1]] = m[2];
+  }
+  return docs;
+}
+
+const boardEventDocs = extractBoardEventDocs(boardEventsSrc);
+
+const SCREEN_EVENTS = [
   'task:opened',
   'task:closed',
   'task:tabChanged',
@@ -154,16 +177,11 @@ const clientEvents = [
   'reporting:opened',
   'reporting:closed',
   'task:saveFailed',
-  'kanban:itemClick',
-  'kanban:itemMove',
-  'gantt:itemClick',
-  'gantt:itemMove',
-  'gantt:itemResize',
-  'table:rowClick',
-  'table:selectionChange',
-  'list:itemClick',
-  'list:selectionChange',
-  'chart:pointClick',
+];
+
+const clientEvents = [
+  ...SCREEN_EVENTS,
+  ...boardEvents,
   ...saveEntities.flatMap((e) => [
     `${e}:beforeSave`,
     `${e}:afterSave`,
@@ -202,13 +220,19 @@ const catalog = {
   })),
   events: clientEvents.map((id) => ({
     id,
-    documentation: id.includes('beforeSave')
-      ? 'Before entity save'
-      : id.includes('afterSave')
-        ? 'After entity save (always; check success)'
-        : id.endsWith(':saved')
-          ? 'Legacy success-only save event'
-          : 'Client host event',
+    documentation: boardEventDocs[id]
+      ? boardEventDocs[id]
+      : id.includes('beforeSave')
+        ? 'Before entity save'
+        : id.includes('afterSave')
+          ? 'After entity save (always; check success)'
+          : id.endsWith(':saved')
+            ? 'Legacy success-only save event'
+            : id.endsWith(':opened') ||
+                id.endsWith(':closed') ||
+                id.endsWith(':tabChanged')
+              ? 'Screen lifecycle host event'
+              : 'Client host event',
   })),
   saveEntities,
 };
@@ -277,6 +301,8 @@ export type CtxForTarget<T extends string> = T extends keyof ContributionContext
   ? ContributionContextByTarget[T]
   : AddonContext;
 
+export type KnownAddonEventName = ${union(clientEvents)} | string;
+
 export type ContributionDef<T extends string = string> = {
   id: string;
   addonKey?: string;
@@ -300,12 +326,45 @@ export type ContributionDef<T extends string = string> = {
   columns?: Array<{ id: string; label: string; width?: number | string }>;
   items?: unknown[];
   rows?: unknown[];
-  scale?: 'week' | 'month';
+  scale?: 'day' | 'week' | 'month' | 'custom';
+  scales?: Array<'day' | 'week' | 'month' | 'custom'>;
+  rangeStart?: string;
+  rangeEnd?: string;
+  showToolbar?: boolean;
+  toolbarActions?: Array<{
+    id: string;
+    label: string;
+    variant?: 'primary' | 'secondary' | 'danger';
+    disabled?: boolean;
+  }>;
+  filters?: Array<{
+    id: string;
+    label: string;
+    type: 'select' | 'multiselect' | 'search' | 'toggle';
+    options?: Array<{ value: string; label: string }>;
+    placeholder?: string;
+    field?: string;
+    value?: string | string[] | boolean | null;
+  }>;
+  showColumnPicker?: boolean;
+  /** Table: GlobalGridEnhancer participation (default true). */
+  gridEnhancer?: boolean;
+  /** Table/list row actions (icon / text / both). */
+  rowActions?: Array<{
+    id: string;
+    label: string;
+    icon?: string;
+    variant?: 'primary' | 'secondary' | 'danger';
+    display?: 'icon' | 'text' | 'both';
+    disabled?: boolean;
+  }>;
   chart?: {
     kind?: 'bar' | 'line' | 'donut';
     labels: string[];
     series: Array<{ name: string; values: number[]; color?: string }>;
   };
+  chartKinds?: Array<'bar' | 'line' | 'donut'>;
+  showKindPicker?: boolean;
   when?: (ctx: CtxForTarget<T>) => boolean;
   onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
@@ -313,6 +372,43 @@ export type ContributionDef<T extends string = string> = {
   onItemClick?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
   onItemMove?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
   onItemResize?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
+  onToolbarAction?: (ctx: CtxForTarget<T>, payload: { actionId: string }) => void | Promise<void>;
+  onFilterChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { filterId: string; value: unknown; filters: Record<string, unknown> }
+  ) => void | Promise<void>;
+  onColumnVisibilityChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { hiddenColumnIds: string[]; visibleColumnIds: string[] }
+  ) => void | Promise<void>;
+  onRowAction?: (
+    ctx: CtxForTarget<T>,
+    payload: {
+      actionId: string;
+      rowId?: string;
+      itemId?: string;
+      row?: unknown;
+      item?: unknown;
+    }
+  ) => void | Promise<void>;
+  onKindChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { kind: 'bar' | 'line' | 'donut' }
+  ) => void | Promise<void>;
+  onScaleChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { scale: 'day' | 'week' | 'month' | 'custom' }
+  ) => void | Promise<void>;
+  onRangeChange?: (
+    ctx: CtxForTarget<T>,
+    payload: {
+      start: string;
+      end: string;
+      days: number;
+      scale: 'day' | 'week' | 'month' | 'custom';
+    }
+  ) => void | Promise<void>;
+  renderToolbar?: (el: HTMLElement, ctx: CtxForTarget<T>) => void | (() => void);
   render?: (el: HTMLElement, ctx: CtxForTarget<T>) => void | (() => void);
 };
 
@@ -471,6 +567,23 @@ export type AddonUi = {
   table: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
   list: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
   chart: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  emptyState: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  metric: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  tree: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  timeline: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  tabs: (
+    parent: HTMLElement,
+    opts: {
+      tabs: Array<{
+        id: string;
+        label: string;
+        disabled?: boolean;
+        render: (el: HTMLElement) => void | (() => void);
+      }>;
+      activeId?: string;
+      onChange?: (id: string) => void;
+    }
+  ) => { getActive: () => string; setActive: (id: string) => void; destroy: () => void };
 };
 
 export type AddonFormApi = {
@@ -483,7 +596,7 @@ export type AddonFormApi = {
 export type MyelinAddonHost = {
   hostApi: ${hostApi};
   register: (opts: { id: string; setup: () => void }) => void;
-  on: (event: string, handler: (payload: unknown) => void | Promise<void>) => () => void;
+  on: (event: KnownAddonEventName, handler: (payload: unknown) => void | Promise<void>) => () => void;
   emit: (event: string, payload?: unknown) => void;
   contribute: <T extends string>(def: ContributionDef<T>) => ContributionController;
   registerPage: (def: PageDef) => () => void;

@@ -24,6 +24,10 @@ import {
 import AddonKanbanBoard from '@/components/addons/AddonKanbanBoard';
 import AddonGanttBoard from '@/components/addons/AddonGanttBoard';
 import AddonTableBoard from '@/components/addons/AddonTableBoard';
+import AddonEmptyState from '@/components/addons/AddonEmptyState';
+import AddonMetricBoard from '@/components/addons/AddonMetricBoard';
+import AddonTreeBoard from '@/components/addons/AddonTreeBoard';
+import AddonTimelineBoard from '@/components/addons/AddonTimelineBoard';
 import AddonListBoard from '@/components/addons/AddonListBoard';
 import AddonChartBoard from '@/components/addons/AddonChartBoard';
 
@@ -442,6 +446,18 @@ export default function AddonContributionHost({
         }
         if (c.type === 'chart') {
           return <AddonChartBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'emptyState') {
+          return <AddonEmptyState key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'metric') {
+          return <AddonMetricBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'tree') {
+          return <AddonTreeBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'timeline') {
+          return <AddonTimelineBoard key={c.id} contribution={c} ctx={ctx} />;
         }
 
         if (c.type === 'panel' || c.type === 'tab') {

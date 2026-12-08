@@ -170,7 +170,8 @@ MyelinAddon.contribute({
   type: 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime'
       | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json'
       | 'help' | 'heading' | 'divider' | 'badge' | 'markdown'
-      | 'kanban' | 'gantt' | 'table' | 'list' | 'chart' | 'tab' | 'panel',
+      | 'kanban' | 'gantt' | 'table' | 'list' | 'chart'
+      | 'emptyState' | 'metric' | 'tree' | 'timeline' | 'tab' | 'panel',
   order: 10,
   label: '…',
   content: '…',          // help / heading / badge / markdown / json default
@@ -608,9 +609,89 @@ const chart = MyelinAddon.contribute({
 
 Bus alternatives (same payload family): `MyelinAddon.on('kanban:itemMove', …)`, `kanban:filterChange`, `kanban:columnVisibility`, `gantt:itemResize`, `gantt:scaleChange`, `gantt:rangeChange`, `gantt:toolbarAction`, `table:rowClick`, `table:rowAction`, `list:itemClick`, `list:rowAction`, `chart:kindChange`, `chart:pointClick`, etc.
 
+#### Callback vs bus event matrix
+
+Prefer **callbacks** on the contribution / `ui.*` mount for local logic. Use **`MyelinAddon.on(event)`** when another part of the addon (or backend listener) should react without holding the controller. Every board bus payload includes `contributionId` plus host context fields when available.
+
+| Surface | Callbacks | Bus events |
+|---------|-----------|------------|
+| **kanban** | `onItemClick`, `onItemMove`, `onFilterChange`, `onColumnVisibilityChange`, `onToolbarAction`, `onChange` | `kanban:itemClick`, `kanban:itemMove`, `kanban:filterChange`, `kanban:columnVisibility`, `kanban:toolbarAction` |
+| **gantt** | `onItemClick`, `onItemMove`, `onItemResize`, `onScaleChange`, `onRangeChange`, `onToolbarAction`, `onChange` | `gantt:itemClick`, `gantt:itemMove`, `gantt:itemResize`, `gantt:scaleChange`, `gantt:rangeChange`, `gantt:toolbarAction` |
+| **table** | `onItemClick` (row), `onRowAction`, `onChange` | `table:rowClick`, `table:rowAction`, `table:selectionChange` |
+| **list** | `onItemClick`, `onRowAction`, `onChange` | `list:itemClick`, `list:rowAction`, `list:selectionChange` |
+| **chart** | `onItemClick` (point), `onKindChange`, `onChange` | `chart:pointClick`, `chart:kindChange` |
+| **emptyState** | `onToolbarAction`, `onClick`, `onChange` | `emptyState:action` |
+| **metric** | `onItemClick`, `onClick`, `onChange` | `metric:click` |
+| **tree** | `onItemClick` (select), `onChange` (toggle) | `tree:select`, `tree:toggle` |
+| **timeline** | `onItemClick`, `onChange` | `timeline:itemClick` |
+| Field types (`text`, `select`, …) | `onChange` / `onClick` | — (use callbacks; or `MyelinAddon.emit` yourself) |
+| `button` / `link` | `onClick` | — |
+| `panel` / `tab` | `render` | — (emit your own events from `render`) |
+| Entity save | — | `{entity}:beforeSave`, `{entity}:afterSave`, `{entity}:saved` |
+| Screen focus | — | e.g. `task:opened` / `closed` / `tabChanged`, `planning:opened`, … |
+| Form bridge | `form.subscribe` | — (listener API, not bus) |
+
+Canonical board event names live in `lib/addons/boardEvents.ts` (`ADDON_BOARD_EVENTS`) and the IDE Addon SDK catalog.
+
 **Table / list row actions:** set `rowActions` on the board (or `actions` on a single row/item). Each action has `id`, `label`, optional allowlisted Lucide `icon` (`Pencil`, `Trash2`, `Eye`, `ExternalLink`, `Copy`, … + aliases `Edit`/`Delete`/`View`/`Open`), `variant`, and `display` (`icon` | `text` | `both`; default `icon` when icon resolves, else `text`). Clicks call `onRowAction` and emit `table:rowAction` / `list:rowAction`.
 
 **Table grid enhancer:** `gridEnhancer` (default `true`) lets the table join the host GlobalGridEnhancer (column visibility, order, resize, sort prefs, stable `data-grid-key` / `data-column-key`). Pass `gridEnhancer: false` (or `ui.table(..., { gridEnhancer: false })`) to opt out.
+
+#### Widgets: `emptyState` / `metric` / `tree` / `timeline`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.empty',
+  target: 'projects.page',
+  region: 'header',
+  type: 'emptyState',
+  label: 'No projects pinned',
+  content: 'Pin a project from the list to see it here.',
+  toolbarActions: [
+    { id: 'browse', label: 'Browse projects', variant: 'primary' },
+  ],
+  onToolbarAction(ctx, { actionId }) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.metrics',
+  target: 'project.detail',
+  region: 'header',
+  type: 'metric',
+  items: [
+    { id: 'open', label: 'Open', value: 3, trend: 'up', color: '#2563eb' },
+    { id: 'done', label: 'Done', value: 8, trend: 'flat', hint: 'this sprint' },
+  ],
+  onItemClick(ctx, { metricId }) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.tree',
+  target: 'project.detail',
+  region: 'header',
+  type: 'tree',
+  items: [
+    { id: 'root', label: 'Workstream' },
+    { id: 'a', parentId: 'root', label: 'Discovery' },
+    { id: 'b', parentId: 'root', label: 'Build', expanded: false },
+  ],
+  onItemClick(ctx, { itemId }) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.timeline',
+  target: 'project.detail',
+  region: 'header',
+  type: 'timeline',
+  items: [
+    { id: 'e1', title: 'Kickoff', at: '2026-12-01', color: '#3b82f6' },
+    { id: 'e2', title: 'First risk', subtitle: 'Vendor delay', at: '2026-12-03', badge: 'Risk' },
+  ],
+  onItemClick(ctx, { itemId }) {},
+});
+
+// Same shapes via MyelinAddon.ui.emptyState / ui.metric / ui.tree / ui.timeline
+```
 
 ---
 
@@ -1064,9 +1145,9 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 
 ## Sample package
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.4.2`)
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.6.0`)
 
-- **One** Extensions menu: **Sample Task Panel** → `/addons/sample-task-panel/demos` with **`ui.tabs`** (Status / Notes / Overlays / Boards / Form bridge).
+- **One** Extensions menu: **Sample Task Panel** → `/addons/sample-task-panel/demos` with **`ui.tabs`** (Status bus log / Notes / Overlays / nested Boards / Widgets / Form bridge).
 - **Note composer** on every known host target (pages + domain modals).
 - Rows store `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note`.
 - Task Detail: save-with-task field + **Sample notes** tab + `tab.checklist` panel; **Prefix title (form)** + **Sample modal**.

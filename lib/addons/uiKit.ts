@@ -620,6 +620,43 @@ export const addonUi = {
       onKindChange?: (payload: { kind: 'bar' | 'line' | 'donut' }) => void;
     }
   ) => mountDomBoard(parent, 'chart', opts),
+  emptyState: (
+    parent: HTMLElement,
+    opts: {
+      label?: string;
+      content?: string;
+      toolbarActions?: Array<{
+        id: string;
+        label: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        disabled?: boolean;
+      }>;
+      onToolbarAction?: (payload: { actionId: string }) => void;
+      onClick?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'emptyState', opts),
+  metric: (
+    parent: HTMLElement,
+    opts: {
+      items: unknown[];
+      onItemClick?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'metric', opts),
+  tree: (
+    parent: HTMLElement,
+    opts: {
+      items: unknown[];
+      onItemClick?: (payload: unknown) => void;
+      onChange?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'tree', opts),
+  timeline: (
+    parent: HTMLElement,
+    opts: {
+      items: unknown[];
+      onItemClick?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'timeline', opts),
 };
 
 function mountDomBoard(
@@ -654,6 +691,8 @@ function mountDomBoard(
       target: 'addons.host',
       region: 'header',
       type,
+      label: state.label,
+      content: state.content,
       columns: state.columns,
       items: state.items,
       rows: state.rows,
@@ -670,6 +709,7 @@ function mountDomBoard(
       filters: state.filters,
       rowActions: state.rowActions,
       gridEnhancer: state.gridEnhancer,
+      onClick: (_c: unknown, p: unknown) => (state.onClick as ((p: unknown) => void) | undefined)?.(p),
       onItemClick: (_c: unknown, p: unknown) => (state.onItemClick as ((p: unknown) => void) | undefined)?.(p),
       onItemMove: (_c: unknown, p: unknown) => (state.onItemMove as ((p: unknown) => void) | undefined)?.(p),
       onItemResize: (_c: unknown, p: unknown) =>
@@ -678,7 +718,8 @@ function mountDomBoard(
         (state.onRowAction as ((p: unknown) => void) | undefined)?.(p),
       onKindChange: (_c: unknown, p: unknown) =>
         (state.onKindChange as ((p: unknown) => void) | undefined)?.(p),
-      onToolbarAction: state.onToolbarAction,
+      onToolbarAction: (_c: unknown, p: unknown) =>
+        (state.onToolbarAction as ((p: unknown) => void) | undefined)?.(p),
       onFilterChange: state.onFilterChange,
       onColumnVisibilityChange: state.onColumnVisibilityChange,
       onScaleChange: state.onScaleChange,
@@ -705,6 +746,22 @@ function mountDomBoard(
     } else if (type === 'chart') {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const Comp = require('../../components/addons/AddonChartBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'emptyState') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonEmptyState').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'metric') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonMetricBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'tree') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonTreeBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'timeline') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonTimelineBoard').default;
       node = React.createElement(Comp, { contribution, ctx });
     }
     root.render(node as never);

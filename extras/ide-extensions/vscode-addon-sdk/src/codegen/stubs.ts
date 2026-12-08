@@ -132,6 +132,69 @@ export function contributionStub(
     );
   }
 
+  if (type === 'emptyState') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'emptyState',\n` +
+      `  label: ${JSON.stringify(label || 'Nothing here yet')},\n` +
+      `  content: 'Add your first item to get started.',\n` +
+      `  toolbarActions: [{ id: 'create', label: 'Create', variant: 'primary' }],\n` +
+      `  order: 10,\n` +
+      `  onToolbarAction(ctx, { actionId }) {\n` +
+      `    MyelinAddon.ui.toast({ type: 'info', message: actionId });\n` +
+      `  },\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'metric') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'metric',\n` +
+      `  items: [{ id: '1', label: ${JSON.stringify(label || 'Open')}, value: 3, trend: 'up' }],\n` +
+      `  order: 10,\n` +
+      `  onItemClick(ctx, payload) {},\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'tree') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'tree',\n` +
+      `  items: [\n` +
+      `    { id: 'root', label: ${JSON.stringify(label || 'Root')} },\n` +
+      `    { id: 'child', parentId: 'root', label: 'Child' },\n` +
+      `  ],\n` +
+      `  order: 10,\n` +
+      `  onItemClick(ctx, payload) {},\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'timeline') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'timeline',\n` +
+      `  items: [{ id: '1', title: ${JSON.stringify(label || 'Event')}, at: '2026-12-01' }],\n` +
+      `  order: 10,\n` +
+      `  onItemClick(ctx, payload) {},\n` +
+      `});\n`
+    );
+  }
+
   if (type === 'table' || type === 'list' || type === 'chart') {
     if (type === 'chart') {
       return (

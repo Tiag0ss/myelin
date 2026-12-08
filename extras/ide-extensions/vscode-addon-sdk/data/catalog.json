@@ -1,6 +1,6 @@
 {
   "hostApi": 2,
-  "generatedAt": "2026-12-08T03:24:47.066Z",
+  "generatedAt": "2026-12-08T17:09:15.339Z",
   "maxZipBytes": 26214400,
   "coreTables": [
     "ActiveTimers",
@@ -446,23 +446,39 @@
     },
     {
       "id": "kanban",
-      "documentation": "Custom-data kanban board (columns/items + move/click events)"
+      "documentation": "Custom-data kanban (filters, column picker, toolbar, move/click bus events)"
     },
     {
       "id": "gantt",
-      "documentation": "Custom-data gantt (items start/end + move/resize/click events)"
+      "documentation": "Custom-data gantt (scales, tree, toolbar, move/resize/click bus events)"
     },
     {
       "id": "table",
-      "documentation": "Tabular rows with selection events"
+      "documentation": "Tabular rows (rowActions, gridEnhancer, click/selection/action bus events)"
     },
     {
       "id": "list",
-      "documentation": "Selectable list items"
+      "documentation": "Selectable list (rowActions, click/selection/action bus events)"
     },
     {
       "id": "chart",
-      "documentation": "Simple bar/line/donut chart"
+      "documentation": "Bar / line / donut chart (kind picker + pointClick / kindChange)"
+    },
+    {
+      "id": "emptyState",
+      "documentation": "Empty placeholder with title, body, and CTA toolbarActions"
+    },
+    {
+      "id": "metric",
+      "documentation": "KPI / metric strip (items with label, value, trend)"
+    },
+    {
+      "id": "tree",
+      "documentation": "Hierarchical tree (parentId, expand/select events)"
+    },
+    {
+      "id": "timeline",
+      "documentation": "Activity timeline (items with at / title)"
     },
     {
       "id": "tab",
@@ -476,43 +492,43 @@
   "events": [
     {
       "id": "task:opened",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "task:closed",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "task:tabChanged",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "ticket:opened",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "ticket:closed",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "ticket:tabChanged",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "planning:opened",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "planning:closed",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "reporting:opened",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "reporting:closed",
-      "documentation": "Client host event"
+      "documentation": "Screen lifecycle host event"
     },
     {
       "id": "task:saveFailed",
@@ -520,43 +536,99 @@
     },
     {
       "id": "kanban:itemClick",
-      "documentation": "Client host event"
+      "documentation": "Kanban card click — { contributionId, itemId, columnId, item, items }"
     },
     {
       "id": "kanban:itemMove",
-      "documentation": "Client host event"
+      "documentation": "Kanban drag — { itemId, fromColumnId, toColumnId, beforeItemId, item, items }"
+    },
+    {
+      "id": "kanban:filterChange",
+      "documentation": "Kanban filter — { filterId, value, filters }"
+    },
+    {
+      "id": "kanban:columnVisibility",
+      "documentation": "Kanban column picker — { hiddenColumnIds, visibleColumnIds }"
+    },
+    {
+      "id": "kanban:toolbarAction",
+      "documentation": "Kanban toolbarActions click — { actionId }"
     },
     {
       "id": "gantt:itemClick",
-      "documentation": "Client host event"
+      "documentation": "Gantt bar/row click — { itemId, item, items, level }"
     },
     {
       "id": "gantt:itemMove",
-      "documentation": "Client host event"
+      "documentation": "Gantt drag move — { itemId, start, end, … }"
     },
     {
       "id": "gantt:itemResize",
-      "documentation": "Client host event"
+      "documentation": "Gantt resize — { itemId, start, end, … }"
+    },
+    {
+      "id": "gantt:scaleChange",
+      "documentation": "Gantt view mode — { scale: day|week|month|custom }"
+    },
+    {
+      "id": "gantt:rangeChange",
+      "documentation": "Gantt visible range — { start, end, days, scale }"
+    },
+    {
+      "id": "gantt:toolbarAction",
+      "documentation": "Gantt toolbarActions click — { actionId }"
     },
     {
       "id": "table:rowClick",
-      "documentation": "Client host event"
+      "documentation": "Table row click — { rowId, itemId, row, rows }"
+    },
+    {
+      "id": "table:rowAction",
+      "documentation": "Table row action — { actionId, rowId, row, rows }"
     },
     {
       "id": "table:selectionChange",
-      "documentation": "Client host event"
+      "documentation": "Table checkbox selection — { selectedIds, rows }"
     },
     {
       "id": "list:itemClick",
-      "documentation": "Client host event"
+      "documentation": "List item click — { itemId, item, items }"
+    },
+    {
+      "id": "list:rowAction",
+      "documentation": "List row action — { actionId, itemId, item, items }"
     },
     {
       "id": "list:selectionChange",
-      "documentation": "Client host event"
+      "documentation": "List checkbox selection — { selectedIds, items }"
     },
     {
       "id": "chart:pointClick",
-      "documentation": "Client host event"
+      "documentation": "Chart point/segment click — { label, index, value, seriesName, kind? }"
+    },
+    {
+      "id": "chart:kindChange",
+      "documentation": "Chart kind picker — { kind: bar|line|donut }"
+    },
+    {
+      "id": "emptyState:action",
+      "documentation": "Empty-state CTA — { actionId }"
+    },
+    {
+      "id": "metric:click",
+      "documentation": "Metric tile click — { metricId, metric }"
+    },
+    {
+      "id": "tree:select",
+      "documentation": "Tree node select — { itemId, item, items }"
+    },
+    {
+      "id": "tree:toggle",
+      "documentation": "Tree expand/collapse — { itemId, expanded, item }"
+    },
+    {
+      "id": "timeline:itemClick",
+      "documentation": "Timeline row click — { itemId, item, items }"
     },
     {
       "id": "task:beforeSave",
