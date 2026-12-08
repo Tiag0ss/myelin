@@ -51,6 +51,7 @@ import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
@@ -804,7 +805,20 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
           onChange={(tabId) => setActiveTab(tabId)}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="product.detail" context={addonProductContext} className="mb-2" />
+      <AddonPageChrome
+        target="product.detail"
+        context={addonProductContext}
+        className="mb-2"
+        formFields={bridgeStateFields(
+          () => editForm,
+          setEditForm,
+          [
+            { name: 'name', key: 'Name', cast: (v) => String(v ?? '') },
+            { name: 'description', key: 'Description', cast: (v) => String(v ?? '') },
+          ]
+        )}
+        canWriteField={() => !!permissions?.canManageProducts}
+      />
 
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3 px-4 pb-8">
         {error && (

@@ -21,6 +21,7 @@ import EmptyState from '@/components/EmptyState';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import { Building2, Search } from 'lucide-react';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 type OrgSortField = 'name' | 'role' | 'members' | 'projects' | 'tickets' | 'tasks';
@@ -1248,6 +1249,11 @@ function EditOrganizationModal({
               mode: 'edit',
               organization: { id: organization.Id, name: organization.Name },
             }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [{ name: 'name', key: 'name', cast: (v) => String(v ?? '') }]
+            )}
           />
 
           {error && (
@@ -1385,7 +1391,15 @@ function CreateOrganizationModal({
             </button>
           </div>
 
-          <AddonModalChrome target="organization.form" context={{ mode: 'create' }} />
+          <AddonModalChrome
+            target="organization.form"
+            context={{ mode: 'create' }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [{ name: 'name', key: 'name', cast: (v) => String(v ?? '') }]
+            )}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 rounded">

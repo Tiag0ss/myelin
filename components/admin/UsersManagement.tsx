@@ -15,6 +15,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface CustomerOption {
@@ -677,7 +678,19 @@ function CreateUserModal({
             </button>
           </div>
 
-          <AddonModalChrome target="user.form" context={{ mode: 'create' }} />
+          <AddonModalChrome
+            target="user.form"
+            context={{ mode: 'create' }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [
+                { name: 'username', key: 'username', cast: (v) => String(v ?? '') },
+                { name: 'email', key: 'email', cast: (v) => String(v ?? '') },
+                { name: 'displayName', key: 'firstName', cast: (v) => String(v ?? '') },
+              ]
+            )}
+          />
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-800 text-red-700 dark:text-red-400 rounded">
@@ -1134,6 +1147,15 @@ function EditUserModal({
           <AddonModalChrome
             target="user.form"
             context={{ mode: 'edit', user: { id: user.Id, username: user.Username } }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [
+                { name: 'username', key: 'username', cast: (v) => String(v ?? '') },
+                { name: 'email', key: 'email', cast: (v) => String(v ?? '') },
+                { name: 'displayName', key: 'firstName', cast: (v) => String(v ?? '') },
+              ]
+            )}
           />
 
           {error && (

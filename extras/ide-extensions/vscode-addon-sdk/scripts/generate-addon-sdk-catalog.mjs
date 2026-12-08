@@ -118,6 +118,11 @@ const TYPE_DOCS = {
   divider: 'Horizontal rule separator',
   badge: 'Compact status badge (variant)',
   markdown: 'Safe markdown subset (content)',
+  kanban: 'Custom-data kanban board (columns/items + move/click events)',
+  gantt: 'Custom-data gantt (items start/end + move/resize/click events)',
+  table: 'Tabular rows with selection events',
+  list: 'Selectable list items',
+  chart: 'Simple bar/line/donut chart',
   tab: 'Extra PageTabs entry (needs tabId)',
   panel: 'Custom HTML panel via render()',
 };
@@ -149,6 +154,16 @@ const clientEvents = [
   'reporting:opened',
   'reporting:closed',
   'task:saveFailed',
+  'kanban:itemClick',
+  'kanban:itemMove',
+  'gantt:itemClick',
+  'gantt:itemMove',
+  'gantt:itemResize',
+  'table:rowClick',
+  'table:selectionChange',
+  'list:itemClick',
+  'list:selectionChange',
+  'chart:pointClick',
   ...saveEntities.flatMap((e) => [
     `${e}:beforeSave`,
     `${e}:afterSave`,
@@ -282,11 +297,32 @@ export type ContributionDef<T extends string = string> = {
   min?: number | string;
   max?: number | string;
   step?: number | string;
+  columns?: Array<{ id: string; label: string; width?: number | string }>;
+  items?: unknown[];
+  rows?: unknown[];
+  scale?: 'week' | 'month';
+  chart?: {
+    kind?: 'bar' | 'line' | 'donut';
+    labels: string[];
+    series: Array<{ name: string; values: number[]; color?: string }>;
+  };
   when?: (ctx: CtxForTarget<T>) => boolean;
   onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
   onSubmit?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
+  onItemClick?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
+  onItemMove?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
+  onItemResize?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
   render?: (el: HTMLElement, ctx: CtxForTarget<T>) => void | (() => void);
+};
+
+export type ContributionController = {
+  destroy: () => void;
+  update: (partial: Partial<ContributionDef>) => void;
+  setItems: (items: unknown[]) => void;
+  setColumns: (columns: ContributionDef['columns']) => void;
+  setRows: (rows: unknown[]) => void;
+  setSeries: (chart: ContributionDef['chart']) => void;
 };
 
 export type PageDef = {
@@ -420,6 +456,28 @@ export type AddonUi = {
     parent: HTMLElement,
     opts: { label?: string; value?: unknown; onChange?: (v: unknown) => void }
   ) => HTMLTextAreaElement;
+  modal: (opts: {
+    title: string;
+    render: (el: HTMLElement) => void | (() => void);
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+  }) => { close: () => void };
+  drawer: (opts: {
+    title: string;
+    render: (el: HTMLElement) => void | (() => void);
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+  }) => { close: () => void };
+  kanban: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  gantt: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  table: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  list: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  chart: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+};
+
+export type AddonFormApi = {
+  listFields: (targetHint?: string) => Array<{ name: string; writable: boolean; description?: string }>;
+  getField: (name: string, targetHint?: string) => unknown;
+  setField: (name: string, value: unknown, targetHint?: string) => { ok: true } | { ok: false; reason: string };
+  subscribe: (nameOrAll: string, handler: (name: string, value: unknown) => void) => () => void;
 };
 
 export type MyelinAddonHost = {
@@ -427,12 +485,22 @@ export type MyelinAddonHost = {
   register: (opts: { id: string; setup: () => void }) => void;
   on: (event: string, handler: (payload: unknown) => void | Promise<void>) => () => void;
   emit: (event: string, payload?: unknown) => void;
-  contribute: <T extends string>(def: ContributionDef<T>) => () => void;
+  contribute: <T extends string>(def: ContributionDef<T>) => ContributionController;
   registerPage: (def: PageDef) => () => void;
   registerMenu: (def: MenuDef) => () => void;
   getContext: () => AddonContext;
   api: AddonApi;
   ui: AddonUi;
+  form: AddonFormApi;
+  i18n: {
+    locale: string;
+    register: (maps: Record<string, Record<string, string>>) => () => void;
+    t: (key: string, vars?: Record<string, string | number>) => string;
+  };
+  navigate: (path: string) => void;
+  openTask: (taskId: number) => void;
+  openTicket: (ticketId: number) => void;
+  openProject: (projectId: number) => void;
 };
 
 declare global {

@@ -13,6 +13,7 @@ import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
@@ -882,6 +883,24 @@ export default function ExpensesPage() {
                     : null,
                   mode: editing ? 'edit' : 'create',
                 }}
+                formFields={bridgeStateFields(
+                  () => form,
+                  setForm,
+                  [
+                    { name: 'amount', key: 'amount', cast: (v) => String(v ?? '') },
+                    {
+                      name: 'category',
+                      key: 'categoryId',
+                      cast: (v) => (v == null || v === '' ? 0 : Number(v)) as never,
+                    },
+                    {
+                      name: 'projectId',
+                      key: 'projectId',
+                      cast: (v) => (v == null || v === '' ? 0 : Number(v)) as never,
+                    },
+                    { name: 'description', key: 'description', cast: (v) => String(v ?? '') },
+                  ]
+                )}
               />
               {isLimitedEditMode && (
                 <p className="text-sm text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2">

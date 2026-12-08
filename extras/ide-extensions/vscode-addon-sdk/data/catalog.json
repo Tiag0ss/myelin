@@ -1,6 +1,6 @@
 {
-  "hostApi": 1,
-  "generatedAt": "2026-12-07T16:47:51.287Z",
+  "hostApi": 2,
+  "generatedAt": "2026-12-08T03:24:47.066Z",
   "maxZipBytes": 26214400,
   "coreTables": [
     "ActiveTimers",
@@ -445,6 +445,26 @@
       "documentation": "Safe markdown subset (content)"
     },
     {
+      "id": "kanban",
+      "documentation": "Custom-data kanban board (columns/items + move/click events)"
+    },
+    {
+      "id": "gantt",
+      "documentation": "Custom-data gantt (items start/end + move/resize/click events)"
+    },
+    {
+      "id": "table",
+      "documentation": "Tabular rows with selection events"
+    },
+    {
+      "id": "list",
+      "documentation": "Selectable list items"
+    },
+    {
+      "id": "chart",
+      "documentation": "Simple bar/line/donut chart"
+    },
+    {
       "id": "tab",
       "documentation": "Extra PageTabs entry (needs tabId)"
     },
@@ -496,6 +516,46 @@
     },
     {
       "id": "task:saveFailed",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "kanban:itemClick",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "kanban:itemMove",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "gantt:itemClick",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "gantt:itemMove",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "gantt:itemResize",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "table:rowClick",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "table:selectionChange",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "list:itemClick",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "list:selectionChange",
+      "documentation": "Client host event"
+    },
+    {
+      "id": "chart:pointClick",
       "documentation": "Client host event"
     },
     {

@@ -6,6 +6,7 @@ import {
   registerMenu,
   registerPage,
   type AddonContext,
+  type ContributionController,
   type ContributionDef,
   type MenuDef,
   type PageDef,
@@ -20,18 +21,30 @@ import {
 import { unloadAddonRegistrations } from './contributionRegistry';
 import { addonUi } from './uiKit';
 import { menuHrefAllowed } from './manifestValidate';
+import { addonForm } from './formBridge';
+import { addonHostActions } from './hostActions';
+import { createAddonI18nApi } from './addonI18n';
+import { bindBoardEventContext } from './boardEvents';
 
 export type MyelinAddonHost = {
   hostApi: number;
   register: (opts: { id: string; setup: () => void }) => void;
   on: (event: string, handler: (payload: unknown) => void | Promise<void>) => () => void;
   emit: typeof emitEvent;
-  contribute: (def: Omit<ContributionDef, 'addonKey'> & { addonKey?: string }) => () => void;
+  contribute: (
+    def: Omit<ContributionDef, 'addonKey'> & { addonKey?: string }
+  ) => ContributionController;
   registerPage: (def: Omit<PageDef, 'addonKey'> & { addonKey?: string }) => () => void;
   registerMenu: (def: Omit<MenuDef, 'addonKey'> & { addonKey?: string }) => () => void;
   getContext: () => AddonContext;
   api: typeof addonApi;
   ui: typeof addonUi;
+  form: typeof addonForm;
+  i18n: ReturnType<typeof createAddonI18nApi>;
+  navigate: typeof addonHostActions.navigate;
+  openTask: typeof addonHostActions.openTask;
+  openTicket: typeof addonHostActions.openTicket;
+  openProject: typeof addonHostActions.openProject;
 };
 
 let contextSnapshot: AddonContext = {};
@@ -77,11 +90,21 @@ function bindContributionHandlers(
     onClick: wrapFn(def.onClick),
     onChange: wrapFn(def.onChange),
     onSubmit: wrapFn(def.onSubmit),
+    onItemClick: wrapFn(def.onItemClick),
+    onItemMove: wrapFn(def.onItemMove),
+    onItemResize: wrapFn(def.onItemResize),
     render: wrapFn(def.render),
   };
 }
 
 export function createMyelinAddonHost(): MyelinAddonHost {
+  bindBoardEventContext(() => getAddonHostContext());
+
+  const i18n = createAddonI18nApi({
+    getAddonKey: getCurrentAddonKey,
+    getLocale: () => String(getAddonHostContext().locale || 'en'),
+  });
+
   const host: MyelinAddonHost = {
     hostApi: HOST_API_VERSION,
     register: ({ id, setup }) => {
@@ -138,6 +161,12 @@ export function createMyelinAddonHost(): MyelinAddonHost {
     getContext: () => getAddonHostContext(),
     api: addonApi,
     ui: addonUi,
+    form: addonForm,
+    i18n,
+    navigate: addonHostActions.navigate,
+    openTask: addonHostActions.openTask,
+    openTicket: addonHostActions.openTicket,
+    openProject: addonHostActions.openProject,
   };
   return host;
 }

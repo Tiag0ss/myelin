@@ -11,6 +11,7 @@ import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { getApiUrl } from '@/lib/api/config';
 import { SearchableSelect } from '@/components/projects/ProjectInlineFields';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 export function EditProjectModal({
@@ -233,6 +234,29 @@ project,
               },
               mode: 'edit',
             }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [
+                { name: 'name', key: 'projectName', cast: (v) => String(v ?? '') },
+                { name: 'description', key: 'description', cast: (v) => String(v ?? '') },
+                {
+                  name: 'status',
+                  key: 'status',
+                  cast: (v) => (v == null || v === '' ? null : Number(v)) as never,
+                },
+                {
+                  name: 'customerId',
+                  key: 'customerId',
+                  cast: (v) => (v == null || v === '' ? undefined : Number(v)) as never,
+                },
+                {
+                  name: 'budget',
+                  key: 'budget',
+                  cast: (v) => (v == null || v === '' ? undefined : Number(v)) as never,
+                },
+              ]
+            )}
           />
 
           {error && (

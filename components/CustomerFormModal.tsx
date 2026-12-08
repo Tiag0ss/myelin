@@ -6,6 +6,7 @@ import SearchableSelect from './SearchableSelect';
 import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsFormSection';
 import { CustomFieldValues } from '@/lib/customFields';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 export interface CustomerFormValues {
@@ -115,6 +116,15 @@ export default function CustomerFormModal({
           <AddonModalChrome
             target="customer.form"
             context={{ customerForm: { mode, name: values.Name || null } }}
+            formFields={bridgeStateFields(
+              () => values,
+              setValues,
+              [
+                { name: 'name', key: 'Name', cast: (v) => String(v ?? '') },
+                { name: 'externalName', key: 'ExternalName', cast: (v) => String(v ?? '') },
+                { name: 'email', key: 'Email', cast: (v) => String(v ?? '') },
+              ]
+            )}
           />
 
           {error && (

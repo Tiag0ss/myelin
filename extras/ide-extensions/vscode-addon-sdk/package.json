@@ -2,7 +2,7 @@
   "name": "myelin-addon-sdk",
   "displayName": "Myelin Addon SDK",
   "description": "IntelliSense, modular wizards, manifest schema, scaffold, validate, and ZIP for Myelin Addon SDK packages.",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "publisher": "myelin",
   "engines": {
     "vscode": "^1.85.0"

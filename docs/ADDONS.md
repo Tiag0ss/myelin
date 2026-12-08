@@ -20,7 +20,7 @@ Admin-managed. Constrained host API — not free RCE / Express mounts / React fe
 | **Active** (`IsEnabled`) | Global gate: frontend script, UI contributions, menus, pages, table sync, backend script. |
 | **Per-user access** (`AddonUserAccess`) | Admin-only. Default **on** for all users when Active. An override with `IsEnabled=0` hides the addon for that user (UI + data/assets). |
 | **Selected version** (`ActiveVersionId`) | Which installed package version is used when Active is on. Selecting a version does **not** turn Active on. |
-| **hostApi** | Manifest integer. Must be `1` (see `HOST_API_VERSION` in `lib/addons/constants.ts`). |
+| **hostApi** | Manifest integer. Must be `2` (see `HOST_API_VERSION` in `lib/addons/constants.ts`). |
 | **Contribution** | Declarative UI injected into a **target** (screen) + **region** (slot). |
 | **Dev overlay** | Unpacked folder under `extras/addons/<id>/` (or `ADDONS_DEV_PATH`). When Active, overrides same-key installed ZIP. |
 
@@ -47,7 +47,7 @@ Required:
 | `id` | Lowercase slug (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), e.g. `sample-task-panel` |
 | `name` | Display name |
 | `version` | Semver string |
-| `hostApi` | Must be `1` |
+| `hostApi` | Must be `2` |
 
 Optional:
 
@@ -140,7 +140,7 @@ MyelinAddon.register({
 
 | Member | Purpose |
 |--------|---------|
-| `hostApi` | `1` |
+| `hostApi` | `2` |
 | `register({ id, setup })` | Run setup with addon context bound |
 | `contribute(def)` | UI contribution (returns unsubscribe) |
 | `registerPage({ path, title, render })` | Page at `/addons/<id>/<path>` |
@@ -165,7 +165,8 @@ MyelinAddon.contribute({
   region: 'header',              // slot
   type: 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime'
       | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json'
-      | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'tab' | 'panel',
+      | 'help' | 'heading' | 'divider' | 'badge' | 'markdown'
+      | 'kanban' | 'gantt' | 'table' | 'list' | 'chart' | 'tab' | 'panel',
   order: 10,
   label: '…',
   content: '…',          // help / heading / badge / markdown / json default
@@ -174,20 +175,30 @@ MyelinAddon.contribute({
   accept: 'image/*,.pdf', // file
   multiple: false,       // file / multiselect
   options: [{ value, label }], // select / multiselect / radio
+  columns / items / rows / chart / scale, // boards & charts (addon-supplied data)
+  onItemClick / onItemMove / onItemResize,
   when: (ctx) => !ctx.isCustomerUser,  // optional
   onClick / onChange / render: …,
 });
 ```
 
-Field values are stored in `ctx.addonFieldValues[id]` (and via `onChange`). Use `type: 'panel'` + `MyelinAddon.ui.*` when you need a custom layout.
+`contribute(...)` returns a **controller** (`setItems`, `setColumns`, `setRows`, `setSeries`, `update`, `destroy`). Board interactions also emit bus events (`kanban:itemMove`, `gantt:itemResize`, …) for `MyelinAddon.on(...)`.
+
+**Host form bridge (no full React model):** `MyelinAddon.form.listFields()` / `getField` / `setField` / `subscribe` — allowlisted per screen (see `lib/addons/formFieldAllowlists.ts`). `setField` returns `{ ok, reason? }` and respects write guards.
+
+**Navigation / overlays:** `navigate(path)`, `openTask` / `openTicket` / `openProject`, `ui.modal` / `ui.drawer`.
+
+**i18n:** `MyelinAddon.i18n.register({ en: {…}, pt: {…} })` then `i18n.t('key')`.
+
+Field values for contribution inputs are stored in `ctx.addonFieldValues[id]` (and via `onChange`). Use `type: 'panel'` + `MyelinAddon.ui.*` when you need a custom layout.
 
 Host components:
 
-- `AddonPageChrome` — mounts `header` + `actions` for list/detail pages.
-- `AddonModalChrome` — mounts `header` + `actions` + `details.end` for domain form/detail modals.
-- `AddonContributionHost` — mounts one or more regions (Task/Ticket detail use many slots).
+- `AddonPageChrome` — mounts the **full** region set (`header`, `actions`, all `details.*`, `sidebar`/`fields`, `footer`) on every list/detail page. Pass `formFields` on entity screens for a rich form bridge.
+- `AddonModalChrome` — same full region set for domain form/detail modals.
+- `AddonContributionHost` — mounts one or more regions (Task/Ticket detail also place slots inline next to native fields).
 
-Empty regions render **nothing** (no empty “Extensions” block on the form).
+Empty regions render **nothing** (no empty “Extensions” block on the form). Every instrumented target can host any contribution type (including boards) without waiting for a per-screen slot.
 
 ### Known regions
 

@@ -10,6 +10,7 @@ import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsForm
 import { CustomFieldValues } from '@/lib/customFields';
 import { useToast } from '@/contexts/ToastContext';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface Organization {
@@ -311,6 +312,16 @@ export default function CallRecordFormModal({
                 callDate: formData.callDate || null,
               },
             }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [
+                { name: 'callDate', key: 'callDate', cast: (v) => String(v ?? '') },
+                { name: 'projectId', key: 'projectId', cast: (v) => (v == null || v === '' ? '' : String(v)) as never },
+                { name: 'taskId', key: 'taskId', cast: (v) => (v == null || v === '' ? '' : String(v)) as never },
+                { name: 'notes', key: 'notes', cast: (v) => String(v ?? '') },
+              ]
+            )}
           />
 
           {dateInfo && (

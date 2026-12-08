@@ -74,9 +74,11 @@ flowchart TB
 | **pt_ token** | Personal API token for IDE, MCP, scripts, webhooks |
 | **MCP writes** | Dual gate: Profile `McpWritesEnabled` + client `allowWrite` |
 | **SSO companion** | OAuth-style handoff for Synapse and similar apps |
-| **Addon** | Admin-managed package that extends screens / menus; optional `Addon_*` tables — [[02-settings/addons|Addons]] |
+| **Addon** | Admin-managed package that extends screens / menus (fields, tabs, boards, overlays); optional `Addon_*` tables — [[02-settings/addons|Addons]] |
+| **hostApi** | Manifest integer that must match Myelin’s Addon host version (currently **2**) |
 | **Active (addon)** | Runtime load switch; upload alone does not run the package |
 | **Extensions** | Sidebar section for menus registered by Active addons |
+| **Addon SDK** | Optional VS Code/Cursor VSIX for authoring Addons packages — [[07-companions/ide-extensions|IDE extensions]] |
 | **StatusType** | Ticket status category: `open`, `in_progress`, `waiting`, `resolved`, `closed`, `other` |
 | **SLA** | Per-org first-response / resolution hours by priority |
 

@@ -22,6 +22,7 @@ import PageStickyActions, { pageActionButtonClass } from '@/components/PageStick
 import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
@@ -437,6 +438,12 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
         target="organization.detail"
         context={addonOrganizationContext}
         className="mb-2"
+        formFields={bridgeStateFields(
+          () => editForm,
+          setEditForm,
+          [{ name: 'name', key: 'name', cast: (v) => String(v ?? '') }]
+        )}
+        canWriteField={() => !!permissions?.canManageOrganizations || !!user?.isAdmin}
       />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">

@@ -31,6 +31,7 @@ import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
@@ -1504,6 +1505,15 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
         target="application.detail"
         context={addonApplicationContext}
         className="mb-2"
+        formFields={bridgeStateFields(
+          () => editAppForm,
+          setEditAppForm,
+          [
+            { name: 'name', key: 'Name', cast: (v) => String(v ?? '') },
+            { name: 'description', key: 'Description', cast: (v) => String(v ?? '') },
+          ]
+        )}
+        canWriteField={() => !!permissions?.canManageApplications}
       />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">

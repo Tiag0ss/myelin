@@ -3,6 +3,7 @@ import {
   buttonVariantClass,
   renderSimpleMarkdown,
 } from './simpleMarkdown';
+import { addonHostActions } from './hostActions';
 
 const inputClass =
   'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm';
@@ -287,7 +288,7 @@ export const addonUi = {
     parent.appendChild(div);
     return div;
   },
-  jsonField: (
+    jsonField: (
     parent: HTMLElement,
     opts: {
       label?: string;
@@ -313,4 +314,157 @@ export const addonUi = {
     appendLabeled(parent, opts.label, input);
     return input;
   },
+  modal: (opts: {
+    title: string;
+    render: (el: HTMLElement) => void | (() => void);
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+  }) => addonHostActions.modal(opts),
+  drawer: (opts: {
+    title: string;
+    render: (el: HTMLElement) => void | (() => void);
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+  }) => addonHostActions.drawer(opts),
+  kanban: (
+    parent: HTMLElement,
+    opts: {
+      columns: Array<{ id: string; label: string }>;
+      items: unknown[];
+      onItemClick?: (payload: unknown) => void;
+      onItemMove?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'kanban', opts),
+  gantt: (
+    parent: HTMLElement,
+    opts: {
+      items: unknown[];
+      scale?: 'week' | 'month';
+      onItemClick?: (payload: unknown) => void;
+      onItemMove?: (payload: unknown) => void;
+      onItemResize?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'gantt', opts),
+  table: (
+    parent: HTMLElement,
+    opts: {
+      columns: Array<{ id: string; label: string }>;
+      rows?: unknown[];
+      items?: unknown[];
+      onItemClick?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'table', opts),
+  list: (
+    parent: HTMLElement,
+    opts: {
+      items: unknown[];
+      onItemClick?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'list', opts),
+  chart: (
+    parent: HTMLElement,
+    opts: {
+      chart: {
+        kind?: 'bar' | 'line' | 'donut';
+        labels: string[];
+        series: Array<{ name: string; values: number[]; color?: string }>;
+      };
+      onItemClick?: (payload: unknown) => void;
+    }
+  ) => mountDomBoard(parent, 'chart', opts),
 };
+
+function mountDomBoard(
+  parent: HTMLElement,
+  type: string,
+  opts: Record<string, unknown>
+): {
+  destroy: () => void;
+  update: (partial: Record<string, unknown>) => void;
+  setItems: (items: unknown[]) => void;
+  setColumns: (columns: unknown) => void;
+  setRows: (rows: unknown[]) => void;
+  setSeries: (chart: unknown) => void;
+} {
+  // Lazy React mount so plain uiKit stays usable before React hydrates boards.
+  const wrap = document.createElement('div');
+  wrap.className = 'mb-3';
+  parent.appendChild(wrap);
+  let state: Record<string, unknown> = { ...opts, type, id: `ui-${type}-${Date.now()}`, addonKey: 'ui' };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const React = require('react') as typeof import('react');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { createRoot } = require('react-dom/client') as typeof import('react-dom/client');
+  const root = createRoot(wrap);
+
+  const renderBoard = () => {
+    let node: unknown = null;
+    const ctx = {};
+    const contribution = {
+      id: String(state.id),
+      addonKey: 'ui',
+      target: 'addons.host',
+      region: 'header',
+      type,
+      columns: state.columns,
+      items: state.items,
+      rows: state.rows,
+      chart: state.chart,
+      scale: state.scale,
+      onItemClick: (_c: unknown, p: unknown) => (state.onItemClick as ((p: unknown) => void) | undefined)?.(p),
+      onItemMove: (_c: unknown, p: unknown) => (state.onItemMove as ((p: unknown) => void) | undefined)?.(p),
+      onItemResize: (_c: unknown, p: unknown) =>
+        (state.onItemResize as ((p: unknown) => void) | undefined)?.(p),
+      onChange: (_c: unknown, p: unknown) => (state.onChange as ((p: unknown) => void) | undefined)?.(p),
+    };
+    if (type === 'kanban') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonKanbanBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'gantt') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonGanttBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'table') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonTableBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'list') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonListBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    } else if (type === 'chart') {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Comp = require('../../components/addons/AddonChartBoard').default;
+      node = React.createElement(Comp, { contribution, ctx });
+    }
+    root.render(node as never);
+  };
+
+  renderBoard();
+
+  return {
+    destroy: () => {
+      root.unmount();
+      wrap.remove();
+    },
+    update: (partial) => {
+      state = { ...state, ...partial };
+      renderBoard();
+    },
+    setItems: (items) => {
+      state = { ...state, items };
+      renderBoard();
+    },
+    setColumns: (columns) => {
+      state = { ...state, columns };
+      renderBoard();
+    },
+    setRows: (rows) => {
+      state = { ...state, rows };
+      renderBoard();
+    },
+    setSeries: (chart) => {
+      state = { ...state, chart };
+      renderBoard();
+    },
+  };
+}

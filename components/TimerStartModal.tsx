@@ -4,6 +4,7 @@
 import { useI18n } from '@/lib/i18n/provider';
 import SearchableSelect from './SearchableSelect';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeField } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 export type TimerMode = 'task' | 'callRecord';
@@ -122,6 +123,17 @@ export default function TimerStartModal({
                 taskId: selectedTaskId,
                 startTime,
               },
+            }}
+            formFields={{
+              taskId: bridgeField(
+                'taskId',
+                () => selectedTaskId,
+                (v) =>
+                  onTaskChange(
+                    v == null || String(v).trim() === '' ? null : Number(v)
+                  )
+              ),
+              startTime: bridgeField('startTime', () => startTime, (v) => onStartTimeChange(String(v ?? ''))),
             }}
           />
 

@@ -25,7 +25,7 @@ import SearchableSelect from '@/components/SearchableSelect';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import PageTabs from '@/components/PageTabs';
-import AddonContributionHost from '@/components/addons/AddonContributionHost';
+import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { NavModuleIcon } from '@/lib/navIcons';
 import { TaskTypeIconMark } from '@/lib/taskTypeIcons';
@@ -7812,16 +7812,7 @@ export default function PlanningPage() {
           <>
             {!isGanttExpanded && (
             <div className="w-full shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 pt-1.5">
-              <AddonContributionHost
-                target="planning.page"
-                region="header"
-                className="mb-2"
-              />
-              <AddonContributionHost
-                target="planning.page"
-                region="actions"
-                className="mb-2 flex flex-wrap gap-2"
-              />
+              <AddonPageChrome target="planning.page" className="mb-2" />
               <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-0 flex-1">
                   <PageTabs

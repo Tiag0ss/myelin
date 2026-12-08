@@ -35,8 +35,8 @@
     },
     "hostApi": {
       "type": "integer",
-      "const": 1,
-      "description": "Must be 1 (HOST_API_VERSION)"
+      "const": 2,
+      "description": "Must be 2 (HOST_API_VERSION)"
     },
     "frontend": {
       "type": "object",
@@ -155,6 +155,11 @@
               "divider",
               "badge",
               "markdown",
+              "kanban",
+              "gantt",
+              "table",
+              "list",
+              "chart",
               "tab",
               "panel"
             ]

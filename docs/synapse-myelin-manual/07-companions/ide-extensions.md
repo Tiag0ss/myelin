@@ -57,6 +57,19 @@ Tag builds bake **VS Code/Cursor Kanban** (`.vsix`), **Addon SDK** (`.vsix`), an
 - **Send to AI Chat…** on cards (Cursor uses the active chat; Rider/VS may copy to clipboard).
 - Deep links to the web app remain available for full task detail when needed.
 
+## 3b — Myelin Addon SDK (separate VSIX)
+
+For **authors** of admin Addons packages (not the project Kanban):
+
+| Item | Detail |
+|------|--------|
+| Package | `extras/ide-extensions/vscode-addon-sdk` → `myelin-addon-sdk-*.vsix` in Downloads / `extras/release` |
+| Auth | None (`pt_` not required) |
+| Use | Scaffold, modular wizards, Validate, Package ZIP, IntelliSense against the host catalog |
+| Host match | Packages must declare **`hostApi: 2`** for current Myelin |
+
+Operator how-to for install/Active remains [[02-settings/addons|Addons]]. Full API guide: repository `docs/ADDONS.md`.
+
 ## 4 — Security hygiene
 
 1. Treat `pt_` like a password — do not commit it to git or Synapse notes.
@@ -75,6 +88,8 @@ Tag builds bake **VS Code/Cursor Kanban** (`.vsix`), **Addon SDK** (`.vsix`), an
 
 ## Related
 
+- [[02-settings/addons|Addons]]
+- [[07-companions/remote-mcp|Remote MCP]] (`?addonSdk=1`)
 - [[07-companions/desktop-app|Desktop app]]
 - [[07-companions/tampermonkey|Tampermonkey]]
 - [[03-modules/projects-and-tasks|Projects and tasks]]

@@ -6,6 +6,7 @@ import { getApiUrl } from '@/lib/api/config';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFormatHours } from '@/lib/useFormatHours';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeField } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface AllocationDayRow {
@@ -319,6 +320,11 @@ export default function AllocationHeaderDetailModal({
                 : { headerId: normalizedHeaderId },
               task: taskInfo,
               user: userInfo,
+            }}
+            formFields={{
+              startDate: bridgeField('startDate', () => startDate, (v) => setStartDate(String(v ?? ''))),
+              hours: bridgeField('hours', () => totalHours, (v) => setTotalHours(String(v ?? ''))),
+              endDate: { get: () => header?.PlannedEndDate || '' },
             }}
           />
 

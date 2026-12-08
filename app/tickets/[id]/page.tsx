@@ -35,7 +35,9 @@ import AddonContributionHost, {
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonFormBridge } from '@/components/addons/useAddonFormBridge';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
+import { addonForm } from '@/lib/addons/formBridge';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface Ticket {
@@ -939,6 +941,55 @@ export default function TicketDetailPage() {
   };
   const addonTabs = useAddonTabContributions('ticket.detail', addonTicketContext);
 
+  useAddonFormBridge(
+    'ticket.detail',
+    {
+      title: {
+        get: () => editForm.title,
+        set: (v) => {
+          setEditForm((prev) => ({ ...prev, title: String(v ?? '') }));
+          addonForm.notifyHostChange('title', v);
+        },
+      },
+      description: {
+        get: () => editForm.description,
+        set: (v) => {
+          setEditForm((prev) => ({ ...prev, description: String(v ?? '') }));
+          addonForm.notifyHostChange('description', v);
+        },
+      },
+      status: {
+        get: () => editForm.status,
+        set: (v) => {
+          setEditForm((prev) => ({ ...prev, status: String(v ?? '') }));
+          addonForm.notifyHostChange('status', v);
+        },
+      },
+      priority: {
+        get: () => editForm.priority,
+        set: (v) => {
+          setEditForm((prev) => ({ ...prev, priority: String(v ?? '') }));
+          addonForm.notifyHostChange('priority', v);
+        },
+      },
+      projectId: {
+        get: () => editForm.projectId,
+        set: (v) => {
+          setEditForm((prev) => ({ ...prev, projectId: String(v ?? '') }));
+          addonForm.notifyHostChange('projectId', v);
+        },
+      },
+      organizationId: {
+        get: () => editForm.organizationId,
+        set: (v) => {
+          setEditForm((prev) => ({ ...prev, organizationId: String(v ?? '') }));
+          addonForm.notifyHostChange('organizationId', v);
+        },
+      },
+    },
+    { enabled: !!ticket }
+  );
+
   useEffect(() => {
     if (!ticket) return;
     setAddonHostContext(addonTicketContext);
@@ -1104,6 +1155,18 @@ export default function TicketDetailPage() {
                   {ticket.Title}
                 </h1>
               )}
+              <AddonContributionHost
+                target="ticket.detail"
+                region="details.afterTitle"
+                context={addonTicketContext}
+                className="mt-2"
+              />
+              <AddonContributionHost
+                target="ticket.detail"
+                region="header"
+                context={addonTicketContext}
+                className="mt-2"
+              />
             </div>
 
             {/* Actions */}
@@ -1293,6 +1356,26 @@ export default function TicketDetailPage() {
               <AddonContributionHost
                 target="ticket.detail"
                 regions={['details.afterDescription', 'fields']}
+                context={addonTicketContext}
+              />
+              <AddonContributionHost
+                target="ticket.detail"
+                region="details.beforeStatus"
+                context={addonTicketContext}
+              />
+              <AddonContributionHost
+                target="ticket.detail"
+                region="details.afterAssignees"
+                context={addonTicketContext}
+              />
+              <AddonContributionHost
+                target="ticket.detail"
+                region="details.afterEffort"
+                context={addonTicketContext}
+              />
+              <AddonContributionHost
+                target="ticket.detail"
+                region="details.beforeCustomFields"
                 context={addonTicketContext}
               />
               <AddonContributionHost

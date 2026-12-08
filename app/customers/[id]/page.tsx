@@ -20,6 +20,7 @@ import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import ChangeHistory from '@/components/ChangeHistory';
 import TaskDetailModal from '@/components/TaskDetailModal';
@@ -1173,7 +1174,21 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
           }}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="customer.detail" context={addonCustomerContext} className="mb-2" />
+      <AddonPageChrome
+        target="customer.detail"
+        context={addonCustomerContext}
+        className="mb-2"
+        formFields={bridgeStateFields(
+          () => settingsForm,
+          setSettingsForm,
+          [
+            { name: 'name', key: 'Name', cast: (v) => String(v ?? '') },
+            { name: 'externalName', key: 'ExternalName', cast: (v) => String(v ?? '') },
+            { name: 'email', key: 'Email', cast: (v) => String(v ?? '') },
+          ]
+        )}
+        canWriteField={() => !!permissions?.canManageCustomers}
+      />
 
       <main ref={scrollContainerRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto pt-3">
           {error && (

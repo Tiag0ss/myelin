@@ -95,9 +95,9 @@ Requires MCP URL with `?addonSdk=1`. Read-only; no project scope.
 
 | Tool | Notes |
 |------|--------|
-| `addon_sdk_catalog` | Targets, regions, types, events, host methods |
+| `addon_sdk_catalog` | Targets, regions, types (incl. kanban/gantt/table/list/chart), events, host methods (`form`, navigate, …); **hostApi 2** |
 | `addon_sdk_guide` | Package layout + authoring checklist |
-| `validate_addon_manifest` | Validate `manifest` (+ optional `tables[]`) |
+| `validate_addon_manifest` | Validate `manifest` (+ optional `tables[]`); `hostApi` must match the running host |
 
 See [ADDONS.md](../../../ADDONS.md).
 

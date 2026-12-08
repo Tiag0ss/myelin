@@ -10,6 +10,7 @@ import { CustomFieldValues } from '@/lib/customFields';
 import RichTextEditor from '@/components/RichTextEditor';
 import { useToast } from '@/contexts/ToastContext';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 interface Organization {
@@ -361,6 +362,17 @@ export default function TimeEntryFormModal({
                 workDate: formData.workDate || null,
               },
             }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [
+                { name: 'taskId', key: 'taskId', cast: (v) => (v == null || v === '' ? '' : String(v)) as never },
+                { name: 'projectId', key: 'projectId', cast: (v) => (v == null || v === '' ? '' : String(v)) as never },
+                { name: 'workDate', key: 'workDate', cast: (v) => String(v ?? '') },
+                { name: 'hours', key: 'hours', cast: (v) => String(v ?? '') },
+                { name: 'description', key: 'description', cast: (v) => String(v ?? '') },
+              ]
+            )}
           />
 
           {dateInfo && (

@@ -35,11 +35,36 @@ export type ContributionDef = {
   min?: number | string;
   max?: number | string;
   step?: number | string;
+  /** kanban / table columns */
+  columns?: Array<{ id: string; label: string; width?: number | string }>;
+  /** kanban / gantt / list items, or table rows via `rows` */
+  items?: unknown[];
+  rows?: unknown[];
+  /** gantt scale */
+  scale?: 'week' | 'month';
+  /** chart data */
+  chart?: {
+    kind?: 'bar' | 'line' | 'donut';
+    labels: string[];
+    series: Array<{ name: string; values: number[]; color?: string }>;
+  };
   when?: (ctx: AddonContext) => boolean;
   onClick?: (ctx: AddonContext, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
   onSubmit?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
+  onItemClick?: (ctx: AddonContext, payload: unknown) => void | Promise<void>;
+  onItemMove?: (ctx: AddonContext, payload: unknown) => void | Promise<void>;
+  onItemResize?: (ctx: AddonContext, payload: unknown) => void | Promise<void>;
   render?: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
+};
+
+export type ContributionController = {
+  destroy: () => void;
+  update: (partial: Partial<ContributionDef>) => void;
+  setItems: (items: unknown[]) => void;
+  setColumns: (columns: ContributionDef['columns']) => void;
+  setRows: (rows: unknown[]) => void;
+  setSeries: (chart: ContributionDef['chart']) => void;
 };
 
 export type PageDef = {
@@ -94,12 +119,31 @@ export function subscribeRegistry(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function contribute(def: ContributionDef): () => void {
+export function getContribution(id: string): ContributionDef | undefined {
+  return contributions.get(id);
+}
+
+export function patchContribution(id: string, partial: Partial<ContributionDef>): void {
+  const existing = contributions.get(id);
+  if (!existing) return;
+  contributions.set(id, { ...existing, ...partial, id: existing.id, addonKey: existing.addonKey });
+  notify();
+}
+
+export function contribute(def: ContributionDef): ContributionController {
   contributions.set(def.id, def);
   notify();
-  return () => {
+  const destroy = () => {
     contributions.delete(def.id);
     notify();
+  };
+  return {
+    destroy,
+    update: (partial) => patchContribution(def.id, partial),
+    setItems: (items) => patchContribution(def.id, { items }),
+    setColumns: (columns) => patchContribution(def.id, { columns }),
+    setRows: (rows) => patchContribution(def.id, { rows }),
+    setSeries: (chart) => patchContribution(def.id, { chart }),
   };
 }
 

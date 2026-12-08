@@ -14,6 +14,7 @@ import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields'
 import { useToast } from '@/contexts/ToastContext';
 import { usePermissions } from '@/contexts/PermissionsContext';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 const canCreateProjectsInOrganization = (org: Organization): boolean => {
@@ -266,6 +267,19 @@ export default function ProjectFormModal({
                 : null,
               mode: project ? 'edit' : 'create',
             }}
+            formFields={bridgeStateFields(
+              () => formData,
+              setFormData,
+              [
+                { name: 'name', key: 'projectName', cast: (v) => String(v ?? '') },
+                { name: 'description', key: 'description', cast: (v) => String(v ?? '') },
+                {
+                  name: 'customerId',
+                  key: 'customerId',
+                  cast: (v) => (v == null || v === '' ? undefined : Number(v)) as never,
+                },
+              ]
+            )}
           />
 
           {error && (

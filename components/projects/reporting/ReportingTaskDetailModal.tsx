@@ -492,6 +492,10 @@ selectedTask,
               },
               organizationId,
             }}
+            formFields={{
+              taskName: { get: () => selectedTask.TaskName },
+              status: { get: () => selectedTask.Status ?? selectedTask.StatusName },
+            }}
           />
           <div className="flex items-center gap-3 mt-2">
             <span className="px-2 py-1 text-xs font-semibold rounded-full"

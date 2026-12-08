@@ -18,7 +18,7 @@
       "  id: '${1:my-addon.widget}',",
       "  target: '${2:projects.page}',",
       "  region: '${3:header}',",
-      "  type: '${4|panel,button,link,text,textarea,number,date,datetime,select,multiselect,radio,checkbox,file,json,help,heading,divider,badge,markdown,tab|}',",
+      "  type: '${4|panel,button,link,text,textarea,number,date,datetime,select,multiselect,radio,checkbox,file,json,help,heading,divider,badge,markdown,kanban,gantt,table,list,chart,tab|}',",
       "  order: ${5:10},",
       "  label: '${6:Label}',",
       "  render(el, ctx) {",

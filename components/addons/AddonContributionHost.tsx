@@ -21,6 +21,11 @@ import {
   buttonVariantClass,
   renderSimpleMarkdown,
 } from '@/lib/addons/simpleMarkdown';
+import AddonKanbanBoard from '@/components/addons/AddonKanbanBoard';
+import AddonGanttBoard from '@/components/addons/AddonGanttBoard';
+import AddonTableBoard from '@/components/addons/AddonTableBoard';
+import AddonListBoard from '@/components/addons/AddonListBoard';
+import AddonChartBoard from '@/components/addons/AddonChartBoard';
 
 type Props = {
   target: string;
@@ -421,6 +426,22 @@ export default function AddonContributionHost({
               />
             </div>
           );
+        }
+
+        if (c.type === 'kanban') {
+          return <AddonKanbanBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'gantt') {
+          return <AddonGanttBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'table') {
+          return <AddonTableBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'list') {
+          return <AddonListBoard key={c.id} contribution={c} ctx={ctx} />;
+        }
+        if (c.type === 'chart') {
+          return <AddonChartBoard key={c.id} contribution={c} ctx={ctx} />;
         }
 
         if (c.type === 'panel' || c.type === 'tab') {

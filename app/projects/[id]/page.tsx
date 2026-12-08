@@ -2682,7 +2682,53 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
           }}
         />
       </PageStickyChrome>
-      <AddonPageChrome target="project.detail" context={addonProjectContext} className="mb-2" />
+      <AddonPageChrome
+        target="project.detail"
+        context={addonProjectContext}
+        className="mb-2"
+        formFields={
+          project
+            ? {
+                name: {
+                  get: () => project.ProjectName,
+                  set: (v) =>
+                    setProject({ ...project, ProjectName: String(v ?? '') }),
+                },
+                description: {
+                  get: () => project.Description || '',
+                  set: (v) =>
+                    setProject({ ...project, Description: String(v ?? '') }),
+                },
+                status: {
+                  get: () => project.Status,
+                  set: (v) =>
+                    setProject({
+                      ...project,
+                      Status: v == null || v === '' ? project.Status : Number(v),
+                    }),
+                },
+                customerId: {
+                  get: () => project.CustomerId,
+                  set: (v) =>
+                    setProject({
+                      ...project,
+                      CustomerId:
+                        v == null || v === '' ? undefined : Number(v),
+                    }),
+                },
+                budget: {
+                  get: () => project.Budget,
+                  set: (v) =>
+                    setProject({
+                      ...project,
+                      Budget: v == null || v === '' ? null : Number(v),
+                    }),
+                },
+              }
+            : undefined
+        }
+        canWriteField={() => !!permissions?.canManageProjects}
+      />
 
       <div
         className={

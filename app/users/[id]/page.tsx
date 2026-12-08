@@ -541,7 +541,39 @@ export default function UserDetailPage() {
             </div>
           </div>
         </div>
-        <AddonPageChrome target="user.detail" context={addonUserContext} className="mb-2" />
+        <AddonPageChrome
+          target="user.detail"
+          context={addonUserContext}
+          className="mb-2"
+          formFields={
+            user
+              ? {
+                  username: {
+                    get: () => user.Username,
+                    set: (v) => setUser({ ...user, Username: String(v ?? '') }),
+                  },
+                  email: {
+                    get: () => user.Email,
+                    set: (v) => setUser({ ...user, Email: String(v ?? '') }),
+                  },
+                  displayName: {
+                    get: () =>
+                      [user.FirstName, user.LastName].filter(Boolean).join(' ') ||
+                      user.Username,
+                    set: (v) => {
+                      const parts = String(v ?? '').trim().split(/\s+/);
+                      setUser({
+                        ...user,
+                        FirstName: parts[0] || null,
+                        LastName: parts.slice(1).join(' ') || null,
+                      });
+                    },
+                  },
+                }
+              : undefined
+          }
+          canWriteField={() => !!currentUser?.isAdmin}
+        />
 
         {error && (
           <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg flex items-center gap-3">

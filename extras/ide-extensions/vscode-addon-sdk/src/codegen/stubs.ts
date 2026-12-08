@@ -97,6 +97,79 @@ export function contributionStub(
     );
   }
 
+  if (type === 'kanban') {
+    return (
+      `const board = MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'kanban',\n` +
+      `  columns: [{ id: 'todo', label: 'To do' }, { id: 'done', label: 'Done' }],\n` +
+      `  items: [{ id: '1', columnId: 'todo', title: ${JSON.stringify(label)} }],\n` +
+      `  order: 10,\n` +
+      `  onItemMove(ctx, payload) {\n` +
+      `    MyelinAddon.ui.toast({ type: 'info', message: 'Moved ' + payload.itemId });\n` +
+      `  },\n` +
+      `});\n` +
+      `// board.setItems([...]); board.destroy();\n`
+    );
+  }
+
+  if (type === 'gantt') {
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'gantt',\n` +
+      `  scale: 'week',\n` +
+      `  items: [{ id: '1', label: ${JSON.stringify(label)}, start: '2026-01-06', end: '2026-01-10' }],\n` +
+      `  order: 10,\n` +
+      `  onItemResize(ctx, payload) {\n` +
+      `    MyelinAddon.ui.toast({ type: 'info', message: payload.start + ' → ' + payload.end });\n` +
+      `  },\n` +
+      `});\n`
+    );
+  }
+
+  if (type === 'table' || type === 'list' || type === 'chart') {
+    if (type === 'chart') {
+      return (
+        `MyelinAddon.contribute({\n` +
+        `  id: ${JSON.stringify(contribId)},\n` +
+        `  target: ${JSON.stringify(target)},\n` +
+        `  region: ${JSON.stringify(region)},\n` +
+        `  type: 'chart',\n` +
+        `  chart: { kind: 'bar', labels: ['A', 'B'], series: [{ name: 'Series', values: [3, 5] }] },\n` +
+        `  order: 10,\n` +
+        `});\n`
+      );
+    }
+    if (type === 'list') {
+      return (
+        `MyelinAddon.contribute({\n` +
+        `  id: ${JSON.stringify(contribId)},\n` +
+        `  target: ${JSON.stringify(target)},\n` +
+        `  region: ${JSON.stringify(region)},\n` +
+        `  type: 'list',\n` +
+        `  items: [{ id: '1', title: ${JSON.stringify(label)} }],\n` +
+        `  order: 10,\n` +
+        `});\n`
+      );
+    }
+    return (
+      `MyelinAddon.contribute({\n` +
+      `  id: ${JSON.stringify(contribId)},\n` +
+      `  target: ${JSON.stringify(target)},\n` +
+      `  region: ${JSON.stringify(region)},\n` +
+      `  type: 'table',\n` +
+      `  columns: [{ id: 'name', label: 'Name' }],\n` +
+      `  rows: [{ id: '1', cells: { name: ${JSON.stringify(label)} } }],\n` +
+      `  order: 10,\n` +
+      `});\n`
+    );
+  }
+
   if (
     type === 'text' ||
     type === 'textarea' ||

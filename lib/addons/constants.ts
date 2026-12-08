@@ -1,5 +1,5 @@
 /** Host SDK major version — must match manifest.hostApi for load. */
-export const HOST_API_VERSION = 1;
+export const HOST_API_VERSION = 2;
 
 /** Screens / modals that mount AddonContributionHost slots. */
 export const KNOWN_CONTRIBUTION_TARGETS = [
@@ -109,6 +109,12 @@ export const KNOWN_CONTRIBUTION_TYPES = [
   'divider',
   'badge',
   'markdown',
+  // Boards / data views
+  'kanban',
+  'gantt',
+  'table',
+  'list',
+  'chart',
   // Composite
   'tab',
   'panel',

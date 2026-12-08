@@ -35,9 +35,11 @@ import AddonContributionHost, {
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import { useAddonFormBridge } from '@/components/addons/useAddonFormBridge';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { getAddonFieldValues } from '@/lib/addons/contributionRegistry';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
+import { addonForm } from '@/lib/addons/formBridge';
 import AddSubtasksComposer, { type AddSubtasksRow } from '@/components/tasks/AddSubtasksComposer';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 
@@ -2010,6 +2012,111 @@ export default function TaskDetailModal({
       : null,
   };
   const addonTabs = useAddonTabContributions('task.detail', addonTaskContext);
+
+  useAddonFormBridge(
+    'task.detail',
+    {
+      taskName: {
+        get: () => formData.taskName,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, taskName: String(v ?? '') }));
+          addonForm.notifyHostChange('taskName', v);
+        },
+      },
+      description: {
+        get: () => formData.description,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, description: String(v ?? '') }));
+          addonForm.notifyHostChange('description', v);
+        },
+      },
+      status: {
+        get: () => formData.status,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, status: v as number | null }));
+          addonForm.notifyHostChange('status', v);
+        },
+      },
+      priority: {
+        get: () => formData.priority,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, priority: v as number | null }));
+          addonForm.notifyHostChange('priority', v);
+        },
+      },
+      projectId: {
+        get: () => formData.projectId ?? projectId,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, projectId: Number(v) || projectId }));
+          addonForm.notifyHostChange('projectId', v);
+        },
+      },
+      dueDate: {
+        get: () => formData.dueDate,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, dueDate: String(v ?? '') }));
+          addonForm.notifyHostChange('dueDate', v);
+        },
+      },
+      dueDateMandatory: {
+        get: () => formData.dueDateMandatory,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, dueDateMandatory: Boolean(v) }));
+          addonForm.notifyHostChange('dueDateMandatory', v);
+        },
+      },
+      unscheduledWork: {
+        get: () => formData.unscheduledWork,
+        set: (v) => {
+          setFormData((prev) => ({ ...prev, unscheduledWork: Boolean(v) }));
+          addonForm.notifyHostChange('unscheduledWork', v);
+        },
+      },
+      estimatedHours: {
+        get: () => formData.estimatedHours,
+        set: (v) => {
+          setFormData((prev) => ({
+            ...prev,
+            estimatedHours: v == null || v === '' ? undefined : Number(v),
+          }));
+          addonForm.notifyHostChange('estimatedHours', v);
+        },
+      },
+      hourlyRate: {
+        get: () => formData.hourlyRate,
+        set: (v) => {
+          setFormData((prev) => ({
+            ...prev,
+            hourlyRate: v == null || v === '' ? undefined : Number(v),
+          }));
+          addonForm.notifyHostChange('hourlyRate', v);
+        },
+      },
+      storyPoints: {
+        get: () => formData.storyPoints,
+        set: (v) => {
+          setFormData((prev) => ({
+            ...prev,
+            storyPoints: v == null || v === '' ? undefined : Number(v),
+          }));
+          addonForm.notifyHostChange('storyPoints', v);
+        },
+      },
+      applicationId: {
+        get: () => formData.applicationId,
+        set: (v) => {
+          setFormData((prev) => ({
+            ...prev,
+            applicationId: v == null || v === '' ? null : Number(v),
+          }));
+          addonForm.notifyHostChange('applicationId', v);
+        },
+      },
+    },
+    {
+      canWrite: () => !!(task?.Id ? permissions?.canManageTasks : permissions?.canCreateTasks),
+    }
+  );
 
   useEffect(() => {
     setAddonHostContext(addonTaskContext);

@@ -15,6 +15,7 @@ import ScrollToTopButton from '@/components/ScrollToTopButton';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
 import { Pin, PinOff } from 'lucide-react';
@@ -830,6 +831,20 @@ function MemosPageContent() {
                   memo: selectedMemo ? { id: selectedMemo.Id, title: selectedMemo.Title } : null,
                   mode: selectedMemo ? 'edit' : 'create',
                 }}
+                formFields={bridgeStateFields(
+                  () => memoForm,
+                  setMemoForm,
+                  [
+                    { name: 'title', key: 'title', cast: (v) => String(v ?? '') },
+                    { name: 'body', key: 'content', cast: (v) => String(v ?? '') },
+                    {
+                      name: 'visibility',
+                      key: 'visibility',
+                      cast: (v) =>
+                        (String(v ?? 'private') as 'private' | 'organizations' | 'public'),
+                    },
+                  ]
+                )}
               />
 
               <div className="space-y-4">

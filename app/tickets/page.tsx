@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
+import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 
 import { getApiUrl } from '@/lib/api/config';
@@ -1352,6 +1353,16 @@ export default function TicketsPage() {
                 <AddonModalChrome
                   target="ticket.form"
                   context={{ mode: 'create', ticketForm: createForm }}
+                  formFields={bridgeStateFields(
+                    () => createForm,
+                    setCreateForm,
+                    [
+                      { name: 'title', key: 'title', cast: (v) => String(v ?? '') },
+                      { name: 'description', key: 'description', cast: (v) => String(v ?? '') },
+                      { name: 'priority', key: 'priority', cast: (v) => String(v ?? '') },
+                      { name: 'projectId', key: 'projectId', cast: (v) => String(v ?? '') },
+                    ]
+                  )}
                 />
 
                 {error && (

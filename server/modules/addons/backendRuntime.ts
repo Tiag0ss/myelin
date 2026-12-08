@@ -103,8 +103,31 @@ function loadBackendScript(addon: BackendLoadableAddon): void {
   unloadBackendAddon(addon.addonKey);
 
   const code = fs.readFileSync(entryAbs, 'utf8');
+  const knownServerEvents = [
+    'task:saved',
+    'task:afterSave',
+    'ticket:saved',
+    'ticket:afterSave',
+    'project:saved',
+    'project:afterSave',
+    'customer:saved',
+    'customer:afterSave',
+    'timeEntry:saved',
+    'timeEntry:afterSave',
+    'expense:saved',
+    'expense:afterSave',
+    'memo:saved',
+    'memo:afterSave',
+    'callRecord:saved',
+    'callRecord:afterSave',
+    'user:saved',
+    'organization:saved',
+  ] as const;
+
   const api = {
     hostApi: HOST_API_VERSION,
+    /** Documented server event names the host may emit into this VM. */
+    knownEvents: [...knownServerEvents],
     register: (opts: { id?: string; setup: () => void }) => {
       try {
         if (opts.id && opts.id !== addon.addonKey) {
@@ -127,6 +150,20 @@ function loadBackendScript(addon: BackendLoadableAddon): void {
         throw new Error('onServerEvent requires event name and handler');
       }
       return trackHandler(addon.addonKey, String(event), handler);
+    },
+    /**
+     * Safe metadata helper for Addon_* tables (no raw SQL).
+     * Persistence still goes through host HTTP / frontend api.addonData —
+     * backend scripts should react to events rather than open DB handles.
+     */
+    addonData: {
+      addonKey: addon.addonKey,
+      tableName: (logicalName: string) => {
+        const safe = String(logicalName || '').replace(/[^a-zA-Z0-9_]/g, '');
+        if (!safe) throw new Error('Invalid addon table name');
+        return `Addon_${addon.addonKey.replace(/[^a-zA-Z0-9_]/g, '_')}_${safe}`;
+      },
+      note: 'Use frontend MyelinAddon.api.addonData for CRUD; backend VM has no SQL handle.',
     },
     log: {
       info: (message: string, meta?: Record<string, unknown>) =>
