@@ -559,14 +559,49 @@ export const addonUi = {
       columns: Array<{ id: string; label: string }>;
       rows?: unknown[];
       items?: unknown[];
+      /**
+       * Participate in GlobalGridEnhancer (column prefs). Default true.
+       * Pass false to opt out.
+       */
+      gridEnhancer?: boolean;
+      /** Board-level row actions (icon / text / both). Override per row via `row.actions`. */
+      rowActions?: Array<{
+        id: string;
+        label: string;
+        icon?: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        display?: 'icon' | 'text' | 'both';
+        disabled?: boolean;
+      }>;
       onItemClick?: (payload: unknown) => void;
+      onRowAction?: (payload: {
+        actionId: string;
+        rowId?: string;
+        itemId?: string;
+        row?: unknown;
+      }) => void;
     }
   ) => mountDomBoard(parent, 'table', opts),
   list: (
     parent: HTMLElement,
     opts: {
       items: unknown[];
+      /** Board-level item actions (icon / text / both). Override per item via `item.actions`. */
+      rowActions?: Array<{
+        id: string;
+        label: string;
+        icon?: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        display?: 'icon' | 'text' | 'both';
+        disabled?: boolean;
+      }>;
       onItemClick?: (payload: unknown) => void;
+      onRowAction?: (payload: {
+        actionId: string;
+        rowId?: string;
+        itemId?: string;
+        item?: unknown;
+      }) => void;
     }
   ) => mountDomBoard(parent, 'list', opts),
   chart: (
@@ -577,7 +612,12 @@ export const addonUi = {
         labels: string[];
         series: Array<{ name: string; values: number[]; color?: string }>;
       };
+      /** Allowlisted kinds for the picker. Default bar|line|donut. */
+      chartKinds?: Array<'bar' | 'line' | 'donut'>;
+      /** Show Bar / Line / Donut switcher. Default true. */
+      showKindPicker?: boolean;
       onItemClick?: (payload: unknown) => void;
+      onKindChange?: (payload: { kind: 'bar' | 'line' | 'donut' }) => void;
     }
   ) => mountDomBoard(parent, 'chart', opts),
 };
@@ -618,6 +658,8 @@ function mountDomBoard(
       items: state.items,
       rows: state.rows,
       chart: state.chart,
+      chartKinds: state.chartKinds,
+      showKindPicker: state.showKindPicker,
       scale: state.scale,
       scales: state.scales,
       rangeStart: state.rangeStart,
@@ -626,10 +668,16 @@ function mountDomBoard(
       showColumnPicker: state.showColumnPicker,
       toolbarActions: state.toolbarActions,
       filters: state.filters,
+      rowActions: state.rowActions,
+      gridEnhancer: state.gridEnhancer,
       onItemClick: (_c: unknown, p: unknown) => (state.onItemClick as ((p: unknown) => void) | undefined)?.(p),
       onItemMove: (_c: unknown, p: unknown) => (state.onItemMove as ((p: unknown) => void) | undefined)?.(p),
       onItemResize: (_c: unknown, p: unknown) =>
         (state.onItemResize as ((p: unknown) => void) | undefined)?.(p),
+      onRowAction: (_c: unknown, p: unknown) =>
+        (state.onRowAction as ((p: unknown) => void) | undefined)?.(p),
+      onKindChange: (_c: unknown, p: unknown) =>
+        (state.onKindChange as ((p: unknown) => void) | undefined)?.(p),
       onToolbarAction: state.onToolbarAction,
       onFilterChange: state.onFilterChange,
       onColumnVisibilityChange: state.onColumnVisibilityChange,

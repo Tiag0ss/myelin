@@ -473,11 +473,17 @@ MyelinAddon.contribute({
   target: 'projects.page',
   region: 'header',
   type: 'table',
+  gridEnhancer: true, // default; set false to skip GlobalGridEnhancer
   columns: [
     { id: 'name', label: 'Name' },
     { id: 'owner', label: 'Owner' },
   ],
   rows: [{ id: 'r1', cells: { name: 'Alpha', owner: 'Ada' } }],
+  rowActions: [
+    { id: 'edit', label: 'Edit', icon: 'Pencil' },
+    { id: 'delete', label: 'Delete', icon: 'Trash2', variant: 'danger' },
+  ],
+  onRowAction(ctx, { actionId, rowId }) {},
 });
 MyelinAddon.contribute({
   id: 'demo.list',
@@ -485,17 +491,21 @@ MyelinAddon.contribute({
   region: 'header',
   type: 'list',
   items: [{ id: 'l1', title: 'Follow up', subtitle: 'Friday', badge: 'Open' }],
+  rowActions: [{ id: 'view', label: 'View', icon: 'Eye' }],
+  onRowAction(ctx, { actionId, itemId }) {},
 });
 MyelinAddon.contribute({
   id: 'demo.chart',
   target: 'project.detail',
   region: 'header',
   type: 'chart',
+  showKindPicker: true,
   chart: {
-    kind: 'bar',
+    kind: 'bar', // bar | line | donut
     labels: ['Mon', 'Tue'],
     series: [{ name: 'Hours', values: [2, 5] }],
   },
+  onKindChange(ctx, { kind }) {},
 });
 ```
 

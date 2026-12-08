@@ -75,12 +75,34 @@ export type ContributionDef = {
   }>;
   /** Show column visibility picker (project-Kanban “Statuses” control). Default true. */
   showColumnPicker?: boolean;
+  /**
+   * Table only: participate in the host GlobalGridEnhancer (column show/hide, order, resize, sort prefs).
+   * Default true. Set false to opt out (`data-grid-enhancer-ignore`).
+   */
+  gridEnhancer?: boolean;
+  /**
+   * Table/list per-row actions (text and/or Lucide icon).
+   * Click → `onRowAction(ctx, { actionId, rowId|itemId, … })`.
+   * Rows/items may override with their own `actions` array.
+   */
+  rowActions?: Array<{
+    id: string;
+    label: string;
+    icon?: string;
+    variant?: 'primary' | 'secondary' | 'danger';
+    display?: 'icon' | 'text' | 'both';
+    disabled?: boolean;
+  }>;
   /** chart data */
   chart?: {
     kind?: 'bar' | 'line' | 'donut';
     labels: string[];
     series: Array<{ name: string; values: number[]; color?: string }>;
   };
+  /** Chart: allowlisted kinds for the kind picker. Default bar|line|donut. */
+  chartKinds?: Array<'bar' | 'line' | 'donut'>;
+  /** Chart: show Bar / Line / Donut switcher. Default true when more than one kind. */
+  showKindPicker?: boolean;
   when?: (ctx: AddonContext) => boolean;
   onClick?: (ctx: AddonContext, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: AddonContext, value: unknown) => void | Promise<void>;
@@ -100,6 +122,20 @@ export type ContributionDef = {
   onColumnVisibilityChange?: (
     ctx: AddonContext,
     payload: { hiddenColumnIds: string[]; visibleColumnIds: string[] }
+  ) => void | Promise<void>;
+  onRowAction?: (
+    ctx: AddonContext,
+    payload: {
+      actionId: string;
+      rowId?: string;
+      itemId?: string;
+      row?: unknown;
+      item?: unknown;
+    }
+  ) => void | Promise<void>;
+  onKindChange?: (
+    ctx: AddonContext,
+    payload: { kind: 'bar' | 'line' | 'donut' }
   ) => void | Promise<void>;
   onScaleChange?: (
     ctx: AddonContext,

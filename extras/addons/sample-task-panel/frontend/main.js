@@ -808,18 +808,41 @@
         region: 'tab.sample-boards',
         type: 'table',
         order: 30,
+        gridEnhancer: true,
         columns: [
           { id: 'name', label: 'Name' },
           { id: 'owner', label: 'Owner' },
         ],
         rows: [
           { id: 't1', cells: { name: 'Alpha risk', owner: 'Ada' } },
-          { id: 't2', cells: { name: 'Beta risk', owner: 'Bob' } },
+          {
+            id: 't2',
+            cells: { name: 'Beta risk', owner: 'Bob' },
+            actions: [
+              { id: 'ping', label: 'Ping', display: 'text' },
+              { id: 'delete', label: 'Delete', icon: 'Trash2', variant: 'danger' },
+            ],
+          },
+        ],
+        rowActions: [
+          { id: 'edit', label: 'Edit', icon: 'Pencil' },
+          { id: 'open', label: 'Open', icon: 'ExternalLink', display: 'both' },
+          { id: 'delete', label: 'Delete', icon: 'Trash2', variant: 'danger' },
         ],
         onItemClick: function (_ctx, payload) {
           MyelinAddon.ui.toast({
             type: 'info',
             message: 'Table row: ' + ((payload && payload.itemId) || '?'),
+          });
+        },
+        onRowAction: function (_ctx, payload) {
+          MyelinAddon.ui.toast({
+            type: 'info',
+            message:
+              'Table action: ' +
+              ((payload && payload.actionId) || '?') +
+              ' @ ' +
+              ((payload && payload.rowId) || '?'),
           });
         },
       });
@@ -834,10 +857,24 @@
           { id: 'l1', title: 'Follow up ACME', subtitle: 'Due Friday', badge: 'Open' },
           { id: 'l2', title: 'Review estimate', subtitle: 'Owner: you', badge: 'Soon' },
         ],
+        rowActions: [
+          { id: 'view', label: 'View', icon: 'Eye' },
+          { id: 'copy', label: 'Copy', icon: 'Copy', display: 'both' },
+        ],
         onItemClick: function (_ctx, payload) {
           MyelinAddon.ui.toast({
             type: 'info',
             message: 'List item: ' + ((payload && payload.itemId) || '?'),
+          });
+        },
+        onRowAction: function (_ctx, payload) {
+          MyelinAddon.ui.toast({
+            type: 'info',
+            message:
+              'List action: ' +
+              ((payload && payload.actionId) || '?') +
+              ' @ ' +
+              ((payload && payload.itemId) || '?'),
           });
         },
       });
@@ -848,10 +885,18 @@
         region: 'tab.sample-boards',
         type: 'chart',
         order: 50,
+        showKindPicker: true,
+        chartKinds: ['bar', 'line', 'donut'],
         chart: {
           kind: 'bar',
           labels: ['Mon', 'Tue', 'Wed'],
           series: [{ name: 'Hours', values: [2, 5, 3], color: '#3b82f6' }],
+        },
+        onKindChange: function (_ctx, payload) {
+          MyelinAddon.ui.toast({
+            type: 'info',
+            message: 'Chart kind: ' + ((payload && payload.kind) || '?'),
+          });
         },
       });
 
@@ -981,7 +1026,7 @@
                 render: function (panel) {
                   MyelinAddon.ui.helpText(
                     panel,
-                    'ui.kanban / gantt / table / list / chart on this tab. Buttons also update contribute() boards on Project → Sample boards.'
+                    'Each board type has its own sub-tab. Buttons update contribute() boards on Project → Sample boards.'
                   );
 
                   var boardCtrls = document.createElement('div');
@@ -1035,301 +1080,514 @@
                     },
                   });
 
-                  MyelinAddon.ui.heading(panel, 'Kanban');
-                  MyelinAddon.ui.helpText(
-                    panel,
-                    'Project-style columns, column picker, customizable filters (search/select) with kanban:filterChange events, drag cards.'
-                  );
-                  var pageKanban = MyelinAddon.ui.kanban(panel, {
-                    showColumnPicker: true,
-                    toolbarActions: [{ id: 'add-card', label: '+ Card', variant: 'primary' }],
-                    filters: [
-                      { id: 'q', label: 'Search', type: 'search', placeholder: 'Search cards…' },
+                  MyelinAddon.ui.tabs(panel, {
+                    activeId: 'kanban',
+                    tabs: [
                       {
-                        id: 'assignee',
-                        label: 'Assignee',
-                        type: 'select',
-                        field: 'meta.assignee',
-                        placeholder: 'All assignees',
-                        options: [
-                          { value: 'Ada', label: 'Ada' },
-                          { value: 'Bob', label: 'Bob' },
-                        ],
+                        id: 'kanban',
+                        label: 'Kanban',
+                        render: function (sub) {
+                          MyelinAddon.ui.helpText(
+                            sub,
+                            'Project-style columns, column picker, customizable filters (search/select) with kanban:filterChange events, drag cards.'
+                          );
+                          var pageKanban = MyelinAddon.ui.kanban(sub, {
+                            showColumnPicker: true,
+                            toolbarActions: [{ id: 'add-card', label: '+ Card', variant: 'primary' }],
+                            filters: [
+                              { id: 'q', label: 'Search', type: 'search', placeholder: 'Search cards…' },
+                              {
+                                id: 'assignee',
+                                label: 'Assignee',
+                                type: 'select',
+                                field: 'meta.assignee',
+                                placeholder: 'All assignees',
+                                options: [
+                                  { value: 'Ada', label: 'Ada' },
+                                  { value: 'Bob', label: 'Bob' },
+                                ],
+                              },
+                              {
+                                id: 'priority',
+                                label: 'Priority',
+                                type: 'select',
+                                field: 'meta.priority',
+                                placeholder: 'All priorities',
+                                options: [
+                                  { value: 'High', label: 'High' },
+                                  { value: 'Low', label: 'Low' },
+                                ],
+                              },
+                            ],
+                            columns: [
+                              { id: 'open', label: 'Open', color: '#2563eb' },
+                              { id: 'watching', label: 'Watching', color: '#d97706' },
+                              { id: 'done', label: 'Done', color: '#059669' },
+                            ],
+                            items: [
+                              {
+                                id: 'pk1',
+                                columnId: 'open',
+                                title: 'Vendor delay',
+                                subtitle: 'Ship from EU warehouse',
+                                color: '#ef4444',
+                                badge: 'Risk',
+                                meta: { assignee: 'Ada', priority: 'High', hours: '8h', dueDate: 'Dec 12' },
+                              },
+                              {
+                                id: 'pk2',
+                                columnId: 'watching',
+                                title: 'Scope creep',
+                                subtitle: 'Extra reporting asks',
+                                color: '#f59e0b',
+                                meta: { assignee: 'Bob', priority: 'Low', hours: '4h' },
+                              },
+                              {
+                                id: 'pk3',
+                                columnId: 'open',
+                                title: 'API quota',
+                                subtitle: 'Rate limit near ceiling',
+                                color: '#ef4444',
+                                meta: { assignee: 'Ada', priority: 'High', tags: ['infra'] },
+                              },
+                            ],
+                            onFilterChange: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'Filter ' +
+                                  ((payload && payload.filterId) || '?') +
+                                  ' = ' +
+                                  JSON.stringify(payload && payload.value),
+                              });
+                            },
+                            onColumnVisibilityChange: function (payload) {
+                              if (typeof console !== 'undefined' && console.debug) {
+                                console.debug('[sample-task-panel] column visibility', payload);
+                              }
+                            },
+                            onToolbarAction: function (payload) {
+                              if (payload && payload.actionId === 'add-card' && pageKanban && pageKanban.setItems) {
+                                pageKanban.setItems([
+                                  {
+                                    id: 'pk1',
+                                    columnId: 'open',
+                                    title: 'Vendor delay',
+                                    subtitle: 'Ship from EU warehouse',
+                                    color: '#ef4444',
+                                    badge: 'Risk',
+                                    meta: { assignee: 'Ada', priority: 'High', hours: '8h' },
+                                  },
+                                  {
+                                    id: 'pk2',
+                                    columnId: 'watching',
+                                    title: 'Scope creep',
+                                    color: '#f59e0b',
+                                    meta: { assignee: 'Bob', priority: 'Low' },
+                                  },
+                                  {
+                                    id: 'pk3',
+                                    columnId: 'open',
+                                    title: 'API quota',
+                                    color: '#ef4444',
+                                    meta: { assignee: 'Ada', priority: 'High' },
+                                  },
+                                  {
+                                    id: 'pk' + Date.now(),
+                                    columnId: 'open',
+                                    title: 'New ' + new Date().toLocaleTimeString(),
+                                    color: '#6366f1',
+                                    meta: { assignee: 'Ada', priority: 'Low' },
+                                  },
+                                ]);
+                              }
+                            },
+                            onItemMove: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'ui.kanban move: ' +
+                                  ((payload && payload.itemId) || '?') +
+                                  ' → ' +
+                                  ((payload && payload.toColumnId) || '?'),
+                              });
+                            },
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'ui.kanban click: ' + ((payload && payload.itemId) || '?'),
+                              });
+                            },
+                          });
+                        },
                       },
                       {
-                        id: 'priority',
-                        label: 'Priority',
-                        type: 'select',
-                        field: 'meta.priority',
-                        placeholder: 'All priorities',
-                        options: [
-                          { value: 'High', label: 'High' },
-                          { value: 'Low', label: 'Low' },
-                        ],
+                        id: 'gantt',
+                        label: 'Gantt',
+                        render: function (sub) {
+                          MyelinAddon.ui.helpText(
+                            sub,
+                            'Nav ‹ › / Today, view dropdown (Day/Week/Month/Custom dates), multi-level parentId tree, maximize, toolbarActions + renderToolbar slot.'
+                          );
+                          MyelinAddon.ui.gantt(sub, {
+                            scale: 'week',
+                            scales: ['day', 'week', 'month', 'custom'],
+                            toolbarActions: [
+                              { id: 'export', label: 'Export CSV', variant: 'secondary' },
+                              { id: 'refresh', label: 'Refresh', variant: 'primary' },
+                            ],
+                            items: [
+                              {
+                                id: 'pg-epic',
+                                label: 'Release epic',
+                                subtitle: 'Parent',
+                                start: '2026-12-01',
+                                end: '2026-12-22',
+                                color: '#4f46e5',
+                                meta: { hours: '80h', accent: '#3730a3' },
+                              },
+                              {
+                                id: 'pg1',
+                                parentId: 'pg-epic',
+                                label: 'Discovery',
+                                subtitle: 'Research + scope',
+                                start: '2026-12-01',
+                                end: '2026-12-10',
+                                color: '#2563eb',
+                                meta: { hours: '24h', accent: '#1e40af' },
+                              },
+                              {
+                                id: 'pg2',
+                                parentId: 'pg-epic',
+                                label: 'Build',
+                                subtitle: 'Implementation',
+                                start: '2026-12-08',
+                                end: '2026-12-20',
+                                color: '#059669',
+                                meta: { hours: '40h', accent: '#047857' },
+                              },
+                              {
+                                id: 'pg2a',
+                                parentId: 'pg2',
+                                label: 'API',
+                                start: '2026-12-08',
+                                end: '2026-12-14',
+                                color: '#10b981',
+                                meta: { hours: '20h', accent: '#047857' },
+                              },
+                              {
+                                id: 'pg2b',
+                                parentId: 'pg2',
+                                label: 'UI',
+                                start: '2026-12-12',
+                                end: '2026-12-20',
+                                color: '#34d399',
+                                meta: { hours: '20h', accent: '#047857' },
+                              },
+                              {
+                                id: 'pg3',
+                                label: 'QA pass',
+                                subtitle: 'Regression',
+                                start: '2026-12-15',
+                                end: '2026-12-22',
+                                color: '#d97706',
+                                meta: { hours: '16h', accent: '#b45309' },
+                              },
+                            ],
+                            onToolbarAction: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'ui.gantt action: ' + ((payload && payload.actionId) || '?'),
+                              });
+                            },
+                            onScaleChange: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'ui.gantt scale: ' + ((payload && payload.scale) || '?'),
+                              });
+                            },
+                            onRangeChange: function (payload) {
+                              if (typeof console !== 'undefined' && console.debug) {
+                                console.debug('[sample-task-panel] gantt range', payload);
+                              }
+                            },
+                            onItemMove: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'ui.gantt move: ' +
+                                  ((payload && payload.itemId) || '?') +
+                                  ' ' +
+                                  ((payload && payload.start) || '') +
+                                  '→' +
+                                  ((payload && payload.end) || ''),
+                              });
+                            },
+                            onItemResize: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'ui.gantt resize: ' + ((payload && payload.itemId) || '?'),
+                              });
+                            },
+                            renderToolbar: function (el) {
+                              el.innerHTML = '';
+                              MyelinAddon.ui.badge(el, { label: 'Addon slot', variant: 'secondary' });
+                            },
+                          });
+                        },
                       },
-                    ],
-                    columns: [
-                      { id: 'open', label: 'Open', color: '#2563eb' },
-                      { id: 'watching', label: 'Watching', color: '#d97706' },
-                      { id: 'done', label: 'Done', color: '#059669' },
-                    ],
-                    items: [
                       {
-                        id: 'pk1',
-                        columnId: 'open',
-                        title: 'Vendor delay',
-                        subtitle: 'Ship from EU warehouse',
-                        color: '#ef4444',
-                        badge: 'Risk',
-                        meta: { assignee: 'Ada', priority: 'High', hours: '8h', dueDate: 'Dec 12' },
-                      },
-                      {
-                        id: 'pk2',
-                        columnId: 'watching',
-                        title: 'Scope creep',
-                        subtitle: 'Extra reporting asks',
-                        color: '#f59e0b',
-                        meta: { assignee: 'Bob', priority: 'Low', hours: '4h' },
-                      },
-                      {
-                        id: 'pk3',
-                        columnId: 'open',
-                        title: 'API quota',
-                        subtitle: 'Rate limit near ceiling',
-                        color: '#ef4444',
-                        meta: { assignee: 'Ada', priority: 'High', tags: ['infra'] },
-                      },
-                    ],
-                    onFilterChange: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message:
-                          'Filter ' +
-                          ((payload && payload.filterId) || '?') +
-                          ' = ' +
-                          JSON.stringify(payload && payload.value),
-                      });
-                    },
-                    onColumnVisibilityChange: function (payload) {
-                      if (typeof console !== 'undefined' && console.debug) {
-                        console.debug('[sample-task-panel] column visibility', payload);
-                      }
-                    },
-                    onToolbarAction: function (payload) {
-                      if (payload && payload.actionId === 'add-card' && pageKanban && pageKanban.setItems) {
-                        pageKanban.setItems([
-                          {
-                            id: 'pk1',
-                            columnId: 'open',
-                            title: 'Vendor delay',
-                            subtitle: 'Ship from EU warehouse',
-                            color: '#ef4444',
-                            badge: 'Risk',
-                            meta: { assignee: 'Ada', priority: 'High', hours: '8h' },
-                          },
-                          {
-                            id: 'pk2',
-                            columnId: 'watching',
-                            title: 'Scope creep',
-                            color: '#f59e0b',
-                            meta: { assignee: 'Bob', priority: 'Low' },
-                          },
-                          {
-                            id: 'pk3',
-                            columnId: 'open',
-                            title: 'API quota',
-                            color: '#ef4444',
-                            meta: { assignee: 'Ada', priority: 'High' },
-                          },
-                          {
-                            id: 'pk' + Date.now(),
-                            columnId: 'open',
-                            title: 'New ' + new Date().toLocaleTimeString(),
-                            color: '#6366f1',
-                            meta: { assignee: 'Ada', priority: 'Low' },
-                          },
-                        ]);
-                      }
-                    },
-                    onItemMove: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message:
-                          'ui.kanban move: ' +
-                          ((payload && payload.itemId) || '?') +
-                          ' → ' +
-                          ((payload && payload.toColumnId) || '?'),
-                      });
-                    },
-                    onItemClick: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message:
-                          'ui.kanban click: ' + ((payload && payload.itemId) || '?'),
-                      });
-                    },
-                  });
+                        id: 'table',
+                        label: 'Table',
+                        render: function (sub) {
+                          MyelinAddon.ui.helpText(
+                            sub,
+                            'rowActions (icon/text/both) + gridEnhancer on/off. Host GlobalGridEnhancer when enabled.'
+                          );
+                          MyelinAddon.ui.heading(sub, 'Grid enhancer on');
+                          MyelinAddon.ui.table(sub, {
+                            gridEnhancer: true,
+                            columns: [
+                              { id: 'name', label: 'Name' },
+                              { id: 'owner', label: 'Owner' },
+                            ],
+                            rows: [
+                              { id: 'pt1', cells: { name: 'Alpha risk', owner: 'Ada' } },
+                              { id: 'pt2', cells: { name: 'Beta risk', owner: 'Bob' } },
+                            ],
+                            rowActions: [
+                              { id: 'edit', label: 'Edit', icon: 'Pencil' },
+                              { id: 'open', label: 'Open', icon: 'ExternalLink', display: 'both' },
+                              { id: 'delete', label: 'Delete', icon: 'Trash2', variant: 'danger' },
+                            ],
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'ui.table: ' + ((payload && payload.itemId) || '?'),
+                              });
+                            },
+                            onRowAction: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'ui.table action: ' +
+                                  ((payload && payload.actionId) || '?') +
+                                  ' @ ' +
+                                  ((payload && payload.rowId) || '?'),
+                              });
+                            },
+                          });
 
-                  MyelinAddon.ui.heading(panel, 'Gantt');
-                  MyelinAddon.ui.helpText(
-                    panel,
-                    'Nav ‹ › / Today, view dropdown (Day/Week/Month/Custom dates), multi-level parentId tree, maximize, toolbarActions + renderToolbar slot.'
-                  );
-                  MyelinAddon.ui.gantt(panel, {
-                    scale: 'week',
-                    scales: ['day', 'week', 'month', 'custom'],
-                    toolbarActions: [
-                      { id: 'export', label: 'Export CSV', variant: 'secondary' },
-                      { id: 'refresh', label: 'Refresh', variant: 'primary' },
-                    ],
-                    items: [
-                      {
-                        id: 'pg-epic',
-                        label: 'Release epic',
-                        subtitle: 'Parent',
-                        start: '2026-12-01',
-                        end: '2026-12-22',
-                        color: '#4f46e5',
-                        meta: { hours: '80h', accent: '#3730a3' },
+                          MyelinAddon.ui.heading(sub, 'Grid enhancer off');
+                          MyelinAddon.ui.table(sub, {
+                            gridEnhancer: false,
+                            columns: [
+                              { id: 'code', label: 'Code' },
+                              { id: 'status', label: 'Status' },
+                            ],
+                            rows: [
+                              { id: 'plain1', cells: { code: 'R-01', status: 'Open' } },
+                              { id: 'plain2', cells: { code: 'R-02', status: 'Closed' } },
+                            ],
+                          });
+                        },
                       },
                       {
-                        id: 'pg1',
-                        parentId: 'pg-epic',
-                        label: 'Discovery',
-                        subtitle: 'Research + scope',
-                        start: '2026-12-01',
-                        end: '2026-12-10',
-                        color: '#2563eb',
-                        meta: { hours: '24h', accent: '#1e40af' },
+                        id: 'list',
+                        label: 'List',
+                        render: function (sub) {
+                          MyelinAddon.ui.helpText(sub, 'Items with badges and per-row actions.');
+                          MyelinAddon.ui.list(sub, {
+                            items: [
+                              { id: 'd1', title: 'Overlays tab', subtitle: 'modal / drawer / i18n' },
+                              {
+                                id: 'd2',
+                                title: 'Form bridge',
+                                subtitle: 'Task Detail → Prefix title (form)',
+                              },
+                              {
+                                id: 'd3',
+                                title: 'contribute() boards',
+                                subtitle: 'Project → Sample boards tab',
+                              },
+                            ],
+                            rowActions: [
+                              { id: 'view', label: 'View', icon: 'Eye' },
+                              { id: 'copy', label: 'Copy link', display: 'text' },
+                            ],
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'ui.list click: ' + ((payload && payload.itemId) || '?'),
+                              });
+                            },
+                            onRowAction: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'ui.list action: ' +
+                                  ((payload && payload.actionId) || '?') +
+                                  ' @ ' +
+                                  ((payload && payload.itemId) || '?'),
+                              });
+                            },
+                          });
+                        },
                       },
                       {
-                        id: 'pg2',
-                        parentId: 'pg-epic',
-                        label: 'Build',
-                        subtitle: 'Implementation',
-                        start: '2026-12-08',
-                        end: '2026-12-20',
-                        color: '#059669',
-                        meta: { hours: '40h', accent: '#047857' },
-                      },
-                      {
-                        id: 'pg2a',
-                        parentId: 'pg2',
-                        label: 'API',
-                        start: '2026-12-08',
-                        end: '2026-12-14',
-                        color: '#10b981',
-                        meta: { hours: '20h', accent: '#047857' },
-                      },
-                      {
-                        id: 'pg2b',
-                        parentId: 'pg2',
-                        label: 'UI',
-                        start: '2026-12-12',
-                        end: '2026-12-20',
-                        color: '#34d399',
-                        meta: { hours: '20h', accent: '#047857' },
-                      },
-                      {
-                        id: 'pg3',
-                        label: 'QA pass',
-                        subtitle: 'Regression',
-                        start: '2026-12-15',
-                        end: '2026-12-22',
-                        color: '#d97706',
-                        meta: { hours: '16h', accent: '#b45309' },
-                      },
-                    ],
-                    onToolbarAction: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message: 'ui.gantt action: ' + ((payload && payload.actionId) || '?'),
-                      });
-                    },
-                    onScaleChange: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message: 'ui.gantt scale: ' + ((payload && payload.scale) || '?'),
-                      });
-                    },
-                    onRangeChange: function (payload) {
-                      if (typeof console !== 'undefined' && console.debug) {
-                        console.debug('[sample-task-panel] gantt range', payload);
-                      }
-                    },
-                    onItemMove: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message:
-                          'ui.gantt move: ' +
-                          ((payload && payload.itemId) || '?') +
-                          ' ' +
-                          ((payload && payload.start) || '') +
-                          '→' +
-                          ((payload && payload.end) || ''),
-                      });
-                    },
-                    onItemResize: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message:
-                          'ui.gantt resize: ' + ((payload && payload.itemId) || '?'),
-                      });
-                    },
-                    renderToolbar: function (el) {
-                      el.innerHTML = '';
-                      MyelinAddon.ui.badge(el, { label: 'Addon slot', variant: 'secondary' });
-                    },
-                  });
+                        id: 'chart',
+                        label: 'Chart',
+                        render: function (sub) {
+                          MyelinAddon.ui.helpText(
+                            sub,
+                            'Kinds: bar | line | donut. Use the picker, or setSeries({ kind, … }). Also fixed examples of each kind below.'
+                          );
 
-                  MyelinAddon.ui.heading(panel, 'Table');
-                  MyelinAddon.ui.table(panel, {
-                    columns: [
-                      { id: 'name', label: 'Name' },
-                      { id: 'owner', label: 'Owner' },
-                    ],
-                    rows: [
-                      { id: 'pt1', cells: { name: 'Alpha risk', owner: 'Ada' } },
-                      { id: 'pt2', cells: { name: 'Beta risk', owner: 'Bob' } },
-                    ],
-                    onItemClick: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message: 'ui.table: ' + ((payload && payload.itemId) || '?'),
-                      });
-                    },
-                  });
+                          var interactive = MyelinAddon.ui.chart(sub, {
+                            showKindPicker: true,
+                            chartKinds: ['bar', 'line', 'donut'],
+                            chart: {
+                              kind: 'bar',
+                              labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                              series: [
+                                { name: 'Planned', values: [4, 6, 5, 7, 3], color: '#3b82f6' },
+                                { name: 'Actual', values: [3, 5, 6, 4, 5], color: '#10b981' },
+                              ],
+                            },
+                            onKindChange: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message: 'chart kind: ' + ((payload && payload.kind) || '?'),
+                              });
+                            },
+                            onItemClick: function (payload) {
+                              MyelinAddon.ui.toast({
+                                type: 'info',
+                                message:
+                                  'chart point: ' +
+                                  ((payload && payload.seriesName) || '?') +
+                                  ' @ ' +
+                                  ((payload && payload.label) || '?') +
+                                  ' = ' +
+                                  ((payload && payload.value) || '?'),
+                              });
+                            },
+                          });
 
-                  MyelinAddon.ui.heading(panel, 'List');
-                  MyelinAddon.ui.list(panel, {
-                    items: [
-                      { id: 'd1', title: 'Overlays tab', subtitle: 'modal / drawer / i18n' },
-                      {
-                        id: 'd2',
-                        title: 'Form bridge',
-                        subtitle: 'Task Detail → Prefix title (form)',
-                      },
-                      {
-                        id: 'd3',
-                        title: 'contribute() boards',
-                        subtitle: 'Project → Sample boards tab',
+                          var shuffleRow = document.createElement('div');
+                          shuffleRow.className = 'flex flex-wrap gap-2 my-2';
+                          sub.appendChild(shuffleRow);
+                          MyelinAddon.ui.button(shuffleRow, {
+                            label: 'Shuffle to line',
+                            onClick: function () {
+                              if (interactive && interactive.setSeries) {
+                                interactive.setSeries({
+                                  kind: 'line',
+                                  labels: ['W1', 'W2', 'W3', 'W4'],
+                                  series: [
+                                    {
+                                      name: 'Velocity',
+                                      values: [
+                                        2 + Math.round(Math.random() * 6),
+                                        2 + Math.round(Math.random() * 6),
+                                        2 + Math.round(Math.random() * 6),
+                                        2 + Math.round(Math.random() * 6),
+                                      ],
+                                      color: '#8b5cf6',
+                                    },
+                                  ],
+                                });
+                              }
+                            },
+                          });
+                          MyelinAddon.ui.button(shuffleRow, {
+                            label: 'Shuffle to donut',
+                            onClick: function () {
+                              if (interactive && interactive.setSeries) {
+                                interactive.setSeries({
+                                  kind: 'donut',
+                                  labels: ['Open', 'Watching', 'Done'],
+                                  series: [
+                                    {
+                                      name: 'Status',
+                                      values: [
+                                        1 + Math.round(Math.random() * 4),
+                                        1 + Math.round(Math.random() * 3),
+                                        1 + Math.round(Math.random() * 5),
+                                      ],
+                                    },
+                                  ],
+                                });
+                              }
+                            },
+                          });
+                          MyelinAddon.ui.button(shuffleRow, {
+                            label: 'Shuffle to bar',
+                            onClick: function () {
+                              if (interactive && interactive.setSeries) {
+                                interactive.setSeries({
+                                  kind: 'bar',
+                                  labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                                  series: [
+                                    {
+                                      name: 'Planned',
+                                      values: [3, 5, 4, 6, 2].map(function (n) {
+                                        return n + Math.round(Math.random() * 2);
+                                      }),
+                                      color: '#3b82f6',
+                                    },
+                                    {
+                                      name: 'Actual',
+                                      values: [2, 4, 5, 3, 4].map(function (n) {
+                                        return n + Math.round(Math.random() * 2);
+                                      }),
+                                      color: '#10b981',
+                                    },
+                                  ],
+                                });
+                              }
+                            },
+                          });
+
+                          MyelinAddon.ui.heading(sub, 'Fixed: bar');
+                          MyelinAddon.ui.chart(sub, {
+                            showKindPicker: false,
+                            chart: {
+                              kind: 'bar',
+                              labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                              series: [
+                                { name: 'Revenue', values: [12, 18, 15, 22], color: '#2563eb' },
+                              ],
+                            },
+                          });
+
+                          MyelinAddon.ui.heading(sub, 'Fixed: line');
+                          MyelinAddon.ui.chart(sub, {
+                            showKindPicker: false,
+                            chart: {
+                              kind: 'line',
+                              labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                              series: [
+                                { name: 'Burn', values: [8, 7, 9, 6, 5], color: '#ef4444' },
+                                { name: 'Ideal', values: [10, 8, 6, 4, 2], color: '#94a3b8' },
+                              ],
+                            },
+                          });
+
+                          MyelinAddon.ui.heading(sub, 'Fixed: donut');
+                          MyelinAddon.ui.chart(sub, {
+                            showKindPicker: false,
+                            chart: {
+                              kind: 'donut',
+                              labels: ['Open', 'Done'],
+                              series: [{ name: 'Risks', values: [2, 1] }],
+                            },
+                          });
+                        },
                       },
                     ],
-                    onItemClick: function (payload) {
-                      MyelinAddon.ui.toast({
-                        type: 'info',
-                        message: 'ui.list click: ' + ((payload && payload.itemId) || '?'),
-                      });
-                    },
-                  });
-
-                  MyelinAddon.ui.heading(panel, 'Chart');
-                  MyelinAddon.ui.chart(panel, {
-                    chart: {
-                      kind: 'donut',
-                      labels: ['Open', 'Done'],
-                      series: [{ name: 'Risks', values: [2, 1], color: '#6366f1' }],
-                    },
                   });
                 },
               },
@@ -1337,9 +1595,87 @@
                 id: 'form',
                 label: 'Form bridge',
                 render: function (panel) {
+                  MyelinAddon.ui.heading(panel, 'What is the form bridge?');
                   MyelinAddon.ui.markdown(
                     panel,
-                    'Open a **task** and use **Prefix title (form)** — `form.listFields` / `getField` / `setField` on allowlisted `taskName`.\n\nAlso try **Sample modal** on Task Detail actions.'
+                    'It is **not** a form you build here. It is a small API to read/write **allowlisted fields on the host screen that is currently focused** (Task Detail, Ticket Detail, Project Detail, create/edit modals, …).\n\n' +
+                      '- `form.listFields()` → which fields the host exposes right now\n' +
+                      '- `form.getField(name)` / `form.setField(name, value)` → read/write (returns `{ ok, reason? }`)\n' +
+                      '- `form.subscribe(name|\'*\', handler)` → listen to host edits\n\n' +
+                      'This demos page has **no entity form**, so the probe below should show an empty allowlist. The real demo lives on **Task Detail** → action **Prefix title (form)**.'
+                  );
+
+                  MyelinAddon.ui.heading(panel, 'Live probe (this page)');
+                  var probeBox = document.createElement('pre');
+                  probeBox.className =
+                    'text-xs p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 overflow-x-auto whitespace-pre-wrap';
+                  panel.appendChild(probeBox);
+
+                  function runProbe() {
+                    var fields = MyelinAddon.form.listFields();
+                    var taskName = MyelinAddon.form.getField('taskName');
+                    var setAttempt = MyelinAddon.form.setField('taskName', '[probe]');
+                    var lines = [
+                      'listFields().length = ' + (fields ? fields.length : 0),
+                      'listFields() = ' + JSON.stringify(fields || [], null, 2),
+                      'getField("taskName") = ' + JSON.stringify(taskName),
+                      'setField("taskName", "[probe]") = ' + JSON.stringify(setAttempt),
+                      '',
+                      fields && fields.length
+                        ? 'A host form is bound — you can read/write allowlisted fields.'
+                        : 'No host form on this page (expected). Open Task Detail to bind task.detail.',
+                    ];
+                    probeBox.textContent = lines.join('\n');
+                  }
+                  runProbe();
+
+                  var probeRow = document.createElement('div');
+                  probeRow.className = 'flex flex-wrap gap-2 my-2';
+                  panel.appendChild(probeRow);
+                  MyelinAddon.ui.button(probeRow, {
+                    label: 'Re-run probe',
+                    variant: 'secondary',
+                    onClick: runProbe,
+                  });
+                  MyelinAddon.ui.button(probeRow, {
+                    label: 'Go to Projects',
+                    variant: 'primary',
+                    onClick: function () {
+                      MyelinAddon.navigate('/projects');
+                    },
+                  });
+                  MyelinAddon.ui.button(probeRow, {
+                    label: 'Go to Planning',
+                    onClick: function () {
+                      MyelinAddon.navigate('/planning');
+                    },
+                  });
+
+                  MyelinAddon.ui.heading(panel, 'Try it on Task Detail');
+                  MyelinAddon.ui.markdown(
+                    panel,
+                    '1. Open a **project** → open any **task** (or open a task from Planning).\n' +
+                      '2. In the task actions bar, click **Prefix title (form)**.\n' +
+                      '3. That button runs `getField("taskName")` then `setField("taskName", "[Sample] " + …)` on the live host form.\n' +
+                      '4. The task title updates in the UI; `form.subscribe("*")` also logs changes in the browser console.'
+                  );
+
+                  MyelinAddon.ui.heading(panel, 'Example code');
+                  var code = document.createElement('pre');
+                  code.className =
+                    'text-xs p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 overflow-x-auto';
+                  code.textContent =
+                    'const fields = MyelinAddon.form.listFields();\n' +
+                    'const title = MyelinAddon.form.getField("taskName");\n' +
+                    'const result = MyelinAddon.form.setField(\n' +
+                    '  "taskName",\n' +
+                    '  "[Sample] " + String(title == null ? "" : title)\n' +
+                    ');\n' +
+                    'if (!result.ok) { /* result.reason e.g. no_form_adapter */ }';
+                  panel.appendChild(code);
+                  MyelinAddon.ui.helpText(
+                    panel,
+                    'Allowlists are per target (task.detail, ticket.detail, …). See docs/ADDONS.md.'
                   );
                 },
               },

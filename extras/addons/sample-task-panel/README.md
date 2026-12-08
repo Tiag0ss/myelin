@@ -7,7 +7,7 @@ Demo addon for validating Myelin’s Addon SDK — **one Extensions menu** with 
 | Surface | What to look for |
 |---------|------------------|
 | AppShell sidebar **Extensions** | **Sample Task Panel** only → `/addons/sample-task-panel/demos` |
-| `/addons/sample-task-panel/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards (`ui.kanban` / gantt / table / list / chart) · Form bridge |
+| `/addons/sample-task-panel/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards (nested: Kanban / Gantt / Table / List / Chart) · Form bridge |
 | Every major page / detail / domain modal | Note composer (recent notes + textarea + **Save note**) |
 | Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab; actions **Prefix title (form)** + **Sample modal** |
 | Project Detail → **Sample boards** tab | `contribute()` kanban / gantt / table / list / chart |
@@ -23,11 +23,11 @@ Each saved row stores `HostTarget`, optional `EntityRef`, optional `TaskId`, and
 | API | Where in this sample |
 |-----|----------------------|
 | `ui.tabs` | Extensions → Sample Task Panel (page chrome) |
-| `ui.kanban` / `gantt` / `table` / `list` / `chart` | Demos → **Boards** (`kanban`: project-style columns + customizable filters/events; `gantt`: nav/custom dates/levels) |
-| `contribute` boards | Project Detail → **Sample boards** tab |
+| `ui.kanban` / `gantt` / `table` / `list` / `chart` | Demos → **Boards** sub-tabs; Chart: bar/line/donut picker + fixed examples |
+| `contribute` boards | Project Detail → **Sample boards** tab (table/list row actions + toasts) |
 | Board controllers (`setItems` / `setSeries`) | Demos page buttons |
 | `ui.modal` / `ui.drawer` | Demos page + Projects / Task actions |
-| `form.*` | Task Detail → **Prefix title (form)** |
+| `form.*` | Demos → **Form bridge** (explainer + live probe); real write on Task Detail → **Prefix title (form)** |
 | `navigate` / `i18n` | Demos page section 3 |
 
 ## Enable

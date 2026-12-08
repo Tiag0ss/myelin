@@ -1,8 +1,8 @@
 {
   "id": "sample-task-panel",
   "name": "Sample Task Panel",
-  "version": "1.4.6",
-  "description": "Demo addon: one Extensions menu with ui.tabs sections (notes, overlays, boards, form bridge, navigate, i18n).",
+  "version": "1.5.0",
+  "description": "Demo addon: nested Boards tabs, chart kinds, form-bridge explainer + live probe, navigate, i18n.",
   "hostApi": 2,
   "frontend": {
     "entry": "frontend/main.js"

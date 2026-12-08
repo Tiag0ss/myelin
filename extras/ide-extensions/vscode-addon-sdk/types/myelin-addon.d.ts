@@ -94,11 +94,34 @@ export type ContributionDef<T extends string = string> = {
     value?: string | string[] | boolean | null;
   }>;
   showColumnPicker?: boolean;
+  /**
+   * Table only: participate in the host GlobalGridEnhancer (column show/hide, order, resize, sort).
+   * Default true. Set `false` to opt out.
+   */
+  gridEnhancer?: boolean;
+  /**
+   * Table/list per-row actions (text and/or allowlisted Lucide icon).
+   * Click → `onRowAction`. Rows/items may override with their own `actions` array.
+   * Icons: Check, Copy, Download, Eye, ExternalLink, MoreHorizontal, Pencil, Plus,
+   * RefreshCw, Settings, Trash2, X (+ aliases Edit, Delete, View, Open).
+   */
+  rowActions?: Array<{
+    id: string;
+    label: string;
+    icon?: string;
+    variant?: 'primary' | 'secondary' | 'danger';
+    display?: 'icon' | 'text' | 'both';
+    disabled?: boolean;
+  }>;
   chart?: {
     kind?: 'bar' | 'line' | 'donut';
     labels: string[];
     series: Array<{ name: string; values: number[]; color?: string }>;
   };
+  /** Chart: allowlisted kinds for the kind picker. Default bar|line|donut. */
+  chartKinds?: Array<'bar' | 'line' | 'donut'>;
+  /** Chart: show Bar / Line / Donut switcher. Default true when more than one kind. */
+  showKindPicker?: boolean;
   when?: (ctx: CtxForTarget<T>) => boolean;
   onClick?: (ctx: CtxForTarget<T>, value?: unknown) => void | Promise<void>;
   onChange?: (ctx: CtxForTarget<T>, value: unknown) => void | Promise<void>;
@@ -114,6 +137,20 @@ export type ContributionDef<T extends string = string> = {
   onColumnVisibilityChange?: (
     ctx: CtxForTarget<T>,
     payload: { hiddenColumnIds: string[]; visibleColumnIds: string[] }
+  ) => void | Promise<void>;
+  onRowAction?: (
+    ctx: CtxForTarget<T>,
+    payload: {
+      actionId: string;
+      rowId?: string;
+      itemId?: string;
+      row?: unknown;
+      item?: unknown;
+    }
+  ) => void | Promise<void>;
+  onKindChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { kind: 'bar' | 'line' | 'donut' }
   ) => void | Promise<void>;
   onScaleChange?: (
     ctx: CtxForTarget<T>,

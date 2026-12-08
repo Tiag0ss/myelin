@@ -37,12 +37,25 @@ export type AddonGanttItem = AddonBoardItemBase & {
 };
 
 export type AddonTableColumn = { id: string; label: string; width?: number | string };
+
+/** Per-row override of board `rowActions` (same shape). */
+export type AddonBoardRowAction = {
+  id: string;
+  label: string;
+  icon?: string;
+  variant?: 'primary' | 'secondary' | 'danger';
+  display?: 'icon' | 'text' | 'both';
+  disabled?: boolean;
+};
+
 export type AddonTableRow = {
   id: string;
   cells: Record<string, unknown>;
   color?: string;
   badge?: string;
   meta?: Record<string, unknown>;
+  /** Optional row-specific actions (else board-level `rowActions`). */
+  actions?: AddonBoardRowAction[];
 };
 
 export type AddonListItem = {
@@ -52,6 +65,8 @@ export type AddonListItem = {
   color?: string;
   badge?: string;
   meta?: Record<string, unknown>;
+  /** Optional item-specific actions (else board-level `rowActions`). */
+  actions?: AddonBoardRowAction[];
 };
 
 export type AddonChartSeries = { name: string; values: number[]; color?: string };

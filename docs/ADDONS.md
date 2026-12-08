@@ -179,8 +179,8 @@ MyelinAddon.contribute({
   accept: 'image/*,.pdf', // file
   multiple: false,       // file / multiselect
   options: [{ value, label }], // select / multiselect / radio
-  columns / items / rows / chart / scale, // boards & charts (addon-supplied data)
-  onItemClick / onItemMove / onItemResize,
+  columns / items / rows / chart / scale / rowActions / gridEnhancer, // boards & charts (addon-supplied data)
+  onItemClick / onItemMove / onItemResize / onRowAction,
   when: (ctx) => !ctx.isCustomerUser,  // optional
   onClick / onChange / render: …,
 });
@@ -553,12 +553,24 @@ MyelinAddon.contribute({
   target: 'projects.page',
   region: 'header',
   type: 'table',
+  // Host GlobalGridEnhancer (column prefs). Default true; set false to opt out.
+  gridEnhancer: true,
   columns: [
     { id: 'name', label: 'Name' },
     { id: 'owner', label: 'Owner', width: 120 },
   ],
-  rows: [{ id: 'r1', cells: { name: 'Alpha', owner: 'Ada' } }],
+  rows: [
+    { id: 'r1', cells: { name: 'Alpha', owner: 'Ada' } },
+    // Optional per-row override: { …, actions: [{ id: 'only-here', label: 'Ping' }] }
+  ],
+  // Board-level actions: icon-only (default when `icon` resolves), text, or both
+  rowActions: [
+    { id: 'edit', label: 'Edit', icon: 'Pencil' }, // display defaults to 'icon'
+    { id: 'open', label: 'Open', icon: 'ExternalLink', display: 'both' },
+    { id: 'delete', label: 'Delete', icon: 'Trash2', variant: 'danger' },
+  ],
   onItemClick(ctx, payload) {},
+  onRowAction(ctx, { actionId, rowId, row }) {},
 });
 
 MyelinAddon.contribute({
@@ -569,7 +581,12 @@ MyelinAddon.contribute({
   items: [
     { id: 'l1', title: 'Follow up ACME', subtitle: 'Due Friday', badge: 'Open' },
   ],
+  rowActions: [
+    { id: 'view', label: 'View', icon: 'Eye' },
+    { id: 'copy', label: 'Copy link', display: 'text' },
+  ],
   onItemClick(ctx, payload) {},
+  onRowAction(ctx, { actionId, itemId, item }) {},
 });
 
 const chart = MyelinAddon.contribute({
@@ -577,16 +594,23 @@ const chart = MyelinAddon.contribute({
   target: 'project.detail',
   region: 'header',
   type: 'chart',
+  showKindPicker: true, // Bar / Line / Donut switcher (default true)
+  chartKinds: ['bar', 'line', 'donut'],
   chart: {
-    kind: 'bar', // bar | line | donut
+    kind: 'bar', // bar | line | donut — distinct layouts
     labels: ['Mon', 'Tue', 'Wed'],
     series: [{ name: 'Hours', values: [2, 5, 3], color: '#3b82f6' }],
   },
+  onKindChange(ctx, { kind }) {},
 });
 // chart.setSeries({ kind: 'line', labels: [...], series: [...] });
 ```
 
-Bus alternatives (same payload family): `MyelinAddon.on('kanban:itemMove', …)`, `kanban:filterChange`, `kanban:columnVisibility`, `gantt:itemResize`, `gantt:scaleChange`, `gantt:rangeChange`, `gantt:toolbarAction`, `table:rowClick`, etc.
+Bus alternatives (same payload family): `MyelinAddon.on('kanban:itemMove', …)`, `kanban:filterChange`, `kanban:columnVisibility`, `gantt:itemResize`, `gantt:scaleChange`, `gantt:rangeChange`, `gantt:toolbarAction`, `table:rowClick`, `table:rowAction`, `list:itemClick`, `list:rowAction`, `chart:kindChange`, `chart:pointClick`, etc.
+
+**Table / list row actions:** set `rowActions` on the board (or `actions` on a single row/item). Each action has `id`, `label`, optional allowlisted Lucide `icon` (`Pencil`, `Trash2`, `Eye`, `ExternalLink`, `Copy`, … + aliases `Edit`/`Delete`/`View`/`Open`), `variant`, and `display` (`icon` | `text` | `both`; default `icon` when icon resolves, else `text`). Clicks call `onRowAction` and emit `table:rowAction` / `list:rowAction`.
+
+**Table grid enhancer:** `gridEnhancer` (default `true`) lets the table join the host GlobalGridEnhancer (column visibility, order, resize, sort prefs, stable `data-grid-key` / `data-column-key`). Pass `gridEnhancer: false` (or `ui.table(..., { gridEnhancer: false })`) to opt out.
 
 ---
 
@@ -681,7 +705,9 @@ MyelinAddon.contribute({
     // Boards also exist on ui.* when you already have a parent element:
     MyelinAddon.ui.list(el, {
       items: [{ id: '1', title: 'Row from ui.list' }],
+      rowActions: [{ id: 'view', label: 'View', icon: 'Eye' }],
       onItemClick(payload) {},
+      onRowAction(payload) {},
     });
   },
 });
