@@ -148,7 +148,10 @@ MyelinAddon.register({
 | `on(event, handler)` | Client event bus |
 | `api.get/post/put/patch/delete` | Session JWT `/api/...` (honours `permissions[]`) |
 | `api.addonData.*` | CRUD for this addon’s `Addon_*` tables |
-| `ui.toast` / `ui.confirm` / `ui.button` / fields / `helpText` / `heading` / `divider` / `badge` / `link` / `markdown` / `jsonField` | Host UI kit (no `alert`/`confirm`) |
+| `ui.*` | Host UI kit: toast, confirm, fields, layout, **modal**, **drawer**, boards (no `alert`/`confirm`) — see [Examples catalog](#examples-catalog-one-of-each) |
+| `form.*` | Allowlisted form bridge on the focused screen |
+| `navigate` / `openTask` / `openTicket` / `openProject` | In-app navigation |
+| `i18n.register` / `i18n.t` | Addon strings |
 | `getContext()` | Snapshot context (user, org, open task/ticket, …) |
 
 **Menus:** AppShell is the live left sidebar. `registerMenu` hrefs must stay under `/addons/<id>/...`.  
@@ -199,6 +202,504 @@ Host components:
 - `AddonContributionHost` — mounts one or more regions (Task/Ticket detail also place slots inline next to native fields).
 
 Empty regions render **nothing** (no empty “Extensions” block on the form). Every instrumented target can host any contribution type (including boards) without waiting for a per-screen slot.
+
+---
+
+## Examples catalog (one of each)
+
+All snippets run inside `MyelinAddon.register({ id, setup() { … } })`.  
+Pick any known `target` / `region` from the matrix below (examples use `task.detail` / `projects.page` / `project.detail` for clarity).
+
+### A — `contribute` types (injected into screen slots)
+
+#### `button`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.btn',
+  target: 'projects.page',
+  region: 'actions',
+  type: 'button',
+  label: 'Ping',
+  variant: 'primary', // primary | secondary | danger
+  order: 10,
+  when: (ctx) => !ctx.isCustomerUser,
+  onClick(ctx) {
+    MyelinAddon.ui.toast({ type: 'info', message: 'Hello from ' + (ctx.userId || '?') });
+  },
+});
+```
+
+#### `link`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.link',
+  target: 'projects.page',
+  region: 'header',
+  type: 'link',
+  label: 'Open Extensions page',
+  href: '/addons/my-addon/home',
+});
+```
+
+#### `text` / `textarea` / `number` / `date` / `datetime`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.text',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'text',
+  label: 'External ref',
+  placeholder: 'ABC-123',
+  onChange(ctx, value) {
+    // also stored in ctx.addonFieldValues['demo.text']
+  },
+});
+
+MyelinAddon.contribute({
+  id: 'demo.textarea',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'textarea',
+  label: 'Addon note',
+  onChange(ctx, value) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.number',
+  target: 'task.detail',
+  region: 'details.afterEffort',
+  type: 'number',
+  label: 'Risk score',
+  min: 0,
+  max: 100,
+  step: 1,
+  onChange(ctx, value) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.date',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'date',
+  label: 'Review date',
+  onChange(ctx, value) {}, // 'YYYY-MM-DD'
+});
+
+MyelinAddon.contribute({
+  id: 'demo.datetime',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'datetime',
+  label: 'Handoff at',
+  onChange(ctx, value) {}, // datetime-local string
+});
+```
+
+#### `select` / `multiselect` / `radio` / `checkbox`
+
+```js
+const opts = [
+  { value: 'low', label: 'Low' },
+  { value: 'high', label: 'High' },
+];
+
+MyelinAddon.contribute({
+  id: 'demo.select',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'select',
+  label: 'Severity',
+  options: opts,
+  onChange(ctx, value) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.multi',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'multiselect',
+  label: 'Tags',
+  multiple: true,
+  options: opts,
+  onChange(ctx, value) {}, // string[]
+});
+
+MyelinAddon.contribute({
+  id: 'demo.radio',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'radio',
+  label: 'Channel',
+  options: opts,
+  onChange(ctx, value) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.check',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'checkbox',
+  label: 'Needs legal review',
+  onChange(ctx, value) {}, // boolean
+});
+```
+
+#### `file` / `json`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.file',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'file',
+  label: 'Attach for addon',
+  accept: 'image/*,.pdf',
+  multiple: false,
+  onChange(ctx, value) {
+    // value is FileList-like / files from the host control
+  },
+});
+
+MyelinAddon.contribute({
+  id: 'demo.json',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'json',
+  label: 'Metadata',
+  content: '{\n  "owner": ""\n}',
+  onChange(ctx, value) {}, // parsed object when JSON is valid
+});
+```
+
+#### `help` / `heading` / `divider` / `badge` / `markdown`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.help',
+  target: 'task.detail',
+  region: 'details.afterTitle',
+  type: 'help',
+  content: 'Filled by the Sample addon pattern — save with the task.',
+});
+
+MyelinAddon.contribute({
+  id: 'demo.heading',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'heading',
+  content: 'Addon section',
+});
+
+MyelinAddon.contribute({
+  id: 'demo.divider',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'divider',
+});
+
+MyelinAddon.contribute({
+  id: 'demo.badge',
+  target: 'task.detail',
+  region: 'details.afterTitle',
+  type: 'badge',
+  label: 'Beta',
+  variant: 'secondary',
+});
+
+MyelinAddon.contribute({
+  id: 'demo.md',
+  target: 'projects.page',
+  region: 'header',
+  type: 'markdown',
+  content: '**Tip:** pin critical projects from the list.',
+});
+```
+
+#### `tab` / `panel`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.tab',
+  target: 'project.detail',
+  region: 'tabs',
+  type: 'tab',
+  tabId: 'demo-notes',
+  label: 'Demo notes',
+  order: 40,
+  render(el, ctx) {
+    el.innerHTML = '';
+    MyelinAddon.ui.heading(el, 'Notes for project');
+    MyelinAddon.ui.helpText(el, 'Project id: ' + ((ctx.project && ctx.project.id) || '—'));
+  },
+});
+
+MyelinAddon.contribute({
+  id: 'demo.panel-overview',
+  target: 'project.detail',
+  region: 'tab.overview', // or tab.body for every tab
+  type: 'panel',
+  render(el) {
+    el.innerHTML = '';
+    MyelinAddon.ui.markdown(el, 'Panel only on **Overview**.');
+  },
+});
+```
+
+#### Boards: `kanban` / `gantt` / `table` / `list` / `chart`
+
+Addon-supplied data only — not the built-in project Kanban / Planning Gantt.
+
+```js
+const kanban = MyelinAddon.contribute({
+  id: 'demo.kanban',
+  target: 'project.detail',
+  region: 'header',
+  type: 'kanban',
+  columns: [
+    { id: 'open', label: 'Open' },
+    { id: 'done', label: 'Done' },
+  ],
+  items: [{ id: 'i1', columnId: 'open', title: 'Vendor risk' }],
+  onItemClick(ctx, payload) {},
+  onItemMove(ctx, payload) {
+    // payload: { itemId, fromColumnId, toColumnId, … }
+  },
+});
+// kanban.setItems([...]); kanban.setColumns([...]); kanban.destroy();
+
+MyelinAddon.contribute({
+  id: 'demo.gantt',
+  target: 'project.detail',
+  region: 'header',
+  type: 'gantt',
+  scale: 'week', // week | month
+  items: [
+    { id: 'g1', label: 'Discovery', start: '2026-12-01', end: '2026-12-10', group: 'Phase 1' },
+  ],
+  onItemMove(ctx, payload) {},
+  onItemResize(ctx, payload) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.table',
+  target: 'projects.page',
+  region: 'header',
+  type: 'table',
+  columns: [
+    { id: 'name', label: 'Name' },
+    { id: 'owner', label: 'Owner', width: 120 },
+  ],
+  rows: [{ id: 'r1', cells: { name: 'Alpha', owner: 'Ada' } }],
+  onItemClick(ctx, payload) {},
+});
+
+MyelinAddon.contribute({
+  id: 'demo.list',
+  target: 'projects.page',
+  region: 'header',
+  type: 'list',
+  items: [
+    { id: 'l1', title: 'Follow up ACME', subtitle: 'Due Friday', badge: 'Open' },
+  ],
+  onItemClick(ctx, payload) {},
+});
+
+const chart = MyelinAddon.contribute({
+  id: 'demo.chart',
+  target: 'project.detail',
+  region: 'header',
+  type: 'chart',
+  chart: {
+    kind: 'bar', // bar | line | donut
+    labels: ['Mon', 'Tue', 'Wed'],
+    series: [{ name: 'Hours', values: [2, 5, 3], color: '#3b82f6' }],
+  },
+});
+// chart.setSeries({ kind: 'line', labels: [...], series: [...] });
+```
+
+Bus alternatives (same payload family): `MyelinAddon.on('kanban:itemMove', …)`, `gantt:itemResize`, `table:rowClick`, etc.
+
+---
+
+### B — `MyelinAddon.ui.*` (build custom DOM, usually inside `panel` / `tab` / `registerPage` / modal)
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.ui-kit',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'panel',
+  render(el) {
+    el.innerHTML = '';
+
+    MyelinAddon.ui.heading(el, 'UI kit demo');
+    MyelinAddon.ui.helpText(el, 'Prefer these helpers over alert/confirm.');
+    MyelinAddon.ui.divider(el);
+    MyelinAddon.ui.badge(el, { label: 'Draft', variant: 'secondary' });
+    MyelinAddon.ui.markdown(el, 'Supports **bold** and `code`.');
+    MyelinAddon.ui.link(el, {
+      label: 'Docs',
+      href: '/docs',
+      onClick() {
+        MyelinAddon.navigate('/docs');
+      },
+    });
+
+    MyelinAddon.ui.textField(el, {
+      label: 'Title',
+      value: '',
+      placeholder: '…',
+      onChange(v) {},
+    });
+    MyelinAddon.ui.numberField(el, { label: 'Qty', value: 1, min: 0, onChange(v) {} });
+    MyelinAddon.ui.dateField(el, { label: 'Day', onChange(v) {} });
+    MyelinAddon.ui.dateField(el, { label: 'When', includeTime: true, onChange(v) {} });
+    MyelinAddon.ui.textarea(el, { label: 'Notes', onChange(v) {} });
+    MyelinAddon.ui.select(el, {
+      label: 'Priority',
+      value: 'low',
+      options: [
+        { value: 'low', label: 'Low' },
+        { value: 'high', label: 'High' },
+      ],
+      onChange(v) {},
+    });
+    MyelinAddon.ui.multiselect(el, {
+      label: 'Labels',
+      value: ['low'],
+      options: [
+        { value: 'low', label: 'Low' },
+        { value: 'high', label: 'High' },
+      ],
+      onChange(v) {},
+    });
+    MyelinAddon.ui.radioGroup(el, {
+      label: 'Channel',
+      name: 'demo-channel',
+      value: 'a',
+      options: [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ],
+      onChange(v) {},
+    });
+    MyelinAddon.ui.checkbox(el, { label: 'Acknowledge', checked: false, onChange(v) {} });
+    MyelinAddon.ui.file(el, {
+      label: 'Upload',
+      accept: '.pdf,image/*',
+      multiple: true,
+      onChange(files) {},
+    });
+    MyelinAddon.ui.jsonField(el, {
+      label: 'JSON',
+      value: { ok: true },
+      onChange(v) {},
+    });
+
+    MyelinAddon.ui.button(el, {
+      label: 'Toast + confirm',
+      variant: 'primary',
+      async onClick() {
+        const ok = await MyelinAddon.ui.confirm({
+          title: 'Continue?',
+          message: 'Runs host ConfirmAlertModal (not window.confirm).',
+        });
+        if (!ok) return;
+        MyelinAddon.ui.toast({ type: 'success', message: 'Confirmed' });
+      },
+    });
+
+    // Boards also exist on ui.* when you already have a parent element:
+    MyelinAddon.ui.list(el, {
+      items: [{ id: '1', title: 'Row from ui.list' }],
+      onItemClick(payload) {},
+    });
+  },
+});
+```
+
+#### `ui.modal` / `ui.drawer`
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.open-modal',
+  target: 'projects.page',
+  region: 'actions',
+  type: 'button',
+  label: 'Open modal',
+  onClick() {
+    const dlg = MyelinAddon.ui.modal({
+      title: 'Addon modal',
+      size: 'md', // sm | md | lg | xl
+      render(body) {
+        MyelinAddon.ui.helpText(body, 'Fully addon-owned overlay.');
+        MyelinAddon.ui.textField(body, { label: 'Name', onChange() {} });
+        MyelinAddon.ui.button(body, {
+          label: 'Save & close',
+          variant: 'primary',
+          onClick() {
+            dlg.close();
+          },
+        });
+        // optional cleanup when closed:
+        // return () => { /* … */ };
+      },
+    });
+  },
+});
+
+MyelinAddon.contribute({
+  id: 'demo.open-drawer',
+  target: 'projects.page',
+  region: 'actions',
+  type: 'button',
+  label: 'Open drawer',
+  onClick() {
+    MyelinAddon.ui.drawer({
+      title: 'Side panel',
+      size: 'lg',
+      render(body) {
+        MyelinAddon.ui.markdown(body, 'Use a **drawer** for longer helper UI.');
+      },
+    });
+  },
+});
+```
+
+---
+
+### C — Form bridge, navigation, i18n, events
+
+```js
+// Allowlisted host fields on the focused screen (see formFieldAllowlists.ts)
+const fields = MyelinAddon.form.listFields(); // [{ name, writable, description? }]
+const title = MyelinAddon.form.getField('taskName');
+const set = MyelinAddon.form.setField('taskName', '[Addon] ' + String(title || ''));
+if (!set.ok) MyelinAddon.ui.toast({ type: 'error', message: set.reason });
+
+MyelinAddon.form.subscribe('taskName', (name, value) => {});
+// or subscribe to all: MyelinAddon.form.subscribe('*', handler) — check host binding
+
+MyelinAddon.navigate('/projects');
+MyelinAddon.openTask(123);
+MyelinAddon.openTicket(456);
+MyelinAddon.openProject(789);
+
+MyelinAddon.i18n.register({
+  en: { 'demo.hello': 'Hello' },
+  pt: { 'demo.hello': 'Olá' },
+});
+MyelinAddon.ui.toast({ type: 'info', message: MyelinAddon.i18n.t('demo.hello') });
+
+MyelinAddon.on('task:afterSave', (payload) => {
+  if (!payload.success) return;
+  // persist addon field values / addonData rows here
+});
+```
 
 ### Known regions
 
