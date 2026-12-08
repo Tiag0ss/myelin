@@ -17,4 +17,4 @@ Requirements:
 - Optional extra roots: `ADDONS_DEV_PATH`
 
 Guide: [docs/ADDONS.md](../../docs/ADDONS.md)  
-Sample: [sample-task-panel/](sample-task-panel/)
+Sample: [sample-sdk/](sample-sdk/)

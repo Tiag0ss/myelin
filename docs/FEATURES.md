@@ -1481,7 +1481,7 @@ System-wide, admin-managed packages that extend the UI and optionally add `Addon
 
 ### Sample
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) — note composer on every host screen + Extensions menus (Notes / Status) + lifecycle console logs.
+[`extras/addons/sample-sdk/`](../extras/addons/sample-sdk/) — Addon SDK showcase (boards, widgets, form bridge, overlays) + note composers on host screens + lifecycle bus demos.
 
 ---
 

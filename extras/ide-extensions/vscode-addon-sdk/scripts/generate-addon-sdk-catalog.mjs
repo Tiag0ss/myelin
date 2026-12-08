@@ -643,7 +643,7 @@ const schema = {
       minLength: 2,
       maxLength: 80,
       pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
-      description: 'Lowercase slug addon id (e.g. sample-task-panel)',
+      description: 'Lowercase slug addon id (e.g. sample-sdk)',
     },
     name: { type: 'string', minLength: 1, maxLength: 255 },
     version: {

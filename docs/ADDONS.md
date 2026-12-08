@@ -6,7 +6,7 @@ Admin-managed. Constrained host API — not free RCE / Express mounts / React fe
 | Related | Link |
 |---------|------|
 | Product summary | [FEATURES.md §28](FEATURES.md#28-addons-sdk) |
-| Sample package | [`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) |
+| Sample package | [`extras/addons/sample-sdk/`](../extras/addons/sample-sdk/) |
 | Dev folders | [`extras/addons/README.md`](../extras/addons/README.md) |
 | Manual test cases | [TESTING_SCENARIOS.md § Addons](../TESTING_SCENARIOS.md#addons-sdk) |
 
@@ -44,7 +44,7 @@ Required:
 
 | Field | Rules |
 |-------|--------|
-| `id` | Lowercase slug (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), e.g. `sample-task-panel` |
+| `id` | Lowercase slug (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), e.g. `sample-sdk` |
 | `name` | Display name |
 | `version` | Semver string |
 | `hostApi` | Must be `2` |
@@ -66,7 +66,7 @@ Optional:
 ### Table rules
 
 - `TableName` must start with `Addon_` **and** include a token derived from the addon key  
-  (e.g. `Addon_SampleTaskPanel_Notes` for `sample-task-panel`).
+  (e.g. `Addon_SampleSdk_Notes` for `sample-sdk`).
 - Same JSON conventions as `server/database/structure/systemtables/*.json`.
 - Synced when the addon becomes Active; **never DROP** on disable.
 
@@ -1145,9 +1145,9 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 
 ## Sample package
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.6.0`)
+[`extras/addons/sample-sdk/`](../extras/addons/sample-sdk/) (`manifest` version `1.7.0`)
 
-- **One** Extensions menu: **Sample Task Panel** → `/addons/sample-task-panel/demos` with **`ui.tabs`** (Status bus log / Notes / Overlays / nested Boards / Widgets / Form bridge).
+- **One** Extensions menu: **Sample SDK** → `/addons/sample-sdk/demos` with **`ui.tabs`** (Status bus log / Notes / Overlays / nested Boards / Widgets / Form bridge).
 - **Note composer** on every known host target (pages + domain modals).
 - Rows store `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note`.
 - Task Detail: save-with-task field + **Sample notes** tab + `tab.checklist` panel; **Prefix title (form)** + **Sample modal**.
@@ -1155,14 +1155,14 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 - Projects list: **Sample modal**, **Sample drawer**, **Sample demos**.
 - Ticket Detail: sidebar composer + **Sample notes** tab.
 - Backend logs `task:saved` / `ticket:saved`.
-- Table: `Addon_SampleTaskPanel_Notes`.
+- Table: `Addon_SampleSdk_Notes`.
 
 ### Quick validation checklist
 
 1. Dev server running (`NODE_ENV=development` or `ADDONS_DEV=1`).
-2. Administration → Addons → **Active** on for `sample-task-panel` (or **Reload dev addons** after pulling changes).
-3. Left sidebar shows **Extensions** → **Sample Task Panel** only.
-4. Open `/addons/sample-task-panel/demos` → **Boards** tab → drag a kanban card → toast.
+2. Administration → Addons → **Active** on for `sample-sdk` (or **Reload dev addons** after pulling changes).
+3. Left sidebar shows **Extensions** → **Sample SDK** only.
+4. Open `/addons/sample-sdk/demos` → **Boards** tab → drag a kanban card → toast.
 5. Open a **project** → **Sample boards** tab → contribute boards.
 6. Open a **task** → **Prefix title (form)** updates the allowlisted title field.
 7. On Dashboard, Projects, Planning, etc.: type a note → **Save note** → toast.
@@ -1212,4 +1212,4 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 | Permissions helper | `lib/addons/apiPermissions.ts` |
 | Save lifecycle helpers | `lib/addons/lifecycleEvents.ts` |
 | Unit tests | `__tests__/unit/addonsManifest.test.ts`, `addonLifecycleEvents.test.ts` |
-| Sample | `extras/addons/sample-task-panel/` |
+| Sample | `extras/addons/sample-sdk/` |

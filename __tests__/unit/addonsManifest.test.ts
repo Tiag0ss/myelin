@@ -43,27 +43,27 @@ describe('addon zip paths', () => {
 
 describe('addon table names', () => {
   it('requires Addon_ prefix with key token', () => {
-    expect(isValidAddonTableName('Addon_SampleTaskPanel_Notes', 'sample-task-panel')).toBe(true);
-    expect(isValidAddonTableName('Notes', 'sample-task-panel')).toBe(false);
-    expect(isValidAddonTableName('Addon_Other_Notes', 'sample-task-panel')).toBe(false);
+    expect(isValidAddonTableName('Addon_SampleSdk_Notes', 'sample-sdk')).toBe(true);
+    expect(isValidAddonTableName('Notes', 'sample-sdk')).toBe(false);
+    expect(isValidAddonTableName('Addon_Other_Notes', 'sample-sdk')).toBe(false);
   });
 });
 
 describe('addon manifest', () => {
   it('accepts a valid manifest', () => {
     const result = parseAddonManifest({
-      id: 'sample-task-panel',
+      id: 'sample-sdk',
       name: 'Sample',
       version: '1.0.0',
       hostApi: HOST_API_VERSION,
-      menus: [{ id: 'm1', label: 'Notes', href: '/addons/sample-task-panel/notes' }],
+      menus: [{ id: 'm1', label: 'Notes', href: '/addons/sample-sdk/notes' }],
     });
     expect(result.ok).toBe(true);
   });
 
   it('rejects wrong hostApi', () => {
     const result = parseAddonManifest({
-      id: 'sample-task-panel',
+      id: 'sample-sdk',
       name: 'Sample',
       version: '1.0.0',
       hostApi: 999,
@@ -72,8 +72,8 @@ describe('addon manifest', () => {
   });
 
   it('rejects menu outside /addons/<id>', () => {
-    expect(menuHrefAllowed('sample-task-panel', '/addons/sample-task-panel/notes')).toBe(true);
-    expect(menuHrefAllowed('sample-task-panel', '/tasks')).toBe(false);
+    expect(menuHrefAllowed('sample-sdk', '/addons/sample-sdk/notes')).toBe(true);
+    expect(menuHrefAllowed('sample-sdk', '/tasks')).toBe(false);
   });
 
   it('validates table JSON collisions', () => {
@@ -81,11 +81,11 @@ describe('addon manifest', () => {
     const other = new Set<string>();
     const ok = parseTableJson(
       {
-        TableName: 'Addon_SampleTaskPanel_Notes',
+        TableName: 'Addon_SampleSdk_Notes',
         PrimaryKeyFields: 'Id',
         Fields: [{ FieldName: 'Id', DataType: 'int' }],
       },
-      'sample-task-panel',
+      'sample-sdk',
       core,
       other
     );
@@ -97,7 +97,7 @@ describe('addon manifest', () => {
         PrimaryKeyFields: 'Id',
         Fields: [{ FieldName: 'Id', DataType: 'int' }],
       },
-      'sample-task-panel',
+      'sample-sdk',
       core,
       other
     );
@@ -140,15 +140,15 @@ describe('addon api permissions', () => {
   });
 
   it('allows all paths when permissions are empty', () => {
-    expect(isApiPathAllowedForAddon('/api/anything', [], 'sample-task-panel')).toBe(true);
+    expect(isApiPathAllowedForAddon('/api/anything', [], 'sample-sdk')).toBe(true);
   });
 
   it('always allows own addonData routes', () => {
     expect(
       isApiPathAllowedForAddon(
-        '/api/addons/sample-task-panel/data/Addon_SampleTaskPanel_Notes',
+        '/api/addons/sample-sdk/data/Addon_SampleSdk_Notes',
         ['/api/tasks'],
-        'sample-task-panel'
+        'sample-sdk'
       )
     ).toBe(true);
   });
@@ -162,7 +162,7 @@ describe('addon api permissions', () => {
 
   it('rejects invalid permissions in manifest', () => {
     const result = parseAddonManifest({
-      id: 'sample-task-panel',
+      id: 'sample-sdk',
       name: 'Sample',
       version: '1.0.0',
       hostApi: HOST_API_VERSION,

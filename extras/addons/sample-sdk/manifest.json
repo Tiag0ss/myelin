@@ -1,8 +1,8 @@
 {
-  "id": "sample-task-panel",
-  "name": "Sample Task Panel",
-  "version": "1.6.0",
-  "description": "Demo addon: Boards + Widgets (emptyState/metric/tree/timeline), form-bridge probe, bus log, i18n.",
+  "id": "sample-sdk",
+  "name": "Sample SDK",
+  "version": "1.7.0",
+  "description": "Official Addon SDK showcase: boards, widgets, form bridge, overlays, bus events, i18n.",
   "hostApi": 2,
   "frontend": {
     "entry": "frontend/main.js"
@@ -18,15 +18,15 @@
   "pages": [
     {
       "path": "demos",
-      "title": "Sample Task Panel",
+      "title": "Sample SDK",
       "menu": true
     }
   ],
   "menus": [
     {
-      "id": "sample-task-panel.demos",
-      "label": "Sample Task Panel",
-      "href": "/addons/sample-task-panel/demos",
+      "id": "sample-sdk.demos",
+      "label": "Sample SDK",
+      "href": "/addons/sample-sdk/demos",
       "section": "extensions",
       "order": 10,
       "icon": "Puzzle"

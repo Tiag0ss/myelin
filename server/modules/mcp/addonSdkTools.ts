@@ -78,7 +78,7 @@ export function buildAddonSdkCatalog() {
     hostMethods: [...HOST_METHODS],
     docs: {
       addons: 'docs/ADDONS.md',
-      sample: 'extras/addons/sample-task-panel/',
+      sample: 'extras/addons/sample-sdk/',
       vscodeHelper: 'extras/ide-extensions/vscode-addon-sdk/',
     },
   };
@@ -98,13 +98,13 @@ const ADDON_SDK_GUIDE = {
   checklist: [
     'manifest.id is a lowercase slug; version is semver; hostApi must equal host major.',
     'permissions[] are /api/... path prefixes for MyelinAddon.api (own /api/addons/<id>/data/... always allowed).',
-    'TableName must start with Addon_ and include a token from the addon key (e.g. Addon_SampleTaskPanel_Notes).',
+    'TableName must start with Addon_ and include a token from the addon key (e.g. Addon_SampleSdk_Notes).',
     'Menu hrefs must stay under /addons/<id>/....',
     'Use MyelinAddon.register({ id, setup }) then contribute / registerPage / registerMenu / on.',
     'Time display and ConfirmAlertModal rules apply in host UI kit — no alert()/confirm().',
     'Dev: place under extras/addons/<id>/, activate in Administration → Addons, use Reload dev addons after edits.',
   ],
-  sample: 'extras/addons/sample-task-panel/',
+  sample: 'extras/addons/sample-sdk/',
   docs: 'docs/ADDONS.md',
   mcpOptIn: 'Append ?addonSdk=1 to the MCP URL to expose these reference tools (off by default).',
 };

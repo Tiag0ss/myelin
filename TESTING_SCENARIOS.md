@@ -2690,7 +2690,7 @@ This document contains comprehensive test scenarios to verify all functionality 
 
 ## Addons SDK
 
-Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample-task-panel/`.
+Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample-sdk/`.
 
 ### TC-ADDON-001: Install stays Inactive
 **Prerequisites:** Admin user; ZIP of a valid addon (or use sample folder in development).
@@ -2709,7 +2709,7 @@ Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample
 **Prerequisites:** Sample addon present; `NODE_ENV=development` or `ADDONS_DEV=1`.
 
 **Steps:**
-1. Turn **Active** on for `sample-task-panel`.
+1. Turn **Active** on for `sample-sdk`.
 2. Open the left AppShell sidebar.
 3. Open Extensions → Sample Status → Ping toast.
 4. Open Extensions → Sample Notes.
@@ -2761,7 +2761,7 @@ Developer guide: [docs/ADDONS.md](docs/ADDONS.md). Sample: `extras/addons/sample
 **Prerequisites:** Sample Active; two internal users (admin + another); no prior AddonUserAccess rows.
 
 **Steps:**
-1. As admin, open Administration → Addons → **Users** for `sample-task-panel`.
+1. As admin, open Administration → Addons → **Users** for `sample-sdk`.
 2. Confirm the other user shows **On** (default).
 3. Uncheck that user → Off.
 4. Sign in as that user and refresh.

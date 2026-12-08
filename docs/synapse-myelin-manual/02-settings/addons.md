@@ -48,7 +48,7 @@ Full developer API reference (every method, event, HTTP route): repository `docs
 | **Overlays** | Addon-owned modal or drawer opened from a button | Confirm + form in a drawer |
 | **Forms bridge** | Read/write **allowlisted** fields on open entity screens and forms | Prefill ticket title; read task estimate |
 | **Navigation helpers** | Jump to a path or open task / ticket / project | “Open related task” button |
-| **Optional tables** | `Addon_*` tables owned by the package | `Addon_SampleTaskPanel_Notes` |
+| **Optional tables** | `Addon_*` tables owned by the package | `Addon_SampleSdk_Notes` |
 | **Optional backend script** | Constrained server hooks on save/lifecycle (no raw SQL from the VM) | Log `task:afterSave` |
 
 
@@ -74,26 +74,26 @@ Full developer API reference (every method, event, HTTP route): repository `docs
 Invalid manifests (bad `id`, wrong `hostApi`, unsafe table names) are rejected at upload. Packages built for **hostApi 1** must be rebuilt for **hostApi 2** before they load on current Myelin.
 
 
-## 3 — Activate and verify (worked example: Sample Task Panel)
+## 3 — Activate and verify (worked example: Sample SDK)
 
 Use the shipped sample when validating a new environment.
 
 | Item | Value |
 |------|--------|
-| Package folder | `extras/addons/sample-task-panel/` |
-| Addon id | `sample-task-panel` |
-| Menus | **Sample Task Panel** only (under Extensions) |
-| Table | `Addon_SampleTaskPanel_Notes` |
+| Package folder | `extras/addons/sample-sdk/` |
+| Addon id | `sample-sdk` |
+| Menus | **Sample SDK** only (under Extensions) |
+| Table | `Addon_SampleSdk_Notes` |
 | Version | `1.4.2` (one page with `ui.tabs`) |
 
 ### Steps
 
 1. Ensure the sample is listed under Administration → Addons (dev: unpacked folder; prod: upload a ZIP of that folder).
-2. Turn **Active** on for `sample-task-panel`.
+2. Turn **Active** on for `sample-sdk`.
 3. Hard-refresh the browser (or wait for the runtime loader). If already Active after a code pull, use **Reload dev addons**.
 4. Confirm:
-   - Left sidebar **Extensions** → **Sample Task Panel** only
-   - Open `/addons/sample-task-panel/demos` → **Boards** tab → visible **Kanban** (page uses `ui.tabs`)
+   - Left sidebar **Extensions** → **Sample SDK** only
+   - Open `/addons/sample-sdk/demos` → **Boards** tab → visible **Kanban** (page uses `ui.tabs`)
    - Open a **project** → **Sample boards** tab → contribute boards
    - Open a **task** → **Prefix title (form)** + **Sample modal**
    - Open **Dashboard**, **Projects**, **Planning**, a **ticket**, etc. → note composer in chrome
@@ -757,7 +757,7 @@ Repository developer troubleshooting table: `docs/ADDONS.md` → Troubleshooting
 - You can upload or see a package, leave it Inactive, then turn Active on and see Extensions (or confirm the package has no menus).  
 - Turning Active off removes Extensions contributions without dropping addon tables.  
 - Packages that fail `hostApi` checks are rejected or do not load.  
-- With Sample Task Panel Active, you can save a note from Dashboard and from Task Detail, and open Sample Notes / Sample Status from Extensions.  
+- With Sample SDK Active, you can save a note from Dashboard and from Task Detail, and open Sample Notes / Sample Status from Extensions.  
 - Authors can copy a recipe from this page into `frontend/main.js` and see it on the matching screen after Active + refresh.
 
 
@@ -770,4 +770,4 @@ Repository developer troubleshooting table: `docs/ADDONS.md` → Troubleshooting
 - [[07-companions/remote-mcp|Remote MCP]] (`?addonSdk=1`)
 - [[05-reference/glossary|Glossary]]
 - Repository `docs/ADDONS.md` (full SDK API)
-- Sample package `extras/addons/sample-task-panel/`
+- Sample package `extras/addons/sample-sdk/`

@@ -1,4 +1,4 @@
-# Sample Task Panel
+# Sample SDK
 
 Demo addon for validating Myelin’s Addon SDK — **one Extensions menu** with every example, plus note composers on host screens.
 
@@ -6,8 +6,8 @@ Demo addon for validating Myelin’s Addon SDK — **one Extensions menu** with 
 
 | Surface | What to look for |
 |---------|------------------|
-| AppShell sidebar **Extensions** | **Sample Task Panel** only → `/addons/sample-task-panel/demos` |
-| `/addons/sample-task-panel/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards · **Widgets** (empty/metric/tree/timeline) · Form bridge |
+| AppShell sidebar **Extensions** | **Sample SDK** only → `/addons/sample-sdk/demos` |
+| `/addons/sample-sdk/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards · **Widgets** (empty/metric/tree/timeline) · Form bridge |
 | Every major page / detail / domain modal | Note composer (recent notes + textarea + **Save note**) |
 | Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab; actions **Prefix title (form)** + **Sample modal** |
 | Project Detail → **Sample boards** tab | `contribute()` kanban / gantt / table / list / chart |
@@ -16,13 +16,13 @@ Demo addon for validating Myelin’s Addon SDK — **one Extensions menu** with 
 | Console (dev) | `{entity}:beforeSave` / `afterSave`; form `subscribe('*')`; `kanban:itemMove` |
 | Server logs | `task\|ticket:beforeSave` / `afterSave` from `backend/main.js` |
 
-Each saved row stores `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note` in `Addon_SampleTaskPanel_Notes`.
+Each saved row stores `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note` in `Addon_SampleSdk_Notes`.
 
 ### hostApi 2 quick map
 
 | API | Where in this sample |
 |-----|----------------------|
-| `ui.tabs` | Extensions → Sample Task Panel (page chrome) |
+| `ui.tabs` | Extensions → Sample SDK (page chrome) |
 | `ui.kanban` / `gantt` / `table` / `list` / `chart` | Demos → **Boards** sub-tabs; Chart: bar/line/donut picker + fixed examples |
 | `contribute` boards | Project Detail → **Sample boards** tab (table/list row actions + toasts) |
 | Board controllers (`setItems` / `setSeries`) | Demos page buttons |
@@ -33,8 +33,8 @@ Each saved row stores `HostTarget`, optional `EntityRef`, optional `TaskId`, and
 ## Enable
 
 1. Run app in development (or `ADDONS_DEV=1`).
-2. **Administration → Addons** → turn **Active** on for `sample-task-panel`.
+2. **Administration → Addons** → turn **Active** on for `sample-sdk`.
 3. If already Active after a pull, click **Reload dev addons**.
-4. Sidebar → **Extensions** → **Sample Task Panel**.
+4. Sidebar → **Extensions** → **Sample SDK**.
 
 Full docs: [docs/ADDONS.md](../../../docs/ADDONS.md).

@@ -55,7 +55,7 @@ describe('toolAddonSdkCatalog / toolAddonSdkGuide', () => {
 
 describe('toolValidateAddonManifest', () => {
   const validManifest = {
-    id: 'sample-task-panel',
+    id: 'sample-sdk',
     name: 'Sample',
     version: '1.0.0',
     hostApi: HOST_API_VERSION,
@@ -67,7 +67,7 @@ describe('toolValidateAddonManifest', () => {
     expect(result.isError).toBeFalsy();
     const body = JSON.parse(result.content[0].text);
     expect(body.success).toBe(true);
-    expect(body.data.manifest.id).toBe('sample-task-panel');
+    expect(body.data.manifest.id).toBe('sample-sdk');
   });
 
   it('accepts a JSON string manifest', () => {
@@ -89,10 +89,10 @@ describe('toolValidateAddonManifest', () => {
 
   it('validates optional tables[] against Addon_* naming', () => {
     const ok = toolValidateAddonManifest({
-      manifest: { ...validManifest, tables: ['Addon_SampleTaskPanel_Notes'] },
+      manifest: { ...validManifest, tables: ['Addon_SampleSdk_Notes'] },
       tables: [
         {
-          TableName: 'Addon_SampleTaskPanel_Notes',
+          TableName: 'Addon_SampleSdk_Notes',
           PrimaryKeyFields: 'Id',
           Fields: [{ FieldName: 'Id', DataType: 'int' }],
         },

@@ -1,5 +1,5 @@
 {
-  "TableName": "Addon_SampleTaskPanel_Notes",
+  "TableName": "Addon_SampleSdk_Notes",
   "PrimaryKeyFields": "Id",
   "Fields": [
     {

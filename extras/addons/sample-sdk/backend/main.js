@@ -1,9 +1,9 @@
-/* Sample Task Panel — backend entry (hostApi 1)
+/* Sample SDK — backend entry (hostApi 2)
  * Runs in a constrained VM: MyelinAddonBackend only (no require / process).
  */
 (function () {
   MyelinAddonBackend.register({
-    id: 'sample-task-panel',
+    id: 'sample-sdk',
     setup: function () {
       MyelinAddonBackend.onServerEvent('task:beforeSave', function (payload) {
         MyelinAddonBackend.log.info('task:beforeSave', {

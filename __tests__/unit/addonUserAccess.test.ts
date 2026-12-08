@@ -22,7 +22,7 @@ describe('isAddonEffectivelyEnabledForUser', () => {
 
 describe('filterAddonsByUserAccess', () => {
   const addons = [
-    { addonKey: 'sample-task-panel', name: 'Sample' },
+    { addonKey: 'sample-sdk', name: 'Sample' },
     { addonKey: 'other-addon', name: 'Other' },
   ];
 
@@ -31,7 +31,7 @@ describe('filterAddonsByUserAccess', () => {
   });
 
   it('removes disabled addon keys', () => {
-    expect(filterAddonsByUserAccess(addons, new Set(['sample-task-panel']))).toEqual([
+    expect(filterAddonsByUserAccess(addons, new Set(['sample-sdk']))).toEqual([
       { addonKey: 'other-addon', name: 'Other' },
     ]);
   });

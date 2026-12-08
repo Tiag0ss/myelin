@@ -1,16 +1,16 @@
-/* Sample Task Panel — Myelin addon (hostApi 2)
+/* Sample SDK — Myelin addon (hostApi 2)
  *
- * - Sidebar → Extensions → Sample Task Panel (single menu → /demos)
+ * - Sidebar → Extensions → Sample SDK (single menu → /demos)
  * - Note composer on each known contribution target
  * - Task Detail: save-with-task field + Sample notes tab + form bridge
- * - Project Detail → Sample boards tab: contribute kanban/gantt/table/list/chart
- * - /demos page: ui.tabs (Status / Notes / Overlays / Boards / Form bridge)
+ * - Project Detail → Sample boards tab: contribute boards + widgets
+ * - /demos: Status · Notes · Overlays · Boards · Widgets · Form bridge
  */
 (function () {
-  var TABLE = 'Addon_SampleTaskPanel_Notes';
+  var TABLE = 'Addon_SampleSdk_Notes';
   var noteDraft = '';
-  var ADDON_ID = 'sample-task-panel';
-  var FIELD_ID = 'sample-task-panel.note-field';
+  var ADDON_ID = 'sample-sdk';
+  var FIELD_ID = 'sample-sdk.note-field';
   /** Session bus log for Status tab (survives ui.tabs remounts). */
   var sessionBusLog = [];
   function pushSessionBus(line) {
@@ -185,7 +185,7 @@
     var draft = '';
     MyelinAddon.ui.textarea(wrap, {
       label: 'Add a note',
-      placeholder: 'Saved to Addon_SampleTaskPanel_Notes for this screen',
+      placeholder: 'Saved to Addon_SampleSdk_Notes for this screen',
       onChange: function (v) {
         draft = String(v || '');
       },
@@ -240,7 +240,7 @@
 
   function registerScreenNoteHost(host) {
     MyelinAddon.contribute({
-      id: 'sample-task-panel.note.' + host.target,
+      id: 'sample-sdk.note.' + host.target,
       target: host.target,
       region: host.region,
       type: 'panel',
@@ -273,13 +273,13 @@
       ].forEach(function (entity) {
         MyelinAddon.on(entity + ':beforeSave', function (payload) {
           if (typeof console !== 'undefined' && console.debug) {
-            console.debug('[sample-task-panel] ' + entity + ':beforeSave', payload && payload.created);
+            console.debug('[sample-sdk] ' + entity + ':beforeSave', payload && payload.created);
           }
         });
         MyelinAddon.on(entity + ':afterSave', function (payload) {
           if (typeof console !== 'undefined' && console.debug) {
             console.debug(
-              '[sample-task-panel] ' + entity + ':afterSave',
+              '[sample-sdk] ' + entity + ':afterSave',
               payload && payload.success,
               payload && payload.error
             );
@@ -335,7 +335,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.extra-tab',
+        id: 'sample-sdk.extra-tab',
         target: 'task.detail',
         region: 'tabs',
         type: 'tab',
@@ -359,7 +359,7 @@
 
       // Extra tab + per-tab body on project detail (validates PageTabs merge + tab.* regions)
       MyelinAddon.contribute({
-        id: 'sample-task-panel.project-extra-tab',
+        id: 'sample-sdk.project-extra-tab',
         target: 'project.detail',
         region: 'tabs',
         type: 'tab',
@@ -384,7 +384,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.project-overview-body',
+        id: 'sample-sdk.project-overview-body',
         target: 'project.detail',
         region: 'tab.overview',
         type: 'panel',
@@ -399,7 +399,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.task-checklist-body',
+        id: 'sample-sdk.task-checklist-body',
         target: 'task.detail',
         region: 'tab.checklist',
         type: 'panel',
@@ -414,7 +414,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.ticket-extra-tab',
+        id: 'sample-sdk.ticket-extra-tab',
         target: 'ticket.detail',
         region: 'tabs',
         type: 'tab',
@@ -437,12 +437,12 @@
       // ── hostApi 2 demos ───────────────────────────────────────────────────
       MyelinAddon.i18n.register({
         en: {
-          'sample.hello': 'Hello from Sample Task Panel',
-          'sample.sdkTitle': 'Sample Task Panel — SDK demos',
+          'sample.hello': 'Hello from Sample SDK',
+          'sample.sdkTitle': 'Sample SDK — SDK demos',
         },
         pt: {
-          'sample.hello': 'Olá do Sample Task Panel',
-          'sample.sdkTitle': 'Sample Task Panel — demos do SDK',
+          'sample.hello': 'Olá do Sample SDK',
+          'sample.sdkTitle': 'Sample SDK — demos do SDK',
         },
       });
 
@@ -491,7 +491,7 @@
       }
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.projects-modal',
+        id: 'sample-sdk.projects-modal',
         target: 'projects.page',
         region: 'actions',
         type: 'button',
@@ -507,7 +507,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.projects-drawer',
+        id: 'sample-sdk.projects-drawer',
         target: 'projects.page',
         region: 'actions',
         type: 'button',
@@ -523,7 +523,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.projects-demos-page',
+        id: 'sample-sdk.projects-demos-page',
         target: 'projects.page',
         region: 'actions',
         type: 'button',
@@ -534,12 +534,12 @@
           return !ctx.isCustomerUser;
         },
         onClick: function () {
-          MyelinAddon.navigate('/addons/sample-task-panel/demos');
+          MyelinAddon.navigate('/addons/sample-sdk/demos');
         },
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.prefix-title',
+        id: 'sample-sdk.prefix-title',
         target: 'task.detail',
         region: 'actions',
         type: 'button',
@@ -571,7 +571,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.task-modal',
+        id: 'sample-sdk.task-modal',
         target: 'task.detail',
         region: 'actions',
         type: 'button',
@@ -585,13 +585,13 @@
 
       MyelinAddon.form.subscribe('*', function (name, value) {
         if (typeof console !== 'undefined' && console.debug) {
-          console.debug('[sample-task-panel] form change', name, value);
+          console.debug('[sample-sdk] form change', name, value);
         }
       });
 
       // Project Detail — contribute boards on a dedicated tab (not buried in header)
       MyelinAddon.contribute({
-        id: 'sample-task-panel.boards-tab',
+        id: 'sample-sdk.boards-tab',
         target: 'project.detail',
         region: 'tabs',
         type: 'tab',
@@ -603,13 +603,13 @@
           MyelinAddon.ui.heading(el, 'contribute() boards');
           MyelinAddon.ui.helpText(
             el,
-            'These boards use type kanban/gantt/table/list/chart on region tab.sample-boards. Same patterns also render on Extensions → Sample Task Panel via ui.*.'
+            'These boards use type kanban/gantt/table/list/chart on region tab.sample-boards. Same patterns also render on Extensions → Sample SDK via ui.*.'
           );
         },
       });
 
       var riskBoard = MyelinAddon.contribute({
-        id: 'sample-task-panel.risk-kanban',
+        id: 'sample-sdk.risk-kanban',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'kanban',
@@ -675,7 +675,7 @@
         ],
         onFilterChange: function (_ctx, payload) {
           if (typeof console !== 'undefined' && console.debug) {
-            console.debug('[sample-task-panel] kanban filter', payload);
+            console.debug('[sample-sdk] kanban filter', payload);
           }
         },
         onColumnVisibilityChange: function (_ctx, payload) {
@@ -711,7 +711,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-gantt',
+        id: 'sample-sdk.sample-gantt',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'gantt',
@@ -809,7 +809,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-table',
+        id: 'sample-sdk.sample-table',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'table',
@@ -854,7 +854,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-list',
+        id: 'sample-sdk.sample-list',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'list',
@@ -886,7 +886,7 @@
       });
 
       var sampleChart = MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-chart',
+        id: 'sample-sdk.sample-chart',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'chart',
@@ -907,7 +907,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-metrics',
+        id: 'sample-sdk.sample-metrics',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'metric',
@@ -925,7 +925,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-tree',
+        id: 'sample-sdk.sample-tree',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'tree',
@@ -944,7 +944,7 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-timeline',
+        id: 'sample-sdk.sample-timeline',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'timeline',
@@ -962,16 +962,16 @@
       });
 
       MyelinAddon.contribute({
-        id: 'sample-task-panel.sample-empty',
+        id: 'sample-sdk.sample-empty',
         target: 'project.detail',
         region: 'tab.sample-boards',
         type: 'emptyState',
         order: 58,
         label: 'No more sample boards',
-        content: 'Use Extensions → Sample Task Panel → Widgets for richer demos.',
+        content: 'Use Extensions → Sample SDK → Widgets for richer demos.',
         toolbarActions: [{ id: 'open-widgets', label: 'Open demos', variant: 'secondary' }],
         onToolbarAction: function () {
-          MyelinAddon.navigate('/addons/sample-task-panel/demos');
+          MyelinAddon.navigate('/addons/sample-sdk/demos');
         },
       });
 
@@ -983,7 +983,7 @@
             ((ev && ev.toColumnId) || '?')
         );
         if (typeof console !== 'undefined' && console.debug) {
-          console.debug('[sample-task-panel] bus kanban:itemMove', ev);
+          console.debug('[sample-sdk] bus kanban:itemMove', ev);
         }
       });
       MyelinAddon.on('kanban:filterChange', function (ev) {
@@ -1042,7 +1042,7 @@
       // Single Extensions menu → one page with ui.tabs sections
       MyelinAddon.registerPage({
         path: 'demos',
-        title: 'Sample Task Panel',
+        title: 'Sample SDK',
         render: function (el) {
           el.innerHTML = '';
           MyelinAddon.ui.heading(el, MyelinAddon.i18n.t('sample.sdkTitle'));
@@ -1067,7 +1067,7 @@
                     onClick: function () {
                       MyelinAddon.ui.toast({
                         type: 'success',
-                        message: 'Sample Task Panel OK',
+                        message: 'Sample SDK OK',
                       });
                     },
                   });
@@ -1331,7 +1331,7 @@
                             },
                             onColumnVisibilityChange: function (payload) {
                               if (typeof console !== 'undefined' && console.debug) {
-                                console.debug('[sample-task-panel] column visibility', payload);
+                                console.debug('[sample-sdk] column visibility', payload);
                               }
                             },
                             onToolbarAction: function (payload) {
@@ -1477,7 +1477,7 @@
                             },
                             onRangeChange: function (payload) {
                               if (typeof console !== 'undefined' && console.debug) {
-                                console.debug('[sample-task-panel] gantt range', payload);
+                                console.debug('[sample-sdk] gantt range', payload);
                               }
                             },
                             onItemMove: function (payload) {
@@ -1835,7 +1835,7 @@
                             },
                             onChange: function (payload) {
                               if (payload && payload.type === 'tree:toggle' && typeof console !== 'undefined' && console.debug) {
-                                console.debug('[sample-task-panel] tree toggle', payload);
+                                console.debug('[sample-sdk] tree toggle', payload);
                               }
                             },
                           });
@@ -1978,9 +1978,9 @@
       });
 
       MyelinAddon.registerMenu({
-        id: 'sample-task-panel.demos',
-        label: 'Sample Task Panel',
-        href: '/addons/sample-task-panel/demos',
+        id: 'sample-sdk.demos',
+        label: 'Sample SDK',
+        href: '/addons/sample-sdk/demos',
         section: 'extensions',
         order: 10,
         icon: 'Puzzle',
