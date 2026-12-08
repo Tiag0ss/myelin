@@ -270,7 +270,7 @@ Every product screen that mounts slots. Auth / install / SSO / password recovery
 | `portal.dashboard` | Customer portal dashboard widget | `AddonPageChrome` in `CustomerPortalDashboard` |
 | `projects.page` | `/projects` | `AddonPageChrome` |
 | `project.detail` | `/projects/[id]` | `AddonPageChrome` |
-| `planning.page` | `/planning` | `AddonContributionHost` (`header`, `actions`) |
+| `planning.page` | `/planning` | `AddonPageChrome` (full region set) |
 | `timesheet.page` | `/timesheet` | `AddonPageChrome` |
 | `expenses.page` | `/expenses` | `AddonPageChrome` |
 | `call-records.page` | `/call-records` | `AddonPageChrome` |
@@ -289,7 +289,7 @@ Every product screen that mounts slots. Auth / install / SSO / password recovery
 | `organization.detail` | `/organizations/[id]` | `AddonPageChrome` |
 | `users.page` | `/users` | `AddonPageChrome` |
 | `user.detail` | `/users/[id]` | `AddonPageChrome` |
-| `reporting.page` | `/reporting` | `AddonContributionHost` (`header`, `actions`) |
+| `reporting.page` | `/reporting` | `AddonPageChrome` (full region set) |
 | `web-reports.page` | `/web-reports` | `AddonPageChrome` |
 | `reports.page` | `/reports` (legacy redirect) | `AddonPageChrome` |
 | `administration.page` | `/administration` | `AddonPageChrome` |

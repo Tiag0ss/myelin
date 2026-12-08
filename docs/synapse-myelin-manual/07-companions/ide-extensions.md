@@ -68,7 +68,7 @@ For **authors** of admin Addons packages (not the project Kanban):
 | Use | Scaffold, modular wizards, Validate, Package ZIP, IntelliSense against the host catalog |
 | Host match | Packages must declare **`hostApi: 2`** for current Myelin |
 
-Operator how-to for install/Active remains [[02-settings/addons|Addons]]. Full API guide: repository `docs/ADDONS.md`.
+Operator how-to, screen map, and copy/paste recipes: [[02-settings/addons|Addons]]. Full API guide: repository `docs/ADDONS.md`.
 
 ## 4 — Security hygiene
 

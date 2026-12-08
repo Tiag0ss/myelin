@@ -1,14 +1,14 @@
-# Addons (extensions)
+# Addons (extensions) — complete guide
 
-**Audience:** Admin (install / Active); internal users (sidebar Extensions when an addon is Active)  
-**Access path:** Administration → **Addons** (`/administration?tab=addons`); sidebar **Extensions** when packages contribute menus  
-**Requires:** `isAdmin` to manage packages. Active addons load for all signed-in users who pass each menu/page `when` rule.  
-**When missing:** Empty **Extensions** section → no addon is **Active**, or Active addons registered no menus. Customer portal users typically never see Extensions.
+**Audience:** Admin (install / Active / per-user access); operators authoring packages; internal users who see sidebar **Extensions**  
+**Access path:** Administration → **Addons** (`/administration?tab=addons`); sidebar **Extensions** when packages contribute menus; addon pages under `/addons/<addon-id>/…`  
+**Requires:** `isAdmin` to manage packages. Active addons load for signed-in users who pass each menu/page `when` rule (and are not disabled under **Users**).  
+**When missing:** Empty **Extensions** → no addon is **Active**, Active addons registered no menus, or your user was disabled for that package. Customer portal users typically never see Extensions.
 
 
 ## Purpose
 
-Install optional **packages** that extend Myelin screens (panels, fields, tabs, boards, menus, overlays, and optional `Addon_*` tables) without changing core product code. Packages are constrained by the **host API** — not arbitrary server mounts.
+Install optional **packages** that extend Myelin screens (panels, fields, tabs, boards, menus, overlays, and optional `Addon_*` tables) **without** changing core product code. Packages talk to a constrained **host API** (`hostApi: 2`) — not arbitrary server mounts or React federation.
 
 ```mermaid
 flowchart TD
@@ -17,6 +17,7 @@ flowchart TD
   V --> A[Turn Active on]
   A --> R[Frontend + optional tables + backend VM]
   R --> E[Sidebar Extensions + screen slots]
+  A -->|Users tab| P[Optional per-user disable]
   A -->|turn Active off| X[UI unloads · tables retained]
 ```
 
@@ -28,23 +29,27 @@ flowchart TD
 | **Install** | ZIP uploaded (or package visible from disk in development). Stored under `data/addons/`. Does **not** run. |
 | **Selected version** | Which package version is used **when** Active is on. Choosing a version alone does not load scripts. |
 | **Active** | The only switch that loads frontend scripts, contributions, menus, pages, table sync, and optional backend script. |
-| **hostApi** | Integer in the package `manifest.json`. Must match the running Myelin host (**currently `2`**). Wrong `hostApi` → package is skipped / upload rejected. |
+| **Per-user access** | After Active is on, admins can still hide a package for selected users (**Users** on the Addons row). Missing override = enabled. |
+| **hostApi** | Integer in `manifest.json`. Must match the running Myelin host (**currently `2`**). Wrong `hostApi` → package is skipped / upload rejected. |
+| **Contribution** | Declarative UI injected into a **target** (screen / modal) + **region** (slot). |
+| **Extensions** | Sidebar section for menus registered by Active addons. Hidden when no menus are registered. |
 
-Developer package layout, contribution targets, and APIs: repository guide `docs/ADDONS.md` (not duplicated here). Authoring helpers: in-app **Downloads** → Myelin Addon SDK VSIX, and optional MCP tools with `?addonSdk=1` — [[07-companions/ide-extensions|IDE extensions]], [[07-companions/remote-mcp|Remote MCP]].
+Full developer API reference (every method, event, HTTP route): repository `docs/ADDONS.md`. Authoring helpers: in-app **Downloads** → Myelin Addon SDK VSIX, and optional MCP tools with `?addonSdk=1` — [[07-companions/ide-extensions|IDE extensions]], [[07-companions/remote-mcp|Remote MCP]].
 
 
 ## What Active addons can add (host API 2)
 
-| Kind | What users may see |
-|------|--------------------|
-| **Screen slots** | Full contribution region set (`header`, `actions`, `details.*`, `footer`, tabs, …) on **every** instrumented page and modal — empty slots stay invisible |
-| **Boards & data views** | Addon-supplied Kanban, Gantt, tables, lists, and simple charts can land on any of those screens (custom data — not a clone of the built-in project/planning boards) |
-| **Extensions menus / pages** | Sidebar **Extensions** entries and pages under `/addons/<addon-id>/…` |
-| **Overlays** | Addon-owned modal or drawer content opened from a contribution |
-| **Forms bridge** | Addons may read/write **allowlisted** fields on open entity screens and forms (task, ticket, project/customer/app/product/org/user detail, time entry, expense, memo, …) via `MyelinAddon.form.*` — not the entire internal screen model. List pages with no form still expose an empty field list. |
-| **Navigation helpers** | Open a task, ticket, or project, or jump to an in-app path |
-| **Optional tables** | `Addon_*` tables owned by the package |
-| **Optional backend script** | Constrained server hooks on save/lifecycle events (no raw SQL from the VM) |
+| Kind | What users may see | Example |
+|------|--------------------|---------|
+| **Screen slots** | Extra panels, fields, buttons, help, badges on pages and modals | Banner under Projects list; note box on Task Detail |
+| **Extra tabs** | New tabs on project / customer / task / ticket / admin-style screens | “Sample notes” next to Overview |
+| **Boards & data views** | Addon Kanban, Gantt, table, list, chart (addon-supplied data) | Risk board on `project.detail` — **not** a clone of the built-in project Kanban |
+| **Extensions menus / pages** | Sidebar entries + pages under `/addons/<id>/…` | Sample Notes / Sample Status |
+| **Overlays** | Addon-owned modal or drawer opened from a button | Confirm + form in a drawer |
+| **Forms bridge** | Read/write **allowlisted** fields on open entity screens and forms | Prefill ticket title; read task estimate |
+| **Navigation helpers** | Jump to a path or open task / ticket / project | “Open related task” button |
+| **Optional tables** | `Addon_*` tables owned by the package | `Addon_SampleTaskPanel_Notes` |
+| **Optional backend script** | Constrained server hooks on save/lifecycle (no raw SQL from the VM) | Log `task:afterSave` |
 
 
 ## 1 — Open Addons admin
@@ -64,32 +69,372 @@ Developer package layout, contribution targets, and APIs: repository guide `docs
 1. Use **Upload ZIP** with a valid package (`manifest.json` + frontend entry; optional tables / backend).
 2. The new version is stored **Inactive**.
 3. Select **Use version** if more than one version exists.
-4. Turn **Active** on only when you are ready for all users to load it.
+4. Turn **Active** on only when you are ready for all (non-disabled) users to load it.
 
 Invalid manifests (bad `id`, wrong `hostApi`, unsafe table names) are rejected at upload. Packages built for **hostApi 1** must be rebuilt for **hostApi 2** before they load on current Myelin.
 
 
-## 3 — Activate and verify
+## 3 — Activate and verify (worked example: Sample Task Panel)
 
-1. Turn **Active** on for the package.
-2. Hard-refresh the browser (or wait for the runtime loader).
-3. Check:
-   - Left sidebar **Extensions** (menus the package registered)
-   - Contribution slots on screens the package targets (panels/fields/tabs/boards) — empty slots stay invisible
-   - Optional addon pages under `/addons/<addon-id>/…`
-4. Open a domain form (task, ticket, project, …) if the package listens to save lifecycle events (`beforeSave` / `afterSave`) or uses the form field bridge.
+Use the shipped sample when validating a new environment.
 
-Sample package shipped for validation: `extras/addons/sample-task-panel/` (Sample Notes / Sample Status).
+| Item | Value |
+|------|--------|
+| Package folder | `extras/addons/sample-task-panel/` |
+| Addon id | `sample-task-panel` |
+| Menus | **Sample Notes**, **Sample Status** under Extensions |
+| Table | `Addon_SampleTaskPanel_Notes` |
+
+### Steps
+
+1. Ensure the sample is listed under Administration → Addons (dev: unpacked folder; prod: upload a ZIP of that folder).
+2. Turn **Active** on for `sample-task-panel`.
+3. Hard-refresh the browser (or wait for the runtime loader).
+4. Confirm:
+   - Left sidebar **Extensions** → Sample Notes / Sample Status
+   - Open `/addons/sample-task-panel/status` → **Ping** shows a toast
+   - Open **Dashboard**, **Projects**, **Planning**, a **task**, a **ticket**, etc. → a small **note composer** appears in the page/modal header (or ticket sidebar / task details end)
+   - Type a note → **Save note** → toast; Sample Notes page lists rows with host + entity context
+5. Optional: open a task, use the sample field that saves with the task, save the task → confirm toast / row update.
+6. Optional: check server logs for backend `task:saved` / `ticket:saved` lines after saves.
+
+If anything is missing, jump to [Common mistakes](#common-mistakes) and [Troubleshooting](#troubleshooting).
 
 
-## 4 — Disable without deleting data
+## 4 — Per-user access
+
+1. Keep the package **Active** globally.
+2. On the Addons row, open **Users**.
+3. Disable the addon for specific users (override `IsEnabled=0`).
+4. Those users no longer load the package UI, assets, or addon data routes; everyone else keeps it.
+
+Default when no override exists: **enabled** for that user.
+
+
+## 5 — Disable without deleting data
 
 1. Turn **Active** off.
 2. Refresh — Extensions menus and UI contributions disappear.
 3. `Addon_*` tables and stored rows **remain** (no DROP on disable).
 
 
-## 5 — Development / reload
+## 6 — Where contributions appear (for admins and authors)
+
+Every instrumented product screen mounts the **full** slot set (`header`, `actions`, all `details.*`, `sidebar`/`fields`, `footer`). Empty slots render **nothing** — you never get a blank “Extensions” box.
+
+Auth / install / SSO / password recovery are **intentionally not** instrumented.
+
+### Everyday pages (examples)
+
+| User goes to… | Contribution target | Typical slot for a banner / board |
+|---------------|---------------------|-----------------------------------|
+| Dashboard | `dashboard.page` | `header` |
+| Projects list | `projects.page` | `header` / `actions` |
+| Project detail | `project.detail` | `header`, extra `tabs`, `tab.overview` |
+| Planning | `planning.page` | `header` / `actions` |
+| Timesheet | `timesheet.page` | `header` |
+| Tickets list | `tickets.page` | `header` |
+| Ticket detail | `ticket.detail` | `sidebar`, `details.*`, `tabs` |
+| Task detail modal | `task.detail` | `details.afterTitle` … `details.end`, `tabs` |
+| Customers / apps / products / orgs / users | `*.page` / `*.detail` | same chrome pattern |
+| Reporting | `reporting.page` | `header` |
+| Administration / Profile / Approvals | `administration.page` / `profile.page` / `approvals.page` | chrome + optional extra tabs |
+| Customer portal home | `portal.dashboard` | `header` |
+
+### Domain forms / modals (examples)
+
+| Surface | Target |
+|---------|--------|
+| Time entry create/edit | `time-entry.form` |
+| Call record | `call-record.form` |
+| Customer create/edit | `customer.form` |
+| Project create (list) | `project.form` |
+| Project edit (project page) | `project.edit` |
+| Start timer | `timer.start` |
+| Expense / memo / ticket create | `expense.form` / `memo.form` / `ticket.form` |
+| Admin user / organization | `user.form` / `organization.form` |
+| Planning allocation header | `allocation.detail` |
+| Reporting task drill-down | `reporting.task` |
+
+### Regions (placement slots)
+
+| Region | Typical use |
+|--------|-------------|
+| `header` | Banner / help / boards under the page title |
+| `actions` | Buttons near page actions |
+| `footer` | Footer actions (especially Task / Ticket) |
+| `tabs` | Extra tab entries (`type: 'tab'`) |
+| `tab.body` | Top of **whichever** tab is active |
+| `tab.<tabId>` | Top of one built-in tab only (e.g. `tab.overview`) |
+| `details.afterTitle` … `details.end` | Inline on detail forms |
+| `sidebar` / `fields` | Ticket sidebar / legacy aliases |
+
+**Thinner tab merging:** Dashboard / Planning / Reporting top tabs and some nested version pickers do not always merge addon `type: 'tab'` into every inner PageTabs. Prefer `header` / `actions` there, or `tab.<id>` only where the host mounts tab bodies (project / customer / task / ticket / profile / administration / approvals).
+
+
+## 7 — What end users experience
+
+1. After an admin turns a package **Active**, refresh once.
+2. If the package registered menus, open sidebar **Extensions** and pick an entry (opens `/addons/…`).
+3. On normal Myelin screens, look for extra buttons, panels, fields, or tabs **where the package places them** — there is no separate “addon mode”.
+4. Addon Kanban / Gantt / charts show **that package’s** data. They do **not** replace Project → Kanban or Planning → Gantt.
+5. If something disappeared for only you, an admin may have disabled the package under Addons → **Users**.
+
+
+## 8 — Authoring recipes (copy / adapt)
+
+These examples use `window.MyelinAddon` inside `frontend/main.js`. Always wrap work in `register({ setup })` so the host knows which addon is running.
+
+### Minimal package
+
+```text
+my-addon/
+  manifest.json
+  frontend/main.js
+  backend/main.js          # optional
+  tables/*.json            # optional Addon_* schemas
+```
+
+```json
+{
+  "id": "my-addon",
+  "name": "My Addon",
+  "version": "1.0.0",
+  "hostApi": 2,
+  "frontend": { "entry": "frontend/main.js" },
+  "permissions": ["/api/addons", "/api/tasks"]
+}
+```
+
+```js
+MyelinAddon.register({
+  id: 'my-addon',
+  setup() {
+    MyelinAddon.registerMenu({
+      id: 'my-addon.home',
+      label: 'My Addon',
+      href: '/addons/my-addon/home',
+      order: 10,
+    });
+
+    MyelinAddon.registerPage({
+      path: 'home',
+      title: 'My Addon',
+      render(el) {
+        el.innerHTML = '<p class="text-sm">Hello from My Addon</p>';
+        MyelinAddon.ui.button(el, {
+          label: 'Toast',
+          variant: 'primary',
+          onClick() {
+            MyelinAddon.ui.toast({ type: 'success', message: 'Works' });
+          },
+        });
+      },
+    });
+  },
+});
+```
+
+### Button on Projects list + open a project
+
+```js
+MyelinAddon.contribute({
+  id: 'my-addon.projects-ping',
+  target: 'projects.page',
+  region: 'actions',
+  type: 'button',
+  label: 'Ping projects',
+  variant: 'secondary',
+  when: (ctx) => !ctx.isCustomerUser,
+  onClick() {
+    MyelinAddon.ui.toast({ type: 'info', message: 'Projects list addon button' });
+  },
+});
+
+MyelinAddon.contribute({
+  id: 'my-addon.open-project',
+  target: 'project.detail',
+  region: 'actions',
+  type: 'button',
+  label: 'Open sibling project',
+  onClick(ctx) {
+    const id = ctx.project && (ctx.project.id || ctx.project.Id);
+    if (id) MyelinAddon.openProject(Number(id));
+  },
+});
+```
+
+### Extra tab on project detail
+
+```js
+MyelinAddon.contribute({
+  id: 'my-addon.risks-tab',
+  target: 'project.detail',
+  region: 'tabs',
+  type: 'tab',
+  tabId: 'risks',
+  label: 'Risks',
+  order: 50,
+  render(el, ctx) {
+    el.innerHTML = '';
+    MyelinAddon.ui.heading(el, { content: 'Project risks' });
+    MyelinAddon.ui.helpText(el, {
+      content: 'Project #' + ((ctx.project && ctx.project.id) || '—'),
+    });
+  },
+});
+```
+
+### Panel only on Overview
+
+```js
+MyelinAddon.contribute({
+  id: 'my-addon.overview-banner',
+  target: 'project.detail',
+  region: 'tab.overview',
+  type: 'panel',
+  render(el) {
+    MyelinAddon.ui.markdown(el, {
+      content: '**Reminder:** review milestones before the next release.',
+    });
+  },
+});
+```
+
+### Form bridge (allowlisted fields)
+
+On an open task, ticket, project detail, or domain form, addons can read/write **allowlisted** names only (see `lib/addons/formFieldAllowlists.ts`). List pages with no form still expose an empty field list.
+
+```js
+MyelinAddon.contribute({
+  id: 'my-addon.prefix-title',
+  target: 'task.detail',
+  region: 'actions',
+  type: 'button',
+  label: 'Prefix title',
+  onClick() {
+    const fields = MyelinAddon.form.listFields();
+    // e.g. [{ name: 'taskName', writable: true }, …]
+    const name = MyelinAddon.form.getField('taskName');
+    const result = MyelinAddon.form.setField(
+      'taskName',
+      '[Addon] ' + String(name || '')
+    );
+    if (!result.ok) {
+      MyelinAddon.ui.toast({
+        type: 'error',
+        message: result.reason || 'Could not set field',
+      });
+      return;
+    }
+    MyelinAddon.ui.toast({ type: 'success', message: 'Title updated in the form' });
+  },
+});
+
+MyelinAddon.form.subscribe((change) => {
+  // change.name / change.value when the host or another contribution edits a field
+});
+```
+
+Persist addon-owned data on successful save (prefer this over a separate Save for task field contributions):
+
+```js
+MyelinAddon.on('task:afterSave', (payload) => {
+  if (!payload.success) return;
+  // payload.taskId, payload.addonFieldValues, …
+});
+```
+
+### Simple Kanban (addon data — not the project board)
+
+```js
+const board = MyelinAddon.contribute({
+  id: 'my-addon.risk-board',
+  target: 'project.detail',
+  region: 'header',
+  type: 'kanban',
+  label: 'Risks',
+  columns: [
+    { id: 'open', title: 'Open' },
+    { id: 'mitigated', title: 'Mitigated' },
+  ],
+  items: [
+    { id: 'r1', columnId: 'open', title: 'Vendor delay' },
+  ],
+  onItemMove(item, toColumnId) {
+    MyelinAddon.ui.toast({
+      type: 'info',
+      message: item.title + ' → ' + toColumnId,
+    });
+  },
+});
+
+// Later: board.setItems([...]); board.destroy();
+MyelinAddon.on('kanban:itemMove', (ev) => {
+  // bus alternative to onItemMove
+});
+```
+
+### Modal / drawer + navigate
+
+```js
+MyelinAddon.contribute({
+  id: 'my-addon.help-drawer',
+  target: 'timesheet.page',
+  region: 'actions',
+  type: 'button',
+  label: 'Timesheet tips',
+  onClick() {
+    MyelinAddon.ui.drawer({
+      title: 'Tips',
+      render(el) {
+        MyelinAddon.ui.markdown(el, {
+          content: '1. Prefer daily entries\n2. Link work to a task',
+        });
+      },
+    });
+  },
+});
+
+MyelinAddon.navigate('/projects');
+MyelinAddon.openTask(123);
+MyelinAddon.openTicket(456);
+```
+
+### Optional `Addon_*` table + `addonData`
+
+Table JSON lives under `tables/` and must be named with the addon key token (e.g. `Addon_MyAddon_Notes` for `my-addon`). Synced when Active turns on; **never DROP** on disable.
+
+```js
+const rows = await MyelinAddon.api.addonData.list('Addon_MyAddon_Notes', {
+  limit: 20,
+});
+await MyelinAddon.api.addonData.create('Addon_MyAddon_Notes', {
+  Note: 'Hello',
+  HostTarget: 'projects.page',
+});
+```
+
+### Optional backend VM
+
+```js
+MyelinAddonBackend.register({
+  id: 'my-addon',
+  setup() {
+    MyelinAddonBackend.onServerEvent('task:afterSave', (payload) => {
+      MyelinAddonBackend.log.info('task afterSave', {
+        success: payload.success,
+        taskId: payload.taskId,
+      });
+    });
+  },
+});
+```
+
+No `require` / `process` inside the VM. Prefer designed data APIs — not raw SQL handles.
+
+
+## 9 — Development / reload
 
 Operators developing packages locally:
 
@@ -102,13 +447,22 @@ Operators developing packages locally:
 
 Production without `ADDONS_DEV` loads **only** installed packages under `data/addons/`.
 
+### Package → ship checklist
+
+1. Validate `manifest.json` (`hostApi: 2`, safe `id`, table names).
+2. Zip the folder (include `manifest.json`, `frontend/`, optional `backend/` + `tables/`).
+3. Upload on the target environment → **Use version** → **Active**.
+4. Smoke-test Extensions menus + one page slot + one form save path.
+
 
 ## Tips
 
 - Treat Active like a production feature flag for third-party UI — test Inactive install first.  
 - Permissions for addon HTTP calls use package `permissions[]` prefixes plus normal session auth.  
 - Task field contributions should persist on successful `task:afterSave` when the sample pattern is used.  
-- Addon Kanban/Gantt show **that package’s** data; they do not replace the project Kanban or Planning Gantt tabs.
+- Addon Kanban/Gantt show **that package’s** data; they do not replace the project Kanban or Planning Gantt tabs.  
+- Prefer `header` / `actions` for boards on list pages; use `details.*` when the contribution should sit next to native fields.  
+- Use `when: (ctx) => !ctx.isCustomerUser` (or similar) so portal users do not see internal tools.
 
 
 ## Common mistakes
@@ -117,14 +471,36 @@ Production without `ADDONS_DEV` loads **only** installed packages under `data/ad
 - Confusing **Use version** with Active.  
 - Looking for Addons under System Settings → Features — it is its own Administration tab.  
 - Assuming disable deletes `Addon_*` tables — it does not.  
-- Installing an old ZIP with `hostApi: 1` on a host that requires `2` — update the package.
+- Installing an old ZIP with `hostApi: 1` on a host that requires `2` — update the package.  
+- Contributing outside `register({ setup })` — host throws “No active addon context”.  
+- Wrong `target` / `region` strings — contribution never appears (check the matrix above).  
+- Expecting addon boards to drive native Planning/Kanban — they are separate custom-data views.  
+- Calling `setField` for a name that is not allowlisted or not writable — returns `{ ok: false, reason }`.
+
+
+## Troubleshooting
+
+| Symptom | Likely cause | What to try |
+|---------|----------------|-------------|
+| Package listed, no UI | Active off | Turn Active on; hard-refresh |
+| No **Extensions** section | No menus, or not Active / user disabled | Confirm menus in package; check **Users** |
+| Sample composer missing on a screen | Package outdated or not Active | Reload / re-upload sample; confirm `hostApi: 2` |
+| Dev edits ignored | Cache / no reload | **Reload dev addons**; confirm Active |
+| Contribution never appears | Bad target/region or `when` false | Match matrix; temporarily remove `when` |
+| `addonData` 403 | Wrong table name or user disabled | Must be `Addon_<KeyToken>_…`; check Users |
+| Backend silent | VM error | Server logs; no `require`/`process` |
+| Form bridge empty | List page / no form open | Open an entity screen or domain modal |
+
+Repository developer troubleshooting table: `docs/ADDONS.md` → Troubleshooting.
 
 
 ## Done criteria
 
 - You can upload or see a package, leave it Inactive, then turn Active on and see Extensions (or confirm the package has no menus).  
 - Turning Active off removes Extensions contributions without dropping addon tables.  
-- Packages that fail `hostApi` checks are rejected or do not load.
+- Packages that fail `hostApi` checks are rejected or do not load.  
+- With Sample Task Panel Active, you can save a note from Dashboard and from Task Detail, and open Sample Notes / Sample Status from Extensions.  
+- Authors can copy a recipe from this page into `frontend/main.js` and see it on the matching screen after Active + refresh.
 
 
 ## Related
@@ -135,3 +511,5 @@ Production without `ADDONS_DEV` loads **only** installed packages under `data/ad
 - [[07-companions/ide-extensions|IDE extensions]] (Addon SDK VSIX)
 - [[07-companions/remote-mcp|Remote MCP]] (`?addonSdk=1`)
 - [[05-reference/glossary|Glossary]]
+- Repository `docs/ADDONS.md` (full SDK API)
+- Sample package `extras/addons/sample-task-panel/`
