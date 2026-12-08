@@ -71,7 +71,29 @@ export type ContributionDef<T extends string = string> = {
   columns?: Array<{ id: string; label: string; width?: number | string }>;
   items?: unknown[];
   rows?: unknown[];
-  scale?: 'week' | 'month';
+  scale?: 'day' | 'week' | 'month' | 'custom';
+  scales?: Array<'day' | 'week' | 'month' | 'custom'>;
+  rangeStart?: string;
+  rangeEnd?: string;
+  showToolbar?: boolean;
+  /** Gantt/Kanban toolbar actions (options zone). Not the same as select `options`. */
+  toolbarActions?: Array<{
+    id: string;
+    label: string;
+    variant?: 'primary' | 'secondary' | 'danger';
+    disabled?: boolean;
+  }>;
+  /** Kanban filter bar — host matching when `field` is set; always emits onFilterChange. */
+  filters?: Array<{
+    id: string;
+    label: string;
+    type: 'select' | 'multiselect' | 'search' | 'toggle';
+    options?: Array<{ value: string; label: string }>;
+    placeholder?: string;
+    field?: string;
+    value?: string | string[] | boolean | null;
+  }>;
+  showColumnPicker?: boolean;
   chart?: {
     kind?: 'bar' | 'line' | 'donut';
     labels: string[];
@@ -84,6 +106,29 @@ export type ContributionDef<T extends string = string> = {
   onItemClick?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
   onItemMove?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
   onItemResize?: (ctx: CtxForTarget<T>, payload: unknown) => void | Promise<void>;
+  onToolbarAction?: (ctx: CtxForTarget<T>, payload: { actionId: string }) => void | Promise<void>;
+  onFilterChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { filterId: string; value: unknown; filters: Record<string, unknown> }
+  ) => void | Promise<void>;
+  onColumnVisibilityChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { hiddenColumnIds: string[]; visibleColumnIds: string[] }
+  ) => void | Promise<void>;
+  onScaleChange?: (
+    ctx: CtxForTarget<T>,
+    payload: { scale: 'day' | 'week' | 'month' | 'custom' }
+  ) => void | Promise<void>;
+  onRangeChange?: (
+    ctx: CtxForTarget<T>,
+    payload: {
+      start: string;
+      end: string;
+      days: number;
+      scale: 'day' | 'week' | 'month' | 'custom';
+    }
+  ) => void | Promise<void>;
+  renderToolbar?: (el: HTMLElement, ctx: CtxForTarget<T>) => void | (() => void);
   render?: (el: HTMLElement, ctx: CtxForTarget<T>) => void | (() => void);
 };
 
@@ -237,8 +282,85 @@ export type AddonUi = {
     render: (el: HTMLElement) => void | (() => void);
     size?: 'sm' | 'md' | 'lg' | 'xl';
   }) => { close: () => void };
-  kanban: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
-  gantt: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
+  /** In-page tabs (PageTabs look) for addon pages / panels. */
+  tabs: (
+    parent: HTMLElement,
+    opts: {
+      tabs: Array<{
+        id: string;
+        label: string;
+        disabled?: boolean;
+        render?: (panel: HTMLElement) => void | (() => void);
+      }>;
+      activeId?: string;
+      onChange?: (id: string) => void;
+    }
+  ) => { getActive: () => string; setActive: (id: string) => void; destroy: () => void };
+  kanban: (
+    parent: HTMLElement,
+    opts: {
+      columns: Array<{ id: string; label: string; color?: string }>;
+      items: unknown[];
+      filters?: Array<{
+        id: string;
+        label: string;
+        type: 'select' | 'multiselect' | 'search' | 'toggle';
+        options?: Array<{ value: string; label: string }>;
+        placeholder?: string;
+        field?: string;
+        value?: string | string[] | boolean | null;
+      }>;
+      showToolbar?: boolean;
+      showColumnPicker?: boolean;
+      toolbarActions?: Array<{
+        id: string;
+        label: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        disabled?: boolean;
+      }>;
+      onItemClick?: (payload: unknown) => void;
+      onItemMove?: (payload: unknown) => void;
+      onFilterChange?: (payload: {
+        filterId: string;
+        value: unknown;
+        filters: Record<string, unknown>;
+      }) => void;
+      onColumnVisibilityChange?: (payload: {
+        hiddenColumnIds: string[];
+        visibleColumnIds: string[];
+      }) => void;
+      onToolbarAction?: (payload: { actionId: string }) => void;
+    }
+  ) => ContributionController;
+  gantt: (
+    parent: HTMLElement,
+    opts: {
+      items: unknown[];
+      scale?: 'day' | 'week' | 'month' | 'custom';
+      scales?: Array<'day' | 'week' | 'month' | 'custom'>;
+      rangeStart?: string;
+      rangeEnd?: string;
+      showToolbar?: boolean;
+      toolbarActions?: Array<{
+        id: string;
+        label: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        disabled?: boolean;
+      }>;
+      onItemClick?: (payload: unknown) => void;
+      onItemMove?: (payload: unknown) => void;
+      onItemResize?: (payload: unknown) => void;
+      onToolbarAction?: (payload: { actionId: string }) => void;
+      onScaleChange?: (payload: { scale: 'day' | 'week' | 'month' | 'custom' }) => void;
+      onRangeChange?: (payload: {
+        start: string;
+        end: string;
+        days: number;
+        scale: 'day' | 'week' | 'month' | 'custom';
+      }) => void;
+      renderToolbar?: (el: HTMLElement) => void | (() => void);
+    }
+  ) => ContributionController;
   table: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
   list: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;
   chart: (parent: HTMLElement, opts: Record<string, unknown>) => ContributionController;

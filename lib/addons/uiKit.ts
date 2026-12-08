@@ -4,6 +4,11 @@ import {
   renderSimpleMarkdown,
 } from './simpleMarkdown';
 import { addonHostActions } from './hostActions';
+import {
+  addonUiTabButtonClass,
+  resolveAddonUiTabsActiveId,
+  type AddonUiTabDef,
+} from './uiTabs';
 
 const inputClass =
   'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm';
@@ -324,25 +329,230 @@ export const addonUi = {
     render: (el: HTMLElement) => void | (() => void);
     size?: 'sm' | 'md' | 'lg' | 'xl';
   }) => addonHostActions.drawer(opts),
+  /**
+   * In-page tabs for addon pages / panels (PageTabs look — not pill bars).
+   * Each tab may supply `render(panel)`; switching re-renders the active panel.
+   */
+  tabs: (
+    parent: HTMLElement,
+    opts: {
+      tabs: AddonUiTabDef[];
+      activeId?: string;
+      onChange?: (id: string) => void;
+    }
+  ) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'w-full space-y-3 mb-3';
+    parent.appendChild(wrap);
+
+    const tablist = document.createElement('div');
+    tablist.className =
+      'flex gap-0.5 overflow-x-auto border-b border-[var(--pm-border)] pb-px';
+    tablist.setAttribute('role', 'tablist');
+    wrap.appendChild(tablist);
+
+    const panel = document.createElement('div');
+    panel.className = 'w-full min-h-[2rem]';
+    panel.setAttribute('role', 'tabpanel');
+    wrap.appendChild(panel);
+
+    let activeId =
+      resolveAddonUiTabsActiveId(opts.tabs, opts.activeId) ||
+      (opts.tabs[0] && opts.tabs[0].id) ||
+      '';
+    let panelCleanup: void | (() => void);
+    const buttons = new Map<string, HTMLButtonElement>();
+
+    const paintButtons = () => {
+      for (const t of opts.tabs) {
+        const btn = buttons.get(t.id);
+        if (!btn) continue;
+        const active = t.id === activeId;
+        btn.className = addonUiTabButtonClass(active, t.disabled);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      }
+    };
+
+    const renderActive = () => {
+      if (typeof panelCleanup === 'function') {
+        try {
+          panelCleanup();
+        } catch {
+          // ignore
+        }
+        panelCleanup = undefined;
+      }
+      panel.innerHTML = '';
+      const def = opts.tabs.find((t) => t.id === activeId);
+      if (!def || !def.render) return;
+      try {
+        panelCleanup = def.render(panel);
+      } catch (err) {
+        console.error('[MyelinAddon] ui.tabs render failed', def.id, err);
+        panel.textContent = 'Tab failed to render.';
+      }
+    };
+
+    const setActive = (id: string) => {
+      const next = resolveAddonUiTabsActiveId(opts.tabs, id);
+      if (!next || next === activeId) return;
+      activeId = next;
+      paintButtons();
+      renderActive();
+      opts.onChange?.(activeId);
+    };
+
+    for (const t of opts.tabs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.textContent = t.label;
+      btn.disabled = !!t.disabled;
+      btn.className = addonUiTabButtonClass(t.id === activeId, t.disabled);
+      btn.addEventListener('click', () => {
+        if (t.disabled) return;
+        setActive(t.id);
+      });
+      tablist.appendChild(btn);
+      buttons.set(t.id, btn);
+    }
+
+    paintButtons();
+    renderActive();
+
+    return {
+      getActive: () => activeId,
+      setActive,
+      destroy: () => {
+        if (typeof panelCleanup === 'function') {
+          try {
+            panelCleanup();
+          } catch {
+            // ignore
+          }
+        }
+        wrap.remove();
+      },
+    };
+  },
   kanban: (
     parent: HTMLElement,
     opts: {
-      columns: Array<{ id: string; label: string }>;
+      columns: Array<{ id: string; label: string; color?: string }>;
       items: unknown[];
+      filters?: Array<{
+        id: string;
+        label: string;
+        type: 'select' | 'multiselect' | 'search' | 'toggle';
+        options?: Array<{ value: string; label: string }>;
+        placeholder?: string;
+        field?: string;
+        value?: string | string[] | boolean | null;
+      }>;
+      showToolbar?: boolean;
+      showColumnPicker?: boolean;
+      toolbarActions?: Array<{
+        id: string;
+        label: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        disabled?: boolean;
+      }>;
       onItemClick?: (payload: unknown) => void;
       onItemMove?: (payload: unknown) => void;
+      onFilterChange?: (payload: {
+        filterId: string;
+        value: unknown;
+        filters: Record<string, unknown>;
+      }) => void;
+      onColumnVisibilityChange?: (payload: {
+        hiddenColumnIds: string[];
+        visibleColumnIds: string[];
+      }) => void;
+      onToolbarAction?: (payload: { actionId: string }) => void;
     }
-  ) => mountDomBoard(parent, 'kanban', opts),
+  ) =>
+    mountDomBoard(parent, 'kanban', {
+      ...opts,
+      onFilterChange: opts.onFilterChange
+        ? (_ctx: unknown, payload: unknown) =>
+            opts.onFilterChange?.(
+              payload as {
+                filterId: string;
+                value: unknown;
+                filters: Record<string, unknown>;
+              }
+            )
+        : undefined,
+      onColumnVisibilityChange: opts.onColumnVisibilityChange
+        ? (_ctx: unknown, payload: unknown) =>
+            opts.onColumnVisibilityChange?.(
+              payload as { hiddenColumnIds: string[]; visibleColumnIds: string[] }
+            )
+        : undefined,
+      onToolbarAction: opts.onToolbarAction
+        ? (_ctx: unknown, payload: unknown) =>
+            opts.onToolbarAction?.(payload as { actionId: string })
+        : undefined,
+    }),
   gantt: (
     parent: HTMLElement,
     opts: {
       items: unknown[];
-      scale?: 'week' | 'month';
+      scale?: 'day' | 'week' | 'month' | 'custom';
+      scales?: Array<'day' | 'week' | 'month' | 'custom'>;
+      rangeStart?: string;
+      rangeEnd?: string;
+      showToolbar?: boolean;
+      toolbarActions?: Array<{
+        id: string;
+        label: string;
+        variant?: 'primary' | 'secondary' | 'danger';
+        disabled?: boolean;
+      }>;
       onItemClick?: (payload: unknown) => void;
       onItemMove?: (payload: unknown) => void;
       onItemResize?: (payload: unknown) => void;
+      onToolbarAction?: (payload: { actionId: string }) => void;
+      onScaleChange?: (payload: { scale: 'day' | 'week' | 'month' | 'custom' }) => void;
+      onRangeChange?: (payload: {
+        start: string;
+        end: string;
+        days: number;
+        scale: 'day' | 'week' | 'month' | 'custom';
+      }) => void;
+      renderToolbar?: (el: HTMLElement) => void | (() => void);
     }
-  ) => mountDomBoard(parent, 'gantt', opts),
+  ) =>
+    mountDomBoard(parent, 'gantt', {
+      ...opts,
+      // Bridge ui.* single-arg handlers to contribution (ctx, payload) shape
+      onToolbarAction: opts.onToolbarAction
+        ? (_ctx: unknown, payload: unknown) =>
+            opts.onToolbarAction?.(payload as { actionId: string })
+        : undefined,
+      onScaleChange: opts.onScaleChange
+        ? (_ctx: unknown, payload: unknown) =>
+            opts.onScaleChange?.(
+              payload as { scale: 'day' | 'week' | 'month' | 'custom' }
+            )
+        : undefined,
+      onRangeChange: opts.onRangeChange
+        ? (_ctx: unknown, payload: unknown) =>
+            opts.onRangeChange?.(
+              payload as {
+                start: string;
+                end: string;
+                days: number;
+                scale: 'day' | 'week' | 'month' | 'custom';
+              }
+            )
+        : undefined,
+      renderToolbar: opts.renderToolbar
+        ? (el: HTMLElement) => opts.renderToolbar?.(el)
+        : undefined,
+    }),
   table: (
     parent: HTMLElement,
     opts: {
@@ -409,10 +619,23 @@ function mountDomBoard(
       rows: state.rows,
       chart: state.chart,
       scale: state.scale,
+      scales: state.scales,
+      rangeStart: state.rangeStart,
+      rangeEnd: state.rangeEnd,
+      showToolbar: state.showToolbar,
+      showColumnPicker: state.showColumnPicker,
+      toolbarActions: state.toolbarActions,
+      filters: state.filters,
       onItemClick: (_c: unknown, p: unknown) => (state.onItemClick as ((p: unknown) => void) | undefined)?.(p),
       onItemMove: (_c: unknown, p: unknown) => (state.onItemMove as ((p: unknown) => void) | undefined)?.(p),
       onItemResize: (_c: unknown, p: unknown) =>
         (state.onItemResize as ((p: unknown) => void) | undefined)?.(p),
+      onToolbarAction: state.onToolbarAction,
+      onFilterChange: state.onFilterChange,
+      onColumnVisibilityChange: state.onColumnVisibilityChange,
+      onScaleChange: state.onScaleChange,
+      onRangeChange: state.onRangeChange,
+      renderToolbar: state.renderToolbar,
       onChange: (_c: unknown, p: unknown) => (state.onChange as ((p: unknown) => void) | undefined)?.(p),
     };
     if (type === 'kanban') {

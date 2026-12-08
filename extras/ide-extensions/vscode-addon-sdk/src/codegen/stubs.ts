@@ -270,5 +270,28 @@ export function pageUiStub(kind: string, label: string): string {
   if (kind === 'markdown') {
     return `    MyelinAddon.ui.markdown(el, ${JSON.stringify(`**${label}**`)} );\n`;
   }
+  if (kind === 'tabs') {
+    return (
+      `    MyelinAddon.ui.tabs(el, {\n` +
+      `      activeId: 'one',\n` +
+      `      tabs: [\n` +
+      `        {\n` +
+      `          id: 'one',\n` +
+      `          label: ${JSON.stringify(label)},\n` +
+      `          render(panel) {\n` +
+      `            MyelinAddon.ui.helpText(panel, ${JSON.stringify(label + ' tab')});\n` +
+      `          },\n` +
+      `        },\n` +
+      `        {\n` +
+      `          id: 'two',\n` +
+      `          label: 'More',\n` +
+      `          render(panel) {\n` +
+      `            MyelinAddon.ui.helpText(panel, 'Second tab');\n` +
+      `          },\n` +
+      `        },\n` +
+      `      ],\n` +
+      `    });\n`
+    );
+  }
   return `    MyelinAddon.ui.helpText(el, ${JSON.stringify(label)});\n`;
 }

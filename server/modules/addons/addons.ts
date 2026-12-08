@@ -25,6 +25,7 @@ import {
   scanDevAddons,
 } from './devLoader';
 import {
+  getAddonsDataRoot,
   getDevAddonScanRoots,
   getRepoRoot,
   isAddonsDevModeEnabled,
@@ -44,9 +45,31 @@ import {
   isAddonEnabledForUser,
   listAddonUserAccess,
   setAddonUserAccess,
+  summarizeAddonUserAccess,
 } from './userAccess';
+import { unloadBackendAddon } from './backendRuntime';
 
 const router = Router();
+
+function removeAddonPackageFiles(packagePath: string): void {
+  const packageDir = path.isAbsolute(packagePath)
+    ? packagePath
+    : path.join(getRepoRoot(), packagePath);
+  try {
+    if (fs.existsSync(packageDir)) fs.rmSync(packageDir, { recursive: true, force: true });
+    const parent = path.dirname(packageDir);
+    const versionName = path.basename(packageDir);
+    const altZip = path.join(parent, `${versionName}.zip`);
+    const zipPath = `${packageDir}.zip`;
+    if (fs.existsSync(altZip)) fs.rmSync(altZip, { force: true });
+    if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true });
+  } catch (err) {
+    logger.warn('Failed to remove addon package files', {
+      error: err instanceof Error ? err.message : err,
+      packagePath,
+    });
+  }
+}
 
 const uploadSchema = z
   .object({
@@ -123,6 +146,13 @@ router.get('/', authenticateToken, requireAdmin, async (_req: AuthRequest, res: 
       : [];
     const scannedDevByKey = new Map(scannedDev.map((d) => [d.addonKey, d]));
 
+    const catalogKeys = [
+      ...rows.map((row) => String(row.AddonKey)),
+      ...scannedDev.map((d) => d.addonKey),
+    ];
+    const userAccessByKey = await summarizeAddonUserAccess([...new Set(catalogKeys)]);
+    const emptyUserAccess = { enabled: 0, disabled: 0, disabledUsernames: [] as string[] };
+
     const data = rows.map((row) => {
       const activeDesc = activeByKey.get(row.AddonKey);
       const dev = scannedDevByKey.get(row.AddonKey);
@@ -162,6 +192,7 @@ router.get('/', authenticateToken, requireAdmin, async (_req: AuthRequest, res: 
         hasDevOverlay: !!dev,
         overriddenByDev: !!dev && hasInstalledPackage,
         tableCount,
+        userAccess: userAccessByKey.get(row.AddonKey) || emptyUserAccess,
       };
     });
 
@@ -181,6 +212,7 @@ router.get('/', authenticateToken, requireAdmin, async (_req: AuthRequest, res: 
         hasDevOverlay: true,
         overriddenByDev: false,
         tableCount: d.validated.tables.length,
+        userAccess: userAccessByKey.get(d.addonKey) || emptyUserAccess,
       });
     }
 
@@ -605,23 +637,7 @@ router.delete(
       );
       if (!versions[0]) return res.status(404).json({ success: false, message: 'Version not found' });
       await pool.execute(`DELETE FROM AddonVersions WHERE Id = ?`, [versionId]);
-      const packageDir = path.isAbsolute(versions[0].PackagePath)
-        ? versions[0].PackagePath
-        : path.join(getRepoRoot(), versions[0].PackagePath);
-      try {
-        if (fs.existsSync(packageDir)) fs.rmSync(packageDir, { recursive: true, force: true });
-        const zipPath = `${packageDir}.zip`;
-        // also try sibling zip naming from getInstalledZipPath
-        const parent = path.dirname(packageDir);
-        const versionName = path.basename(packageDir);
-        const altZip = path.join(parent, `${versionName}.zip`);
-        if (fs.existsSync(altZip)) fs.rmSync(altZip, { force: true });
-        if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true });
-      } catch (err) {
-        logger.warn('Failed to remove addon package files', {
-          error: err instanceof Error ? err.message : err,
-        });
-      }
+      removeAddonPackageFiles(String(versions[0].PackagePath || ''));
       res.json({ success: true, message: 'Version deleted' });
     } catch (error) {
       logger.error('Failed to delete addon version', { error: error instanceof Error ? error.message : error });
@@ -629,6 +645,71 @@ router.delete(
     }
   }
 );
+
+/**
+ * DELETE /api/addons/:id
+ * Remove an installed addon (all versions + package files + user overrides).
+ * Does not DROP Addon_* data tables.
+ */
+router.delete('/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const addonId = Number(req.params.id);
+    if (!Number.isFinite(addonId) || addonId <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid addon id' });
+    }
+    const [addons] = await pool.execute<RowDataPacket[]>(
+      `SELECT Id, AddonKey, IsEnabled FROM Addons WHERE Id = ?`,
+      [addonId]
+    );
+    if (!addons[0]) return res.status(404).json({ success: false, message: 'Addon not found' });
+    const addonKey = String(addons[0].AddonKey || '');
+
+    if (Number(addons[0].IsEnabled) === 1) {
+      await pool.execute(`UPDATE Addons SET IsEnabled = 0, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`, [
+        addonId,
+      ]);
+    }
+    unloadBackendAddon(addonKey);
+
+    await pool.execute(`UPDATE Addons SET ActiveVersionId = NULL, UpdatedAt = CURRENT_TIMESTAMP WHERE Id = ?`, [
+      addonId,
+    ]);
+
+    const [versions] = await pool.execute<RowDataPacket[]>(
+      `SELECT Id, PackagePath FROM AddonVersions WHERE AddonId = ?`,
+      [addonId]
+    );
+    for (const v of versions) {
+      removeAddonPackageFiles(String(v.PackagePath || ''));
+    }
+    await pool.execute(`DELETE FROM AddonVersions WHERE AddonId = ?`, [addonId]);
+    await pool.execute(`DELETE FROM AddonUserAccess WHERE AddonKey = ?`, [addonKey]);
+    await pool.execute(`DELETE FROM Addons WHERE Id = ?`, [addonId]);
+
+    try {
+      const addonRoot = path.join(getAddonsDataRoot(), addonKey);
+      if (fs.existsSync(addonRoot)) {
+        const left = fs.readdirSync(addonRoot);
+        if (left.length === 0) fs.rmSync(addonRoot, { recursive: true, force: true });
+      }
+    } catch (err) {
+      logger.warn('Failed to remove empty addon data directory', {
+        error: err instanceof Error ? err.message : err,
+        addonKey,
+      });
+    }
+
+    bumpAddonsReloadToken();
+    res.json({
+      success: true,
+      message: 'Addon removed (Addon_* tables were kept)',
+      data: { addonKey },
+    });
+  } catch (error) {
+    logger.error('Failed to remove addon', { error: error instanceof Error ? error.message : error });
+    res.status(500).json({ success: false, message: 'Failed to remove addon' });
+  }
+});
 
 /**
  * GET /api/addons/:addonKey/user-access

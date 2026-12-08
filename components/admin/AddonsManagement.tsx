@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { FolderOpen, Trash2, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useI18n } from '@/lib/i18n/provider';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import {
   activateAddonVersion,
@@ -13,6 +15,7 @@ import {
   listAddonUserAccess,
   listAddons,
   reloadDevAddons,
+  removeAddon,
   setAddonUserAccess,
   uploadAddonZip,
   type AddonUserAccessEntry,
@@ -21,6 +24,7 @@ import {
 type AddonRow = Awaited<ReturnType<typeof listAddons>>['addons'][number];
 
 export default function AddonsManagement() {
+  const { t } = useI18n();
   const { token } = useAuth();
   const [addons, setAddons] = useState<AddonRow[]>([]);
   const [devMode, setDevMode] = useState(false);
@@ -49,7 +53,7 @@ export default function AddonsManagement() {
         setAddons(data.addons);
         setDevMode(data.devMode);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load addons');
+        setError(err instanceof Error ? err.message : t('lit.failedToLoadAddons'));
       } finally {
         if (!opts?.silent) setLoading(false);
       }
@@ -69,8 +73,8 @@ export default function AddonsManagement() {
     } catch (err) {
       setDialog({
         type: 'alert',
-        title: 'Upload failed',
-        message: err instanceof Error ? err.message : 'Upload failed',
+        title: t('lit.uploadFailed'),
+        message: err instanceof Error ? err.message : t('lit.uploadFailed'),
       });
     }
   };
@@ -100,8 +104,8 @@ export default function AddonsManagement() {
       );
       setDialog({
         type: 'alert',
-        title: next ? 'Could not turn Active on' : 'Could not turn Active off',
-        message: err instanceof Error ? err.message : 'Update failed',
+        title: next ? t('lit.couldNotTurnActiveOn') : t('lit.couldNotTurnActiveOff'),
+        message: err instanceof Error ? err.message : t('lit.updateFailed'),
       });
     } finally {
       setBusyKey(null);
@@ -118,8 +122,8 @@ export default function AddonsManagement() {
       } catch (err) {
         setDialog({
           type: 'alert',
-          title: 'Could not load user access',
-          message: err instanceof Error ? err.message : 'Failed to load user access',
+          title: t('lit.couldNotLoadUserAccess'),
+          message: err instanceof Error ? err.message : t('lit.couldNotLoadUserAccess'),
         });
       } finally {
         setUserAccessLoading(false);
@@ -137,14 +141,35 @@ export default function AddonsManagement() {
 
   const toggleUserAccess = async (row: AddonUserAccessEntry, next: boolean) => {
     if (!token || !userAccessAddon) return;
+    const addonKey = userAccessAddon.addonKey;
     setUserAccessBusyId(row.userId);
     setUserAccessRows((prev) =>
       prev.map((u) =>
         u.userId === row.userId ? { ...u, enabled: next, hasOverride: !next } : u
       )
     );
+    setAddons((prev) =>
+      prev.map((addon) => {
+        if (addon.addonKey !== addonKey) return addon;
+        const access = addon.userAccess || { enabled: 0, disabled: 0, disabledUsernames: [] };
+        const disabledSet = new Set(access.disabledUsernames);
+        if (next) disabledSet.delete(row.username);
+        else disabledSet.add(row.username);
+        const disabledUsernames = Array.from(disabledSet).sort((a, b) => a.localeCompare(b));
+        const disabled = disabledUsernames.length;
+        const total = access.enabled + access.disabled;
+        return {
+          ...addon,
+          userAccess: {
+            enabled: Math.max(0, total - disabled),
+            disabled,
+            disabledUsernames,
+          },
+        };
+      })
+    );
     try {
-      await setAddonUserAccess(token, userAccessAddon.addonKey, row.userId, next);
+      await setAddonUserAccess(token, addonKey, row.userId, next);
     } catch (err) {
       setUserAccessRows((prev) =>
         prev.map((u) =>
@@ -153,10 +178,11 @@ export default function AddonsManagement() {
             : u
         )
       );
+      await refresh({ silent: true });
       setDialog({
         type: 'alert',
-        title: 'Could not update user access',
-        message: err instanceof Error ? err.message : 'Update failed',
+        title: t('lit.couldNotUpdateUserAccess'),
+        message: err instanceof Error ? err.message : t('lit.updateFailed'),
       });
     } finally {
       setUserAccessBusyId(null);
@@ -164,7 +190,7 @@ export default function AddonsManagement() {
   };
 
   if (loading) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Loading addons…</p>;
+    return <p className="text-sm text-gray-500 dark:text-gray-400">{t('lit.loadingAddons')}</p>;
   }
 
   return (
@@ -176,24 +202,14 @@ export default function AddonsManagement() {
       )}
 
       <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-        <p>
-          Upload installs a package without loading it. Turn <span className="font-medium">Active</span> on when you
-          want the addon to run (scripts, UI slots, Extensions menus, table sync). Selecting a package version does not
-          turn Active on.
-        </p>
-        <p>
-          Developer packages can live under <code className="text-xs">extras/addons/</code> in development. Full SDK
-          guide: <code className="text-xs">docs/ADDONS.md</code>.
-        </p>
-        <p>
-          Use <span className="font-medium">Users</span> to disable a globally Active addon for specific users.
-          Access defaults to on for everyone until an admin turns it off.
-        </p>
+        <p>{t('lit.addonsAdminHint1')}</p>
+        <p>{t('lit.addonsAdminHint2')}</p>
+        <p>{t('lit.addonsAdminHint3')}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700">
-          Upload ZIP
+          {t('lit.uploadZip')}
           <input
             type="file"
             accept=".zip,application/zip"
@@ -216,43 +232,48 @@ export default function AddonsManagement() {
                 .catch((err) =>
                   setDialog({
                     type: 'alert',
-                    title: 'Reload failed',
-                    message: err instanceof Error ? err.message : 'Reload failed',
+                    title: t('lit.reloadFailed'),
+                    message: err instanceof Error ? err.message : t('lit.reloadFailed'),
                   })
                 );
             }}
           >
-            Reload dev addons
+            {t('lit.reloadDevAddons')}
           </button>
         )}
         {devMode && (
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-            Dev mode
+            {t('lit.devMode')}
           </span>
         )}
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800">
+      <div
+        className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800"
+        data-grid-enhancer-ignore="true"
+      >
         <table className="w-full table-fixed divide-y divide-gray-200 dark:divide-gray-700">
           <colgroup>
-            <col className="w-[38%]" />
             <col className="w-[32%]" />
-            <col className="w-[14%]" />
-            <col className="w-[16%]" />
+            <col className="w-[24%]" />
+            <col className="w-[12%]" />
+            <col className="w-[22%]" />
+            <col className="w-[10%]" />
           </colgroup>
           <thead className="bg-gray-50 dark:bg-gray-900">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Addon</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Version</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Active</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Users</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('lit.addon')}</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('lit.version')}</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('common.active')}</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{t('common.users')}</th>
+              <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">{t('common.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
             {addons.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-                  No addons installed. Upload a ZIP or place a package under extras/addons/ in development.
+                <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                  {t('lit.noAddonsInstalled')}
                 </td>
               </tr>
             ) : (
@@ -268,21 +289,21 @@ export default function AddonsManagement() {
                     <div className="mt-1 flex h-5 items-center gap-1">
                       {addon.source === 'dev' ? (
                         <span className="inline-block rounded bg-amber-100 px-1.5 text-[10px] font-semibold uppercase text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                          Dev
+                          {t('lit.devBadge')}
                         </span>
                       ) : addon.hasDevOverlay || addon.overriddenByDev ? (
                         <span className="inline-block rounded bg-purple-100 px-1.5 text-[10px] font-semibold uppercase text-purple-800 dark:bg-purple-900/40 dark:text-purple-200">
-                          Dev overlay
+                          {t('lit.devOverlay')}
                         </span>
                       ) : null}
-                      <span className="text-xs text-gray-500 dark:text-gray-400">{addon.tableCount} table(s)</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{t('lit.tablesCount', { count: addon.tableCount })}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                     <div className="truncate">
                       {addon.activeVersion || '—'}
                       {addon.activeVersionId ? (
-                        <span className="ml-1 text-xs text-gray-500">(selected)</span>
+                        <span className="ml-1 text-xs text-gray-500">{t('lit.selectedInParens')}</span>
                       ) : null}
                     </div>
                     {addon.versions.length > 0 && (
@@ -302,8 +323,8 @@ export default function AddonsManagement() {
                                   <button
                                     type="button"
                                     className="text-blue-600 hover:underline dark:text-blue-400"
-                                    title="Use this package version"
-                                    aria-label={`Use version ${v.version}`}
+                                    title={t('lit.useThisPackageVersion')}
+                                    aria-label={`${t('lit.useVersion')} ${v.version}`}
                                     onClick={() => {
                                       if (!token) return;
                                       void activateAddonVersion(token, addon.id, v.id)
@@ -311,25 +332,25 @@ export default function AddonsManagement() {
                                         .catch((err) =>
                                           setDialog({
                                             type: 'alert',
-                                            title: 'Could not select version',
+                                            title: t('lit.couldNotSelectVersion'),
                                             message:
-                                              err instanceof Error ? err.message : 'Could not select version',
+                                              err instanceof Error ? err.message : t('lit.couldNotSelectVersion'),
                                           })
                                         );
                                     }}
                                   >
-                                    Use version
+                                    {t('lit.useVersion')}
                                   </button>
                                   <button
                                     type="button"
                                     className="text-red-600 hover:underline dark:text-red-400"
-                                    title="Delete version"
-                                    aria-label={`Delete ${v.version}`}
+                                    title={t('lit.deleteVersion')}
+                                    aria-label={`${t('common.delete')} ${v.version}`}
                                     onClick={() => {
                                       setDialog({
                                         type: 'confirm',
-                                        title: 'Delete version',
-                                        message: `Delete version ${v.version}?`,
+                                        title: t('lit.deleteVersion'),
+                                        message: t('lit.deleteVersionConfirm', { version: v.version }),
                                         onConfirm: () => {
                                           if (!token) return;
                                           void deleteAddonVersion(token, addon.id, v.id)
@@ -337,16 +358,16 @@ export default function AddonsManagement() {
                                             .catch((err) =>
                                               setDialog({
                                                 type: 'alert',
-                                                title: 'Delete failed',
+                                                title: t('lit.deleteFailed'),
                                                 message:
-                                                  err instanceof Error ? err.message : 'Delete failed',
+                                                  err instanceof Error ? err.message : t('lit.deleteFailed'),
                                               })
                                             );
                                         },
                                       });
                                     }}
                                   >
-                                    Delete
+                                    {t('common.delete')}
                                   </button>
                                 </>
                               ) : null}
@@ -359,7 +380,7 @@ export default function AddonsManagement() {
                   <td className="px-4 py-3 text-sm">
                     <label
                       className="inline-flex h-8 w-full items-center gap-2"
-                      title={addon.isEnabled ? 'Active — loaded at runtime' : 'Inactive — installed but not loaded'}
+                      title={addon.isEnabled ? t('lit.activeLoadedAtRuntime') : t('lit.inactiveInstalledNotLoaded')}
                     >
                       <input
                         type="checkbox"
@@ -375,18 +396,101 @@ export default function AddonsManagement() {
                           addon.isEnabled ? 'text-green-700 dark:text-green-300' : 'text-gray-500'
                         }`}
                       >
-                        {addon.isEnabled ? 'On' : 'Off'}
+                        {addon.isEnabled ? t('lit.statusOn') : t('lit.statusOff')}
                       </span>
                     </label>
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    <button
-                      type="button"
-                      className="text-blue-600 hover:underline dark:text-blue-400"
-                      onClick={() => openUserAccess(addon)}
-                    >
-                      Users
-                    </button>
+                    {(() => {
+                      const access = addon.userAccess || {
+                        enabled: 0,
+                        disabled: 0,
+                        disabledUsernames: [],
+                      };
+                      const disabledTitle =
+                        access.disabledUsernames.length > 0
+                          ? t('lit.offUsersList', { names: access.disabledUsernames.join(', ') })
+                          : t('lit.noUsersDisabledForAddon');
+                      return (
+                        <button
+                          type="button"
+                          title={disabledTitle}
+                          aria-label={t('lit.manageUsersForAddon', { name: addon.name, enabled: access.enabled, disabled: access.disabled })}
+                          className="inline-flex max-w-full items-center gap-2 rounded px-1.5 py-1 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/60"
+                          onClick={() => openUserAccess(addon)}
+                        >
+                          <Users className="h-4 w-4 shrink-0 text-[var(--pm-muted)]" />
+                          <span className="min-w-0 truncate text-xs tabular-nums">
+                            <span className="font-medium text-green-700 dark:text-green-300">
+                              {t('lit.onCount', { count: access.enabled })}
+                            </span>
+                            <span className="text-gray-400 dark:text-gray-500"> · </span>
+                            <span
+                              className={
+                                access.disabled > 0
+                                  ? 'font-medium text-amber-700 dark:text-amber-300'
+                                  : 'text-gray-500 dark:text-gray-400'
+                              }
+                            >
+                              {t('lit.offCount', { count: access.disabled })}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })()}
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    <div className="flex min-w-[3rem] items-center justify-end gap-0.5">
+                      {addon.id > 0 ? (
+                        <button
+                          type="button"
+                          className="rounded p-1.5 text-[var(--pm-muted)] transition-colors hover:text-red-600 disabled:opacity-50 dark:hover:text-red-400"
+                          disabled={busyKey === addon.addonKey}
+                          title={t('lit.removeInstalledPackageKeepsTables')}
+                          aria-label={`${t('common.remove')} ${addon.name}`}
+                          onClick={() => {
+                            setDialog({
+                              type: 'confirm',
+                              title: t('lit.removeAddon'),
+                              message: t('lit.removeAddonConfirm', { name: addon.name, key: addon.addonKey }),
+                              onConfirm: () => {
+                                if (!token) return;
+                                setBusyKey(addon.addonKey);
+                                void removeAddon(token, addon.id)
+                                  .then(async () => {
+                                    if (typeof window !== 'undefined') {
+                                      window.dispatchEvent(new Event('myelin-addons-reload'));
+                                    }
+                                    if (userAccessAddon?.addonKey === addon.addonKey) {
+                                      setUserAccessAddon(null);
+                                    }
+                                    await refresh({ silent: true });
+                                  })
+                                  .catch((err) =>
+                                    setDialog({
+                                      type: 'alert',
+                                      title: t('lit.removeFailed'),
+                                      message:
+                                        err instanceof Error ? err.message : t('lit.removeFailed'),
+                                    })
+                                  )
+                                  .finally(() => setBusyKey(null));
+                              },
+                            });
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      ) : (
+                        <span
+                          className="rounded p-1.5 text-[var(--pm-muted)]"
+                          title={t('lit.devPackagesLiveOnDisk')}
+                          aria-label={t('lit.devFolderPackage')}
+                        >
+                          <FolderOpen className="h-4 w-4" />
+                        </span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -401,18 +505,39 @@ export default function AddonsManagement() {
             <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-                  Users — {userAccessAddon.name}
+                  {t('lit.usersForAddon', { name: userAccessAddon.name })}
                 </h3>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Default on for all users. Uncheck to disable this addon for a user (admin only).
+                  {t('lit.usersAccessModalHint')}
                 </p>
+                {!userAccessLoading && userAccessRows.length > 0 && (
+                  <p className="mt-1 text-xs tabular-nums text-gray-600 dark:text-gray-300">
+                    <span className="text-green-700 dark:text-green-300">
+                      {t('lit.onCount', {
+                        count: userAccessRows.filter((u) => u.enabled).length,
+                      })}
+                    </span>
+                    {' · '}
+                    <span className="text-amber-700 dark:text-amber-300">
+                      {t('lit.offCount', {
+                        count: userAccessRows.filter((u) => !u.enabled).length,
+                      })}
+                    </span>
+                    {' · '}
+                    <span className="text-gray-500">
+                      {t('lit.accountInactiveCount', {
+                        count: userAccessRows.filter((u) => !u.isActive).length,
+                      })}
+                    </span>
+                  </p>
+                )}
               </div>
               <button
                 type="button"
                 className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
                 onClick={() => setUserAccessAddon(null)}
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
             <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
@@ -427,22 +552,26 @@ export default function AddonsManagement() {
                   type="search"
                   value={userAccessSearch}
                   onChange={(e) => setUserAccessSearch(e.target.value)}
-                  placeholder="Search users…"
+                  placeholder={t('lit.searchUsers')}
                   className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
                 />
                 <button
                   type="submit"
                   className="inline-flex h-9 shrink-0 items-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
                 >
-                  Search
+                  {t('common.search')}
                 </button>
               </form>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
               {userAccessLoading ? (
-                <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">Loading users…</p>
+                <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                  {t('lit.loadingUsers')}
+                </p>
               ) : userAccessRows.length === 0 ? (
-                <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">No users found.</p>
+                <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                  {t('lit.noUsersFound')}
+                </p>
               ) : (
                 <ul className="divide-y divide-gray-200 dark:divide-gray-700">
                   {userAccessRows.map((row) => {
@@ -453,13 +582,24 @@ export default function AddonsManagement() {
                           <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
                             {displayName || row.username}
                             {!row.isActive && (
-                              <span className="ml-2 text-xs font-normal text-gray-500">inactive</span>
+                              <span className="ml-2 rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                {t('lit.accountInactive')}
+                              </span>
                             )}
+                            <span
+                              className={`ml-2 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                                row.enabled
+                                  ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
+                                  : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
+                              }`}
+                            >
+                              {row.enabled ? t('lit.addonOn') : t('lit.addonOff')}
+                            </span>
                           </p>
                           <p className="truncate text-xs text-gray-500 dark:text-gray-400">
                             @{row.username}
                             {row.email ? ` · ${row.email}` : ''}
-                            {row.hasOverride ? ' · override' : ''}
+                            {row.hasOverride ? ` · ${t('lit.override')}` : ''}
                           </p>
                         </div>
                         <label className="inline-flex h-8 shrink-0 items-center gap-2">
@@ -473,11 +613,11 @@ export default function AddonsManagement() {
                             }}
                           />
                           <span
-                            className={`w-10 text-xs tabular-nums ${
+                            className={`w-16 text-xs tabular-nums ${
                               row.enabled ? 'text-green-700 dark:text-green-300' : 'text-gray-500'
                             }`}
                           >
-                            {row.enabled ? 'On' : 'Off'}
+                            {row.enabled ? t('lit.statusOn') : t('lit.statusOff')}
                           </span>
                         </label>
                       </li>
@@ -500,7 +640,7 @@ export default function AddonsManagement() {
           dialog?.onConfirm?.();
           setDialog(null);
         }}
-        confirmLabel="Confirm"
+        confirmLabel={t('common.confirm')}
         confirmVariant="danger"
       />
     </div>

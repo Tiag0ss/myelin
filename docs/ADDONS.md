@@ -100,7 +100,8 @@ Production without `ADDONS_DEV` does **not** load unpacked folders — only inst
 2. **Use version** → sets selected package only.
 3. **Active** checkbox → loads / unloads runtime globally.
 4. **Users** → per-user enable/disable (default on; admin-only).
-5. **Reload dev addons** (dev mode) → re-scan, re-sync tables, bump cache-bust token.
+5. **Remove** → deletes the installed addon (all versions + package files + user overrides). Turns Active off first. Does **not** DROP `Addon_*` tables. Dev-folder-only packages are removed by deleting the folder under `extras/addons/`.
+6. **Reload dev addons** (dev mode) → re-scan, re-sync tables, bump cache-bust token.
 
 Packages also appear from `extras/addons/` in development as Inactive until Active is turned on.
 
@@ -148,7 +149,7 @@ MyelinAddon.register({
 | `on(event, handler)` | Client event bus |
 | `api.get/post/put/patch/delete` | Session JWT `/api/...` (honours `permissions[]`) |
 | `api.addonData.*` | CRUD for this addon’s `Addon_*` tables |
-| `ui.*` | Host UI kit: toast, confirm, fields, layout, **modal**, **drawer**, boards (no `alert`/`confirm`) — see [Examples catalog](#examples-catalog-one-of-each) |
+| `ui.*` | Host UI kit: toast, confirm, fields, layout, **tabs**, **modal**, **drawer**, boards (no `alert`/`confirm`) — see [Examples catalog](#examples-catalog-one-of-each) |
 | `form.*` | Allowlisted form bridge on the focused screen |
 | `navigate` / `openTask` / `openTicket` / `openProject` | In-app navigation |
 | `i18n.register` / `i18n.t` | Addon strings |
@@ -189,7 +190,7 @@ MyelinAddon.contribute({
 
 **Host form bridge (no full React model):** `MyelinAddon.form.listFields()` / `getField` / `setField` / `subscribe` — allowlisted per screen (see `lib/addons/formFieldAllowlists.ts`). `setField` returns `{ ok, reason? }` and respects write guards.
 
-**Navigation / overlays:** `navigate(path)`, `openTask` / `openTicket` / `openProject`, `ui.modal` / `ui.drawer`.
+**Navigation / overlays / in-page tabs:** `navigate(path)`, `openTask` / `openTicket` / `openProject`, `ui.modal` / `ui.drawer`, `ui.tabs` (PageTabs look for addon pages).
 
 **i18n:** `MyelinAddon.i18n.register({ en: {…}, pt: {…} })` then `i18n.t('key')`.
 
@@ -458,30 +459,94 @@ const kanban = MyelinAddon.contribute({
   target: 'project.detail',
   region: 'header',
   type: 'kanban',
-  columns: [
-    { id: 'open', label: 'Open' },
-    { id: 'done', label: 'Done' },
+  showColumnPicker: true, // project-style “Columns” visibility control
+  filters: [
+    { id: 'q', label: 'Search', type: 'search' }, // matches title/subtitle/badge
+    {
+      id: 'assignee',
+      label: 'Assignee',
+      type: 'select',
+      field: 'meta.assignee', // built-in host filter
+      placeholder: 'All assignees',
+      options: [
+        { value: 'Ada', label: 'Ada' },
+        { value: 'Bob', label: 'Bob' },
+      ],
+    },
+    // No `field` → host still renders the control and fires onFilterChange (addon filters via setItems)
+    {
+      id: 'external',
+      label: 'External',
+      type: 'select',
+      options: [{ value: 'jira', label: 'Jira only' }],
+    },
   ],
-  items: [{ id: 'i1', columnId: 'open', title: 'Vendor risk' }],
+  columns: [
+    { id: 'open', label: 'Open', color: '#2563eb' },
+    { id: 'done', label: 'Done', color: '#059669' },
+  ],
+  items: [
+    {
+      id: 'i1',
+      columnId: 'open',
+      title: 'Vendor risk',
+      subtitle: 'EU warehouse',
+      color: '#ef4444', // left border (priority-like)
+      meta: { assignee: 'Ada', priority: 'High', hours: '8h' },
+    },
+  ],
+  onFilterChange(ctx, { filterId, value, filters }) {},
+  onColumnVisibilityChange(ctx, { hiddenColumnIds, visibleColumnIds }) {},
   onItemClick(ctx, payload) {},
   onItemMove(ctx, payload) {
     // payload: { itemId, fromColumnId, toColumnId, … }
   },
 });
 // kanban.setItems([...]); kanban.setColumns([...]); kanban.destroy();
+// Bus: kanban:filterChange, kanban:columnVisibility, kanban:itemMove, …
 
 MyelinAddon.contribute({
   id: 'demo.gantt',
   target: 'project.detail',
   region: 'header',
   type: 'gantt',
-  scale: 'week', // week | month
-  items: [
-    { id: 'g1', label: 'Discovery', start: '2026-12-01', end: '2026-12-10', group: 'Phase 1' },
+  scale: 'week', // day | week | month | custom
+  scales: ['day', 'week', 'month', 'custom'], // dropdown in chrome
+  // Built-in chrome: ‹ › / Today, view dropdown, custom from/to dates, maximize, addon options zone:
+  toolbarActions: [
+    { id: 'export', label: 'Export CSV', variant: 'secondary' },
+    { id: 'refresh', label: 'Refresh', variant: 'primary' },
   ],
+  items: [
+    {
+      id: 'epic',
+      label: 'Release',
+      start: '2026-12-01',
+      end: '2026-12-22',
+      color: '#4f46e5',
+    },
+    {
+      id: 'g1',
+      parentId: 'epic', // multi-level tree (expand/collapse)
+      label: 'Discovery',
+      start: '2026-12-01',
+      end: '2026-12-10',
+      color: '#2563eb',
+      badge: '24h',
+      meta: { hours: '24h', accent: '#1e40af' },
+    },
+  ],
+  onToolbarAction(ctx, { actionId }) {},
+  onScaleChange(ctx, { scale }) {},
+  onRangeChange(ctx, { start, days, scale }) {},
   onItemMove(ctx, payload) {},
   onItemResize(ctx, payload) {},
+  renderToolbar(el) {
+    // Freeform options slot next to toolbarActions
+    MyelinAddon.ui.badge(el, { label: 'Custom', variant: 'secondary' });
+  },
 });
+// Bus: gantt:toolbarAction, gantt:scaleChange, gantt:rangeChange, gantt:itemMove, …
 
 MyelinAddon.contribute({
   id: 'demo.table',
@@ -521,7 +586,7 @@ const chart = MyelinAddon.contribute({
 // chart.setSeries({ kind: 'line', labels: [...], series: [...] });
 ```
 
-Bus alternatives (same payload family): `MyelinAddon.on('kanban:itemMove', …)`, `gantt:itemResize`, `table:rowClick`, etc.
+Bus alternatives (same payload family): `MyelinAddon.on('kanban:itemMove', …)`, `kanban:filterChange`, `kanban:columnVisibility`, `gantt:itemResize`, `gantt:scaleChange`, `gantt:rangeChange`, `gantt:toolbarAction`, `table:rowClick`, etc.
 
 ---
 
@@ -618,6 +683,47 @@ MyelinAddon.contribute({
       items: [{ id: '1', title: 'Row from ui.list' }],
       onItemClick(payload) {},
     });
+  },
+});
+```
+
+#### `ui.tabs`
+
+In-page section tabs for addon pages / panels (same look as host **PageTabs** — not pill bars). Host detail extra tabs still use `contribute({ type: 'tab' })`.
+
+```js
+MyelinAddon.registerPage({
+  path: 'demos',
+  title: 'Demo',
+  render(el) {
+    el.innerHTML = '';
+    const tabs = MyelinAddon.ui.tabs(el, {
+      activeId: 'boards',
+      tabs: [
+        {
+          id: 'notes',
+          label: 'Notes',
+          render(panel) {
+            MyelinAddon.ui.helpText(panel, 'Notes tab body');
+          },
+        },
+        {
+          id: 'boards',
+          label: 'Boards',
+          render(panel) {
+            MyelinAddon.ui.kanban(panel, {
+              columns: [
+                { id: 'open', label: 'Open' },
+                { id: 'done', label: 'Done' },
+              ],
+              items: [{ id: 'i1', columnId: 'open', title: 'Risk' }],
+            });
+          },
+        },
+      ],
+      onChange(id) {},
+    });
+    // tabs.getActive(); tabs.setActive('notes'); tabs.destroy();
   },
 });
 ```
@@ -921,6 +1027,8 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 | POST | `/api/addons/:id/activate` | Select version only |
 | POST | `/api/addons/:id/enable` / `disable` | Active toggle |
 | POST | `/api/addons/by-key/:addonKey/enable` / `disable` | Dev / by-key Active |
+| DELETE | `/api/addons/:id` | Remove installed addon (versions + files; keeps `Addon_*` tables) |
+| DELETE | `/api/addons/:id/versions/:versionId` | Delete a non-selected version |
 | GET / PUT | `/api/addons/:addonKey/user-access` | Admin per-user access (default on) |
 | POST | `/api/addons/dev/reload` | Dev reload |
 | GET | `/api/addons/assets/:addonKey?path=` | Frontend assets (403 if disabled for user) |
@@ -930,14 +1038,15 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 
 ## Sample package
 
-[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.3.2`)
+[`extras/addons/sample-task-panel/`](../extras/addons/sample-task-panel/) (`manifest` version `1.4.2`)
 
+- **One** Extensions menu: **Sample Task Panel** → `/addons/sample-task-panel/demos` with **`ui.tabs`** (Status / Notes / Overlays / Boards / Form bridge).
 - **Note composer** on every known host target (pages + domain modals).
 - Rows store `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note`.
-- Task Detail: save-with-task field + **Sample notes** tab + `tab.checklist` panel.
-- Project Detail: **Sample notes** extra tab + `tab.overview` panel.
+- Task Detail: save-with-task field + **Sample notes** tab + `tab.checklist` panel; **Prefix title (form)** + **Sample modal**.
+- Project Detail: **Sample notes** tab + `tab.overview` panel; **Sample boards** tab with `contribute()` kanban/gantt/table/list/chart.
+- Projects list: **Sample modal**, **Sample drawer**, **Sample demos**.
 - Ticket Detail: sidebar composer + **Sample notes** tab.
-- Menus: **Sample Notes**, **Sample Status** under AppShell **Extensions**.
 - Backend logs `task:saved` / `ticket:saved`.
 - Table: `Addon_SampleTaskPanel_Notes`.
 
@@ -945,11 +1054,11 @@ Data access from backend scripts should prefer HTTP/`addonData` patterns designe
 
 1. Dev server running (`NODE_ENV=development` or `ADDONS_DEV=1`).
 2. Administration → Addons → **Active** on for `sample-task-panel` (or **Reload dev addons** after pulling changes).
-3. Left sidebar shows **Extensions** → Sample Notes / Sample Status.
-4. Open `/addons/sample-task-panel/status` → Ping toast works.
-5. On Dashboard, Projects, Planning, etc.: type a note → **Save note** → toast; recent list updates.
-6. Open a task → Sample note field → Save task → toast; and/or use **Save note** at the bottom of Details.
-7. Sample Notes page lists notes with host + entity context.
+3. Left sidebar shows **Extensions** → **Sample Task Panel** only.
+4. Open `/addons/sample-task-panel/demos` → **Boards** tab → drag a kanban card → toast.
+5. Open a **project** → **Sample boards** tab → contribute boards.
+6. Open a **task** → **Prefix title (form)** updates the allowlisted title field.
+7. On Dashboard, Projects, Planning, etc.: type a note → **Save note** → toast.
 8. Server log shows backend `task:saved` / `ticket:saved` lines after saves.
 
 ---

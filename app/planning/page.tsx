@@ -5257,7 +5257,7 @@ export default function PlanningPage() {
         show: true,
         taskName: parentTask.TaskName,
         progress: 0,
-        currentStep: 'Checking user availability...',
+        currentStep: t('lit.checkingUserAvailability'),
         totalHours: totalHours,
         allocatedHours: 0,
         daysProcessed: 0,
@@ -5330,7 +5330,7 @@ export default function PlanningPage() {
       setPlanningProgress(prev => ({
         ...prev,
         progress: 15,
-        currentStep: 'Calculating allocation schedule...',
+        currentStep: t('lit.calculatingAllocationSchedule'),
       }));
 
       // Step 2: Calculate allocations locally using availability data
@@ -5478,7 +5478,7 @@ export default function PlanningPage() {
       setPlanningProgress(prev => ({
         ...prev,
         progress: 30,
-        currentStep: 'Saving parent task allocations...',
+        currentStep: t('lit.savingParentTaskAllocations'),
         allocatedHours: totalHours - remainingHours,
         daysProcessed: allocations.length,
       }));
@@ -5519,7 +5519,7 @@ export default function PlanningPage() {
       setPlanningProgress(prev => ({
         ...prev,
         progress: 50,
-        currentStep: 'Reloading tasks...',
+        currentStep: t('lit.reloadingTasks'),
       }));
 
       console.log('Parent task allocated successfully, reloading tasks...');
@@ -5533,7 +5533,7 @@ export default function PlanningPage() {
       setPlanningProgress(prev => ({
         ...prev,
         progress: 60,
-        currentStep: 'Distributing to child tasks...',
+        currentStep: t('lit.distributingToChildTasks'),
       }));
 
       // Step 4: Distribute allocations to ALL children (not just leaf tasks) recursively
@@ -5549,7 +5549,7 @@ export default function PlanningPage() {
       setPlanningProgress(prev => ({
         ...prev,
         progress: 90,
-        currentStep: 'Refreshing view...',
+        currentStep: t('lit.refreshingView'),
       }));
 
       // Step 5: Final reload to show everything updated
@@ -5558,7 +5558,7 @@ export default function PlanningPage() {
       setPlanningProgress(prev => ({
         ...prev,
         progress: 100,
-        currentStep: 'Complete!',
+        currentStep: t('lit.completeExclamation'),
       }));
 
       // Close modal after short delay to show completion
@@ -6505,7 +6505,7 @@ export default function PlanningPage() {
           show: true,
           taskName: task.TaskName,
           progress: 0,
-          currentStep: 'Checking user availability...',
+          currentStep: t('lit.checkingUserAvailability'),
           totalHours: normalizedRemainingHoursToWork,
           allocatedHours: 0,
           daysProcessed: 0,
@@ -6568,7 +6568,7 @@ export default function PlanningPage() {
         setPlanningProgress(prev => ({
           ...prev,
           progress: 20,
-          currentStep: 'Calculating allocation schedule...',
+          currentStep: t('lit.calculatingAllocationSchedule'),
         }));
       }
 
@@ -6787,7 +6787,7 @@ export default function PlanningPage() {
         setPlanningProgress(prev => ({
           ...prev,
           progress: 80,
-          currentStep: 'Saving allocations...',
+          currentStep: t('lit.savingAllocations'),
         }));
       }
 
@@ -6835,7 +6835,7 @@ export default function PlanningPage() {
         setPlanningProgress(prev => ({
           ...prev,
           progress: 100,
-          currentStep: 'Refreshing view...',
+          currentStep: t('lit.refreshingView'),
         }));
       }
 
@@ -7818,7 +7818,7 @@ export default function PlanningPage() {
                   <PageTabs
                     tabs={[
                       { id: 'gantt', label: t('lit.ganttChart') },
-                      { id: 'allocations', label: `All Allocations (${filteredAllocationGroups.length})` },
+                      { id: 'allocations', label: `${t('lit.allAllocations')} (${filteredAllocationGroups.length})` },
                       {
                         id: 'tasks',
                         label: `${t('lit.allTasks')} (${planningTasksFilteredCount})`,

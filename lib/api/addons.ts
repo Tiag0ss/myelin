@@ -29,6 +29,11 @@ export async function listAddons(token: string) {
       hasDevOverlay?: boolean;
       overriddenByDev: boolean;
       tableCount: number;
+      userAccess: {
+        enabled: number;
+        disabled: number;
+        disabledUsernames: string[];
+      };
     }>;
     devMode: boolean;
     reloadToken: string;
@@ -122,6 +127,17 @@ export async function deleteAddonVersion(token: string, addonId: number, version
   });
   const json = await parseJson(res);
   if (!res.ok || !json.success) throw new Error(json.message || 'Delete failed');
+  return json;
+}
+
+export async function removeAddon(token: string, addonId: number) {
+  const res = await fetch(`${getApiUrl()}/api/addons/${addonId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+  });
+  const json = await parseJson(res);
+  if (!res.ok || !json.success) throw new Error(json.message || 'Failed to remove addon');
   return json;
 }
 

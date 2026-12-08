@@ -10,10 +10,19 @@ export type AddonBoardItemBase = {
   meta?: Record<string, unknown>;
 };
 
-export type AddonKanbanColumn = { id: string; label: string };
+export type AddonKanbanColumn = {
+  id: string;
+  label: string;
+  /** Optional column title color (project status ColorCode). */
+  color?: string;
+};
 export type AddonKanbanItem = AddonBoardItemBase & {
   columnId: string;
   title: string;
+  /**
+   * Optional card extras (project-Kanban-like):
+   * meta.assignee, meta.priority, meta.tags[], meta.hours, meta.dueDate
+   */
 };
 
 export type AddonGanttItem = AddonBoardItemBase & {
@@ -21,6 +30,10 @@ export type AddonGanttItem = AddonBoardItemBase & {
   start: string;
   end: string;
   group?: string;
+  /** Parent item id for multi-level rows (Planning-style tree). */
+  parentId?: string | null;
+  /** Initial expand state when this row has children (default true). */
+  expanded?: boolean;
 };
 
 export type AddonTableColumn = { id: string; label: string; width?: number | string };

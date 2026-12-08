@@ -82,19 +82,22 @@ Use the shipped sample when validating a new environment.
 |------|--------|
 | Package folder | `extras/addons/sample-task-panel/` |
 | Addon id | `sample-task-panel` |
-| Menus | **Sample Notes**, **Sample Status** under Extensions |
+| Menus | **Sample Task Panel** only (under Extensions) |
 | Table | `Addon_SampleTaskPanel_Notes` |
+| Version | `1.4.2` (one page with `ui.tabs`) |
 
 ### Steps
 
 1. Ensure the sample is listed under Administration → Addons (dev: unpacked folder; prod: upload a ZIP of that folder).
 2. Turn **Active** on for `sample-task-panel`.
-3. Hard-refresh the browser (or wait for the runtime loader).
+3. Hard-refresh the browser (or wait for the runtime loader). If already Active after a code pull, use **Reload dev addons**.
 4. Confirm:
-   - Left sidebar **Extensions** → Sample Notes / Sample Status
-   - Open `/addons/sample-task-panel/status` → **Ping** shows a toast
-   - Open **Dashboard**, **Projects**, **Planning**, a **task**, a **ticket**, etc. → a small **note composer** appears in the page/modal header (or ticket sidebar / task details end)
-   - Type a note → **Save note** → toast; Sample Notes page lists rows with host + entity context
+   - Left sidebar **Extensions** → **Sample Task Panel** only
+   - Open `/addons/sample-task-panel/demos` → **Boards** tab → visible **Kanban** (page uses `ui.tabs`)
+   - Open a **project** → **Sample boards** tab → contribute boards
+   - Open a **task** → **Prefix title (form)** + **Sample modal**
+   - Open **Dashboard**, **Projects**, **Planning**, a **ticket**, etc. → note composer in chrome
+   - Type a note → **Save note** → toast
 5. Optional: open a task, use the sample field that saves with the task, save the task → confirm toast / row update.
 6. Optional: check server logs for backend `task:saved` / `ticket:saved` lines after saves.
 
@@ -116,6 +119,13 @@ Default when no override exists: **enabled** for that user.
 1. Turn **Active** off.
 2. Refresh — Extensions menus and UI contributions disappear.
 3. `Addon_*` tables and stored rows **remain** (no DROP on disable).
+
+
+## 5b — Remove an installed addon
+
+1. On Administration → Addons, open **Remove** for the package (uploaded installs only; pure dev folders show “Dev folder”).
+2. Confirm. Myelin turns Active off, deletes all installed versions and package files under `data/addons/`, and clears per-user overrides.
+3. `Addon_*` tables and stored rows **remain** (no DROP on remove). Re-upload the ZIP later if you need the package again; table data is still there unless you drop it manually in the DB.
 
 
 ## 6 — Where contributions appear (for admins and authors)

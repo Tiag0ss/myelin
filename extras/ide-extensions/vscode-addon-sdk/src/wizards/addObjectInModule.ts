@@ -22,6 +22,7 @@ async function pickObjectType(
         { label: 'heading', description: 'MyelinAddon.ui.heading' },
         { label: 'divider', description: 'MyelinAddon.ui.divider' },
         { label: 'markdown', description: 'MyelinAddon.ui.markdown' },
+        { label: 'tabs', description: 'MyelinAddon.ui.tabs (PageTabs look)' },
         { label: 'button', description: 'MyelinAddon.ui.button + toast' },
         { label: 'textField', description: 'MyelinAddon.ui.textField' },
         { label: 'numberField', description: 'MyelinAddon.ui.numberField' },

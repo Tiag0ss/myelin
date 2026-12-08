@@ -40,8 +40,41 @@ export type ContributionDef = {
   /** kanban / gantt / list items, or table rows via `rows` */
   items?: unknown[];
   rows?: unknown[];
-  /** gantt scale */
-  scale?: 'week' | 'month';
+  /** gantt scale (day | week | month | custom) */
+  scale?: 'day' | 'week' | 'month' | 'custom';
+  /** Available gantt view modes in the chrome dropdown (default includes custom). */
+  scales?: Array<'day' | 'week' | 'month' | 'custom'>;
+  /** Optional initial custom range end (ISO date). Used when scale is `custom`. */
+  rangeEnd?: string;
+  /** Optional initial range start (ISO date). */
+  rangeStart?: string;
+  /** When false, hide built-in nav / scale / maximize chrome (default true). */
+  showToolbar?: boolean;
+  /**
+   * Gantt/Kanban toolbar actions (addon options zone). Distinct from select `options`.
+   * Click → `onToolbarAction(ctx, { actionId })`.
+   */
+  toolbarActions?: Array<{
+    id: string;
+    label: string;
+    variant?: 'primary' | 'secondary' | 'danger';
+    disabled?: boolean;
+  }>;
+  /**
+   * Kanban filter bar (customizable). Host applies built-in matching when `field` is set;
+   * always emits `onFilterChange` / `kanban:filterChange` so addons can react.
+   */
+  filters?: Array<{
+    id: string;
+    label: string;
+    type: 'select' | 'multiselect' | 'search' | 'toggle';
+    options?: Array<{ value: string; label: string }>;
+    placeholder?: string;
+    field?: string;
+    value?: string | string[] | boolean | null;
+  }>;
+  /** Show column visibility picker (project-Kanban “Statuses” control). Default true. */
+  showColumnPicker?: boolean;
   /** chart data */
   chart?: {
     kind?: 'bar' | 'line' | 'donut';
@@ -55,6 +88,34 @@ export type ContributionDef = {
   onItemClick?: (ctx: AddonContext, payload: unknown) => void | Promise<void>;
   onItemMove?: (ctx: AddonContext, payload: unknown) => void | Promise<void>;
   onItemResize?: (ctx: AddonContext, payload: unknown) => void | Promise<void>;
+  onToolbarAction?: (ctx: AddonContext, payload: { actionId: string }) => void | Promise<void>;
+  onFilterChange?: (
+    ctx: AddonContext,
+    payload: {
+      filterId: string;
+      value: unknown;
+      filters: Record<string, unknown>;
+    }
+  ) => void | Promise<void>;
+  onColumnVisibilityChange?: (
+    ctx: AddonContext,
+    payload: { hiddenColumnIds: string[]; visibleColumnIds: string[] }
+  ) => void | Promise<void>;
+  onScaleChange?: (
+    ctx: AddonContext,
+    payload: { scale: 'day' | 'week' | 'month' | 'custom' }
+  ) => void | Promise<void>;
+  onRangeChange?: (
+    ctx: AddonContext,
+    payload: {
+      start: string;
+      end: string;
+      days: number;
+      scale: 'day' | 'week' | 'month' | 'custom';
+    }
+  ) => void | Promise<void>;
+  /** Freeform toolbar slot (gantt options zone) — same contract as panel `render`. */
+  renderToolbar?: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
   render?: (el: HTMLElement, ctx: AddonContext) => void | (() => void);
 };
 

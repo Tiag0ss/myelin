@@ -1,28 +1,40 @@
 # Sample Task Panel
 
-Demo addon for validating Myelin’s Addon SDK hosts — **add a note on every screen**.
+Demo addon for validating Myelin’s Addon SDK — **one Extensions menu** with every example, plus note composers on host screens.
 
 ## What it shows
 
 | Surface | What to look for |
 |---------|------------------|
-| AppShell sidebar **Extensions** | **Sample Notes**, **Sample Status** |
+| AppShell sidebar **Extensions** | **Sample Task Panel** only → `/addons/sample-task-panel/demos` |
+| `/addons/sample-task-panel/demos` | **`ui.tabs`**: Status · Notes · Overlays · Boards (`ui.kanban` / gantt / table / list / chart) · Form bridge |
 | Every major page / detail / domain modal | Note composer (recent notes + textarea + **Save note**) |
-| Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab, `tab.checklist` panel |
-| Project Detail | **Sample notes** extra tab + Overview-only panel |
+| Task Detail | Field that saves with the task, composer at end of Details, **Sample notes** tab; actions **Prefix title (form)** + **Sample modal** |
+| Project Detail → **Sample boards** tab | `contribute()` kanban / gantt / table / list / chart |
+| Projects list | Actions: **Sample modal**, **Sample drawer**, **Sample demos** |
 | Ticket Detail | Note composer in the sidebar + **Sample notes** tab |
-| `/addons/sample-task-panel/notes` | Composer + full notes list |
-| `/addons/sample-task-panel/status` | Status ping page |
-| Console (dev) | `{entity}:beforeSave` / `afterSave` for all domain forms (task, ticket, project, expense, …) |
-| Server logs | `task|ticket:beforeSave` / `afterSave` (with `success`) from `backend/main.js` |
+| Console (dev) | `{entity}:beforeSave` / `afterSave`; form `subscribe('*')`; `kanban:itemMove` |
+| Server logs | `task\|ticket:beforeSave` / `afterSave` from `backend/main.js` |
 
-Each saved row stores `HostTarget`, optional `EntityRef` (path / task / ticket), optional `TaskId`, and `Note` in `Addon_SampleTaskPanel_Notes`.
+Each saved row stores `HostTarget`, optional `EntityRef`, optional `TaskId`, and `Note` in `Addon_SampleTaskPanel_Notes`.
+
+### hostApi 2 quick map
+
+| API | Where in this sample |
+|-----|----------------------|
+| `ui.tabs` | Extensions → Sample Task Panel (page chrome) |
+| `ui.kanban` / `gantt` / `table` / `list` / `chart` | Demos → **Boards** (`kanban`: project-style columns + customizable filters/events; `gantt`: nav/custom dates/levels) |
+| `contribute` boards | Project Detail → **Sample boards** tab |
+| Board controllers (`setItems` / `setSeries`) | Demos page buttons |
+| `ui.modal` / `ui.drawer` | Demos page + Projects / Task actions |
+| `form.*` | Task Detail → **Prefix title (form)** |
+| `navigate` / `i18n` | Demos page section 3 |
 
 ## Enable
 
 1. Run app in development (or `ADDONS_DEV=1`).
 2. **Administration → Addons** → turn **Active** on for `sample-task-panel`.
-3. If the package was already Active, click **Reload dev addons** (picks up table columns + script).
-4. Open the left sidebar → **Extensions**, or any screen’s Sample note panel.
+3. If already Active after a pull, click **Reload dev addons**.
+4. Sidebar → **Extensions** → **Sample Task Panel**.
 
 Full docs: [docs/ADDONS.md](../../../docs/ADDONS.md).

@@ -82,6 +82,52 @@ export type AddonUserAccessRow = {
   hasOverride: boolean;
 };
 
+export type AddonUserAccessSummary = {
+  enabled: number;
+  disabled: number;
+  disabledUsernames: string[];
+};
+
+/** Counts effective access for internal users (missing override = enabled). */
+export async function summarizeAddonUserAccess(
+  addonKeys: string[]
+): Promise<Map<string, AddonUserAccessSummary>> {
+  const [totalRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT COUNT(*) AS Cnt FROM Users WHERE CustomerId IS NULL`
+  );
+  const totalInternal = Number(totalRows[0]?.Cnt || 0);
+
+  const [disabledRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT a.AddonKey, u.Username
+     FROM AddonUserAccess a
+     INNER JOIN Users u ON u.Id = a.UserId
+     WHERE a.IsEnabled = 0 AND u.CustomerId IS NULL
+     ORDER BY u.Username ASC`
+  );
+
+  const disabledByKey = new Map<string, string[]>();
+  for (const row of disabledRows) {
+    const key = String(row.AddonKey || '');
+    if (!key) continue;
+    const list = disabledByKey.get(key) || [];
+    list.push(String(row.Username || ''));
+    disabledByKey.set(key, list);
+  }
+
+  const out = new Map<string, AddonUserAccessSummary>();
+  const keys = addonKeys.length > 0 ? addonKeys : Array.from(disabledByKey.keys());
+  for (const key of keys) {
+    const disabledUsernames = disabledByKey.get(key) || [];
+    const disabled = disabledUsernames.length;
+    out.set(key, {
+      enabled: Math.max(0, totalInternal - disabled),
+      disabled,
+      disabledUsernames,
+    });
+  }
+  return out;
+}
+
 /** Internal users only (no customer portal), with effective access for one addon key. */
 export async function listAddonUserAccess(
   addonKey: string,
