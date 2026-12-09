@@ -65,6 +65,7 @@ export const addonManifestSchema = z
           label: z.string().min(1).max(120),
           href: z.string().min(1).max(300),
           section: z.string().max(64).optional(),
+          after: z.string().max(300).optional(),
           order: z.number().optional(),
           icon: z.string().max(64).optional(),
         })

@@ -41,6 +41,11 @@ type Props = {
   className?: string;
   /** When set, only render tab panels whose tabId/id matches. */
   activeTabId?: string;
+  /**
+   * When true with `activeTabId`, render only the matching `type: 'tab'` body
+   * (skip panels/actions in the same region — use when a parent host already mounts them).
+   */
+  activeTabOnly?: boolean;
 };
 
 const fieldInputClass =
@@ -87,6 +92,7 @@ export default function AddonContributionHost({
   context,
   className,
   activeTabId,
+  activeTabOnly = false,
 }: Props) {
   const [, bump] = useState(0);
   const panelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -128,13 +134,16 @@ export default function AddonContributionHost({
     return Array.from(byId.values())
       .filter((c) => isVisible(c, ctx))
       .filter((c) => {
-        if (!regionList.includes('tabs') || c.type !== 'tab') return true;
+        // When a host sets activeTabId, only the matching type:tab body renders
+        // (top-level PageTabs use region "tabs"; nested hosts may use tab.*).
         if (!activeTabId) return true;
-        return (c.tabId || c.id) === activeTabId;
+        if (c.type === 'tab') return (c.tabId || c.id) === activeTabId;
+        // Nested tab bodies (StatusesTab) already mount panels via AddonTabBodyHosts.
+        return !activeTabOnly;
       })
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, regionKey, ctx, activeTabId, bump]);
+  }, [target, regionKey, ctx, activeTabId, activeTabOnly, bump]);
 
   useEffect(() => {
     const cleanups: Array<() => void> = [];

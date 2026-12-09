@@ -10,7 +10,6 @@ import {
   ListFilter,
   Pin,
   PinOff,
-  Puzzle,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePermissions } from '@/contexts/PermissionsContext';
@@ -44,6 +43,7 @@ import {
   filterSidebarNavByUserPreference,
 } from '@/lib/sidebarNavAccess';
 import { NAV_ICONS } from '@/lib/navIcons';
+import { resolveAddonMenuIcon } from '@/lib/addons/addonMenuIcons';
 import { useI18n } from '@/lib/i18n/provider';
 
 const SIDEBAR_PINNED_KEY = 'pm:appshell:sidebar-pinned';
@@ -374,8 +374,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  // Addon menus → Extensions section (AppShell is the live sidebar; AppChromeTools left rail is unused in toolsOnly mode).
+  // Addon menus: optional section key + after href (else Extensions).
   void addonMenusVersion;
+  const extensionsSectionTitle = t('nav.sectionExtensions');
+  const addonSectionTitle = (raw?: string): string => {
+    const key = String(raw || 'extensions').trim().toLowerCase();
+    const map: Record<string, string> = {
+      delivery: t('nav.sectionDelivery'),
+      work: t('nav.sectionWork'),
+      service: t('nav.sectionService'),
+      management: t('nav.sectionManagement'),
+      reporting: t('nav.sectionReporting'),
+      portal: t('nav.sectionPortal'),
+      extensions: extensionsSectionTitle,
+    };
+    return map[key] || extensionsSectionTitle;
+  };
   const addonMenuItems = listMenus().filter((m) => {
     if (isCustomerUser) return false;
     if (!m.when) return true;
@@ -385,18 +399,44 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       return false;
     }
   });
-  if (addonMenuItems.length > 0) {
+  const extensionItems: NavItem[] = [];
+  addonMenuItems
+    .slice()
+    .sort((a, b) => (a.order || 0) - (b.order || 0) || a.label.localeCompare(b.label))
+    .forEach((m) => {
+      const sectionTitle = addonSectionTitle(m.section);
+      const navItem: NavItem = {
+        href: m.href,
+        label: m.label,
+        icon: resolveAddonMenuIcon(m.icon),
+        section: sectionTitle,
+      };
+      const afterHref = String(m.after || '').trim();
+      if (afterHref) {
+        for (const g of groups) {
+          const idx = g.items.findIndex((item) => item.href === afterHref);
+          if (idx >= 0) {
+            navItem.section = g.section;
+            g.items.splice(idx + 1, 0, navItem);
+            return;
+          }
+        }
+      }
+      if (sectionTitle === extensionsSectionTitle) {
+        extensionItems.push(navItem);
+        return;
+      }
+      const group = groups.find((g) => g.section === sectionTitle);
+      if (group) {
+        group.items.push(navItem);
+        return;
+      }
+      extensionItems.push({ ...navItem, section: extensionsSectionTitle });
+    });
+  if (extensionItems.length > 0) {
     groups.push({
-      section: 'Extensions',
-      items: addonMenuItems
-        .slice()
-        .sort((a, b) => (a.order || 0) - (b.order || 0) || a.label.localeCompare(b.label))
-        .map((m) => ({
-          href: m.href,
-          label: m.label,
-          icon: Puzzle,
-          section: 'Extensions',
-        })),
+      section: extensionsSectionTitle,
+      items: extensionItems,
     });
   }
 

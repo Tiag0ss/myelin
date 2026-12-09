@@ -32,7 +32,12 @@ export default function AddonHostActionsBridge() {
   useEffect(() => {
     bindAddonHostActions({
       navigate: (path) => router.push(path),
-      openTask: (taskId) => router.push(`/dashboard?taskId=${Number(taskId)}`),
+      // Open TaskDetailModal in-place (AppChromeTools listens) — avoid leaving addon pages.
+      openTask: (taskId) => {
+        const id = Number(taskId);
+        if (!Number.isFinite(id) || id <= 0) return;
+        window.dispatchEvent(new CustomEvent('myelin-open-task', { detail: { taskId: id } }));
+      },
       openTicket: (ticketId) => router.push(`/tickets/${Number(ticketId)}`),
       openProject: (projectId) => router.push(`/projects/${Number(projectId)}`),
       modal: (opts) => {

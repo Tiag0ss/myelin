@@ -28,6 +28,7 @@ export type NavMessages = {
   sectionManagement: string;
   sectionReporting: string;
   sectionPortal: string;
+  sectionExtensions: string;
   sectionAdmin: string;
   pinSidebar: string;
   unpinSidebar: string;
@@ -69,6 +70,7 @@ export const navEn: NavMessages = {
   sectionManagement: 'Management',
   sectionReporting: 'Reporting',
   sectionPortal: 'Portal',
+  sectionExtensions: 'Extensions',
   sectionAdmin: 'Admin',
   pinSidebar: 'Pin sidebar',
   unpinSidebar: 'Unpin sidebar',
@@ -110,6 +112,7 @@ export const navPt: NavMessages = {
   sectionManagement: 'Gestão',
   sectionReporting: 'Relatórios',
   sectionPortal: 'Portal',
+  sectionExtensions: 'Extensões',
   sectionAdmin: 'Admin',
   pinSidebar: 'Fixar barra lateral',
   unpinSidebar: 'Desafixar barra lateral',
@@ -151,6 +154,7 @@ export const navEs: NavMessages = {
   sectionManagement: 'Gestión',
   sectionReporting: 'Informes',
   sectionPortal: 'Portal',
+  sectionExtensions: 'Extensiones',
   sectionAdmin: 'Admin',
   pinSidebar: 'Fijar barra lateral',
   unpinSidebar: 'Desfijar barra lateral',
@@ -192,6 +196,7 @@ export const navFr: NavMessages = {
   sectionManagement: 'Gestion',
   sectionReporting: 'Rapports',
   sectionPortal: 'Portail',
+  sectionExtensions: 'Extensions',
   sectionAdmin: 'Admin',
   pinSidebar: 'Épingler la barre latérale',
   unpinSidebar: 'Désépingler la barre latérale',

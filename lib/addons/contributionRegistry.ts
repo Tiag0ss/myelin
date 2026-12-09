@@ -176,7 +176,13 @@ export type MenuDef = {
   addonKey: string;
   label: string;
   href: string;
+  /**
+   * Sidebar section key: delivery | work | service | management | reporting | portal | extensions.
+   * Default / unknown → Extensions.
+   */
   section?: string;
+  /** Insert immediately after this built-in sidebar href (e.g. `/products`). */
+  after?: string;
   order?: number;
   icon?: string;
   when?: (ctx: AddonContext) => boolean;

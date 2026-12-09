@@ -491,10 +491,8 @@ export const addonUi = {
               payload as { hiddenColumnIds: string[]; visibleColumnIds: string[] }
             )
         : undefined,
-      onToolbarAction: opts.onToolbarAction
-        ? (_ctx: unknown, payload: unknown) =>
-            opts.onToolbarAction?.(payload as { actionId: string })
-        : undefined,
+      // onToolbarAction: leave as single-arg from opts — mountDomBoard already
+      // adapts contribution (ctx, payload) → ui handler (payload). Do not double-wrap.
     }),
   gantt: (
     parent: HTMLElement,
@@ -527,11 +525,7 @@ export const addonUi = {
   ) =>
     mountDomBoard(parent, 'gantt', {
       ...opts,
-      // Bridge ui.* single-arg handlers to contribution (ctx, payload) shape
-      onToolbarAction: opts.onToolbarAction
-        ? (_ctx: unknown, payload: unknown) =>
-            opts.onToolbarAction?.(payload as { actionId: string })
-        : undefined,
+      // onToolbarAction: single-arg from opts; mountDomBoard adapts (ctx, payload).
       onScaleChange: opts.onScaleChange
         ? (_ctx: unknown, payload: unknown) =>
             opts.onScaleChange?.(

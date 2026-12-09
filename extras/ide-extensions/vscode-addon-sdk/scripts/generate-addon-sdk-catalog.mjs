@@ -433,8 +433,12 @@ export type MenuDef = {
   addonKey?: string;
   label: string;
   href: string;
+  /** delivery | work | service | management | reporting | portal | extensions */
   section?: string;
+  /** Insert after this built-in sidebar href (e.g. /products). */
+  after?: string;
   order?: number;
+  /** Lucide name from addon menu allowlist (e.g. Rocket, Flag, Package, Puzzle). */
   icon?: string;
   when?: (ctx: AddonContext) => boolean;
 };

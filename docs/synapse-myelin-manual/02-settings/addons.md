@@ -224,6 +224,9 @@ MyelinAddon.register({
       id: 'my-addon.home',
       label: 'My Addon',
       href: '/addons/my-addon/home',
+      section: 'extensions', // or delivery | work | …
+      // after: '/products',
+      icon: 'Puzzle',
       order: 10,
     });
 

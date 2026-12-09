@@ -23,7 +23,10 @@ import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
-import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
+import AddonContributionHost, {
+  useAddonContributions,
+  useAddonTabContributions,
+} from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import ChangeHistory from '@/components/ChangeHistory';
@@ -471,6 +474,7 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
                 token={token!}
                 showConfirm={showConfirm}
                 internalTicketsEnabled={internalTicketsEnabled}
+                addonContext={addonOrganizationContext}
               />
             )}
             {activeTab === 'expense-categories' && token && (
@@ -2010,12 +2014,23 @@ function renderMilestoneTypeIcon(iconSvg: string | undefined, className: string 
   }
 }
 
+type NativeStatusSubTab =
+  | 'project'
+  | 'task'
+  | 'application-version'
+  | 'priority'
+  | 'type'
+  | 'milestone-type'
+  | 'ticket'
+  | 'ticket-priority';
+
 function StatusesTab({ 
   orgId, 
   canManage, 
   token,
   showConfirm,
   internalTicketsEnabled,
+  addonContext,
 }: { 
   orgId: number; 
   canManage: boolean; 
@@ -2030,8 +2045,22 @@ function StatusesTab({
     }
   ) => void;
   internalTicketsEnabled: boolean;
+  addonContext?: { organization: { id: number; name?: string } | null };
 }) {
   const { t } = useI18n();
+  const statusesAddonContext = useMemo(
+    () => ({
+      ...(addonContext || {}),
+      organization: addonContext?.organization || { id: orgId },
+    }),
+    [addonContext, orgId]
+  );
+  // Nested RC (and other addon) sub-tabs inside Statuses & priorities.
+  const addonStatusTabs = useAddonContributions(
+    'organization.detail',
+    'tab.statuses',
+    statusesAddonContext
+  ).filter((c) => c.type === 'tab');
 
   const [projectStatuses, setProjectStatuses] = useState<StatusValue[]>([]);
   const [taskStatuses, setTaskStatuses] = useState<StatusValue[]>([]);
@@ -2043,7 +2072,7 @@ function StatusesTab({
   const [ticketPriorities, setTicketPriorities] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeType, setActiveType] = useState<'project' | 'task' | 'application-version' | 'priority' | 'type' | 'milestone-type' | 'ticket' | 'ticket-priority'>('project');
+  const [activeType, setActiveType] = useState<string>('project');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingStatus, setEditingStatus] = useState<StatusValue | null>(null);
 
@@ -2135,35 +2164,38 @@ function StatusesTab({
 
   if (isLoading) return <div className="text-[var(--pm-muted)]">{t('lit.loadingStatusValues')}</div>;
 
-  const statusSubTabs = [
-    { id: 'project' as const, label: t('lit.projectStatuses') },
-    { id: 'task' as const, label: t('lit.taskStatuses') },
+  const nativeStatusSubTabs = [
+    { id: 'project', label: t('lit.projectStatuses') },
+    { id: 'task', label: t('lit.taskStatuses') },
     {
-      id: 'application-version' as const,
+      id: 'application-version',
       label: t('lit.applicationVersionStatuses') || 'Application version statuses',
     },
-    { id: 'priority' as const, label: t('lit.taskPriorities') },
-    { id: 'type' as const, label: t('lit.taskTypes') },
-    { id: 'milestone-type' as const, label: t('lit.milestoneTypes') },
+    { id: 'priority', label: t('lit.taskPriorities') },
+    { id: 'type', label: t('lit.taskTypes') },
+    { id: 'milestone-type', label: t('lit.milestoneTypes') },
     ...(internalTicketsEnabled
       ? [
-          { id: 'ticket' as const, label: t('lit.ticketStatuses') },
-          { id: 'ticket-priority' as const, label: t('lit.ticketPriorities') },
+          { id: 'ticket', label: t('lit.ticketStatuses') },
+          { id: 'ticket-priority', label: t('lit.ticketPriorities') },
         ]
       : []),
   ];
+  const statusSubTabs = mergePageTabs(nativeStatusSubTabs, addonStatusTabs);
+  const isAddonSubTab = addonStatusTabs.some((tab) => (tab.tabId || tab.id) === activeType);
+  const nativeActiveType = (!isAddonSubTab ? activeType : 'project') as NativeStatusSubTab;
 
-  const currentStatuses = activeType === 'project' ? projectStatuses
-    : activeType === 'task' ? taskStatuses
-    : activeType === 'application-version' ? applicationVersionStatuses
-    : activeType === 'priority' ? taskPriorities
-    : activeType === 'type' ? taskTypes
-    : activeType === 'milestone-type' ? milestoneTypes
-    : activeType === 'ticket' ? ticketStatuses
+  const currentStatuses = nativeActiveType === 'project' ? projectStatuses
+    : nativeActiveType === 'task' ? taskStatuses
+    : nativeActiveType === 'application-version' ? applicationVersionStatuses
+    : nativeActiveType === 'priority' ? taskPriorities
+    : nativeActiveType === 'type' ? taskTypes
+    : nativeActiveType === 'milestone-type' ? milestoneTypes
+    : nativeActiveType === 'ticket' ? ticketStatuses
     : ticketPriorities;
-  const buttonLabel = (activeType === 'priority' || activeType === 'ticket-priority') ? t('lit.addPriority') : (activeType === 'type' || activeType === 'milestone-type') ? t('lit.addType') : t('lit.addStatus');
-  const isPriority = activeType === 'priority' || activeType === 'ticket-priority';
-  const isType = activeType === 'type' || activeType === 'milestone-type';
+  const buttonLabel = (nativeActiveType === 'priority' || nativeActiveType === 'ticket-priority') ? t('lit.addPriority') : (nativeActiveType === 'type' || nativeActiveType === 'milestone-type') ? t('lit.addType') : t('lit.addStatus');
+  const isPriority = nativeActiveType === 'priority' || nativeActiveType === 'ticket-priority';
+  const isType = nativeActiveType === 'type' || nativeActiveType === 'milestone-type';
 
   const displayName = (status: StatusValue) =>
     isPriority ? status.PriorityName : isType ? status.TypeName : status.StatusName;
@@ -2175,10 +2207,10 @@ function StatusesTab({
           <PageTabs
             tabs={statusSubTabs}
             activeId={activeType}
-            onChange={(id) => setActiveType(id as typeof activeType)}
+            onChange={(id) => setActiveType(id)}
           />
         </div>
-        {canManage && (
+        {canManage && !isAddonSubTab && (
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
@@ -2189,6 +2221,16 @@ function StatusesTab({
         )}
       </div>
 
+      {isAddonSubTab ? (
+        <AddonContributionHost
+          target="organization.detail"
+          region="tab.statuses"
+          activeTabId={activeType}
+          activeTabOnly
+          context={statusesAddonContext}
+        />
+      ) : (
+      <>
       {error && (
         <div className="rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
           {error}
@@ -2241,12 +2283,12 @@ function StatusesTab({
                     </td>
                     <td className="px-3 py-2.5">
                       <span className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white">
-                        {activeType === 'milestone-type' && (
+                        {nativeActiveType === 'milestone-type' && (
                           <span className="inline-flex text-gray-600 dark:text-gray-300">
                             {renderMilestoneTypeIcon(status.IconSvg || 'flag', 'w-4 h-4')}
                           </span>
                         )}
-                        {activeType === 'type' && (
+                        {nativeActiveType === 'type' && (
                           <span
                             className="inline-flex"
                             style={status.ColorCode ? { color: status.ColorCode } : undefined}
@@ -2287,7 +2329,7 @@ function StatusesTab({
                             {t('lit.hiddenInPlanningStats')}
                           </span>
                         )}
-                        {activeType === 'application-version' && status.TaskStatusId ? (
+                        {nativeActiveType === 'application-version' && status.TaskStatusId ? (
                           <span className="inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
                             {taskStatuses.find((ts) => ts.Id === status.TaskStatusId)?.StatusName ||
                               t('lit.taskStatus') ||
@@ -2299,7 +2341,7 @@ function StatusesTab({
                           !status.IsReleased &&
                           !status.IsCancelled &&
                           !status.HideFromPlanningAndStatistics &&
-                          !(activeType === 'application-version' && status.TaskStatusId) && (
+                          !(nativeActiveType === 'application-version' && status.TaskStatusId) && (
                           <span className="text-xs text-gray-400">—</span>
                         )}
                       </div>
@@ -2323,7 +2365,7 @@ function StatusesTab({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDelete(status.Id, activeType)}
+                            onClick={() => handleDelete(status.Id, nativeActiveType)}
                             title={t('lit.deleteValue')}
                             aria-label={t('lit.deleteValue')}
                             className="rounded p-1.5 text-gray-400 transition-colors hover:text-red-600 dark:hover:text-red-400"
@@ -2346,7 +2388,7 @@ function StatusesTab({
       {showCreateModal && (
         <StatusValueModal
           orgId={orgId}
-          type={activeType}
+          type={nativeActiveType}
           onClose={() => setShowCreateModal(false)}
           onSaved={() => {
             setShowCreateModal(false);
@@ -2359,7 +2401,7 @@ function StatusesTab({
       {editingStatus && (
         <StatusValueModal
           orgId={orgId}
-          type={activeType}
+          type={nativeActiveType}
           status={editingStatus}
           onClose={() => setEditingStatus(null)}
           onSaved={() => {
@@ -2368,6 +2410,8 @@ function StatusesTab({
           }}
           token={token}
         />
+      )}
+      </>
       )}
     </div>
   );

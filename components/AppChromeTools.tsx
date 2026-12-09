@@ -959,6 +959,50 @@ export default function AppChromeTools({
     }
   };
 
+  const openNavTaskDetailRef = useRef(openNavTaskDetail);
+  openNavTaskDetailRef.current = openNavTaskDetail;
+
+  // Addon host: MyelinAddon.openTask(id) → in-place TaskDetailModal (no navigation).
+  useEffect(() => {
+    const onOpenTask = (event: Event) => {
+      const detail = (event as CustomEvent<{ taskId?: number; projectId?: number }>).detail || {};
+      const taskId = Number(detail.taskId);
+      if (!Number.isFinite(taskId) || taskId <= 0 || !token) return;
+
+      void (async () => {
+        try {
+          let projectId = Number(detail.projectId || 0);
+          if (!Number.isFinite(projectId) || projectId <= 0) {
+            const res = await fetch(`${getApiUrl()}/api/tasks/${taskId}`, {
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            });
+            if (!res.ok) {
+              throw new Error(t('lit.failedToOpenTaskDetail'));
+            }
+            const data = await res.json();
+            projectId = Number(data?.task?.ProjectId || data?.ProjectId || 0);
+          }
+          if (!Number.isFinite(projectId) || projectId <= 0) {
+            throw new Error(t('lit.taskProjectCouldNotBeResolved'));
+          }
+          await openNavTaskDetailRef.current(projectId, taskId);
+        } catch (error: unknown) {
+          const message =
+            error instanceof Error && error.message
+              ? error.message
+              : t('lit.failedToOpenTaskDetail');
+          showToast({
+            type: 'error',
+            message,
+          });
+        }
+      })();
+    };
+
+    window.addEventListener('myelin-open-task', onOpenTask as EventListener);
+    return () => window.removeEventListener('myelin-open-task', onOpenTask as EventListener);
+  }, [token, showToast, t]);
+
   const handleOpenNavTimerTaskDetail = async () => {
     if (!navTimer) return;
     await openNavTaskDetail(Number(navTimer.ProjectId), Number(navTimer.TaskId));

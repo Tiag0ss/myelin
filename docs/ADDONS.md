@@ -145,7 +145,7 @@ MyelinAddon.register({
 | `register({ id, setup })` | Run setup with addon context bound |
 | `contribute(def)` | UI contribution (returns unsubscribe) |
 | `registerPage({ path, title, render })` | Page at `/addons/<id>/<path>` |
-| `registerMenu({ id, label, href, order?, when? })` | Sidebar **Extensions** (+ top-nav Extensions when legacy top menu is used) |
+| `registerMenu({ id, label, href, section?, after?, order?, icon?, when? })` | Sidebar menu (default **Extensions**; optional section / insert-after / Lucide icon) |
 | `on(event, handler)` | Client event bus |
 | `api.get/post/put/patch/delete` | Session JWT `/api/...` (honours `permissions[]`) |
 | `api.addonData.*` | CRUD for this addon’s `Addon_*` tables |
@@ -155,8 +155,22 @@ MyelinAddon.register({
 | `i18n.register` / `i18n.t` | Addon strings |
 | `getContext()` | Snapshot context (user, org, open task/ticket, …) |
 
-**Menus:** AppShell is the live left sidebar. `registerMenu` hrefs must stay under `/addons/<id>/...`.  
-The **Extensions** section is shown only when at least one menu contribution is registered (tools-only / empty host is hidden).
+**Menus:** AppShell is the live left sidebar. `registerMenu` hrefs must stay under `/addons/<id>/...`.
+
+```js
+MyelinAddon.registerMenu({
+  id: 'my-addon.demos',
+  label: 'My demos',
+  href: '/addons/my-addon/demos',
+  section: 'extensions', // delivery | work | service | management | reporting | portal | extensions
+  after: '/products',    // optional: insert after this built-in sidebar href
+  order: 10,
+  icon: 'Puzzle',        // allowlisted Lucide: Puzzle, Rocket, Flag, Package, …
+  when: (ctx) => !ctx.isCustomerUser,
+});
+```
+
+Default / unknown `section` → **Extensions**. The Extensions group is shown only when at least one menu lands there (empty host stays hidden).
 
 ---
 
@@ -945,10 +959,23 @@ Hosts that merge addon `type: 'tab'` into PageTabs **and** mount `AddonTabBodyHo
 |--------|--------|
 | `task.detail` | Also has rich `details.*` slots on the Details tab |
 | `ticket.detail` | Custom tab nav + addon tabs |
-| `project.detail` / `customer.detail` / `application.detail` / `product.detail` / `organization.detail` / `user.detail` | Detail PageTabs |
+| `project.detail` / `customer.detail` / `application.detail` / `product.detail` / `organization.detail` / `user.detail` | Detail PageTabs (org Statuses nested: region `tab.statuses`) |
 | `profile.page` / `administration.page` / `approvals.page` | Settings-style PageTabs |
 
 **Still thinner coverage (page chrome only, or nested tabs not merged):** Dashboard / Planning / Reporting top tabs; nested version pickers inside Application/Product Versions; Task Detail **hours** sub-tabs; Organization Integrations / Expense taxonomy inner PageTabs. Prefer `header`/`actions` there, or contribute `tab.<id>` only where `AddonTabBodyHosts` is mounted.
+
+```js
+// Nested status sub-tab (Organization → Statuses & priorities)
+MyelinAddon.contribute({
+  id: 'my.rc-states',
+  target: 'organization.detail',
+  region: 'tab.statuses',
+  type: 'tab',
+  tabId: 'rc-states',
+  label: 'RC States',
+  render: (el, ctx) => { /* … */ },
+});
+```
 
 ```js
 // Extra tab
@@ -1001,6 +1028,7 @@ Every product screen that mounts slots. Auth / install / SSO / password recovery
 | `product.detail` | `/products/[id]` | `AddonPageChrome` |
 | `organizations.page` | `/organizations` | `AddonPageChrome` |
 | `organization.detail` | `/organizations/[id]` | `AddonPageChrome` |
+| `organization.detail` + `tab.statuses` | `/organizations/[id]?tab=statuses` (nested sub-tabs) | `StatusesTab` merges `type: 'tab'` |
 | `users.page` | `/users` | `AddonPageChrome` |
 | `user.detail` | `/users/[id]` | `AddonPageChrome` |
 | `reporting.page` | `/reporting` | `AddonPageChrome` (full region set) |

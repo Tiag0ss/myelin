@@ -23,7 +23,13 @@ export default function AddonTabBodyHosts({ target, activeTabId, context, classN
   return (
     <div className={className || 'mb-3 space-y-2'}>
       <AddonContributionHost target={target} region="tab.body" context={ctx} />
-      <AddonContributionHost target={target} region={tabRegion(activeTabId)} context={ctx} />
+      {/* Pass activeTabId so nested type:tab bodies (tabId ≠ parent tab) stay hidden here. */}
+      <AddonContributionHost
+        target={target}
+        region={tabRegion(activeTabId)}
+        activeTabId={activeTabId}
+        context={ctx}
+      />
       <AddonContributionHost
         target={target}
         region="tabs"
