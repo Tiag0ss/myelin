@@ -959,20 +959,20 @@ Hosts that merge addon `type: 'tab'` into PageTabs **and** mount `AddonTabBodyHo
 |--------|--------|
 | `task.detail` | Also has rich `details.*` slots on the Details tab |
 | `ticket.detail` | Custom tab nav + addon tabs |
-| `project.detail` / `customer.detail` / `application.detail` / `product.detail` / `organization.detail` / `user.detail` | Detail PageTabs (org Statuses nested: region `tab.statuses`) |
-| `profile.page` / `administration.page` / `approvals.page` | Settings-style PageTabs |
+| `project.detail` / `customer.detail` / `application.detail` / `product.detail` / `organization.detail` / `user.detail` | Detail PageTabs + nested merges on inner PageTabs (`tab.<parentTabId>`) |
+| `profile.page` / `administration.page` / `approvals.page` | Settings-style PageTabs (admin **settings** nested strips also merge) |
 
-**Still thinner coverage (page chrome only, or nested tabs not merged):** Dashboard / Planning / Reporting top tabs; nested version pickers inside Application/Product Versions; Task Detail **hours** sub-tabs; Organization Integrations / Expense taxonomy inner PageTabs. Prefer `header`/`actions` there, or contribute `tab.<id>` only where `AddonTabBodyHosts` is mounted.
+**Still thinner coverage (page chrome only):** Dashboard / Planning / Reporting **top** tabs. Prefer `header`/`actions` there, or contribute top-level `tabs` only where hosts merge PageTabs.
 
 ```js
-// Nested status sub-tab (Organization → Statuses & priorities)
+// Nested sub-tab (inside a parent PageTab — region tab.<parentTabId>)
 MyelinAddon.contribute({
-  id: 'my.rc-states',
+  id: 'my.statuses-extra',
   target: 'organization.detail',
   region: 'tab.statuses',
   type: 'tab',
-  tabId: 'rc-states',
-  label: 'RC States',
+  tabId: 'extra-statuses',
+  label: 'Extra',
   render: (el, ctx) => { /* … */ },
 });
 ```
@@ -1028,7 +1028,14 @@ Every product screen that mounts slots. Auth / install / SSO / password recovery
 | `product.detail` | `/products/[id]` | `AddonPageChrome` |
 | `organizations.page` | `/organizations` | `AddonPageChrome` |
 | `organization.detail` | `/organizations/[id]` | `AddonPageChrome` |
-| `organization.detail` + `tab.statuses` | `/organizations/[id]?tab=statuses` (nested sub-tabs) | `StatusesTab` merges `type: 'tab'` |
+| `organization.detail` + `tab.statuses` | `/organizations/[id]?tab=statuses` | Nested PageTabs merge |
+| `organization.detail` + `tab.integrations` | Integrations inner tabs | Nested PageTabs merge |
+| `organization.detail` + `tab.expense-categories` | Expense taxonomy inner tabs | Nested PageTabs merge |
+| `organization.detail` / `application.detail` + `tab.agent-docs` | Agent skills/rules inner tabs | Nested PageTabs merge |
+| `task.detail` + `tab.hours` | Task Plan hours sub-tabs | Nested PageTabs merge |
+| `application.detail` / `product.detail` + `tab.versions` | Version detail inner tabs | Nested PageTabs merge |
+| `project.detail` + `tab.reporting` / `tab.sprints` | Project reporting / sprints inner tabs | Nested PageTabs merge |
+| `administration.page` + `tab.settings` | System settings inner tabs | Nested PageTabs merge |
 | `users.page` | `/users` | `AddonPageChrome` |
 | `user.detail` | `/users/[id]` | `AddonPageChrome` |
 | `reporting.page` | `/reporting` | `AddonPageChrome` (full region set) |

@@ -56,7 +56,7 @@ function createServerForRequest(
   const server = new McpServer({
     name: 'myelin',
     // Bump when tools change so clients that cache tools/list pick up new tools.
-    version: '1.6.0',
+    version: '1.6.1',
   });
 
   const run = async (

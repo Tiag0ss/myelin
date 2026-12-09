@@ -2829,6 +2829,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
               projectId={parseInt(projectId)}
               organizationId={project.OrganizationId}
               token={token!}
+              addonContext={addonProjectContext}
               onOpenTask={(task) => {
                 const fullTask = tasks.find((entry) => Number(entry.Id) === Number(task.Id)) || task;
                 setEditingTask(fullTask as Task);
@@ -2890,7 +2891,12 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
 
           {activeTab === 'sprints' && project && (
             <div data-grid-enhancer-ignore="true">
-              <SprintsTab projectId={parseInt(projectId)} organizationId={project.OrganizationId} token={token!} />
+              <SprintsTab
+                projectId={parseInt(projectId)}
+                organizationId={project.OrganizationId}
+                token={token!}
+                addonContext={addonProjectContext}
+              />
             </div>
           )}
 

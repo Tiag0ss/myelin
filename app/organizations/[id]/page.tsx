@@ -23,10 +23,11 @@ import CustomerUserGuard from '@/components/CustomerUserGuard';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
-import AddonContributionHost, {
-  useAddonContributions,
+import {
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import ChangeHistory from '@/components/ChangeHistory';
@@ -482,10 +483,17 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
                 orgId={orgId}
                 token={token}
                 canManage={canManageSettings || !!permissions?.canManageExpenses || !!user?.isAdmin}
+                addonContext={addonOrganizationContext}
               />
             )}
             {activeTab === 'tags' && <TagsTab orgId={orgId} canManage={canManageSettings} token={token!} showConfirm={showConfirm} />}
-            {activeTab === 'integrations' && <OrganizationIntegrationsPanel orgId={orgId} token={token!} />}
+            {activeTab === 'integrations' && (
+              <OrganizationIntegrationsPanel
+                orgId={orgId}
+                token={token!}
+                addonContext={addonOrganizationContext}
+              />
+            )}
             {activeTab === 'sla' && <SlaTab orgId={orgId} canManage={canManageSettings} token={token!} showConfirm={showConfirm} />}
             {activeTab === 'workflow-policies' && (
               <WorkflowPoliciesTab orgId={orgId} canManage={canManageSettings} token={token!} showConfirm={showConfirm} />
@@ -514,6 +522,8 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
                   token={token}
                   basePath={`/api/organizations/${orgId}`}
                   canManage={canManageSettings || !!user?.isAdmin}
+                  contributionTarget="organization.detail"
+                  addonContext={addonOrganizationContext}
                 />
               </div>
             )}
@@ -2055,12 +2065,6 @@ function StatusesTab({
     }),
     [addonContext, orgId]
   );
-  // Nested RC (and other addon) sub-tabs inside Statuses & priorities.
-  const addonStatusTabs = useAddonContributions(
-    'organization.detail',
-    'tab.statuses',
-    statusesAddonContext
-  ).filter((c) => c.type === 'tab');
 
   const [projectStatuses, setProjectStatuses] = useState<StatusValue[]>([]);
   const [taskStatuses, setTaskStatuses] = useState<StatusValue[]>([]);
@@ -2162,27 +2166,40 @@ function StatusesTab({
     );
   };
 
+  const nativeStatusSubTabs = useMemo(
+    () => [
+      { id: 'project', label: t('lit.projectStatuses') },
+      { id: 'task', label: t('lit.taskStatuses') },
+      {
+        id: 'application-version',
+        label: t('lit.applicationVersionStatuses') || 'Application version statuses',
+      },
+      { id: 'priority', label: t('lit.taskPriorities') },
+      { id: 'type', label: t('lit.taskTypes') },
+      { id: 'milestone-type', label: t('lit.milestoneTypes') },
+      ...(internalTicketsEnabled
+        ? [
+            { id: 'ticket', label: t('lit.ticketStatuses') },
+            { id: 'ticket-priority', label: t('lit.ticketPriorities') },
+          ]
+        : []),
+    ],
+    [t, internalTicketsEnabled]
+  );
+  const {
+    tabs: statusSubTabs,
+    isAddonSubTab,
+    region: statusesAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'organization.detail',
+    parentTabId: 'statuses',
+    nativeTabs: nativeStatusSubTabs,
+    context: statusesAddonContext,
+    activeId: activeType,
+  });
+
   if (isLoading) return <div className="text-[var(--pm-muted)]">{t('lit.loadingStatusValues')}</div>;
 
-  const nativeStatusSubTabs = [
-    { id: 'project', label: t('lit.projectStatuses') },
-    { id: 'task', label: t('lit.taskStatuses') },
-    {
-      id: 'application-version',
-      label: t('lit.applicationVersionStatuses') || 'Application version statuses',
-    },
-    { id: 'priority', label: t('lit.taskPriorities') },
-    { id: 'type', label: t('lit.taskTypes') },
-    { id: 'milestone-type', label: t('lit.milestoneTypes') },
-    ...(internalTicketsEnabled
-      ? [
-          { id: 'ticket', label: t('lit.ticketStatuses') },
-          { id: 'ticket-priority', label: t('lit.ticketPriorities') },
-        ]
-      : []),
-  ];
-  const statusSubTabs = mergePageTabs(nativeStatusSubTabs, addonStatusTabs);
-  const isAddonSubTab = addonStatusTabs.some((tab) => (tab.tabId || tab.id) === activeType);
   const nativeActiveType = (!isAddonSubTab ? activeType : 'project') as NativeStatusSubTab;
 
   const currentStatuses = nativeActiveType === 'project' ? projectStatuses
@@ -2222,11 +2239,10 @@ function StatusesTab({
       </div>
 
       {isAddonSubTab ? (
-        <AddonContributionHost
+        <NestedAddonTabBody
           target="organization.detail"
-          region="tab.statuses"
+          region={statusesAddonRegion}
           activeTabId={activeType}
-          activeTabOnly
           context={statusesAddonContext}
         />
       ) : (

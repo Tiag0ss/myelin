@@ -321,6 +321,16 @@
         "Sample package renamed to Sample SDK (sample-sdk) — one Extensions menu with nested Boards and Widgets demos",
         "Myelin Addon SDK 0.4.1 for Cursor/VS Code — catalog and typings for boards, widgets, bus events, and Sample SDK; install from Downloads or extras/release"
       ]
+    },
+    {
+      "version": "1.6.1",
+      "date": "2026-12-09",
+      "title": "Addon sidebar menus and nested PageTabs",
+      "items": [
+        "Addon sidebar menus can join native nav sections, insert after a known item, and show an allowlisted Lucide icon",
+        "Nested PageTabs (organization statuses / integrations / expense taxonomy / agent docs, task Plan hours, application and product version detail, project reporting and sprints, administration settings) accept addon sub-tabs",
+        "Opening a task from an addon (MyelinAddon.openTask) opens the task detail modal in place"
+      ]
     }
   ]
 }

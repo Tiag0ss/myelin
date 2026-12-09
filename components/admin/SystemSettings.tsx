@@ -3,11 +3,13 @@
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import PageTabs from '@/components/PageTabs';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 // IANA ids stay literal; labels resolve via useI18n at render time.
 const TIMEZONE_OPTIONS: { value: string; labelKey: string }[] = [
   { value: '', labelKey: 'lit.useBrowserSystemDefault' },
@@ -171,14 +173,17 @@ export default function SystemSettings({
 }: SystemSettingsProps) {
   const { t } = useI18n();
 
-  const settingsTabs: { id: SettingsTab; label: string }[] = [
-    { id: 'branding', label: t('lit.branding') },
-    { id: 'email', label: t('lit.emailSmtp') },
-    { id: 'access', label: t('lit.accessAuth') },
-    { id: 'features', label: t('lit.features') },
-    { id: 'ai', label: t('lit.ai') },
-    { id: 'maintenance', label: t('lit.maintenance') },
-  ];
+  const settingsTabs = useMemo(
+    () => [
+      { id: 'branding', label: t('lit.branding') },
+      { id: 'email', label: t('lit.emailSmtp') },
+      { id: 'access', label: t('lit.accessAuth') },
+      { id: 'features', label: t('lit.features') },
+      { id: 'ai', label: t('lit.ai') },
+      { id: 'maintenance', label: t('lit.maintenance') },
+    ],
+    [t]
+  );
   const timezones = TIMEZONE_OPTIONS.map((tz) => ({
     value: tz.value,
     label: t(tz.labelKey),
@@ -186,7 +191,17 @@ export default function SystemSettings({
 
   const { token } = useAuth();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<SettingsTab>('branding');
+  const [activeTab, setActiveTab] = useState<SettingsTab | string>('branding');
+  const {
+    tabs: settingsPageTabs,
+    isAddonSubTab,
+    region: settingsAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'administration.page',
+    parentTabId: 'settings',
+    nativeTabs: settingsTabs,
+    activeId: activeTab,
+  });
   const formRef = useRef<HTMLFormElement>(null);
   const [settings, setSettings] = useState<SystemSettings>({
     companyName: 'Myelin',
@@ -494,18 +509,18 @@ export default function SystemSettings({
     }
     onActionsStateChange({
       saving: isSaving,
-      canSave: activeTab !== 'maintenance',
+      canSave: !isAddonSubTab && activeTab !== 'maintenance',
       onSave: () => {
         formRef.current?.requestSubmit();
       },
-      showSyncAiViews: activeTab === 'ai',
+      showSyncAiViews: !isAddonSubTab && activeTab === 'ai',
       syncingAiViews: isSyncingAiViews,
       onSyncAiViews: () => {
         void handleSyncAiViews();
       },
     });
     return () => onActionsStateChange(null);
-  }, [onActionsStateChange, isLoading, isSaving, activeTab, isSyncingAiViews]);
+  }, [onActionsStateChange, isLoading, isSaving, activeTab, isSyncingAiViews, isAddonSubTab]);
 
   const handleBrandingUpload = async (kind: 'logo' | 'favicon', file: File | null) => {
     if (!token || !file) return;
@@ -577,11 +592,18 @@ export default function SystemSettings({
       )}
 
       <PageTabs
-        tabs={settingsTabs}
+        tabs={settingsPageTabs}
         activeId={activeTab}
-        onChange={(id) => setActiveTab(id as SettingsTab)}
+        onChange={(id) => setActiveTab(id)}
       />
 
+      {isAddonSubTab ? (
+        <NestedAddonTabBody
+          target="administration.page"
+          region={settingsAddonRegion}
+          activeTabId={activeTab}
+        />
+      ) : (
       <form ref={formRef} id="system-settings-form" onSubmit={handleSubmit} className="space-y-3">
 
         
@@ -1465,6 +1487,7 @@ export default function SystemSettings({
           </div>
         )}
       </form>
+      )}
     </div>
   );
 }

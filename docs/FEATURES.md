@@ -1474,7 +1474,8 @@ System-wide, admin-managed packages that extend the UI and optionally add `Addon
 - **Per-user access (admin-only)** — globally Active addons default on for every internal user; admins can disable per user under Administration → Addons → Users (`AddonUserAccess`)
 - Contributions mount into named **screen targets** + **regions** (empty slots render nothing)
 - Host API **v2**: custom-data `kanban` / `gantt` / `table` / `list` / `chart` objects with events + live controllers; `MyelinAddon.form.getField|setField|subscribe`; `navigate` / `openTask|Ticket|Project`; `ui.modal|drawer`; addon `i18n`
-- `registerMenu` → AppShell left sidebar **Extensions** section
+- `registerMenu` → AppShell left sidebar (default **Extensions**; optional `section` / `after` / allowlisted Lucide `icon`)
+- Nested PageTabs merge addon `type: 'tab'` on region `tab.<parentTabId>` (org statuses / integrations / expense taxonomy / agent docs; task Plan hours; app/product version detail; project reporting / sprints; administration settings)
 - Domain form saves emit `{entity}:beforeSave` / `{entity}:afterSave` (with `success`) on all major screens and modals; server VM currently mirrors that for task + ticket
 - Optional `backend/main.js` (constrained VM) + `permissions[]` for frontend API prefixes
 - Dev: unpacked `extras/addons/<id>/` with Reload / filesystem watch

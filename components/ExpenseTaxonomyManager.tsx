@@ -2,7 +2,7 @@
 
 
 import { useI18n } from '@/lib/i18n/provider';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getApiUrl } from '@/lib/api/config';
 import {
   ExpenseCategory,
@@ -11,22 +11,51 @@ import {
   listExpenseCategoryGroups,
 } from '@/lib/api/expenses';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import PageTabs from '@/components/PageTabs';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
+import type { AddonContext } from '@/lib/addons/contributionRegistry';
 
 interface Props {
   orgId: number;
   token: string;
   canManage: boolean;
+  addonContext?: AddonContext;
 }
 
-export default function ExpenseTaxonomyManager({ orgId, token, canManage }: Props) {
+export default function ExpenseTaxonomyManager({ orgId, token, canManage, addonContext }: Props) {
   const { t } = useI18n();
 
   const [groups, setGroups] = useState<ExpenseCategoryGroup[]>([]);
   const [categories, setCategories] = useState<ExpenseCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [mode, setMode] = useState<'groups' | 'categories'>('groups');
+  const [mode, setMode] = useState<string>('groups');
+  const expenseAddonContext = useMemo(
+    () => ({
+      ...(addonContext || {}),
+      organization: addonContext?.organization || { id: orgId },
+    }),
+    [addonContext, orgId]
+  );
+  const nativeExpenseTabs = useMemo(
+    () => [
+      { id: 'groups', label: t('lit.expenseGroups') },
+      { id: 'categories', label: t('lit.expenseCategories') },
+    ],
+    [t]
+  );
+  const {
+    tabs: expenseTabs,
+    isAddonSubTab,
+    region: expenseAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'organization.detail',
+    parentTabId: 'expense-categories',
+    nativeTabs: nativeExpenseTabs,
+    context: expenseAddonContext,
+    activeId: mode,
+  });
   const [showForm, setShowForm] = useState(false);
   const [editingGroup, setEditingGroup] = useState<ExpenseCategoryGroup | null>(null);
   const [editingCategory, setEditingCategory] = useState<ExpenseCategory | null>(null);
@@ -252,15 +281,12 @@ export default function ExpenseTaxonomyManager({ orgId, token, canManage }: Prop
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0 flex-1">
           <PageTabs
-            tabs={[
-              { id: 'groups', label: t('lit.expenseGroups') },
-              { id: 'categories', label: t('lit.expenseCategories') },
-            ]}
+            tabs={expenseTabs}
             activeId={mode}
-            onChange={(id) => setMode(id as 'groups' | 'categories')}
+            onChange={(id) => setMode(id)}
           />
         </div>
-        {canManage && (
+        {canManage && !isAddonSubTab && (
           <button
             type="button"
             onClick={openCreate}
@@ -271,6 +297,15 @@ export default function ExpenseTaxonomyManager({ orgId, token, canManage }: Prop
         )}
       </div>
 
+      {isAddonSubTab ? (
+        <NestedAddonTabBody
+          target="organization.detail"
+          region={expenseAddonRegion}
+          activeTabId={mode}
+          context={expenseAddonContext}
+        />
+      ) : (
+      <>
       {error && (
         <div className="rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">
           {error}
@@ -551,6 +586,9 @@ export default function ExpenseTaxonomyManager({ orgId, token, canManage }: Prop
             </div>
           </div>
         </div>
+      )}
+
+      </>
       )}
 
       <ConfirmAlertModal

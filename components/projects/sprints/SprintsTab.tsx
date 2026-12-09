@@ -1,12 +1,15 @@
 'use client';
 import { useI18n } from '@/lib/i18n/provider';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { User, usersApi } from '@/lib/api/users';
 import { getApiUrl } from '@/lib/api/config';
 import PageTabs from '@/components/PageTabs';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import { SprintPlanningPanel } from '@/components/projects/sprints/SprintPlanningPanel';
 import { RetrospectiveActionsPanel } from '@/components/projects/sprints/RetrospectiveActionsPanel';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
+import type { AddonContext } from '@/lib/addons/contributionRegistry';
 import type {
   Sprint,
   BacklogTask,
@@ -16,7 +19,17 @@ import type {
   VelocitySummary,
 } from '@/components/projects/sprints/types';
 
-export function SprintsTab({ projectId, organizationId, token }: { projectId: number; organizationId: number; token: string }) {
+export function SprintsTab({
+  projectId,
+  organizationId,
+  token,
+  addonContext,
+}: {
+  projectId: number;
+  organizationId: number;
+  token: string;
+  addonContext?: AddonContext;
+}) {
   const { t } = useI18n();
 
   const API_URL = getApiUrl();
@@ -29,8 +42,27 @@ export function SprintsTab({ projectId, organizationId, token }: { projectId: nu
   const [retrospectiveActions, setRetrospectiveActions] = useState<RetrospectiveActionItem[]>([]);
   const [retrospectiveClosure, setRetrospectiveClosure] = useState<RetrospectiveClosureBySprint[]>([]);
   const [retroUsers, setRetroUsers] = useState<User[]>([]);
-  const [sprintsViewTab, setSprintsViewTab] = useState<'sprints' | 'retrospectives'>('sprints');
+  const [sprintsViewTab, setSprintsViewTab] = useState<string>('sprints');
   const [createSprintSignal, setCreateSprintSignal] = useState(0);
+
+  const nativeSprintsTabs = useMemo(
+    () => [
+      { id: 'sprints', label: t('lit.sprintPlanning') },
+      { id: 'retrospectives', label: t('lit.retrospectiveActions') },
+    ],
+    [t]
+  );
+  const {
+    tabs: sprintsPageTabs,
+    isAddonSubTab,
+    region: sprintsAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'project.detail',
+    parentTabId: 'sprints',
+    nativeTabs: nativeSprintsTabs,
+    context: addonContext,
+    activeId: sprintsViewTab,
+  });
 
   useEffect(() => {
     setIsLoading(true);
@@ -101,16 +133,13 @@ export function SprintsTab({ projectId, organizationId, token }: { projectId: nu
           </p>
           <div className="min-w-0 flex-1">
             <PageTabs
-              tabs={[
-                { id: 'sprints', label: t('lit.sprintPlanning') },
-                { id: 'retrospectives', label: t('lit.retrospectiveActions') },
-              ]}
+              tabs={sprintsPageTabs}
               activeId={sprintsViewTab}
-              onChange={(id) => setSprintsViewTab(id as 'sprints' | 'retrospectives')}
+              onChange={(id) => setSprintsViewTab(id)}
             />
           </div>
         </div>
-        {sprintsViewTab === 'sprints' && (
+        {!isAddonSubTab && sprintsViewTab === 'sprints' && (
           <button
             onClick={() => setCreateSprintSignal((n) => n + 1)}
             className="inline-flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700"
@@ -120,30 +149,41 @@ export function SprintsTab({ projectId, organizationId, token }: { projectId: nu
         )}
       </div>
 
-      {sprintsViewTab === 'sprints' && (
-        <SprintPlanningPanel
-          projectId={projectId}
-          token={token}
-          sprints={sprints}
-          backlog={backlog}
-          velocityTrend={velocityTrend}
-          velocitySummary={velocitySummary}
-          createSprintSignal={createSprintSignal}
-          onReload={loadData}
-          onError={setError}
+      {isAddonSubTab ? (
+        <NestedAddonTabBody
+          target="project.detail"
+          region={sprintsAddonRegion}
+          activeTabId={sprintsViewTab}
+          context={addonContext}
         />
-      )}
+      ) : (
+        <>
+          {sprintsViewTab === 'sprints' && (
+            <SprintPlanningPanel
+              projectId={projectId}
+              token={token}
+              sprints={sprints}
+              backlog={backlog}
+              velocityTrend={velocityTrend}
+              velocitySummary={velocitySummary}
+              createSprintSignal={createSprintSignal}
+              onReload={loadData}
+              onError={setError}
+            />
+          )}
 
-      {sprintsViewTab === 'retrospectives' && (
-        <RetrospectiveActionsPanel
-          sprints={sprints}
-          retrospectiveActions={retrospectiveActions}
-          retrospectiveClosure={retrospectiveClosure}
-          retroUsers={retroUsers}
-          token={token}
-          onReload={loadData}
-          onError={setError}
-        />
+          {sprintsViewTab === 'retrospectives' && (
+            <RetrospectiveActionsPanel
+              sprints={sprints}
+              retrospectiveActions={retrospectiveActions}
+              retrospectiveClosure={retrospectiveClosure}
+              retroUsers={retroUsers}
+              token={token}
+              onReload={loadData}
+              onError={setError}
+            />
+          )}
+        </>
       )}
     </div>
   );

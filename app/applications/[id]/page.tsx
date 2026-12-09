@@ -30,11 +30,13 @@ import AgentDocsPanel from '@/components/mcp/AgentDocsPanel';
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import {
   buildPatchNotesFromTasksAndCommits,
@@ -297,7 +299,7 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
   // Version detail panel
   const [selectedVersion, setSelectedVersion] = useState<AppVersion | null>(null);
   const [versionListSearch, setVersionListSearch] = useState('');
-  const [versionDetailTab, setVersionDetailTab] = useState<'tasks' | 'commits' | 'versions'>('tasks');
+  const [versionDetailTab, setVersionDetailTab] = useState<string>('tasks');
   const [versionTasks, setVersionTasks] = useState<VersionTask[]>([]);
   const [versionCommits, setVersionCommits] = useState<RemoteCommit[]>([]);
   const [versionProductVersions, setVersionProductVersions] = useState<{
@@ -1419,6 +1421,26 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
     });
   };
 
+  const nativeVersionDetailTabs = useMemo(
+    () => [
+      { id: 'tasks', label: `${t('lit.tasks')} (${versionTasks.length})` },
+      { id: 'commits', label: `${t('lit.commits')} (${versionCommits.length})` },
+      { id: 'versions', label: `${t('lit.productVersions')} (${versionProductVersions.length})` },
+    ],
+    [t, versionTasks.length, versionCommits.length, versionProductVersions.length]
+  );
+  const {
+    tabs: versionDetailPageTabs,
+    isAddonSubTab: isVersionDetailAddonSubTab,
+    region: versionDetailAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'application.detail',
+    parentTabId: 'versions',
+    nativeTabs: nativeVersionDetailTabs,
+    context: addonApplicationContext,
+    activeId: versionDetailTab,
+  });
+
   if (authLoading || isLoading) {
     return <PageLoadingSkeleton />;
   }
@@ -1860,16 +1882,23 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
 
                   <div className="px-6 pt-4">
                     <PageTabs
-                      tabs={[
-                        { id: 'tasks', label: `${t('lit.tasks')} (${versionTasks.length})` },
-                        { id: 'commits', label: `${t('lit.commits')} (${versionCommits.length})` },
-                        { id: 'versions', label: `${t('lit.productVersions')} (${versionProductVersions.length})` },
-                      ]}
+                      tabs={versionDetailPageTabs}
                       activeId={versionDetailTab}
-                      onChange={(id) => setVersionDetailTab(id as 'tasks' | 'commits' | 'versions')}
+                      onChange={(id) => setVersionDetailTab(id)}
                     />
                   </div>
 
+                  {isVersionDetailAddonSubTab ? (
+                    <div className="p-6">
+                      <NestedAddonTabBody
+                        target="application.detail"
+                        region={versionDetailAddonRegion}
+                        activeTabId={versionDetailTab}
+                        context={addonApplicationContext}
+                      />
+                    </div>
+                  ) : (
+                  <>
                   {versionDetailTab === 'tasks' && (
                   <div className="p-6">
                     {isLoadingTasks ? (
@@ -2060,6 +2089,8 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
                     )}
                   </div>
                   )}
+                  </>
+                  )}
                 </div>
               )}
             </div>
@@ -2236,6 +2267,8 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
               token={token}
               basePath={`/api/applications/${application.Id}`}
               canManage={!!permissions?.canManageApplications || !!user?.isAdmin}
+              contributionTarget="application.detail"
+              addonContext={addonApplicationContext}
             />
           </div>
         )}

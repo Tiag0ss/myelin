@@ -2,12 +2,15 @@
 
 
 import { useI18n } from '@/lib/i18n/provider';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
 import PageTabs from '@/components/PageTabs';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import { useToast } from '@/contexts/ToastContext';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
+import type { AddonContext } from '@/lib/addons/contributionRegistry';
 
 type VcsProvider = 'github' | 'gitea' | 'bitbucket';
 
@@ -47,14 +50,43 @@ function urlOf(row: VcsRow): string {
 export default function OrganizationIntegrationsPanel({
   orgId,
   token,
+  addonContext,
 }: {
   orgId: number;
   token: string;
+  addonContext?: AddonContext;
 }) {
   const { t } = useI18n();
 
   const { showToast } = useToast();
-  const [tab, setTab] = useState<'jira' | VcsProvider>('jira');
+  const [tab, setTab] = useState<string>('jira');
+  const integrationsAddonContext = useMemo(
+    () => ({
+      ...(addonContext || {}),
+      organization: addonContext?.organization || { id: orgId },
+    }),
+    [addonContext, orgId]
+  );
+  const nativeIntegrationTabs = useMemo(
+    () => [
+      { id: 'jira', label: 'Jira' },
+      { id: 'github', label: 'GitHub' },
+      { id: 'gitea', label: t('lit.gitea') },
+      { id: 'bitbucket', label: t('lit.bitbucket') },
+    ],
+    [t]
+  );
+  const {
+    tabs: integrationTabs,
+    isAddonSubTab,
+    region: integrationsAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'organization.detail',
+    parentTabId: 'integrations',
+    nativeTabs: nativeIntegrationTabs,
+    context: integrationsAddonContext,
+    activeId: tab,
+  });
   const [jira, setJira] = useState<JiraIntegration | null>(null);
   const [vcsRows, setVcsRows] = useState<Record<VcsProvider, VcsRow[]>>({
     github: [],
@@ -316,21 +348,26 @@ export default function OrganizationIntegrationsPanel({
     return <div className="text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</div>;
   }
 
-  const currentVcs = tab === 'jira' ? [] : vcsRows[tab];
+  const currentVcs =
+    tab === 'jira' || isAddonSubTab || !(tab in vcsRows) ? [] : vcsRows[tab as VcsProvider];
 
   return (
     <div className="space-y-3">
       <PageTabs
-        tabs={[
-          { id: 'jira', label: 'Jira' },
-          { id: 'github', label: 'GitHub' },
-          { id: 'gitea', label: t('lit.gitea') },
-          { id: 'bitbucket', label: t('lit.bitbucket') },
-        ]}
+        tabs={integrationTabs}
         activeId={tab}
-        onChange={(id) => setTab(id as typeof tab)}
+        onChange={(id) => setTab(id)}
       />
 
+      {isAddonSubTab ? (
+        <NestedAddonTabBody
+          target="organization.detail"
+          region={integrationsAddonRegion}
+          activeTabId={tab}
+          context={integrationsAddonContext}
+        />
+      ) : (
+      <>
       {error && (
         <div className="rounded border border-red-400 bg-red-100 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
           {error}
@@ -759,6 +796,9 @@ export default function OrganizationIntegrationsPanel({
             </div>
           </div>
         </div>
+      )}
+
+      </>
       )}
 
       <ConfirmAlertModal

@@ -1,13 +1,14 @@
 'use client';
 import { useI18n } from '@/lib/i18n/provider';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
 import { downloadTablePdf } from '@/lib/api/pdfExport';
 import { stripHtml } from '@/lib/stripHtml';
 import { useFormatHours } from '@/lib/useFormatHours';
 import { useColorVision } from '@/hooks/useColorVision';
 import PageTabs from '@/components/PageTabs';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import { FlowMetricsPanel } from '@/components/projects/reporting/FlowMetricsPanel';
 import { ReportingSummaryPanel } from '@/components/projects/reporting/ReportingSummaryPanel';
 import { ReportingByUserPanel } from '@/components/projects/reporting/ReportingByUserPanel';
@@ -15,24 +16,48 @@ import { ReportingAllocationsPanel } from '@/components/projects/reporting/Repor
 import { ReportingTimeEntriesPanel } from '@/components/projects/reporting/ReportingTimeEntriesPanel';
 import { ReportingTaskDetailModal } from '@/components/projects/reporting/ReportingTaskDetailModal';
 import { ReportingSchedulesPanel } from '@/components/projects/reporting/ReportingSchedulesPanel';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
+import type { AddonContext } from '@/lib/addons/contributionRegistry';
 
 export function ReportingTab({
   projectId,
   organizationId,
   token,
   onOpenTask,
+  addonContext,
 }: {
   projectId: number;
   organizationId: number;
   token: string;
   onOpenTask?: (task: any) => void;
+  addonContext?: AddonContext;
 }) {
   const { t } = useI18n();
   const decimalHoursToHMS = useFormatHours();
   const { pillStyle } = useColorVision();
-  const [reportTab, setReportTab] = useState<
-    'summary' | 'byUser' | 'allocations' | 'timeEntries' | 'flowMetrics' | 'schedules'
-  >('summary');
+  const [reportTab, setReportTab] = useState<string>('summary');
+  const nativeReportTabs = useMemo(
+    () => [
+      { id: 'summary', label: t('lit.summary') },
+      { id: 'byUser', label: t('lit.byUser') },
+      { id: 'allocations', label: t('lit.allocatedHours') },
+      { id: 'timeEntries', label: t('lit.timeEntries') },
+      { id: 'flowMetrics', label: t('lit.flowMetrics') },
+      { id: 'schedules', label: t('lit.schedules') },
+    ],
+    [t]
+  );
+  const {
+    tabs: reportPageTabs,
+    isAddonSubTab,
+    region: reportingAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'project.detail',
+    parentTabId: 'reporting',
+    nativeTabs: nativeReportTabs,
+    context: addonContext,
+    activeId: reportTab,
+  });
   const [allocations, setAllocations] = useState<any[]>([]);
   const [timeEntries, setTimeEntries] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
@@ -51,6 +76,11 @@ export function ReportingTab({
   };
 
   useEffect(() => {
+    if (isAddonSubTab) {
+      setIsLoading(false);
+      setError('');
+      return;
+    }
     if (reportTab === 'summary') {
       loadTasksSummary();
     } else if (reportTab === 'byUser') {
@@ -66,7 +96,7 @@ export function ReportingTab({
       setIsLoading(false);
       setError('');
     }
-  }, [reportTab, projectId]);
+  }, [reportTab, projectId, isAddonSubTab]);
 
   const loadAllocations = async () => {
     setIsLoading(true);
@@ -469,26 +499,16 @@ export function ReportingTab({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 flex-1">
           <PageTabs
-            tabs={[
-              { id: 'summary', label: t('lit.summary') },
-              { id: 'byUser', label: t('lit.byUser') },
-              { id: 'allocations', label: t('lit.allocatedHours') },
-              { id: 'timeEntries', label: t('lit.timeEntries') },
-              { id: 'flowMetrics', label: t('lit.flowMetrics') },
-              { id: 'schedules', label: t('lit.schedules') },
-            ]}
+            tabs={reportPageTabs}
             activeId={reportTab}
-            onChange={(id) =>
-              setReportTab(
-                id as 'summary' | 'byUser' | 'allocations' | 'timeEntries' | 'flowMetrics' | 'schedules'
-              )
-            }
+            onChange={(id) => setReportTab(id)}
           />
         </div>
-        {(reportTab === 'summary' ||
-          reportTab === 'byUser' ||
-          reportTab === 'allocations' ||
-          reportTab === 'timeEntries') && (
+        {!isAddonSubTab &&
+          (reportTab === 'summary' ||
+            reportTab === 'byUser' ||
+            reportTab === 'allocations' ||
+            reportTab === 'timeEntries') && (
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
@@ -523,44 +543,61 @@ export function ReportingTab({
         )}
       </div>
 
-      {reportTab === 'summary' && (
-        <ReportingSummaryPanel
-          projectId={projectId}
-          tasks={tasks}
-          isLoading={isLoading}
-          decimalHoursToHMS={decimalHoursToHMS}
-          pillStyle={pillStyle}
-          onShowTaskDetail={handleShowTaskDetail}
+      {isAddonSubTab ? (
+        <NestedAddonTabBody
+          target="project.detail"
+          region={reportingAddonRegion}
+          activeTabId={reportTab}
+          context={addonContext}
         />
-      )}
+      ) : (
+        <>
+          {reportTab === 'summary' && (
+            <ReportingSummaryPanel
+              projectId={projectId}
+              tasks={tasks}
+              isLoading={isLoading}
+              decimalHoursToHMS={decimalHoursToHMS}
+              pillStyle={pillStyle}
+              onShowTaskDetail={handleShowTaskDetail}
+            />
+          )}
 
-      {reportTab === 'byUser' && (
-        <ReportingByUserPanel
-          projectId={projectId}
-          userStats={userStats}
-          isLoading={isLoading}
-          decimalHoursToHMS={decimalHoursToHMS}
-        />
-      )}
+          {reportTab === 'byUser' && (
+            <ReportingByUserPanel
+              projectId={projectId}
+              userStats={userStats}
+              isLoading={isLoading}
+              decimalHoursToHMS={decimalHoursToHMS}
+            />
+          )}
 
-      {reportTab === 'allocations' && (
-        <ReportingAllocationsPanel
-          projectId={projectId}
-          allocations={allocations}
-          isLoading={isLoading}
-          totalAllocatedHours={totalAllocatedHours}
-          decimalHoursToHMS={decimalHoursToHMS}
-        />
-      )}
+          {reportTab === 'allocations' && (
+            <ReportingAllocationsPanel
+              projectId={projectId}
+              allocations={allocations}
+              isLoading={isLoading}
+              totalAllocatedHours={totalAllocatedHours}
+              decimalHoursToHMS={decimalHoursToHMS}
+            />
+          )}
 
-      {reportTab === 'timeEntries' && (
-        <ReportingTimeEntriesPanel
-          projectId={projectId}
-          timeEntries={timeEntries}
-          isLoading={isLoading}
-          totalWorkedHours={totalWorkedHours}
-          decimalHoursToHMS={decimalHoursToHMS}
-        />
+          {reportTab === 'timeEntries' && (
+            <ReportingTimeEntriesPanel
+              projectId={projectId}
+              timeEntries={timeEntries}
+              isLoading={isLoading}
+              totalWorkedHours={totalWorkedHours}
+              decimalHoursToHMS={decimalHoursToHMS}
+            />
+          )}
+
+          {reportTab === 'flowMetrics' && <FlowMetricsPanel projectId={projectId} token={token} />}
+
+          {reportTab === 'schedules' && (
+            <ReportingSchedulesPanel projectId={projectId} token={token} onAlert={showAlert} />
+          )}
+        </>
       )}
 
       {selectedTask && (
@@ -594,12 +631,6 @@ export function ReportingTab({
             </div>
           </div>
         </div>
-      )}
-
-      {reportTab === 'flowMetrics' && <FlowMetricsPanel projectId={projectId} token={token} />}
-
-      {reportTab === 'schedules' && (
-        <ReportingSchedulesPanel projectId={projectId} token={token} onAlert={showAlert} />
       )}
     </div>
   );

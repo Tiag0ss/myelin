@@ -50,11 +50,13 @@ import {
 import PageTabs from '@/components/PageTabs';
 import PageStickyChrome from '@/components/PageStickyChrome';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
 import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { useAddonTabContributions } from '@/components/addons/AddonContributionHost';
 import { mergePageTabs, withAddonTabIds } from '@/lib/addons/pageTabs';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import ProductReleaseWizardModal from './_components/ProductReleaseWizardModal';
 
@@ -130,7 +132,7 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
   const [isEditingCatalog, setIsEditingCatalog] = useState(false);
 
   const [selectedVersion, setSelectedVersion] = useState<ProductVersion | null>(null);
-  const [versionDetailTab, setVersionDetailTab] = useState<'patch-notes' | 'tasks'>('patch-notes');
+  const [versionDetailTab, setVersionDetailTab] = useState<string>('patch-notes');
   const [versionTasks, setVersionTasks] = useState<ProductVersionTask[]>([]);
   const [isLoadingVersionTasks, setIsLoadingVersionTasks] = useState(false);
   const [showTaskDetailModal, setShowTaskDetailModal] = useState(false);
@@ -729,6 +731,25 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
     [versions, versionListSearch]
   );
 
+  const nativeVersionDetailTabs = useMemo(
+    () => [
+      { id: 'patch-notes', label: t('lit.patchNotes') },
+      { id: 'tasks', label: `${t('lit.tasks')} (${versionTasks.length})` },
+    ],
+    [t, versionTasks.length]
+  );
+  const {
+    tabs: versionDetailPageTabs,
+    isAddonSubTab: isVersionDetailAddonSubTab,
+    region: versionDetailAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'product.detail',
+    parentTabId: 'versions',
+    nativeTabs: nativeVersionDetailTabs,
+    context: addonProductContext,
+    activeId: versionDetailTab,
+  });
+
   if (authLoading || isLoading) return <PageLoadingSkeleton />;
   if (!user) return null;
   if (!product) {
@@ -1140,20 +1161,19 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
                   )}
 
                   <PageTabs
-                    tabs={[
-                      { id: 'patch-notes', label: t('lit.patchNotes') },
-                      {
-                        id: 'tasks',
-                        label: `${t('lit.tasks')} (${versionTasks.length})`,
-                      },
-                    ]}
+                    tabs={versionDetailPageTabs}
                     activeId={versionDetailTab}
-                    onChange={(tabId) =>
-                      setVersionDetailTab(tabId as 'patch-notes' | 'tasks')
-                    }
+                    onChange={(tabId) => setVersionDetailTab(tabId)}
                   />
 
-                  {versionDetailTab === 'patch-notes' ? (
+                  {isVersionDetailAddonSubTab ? (
+                    <NestedAddonTabBody
+                      target="product.detail"
+                      region={versionDetailAddonRegion}
+                      activeTabId={versionDetailTab}
+                      context={addonProductContext}
+                    />
+                  ) : versionDetailTab === 'patch-notes' ? (
                     selectedVersion.PatchNotes ? (
                       <div
                         className="prose dark:prose-invert max-w-none text-sm"

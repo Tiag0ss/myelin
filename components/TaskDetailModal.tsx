@@ -35,6 +35,7 @@ import AddonContributionHost, {
   useAddonTabContributions,
 } from '@/components/addons/AddonContributionHost';
 import AddonTabBodyHosts from '@/components/addons/AddonTabBodyHosts';
+import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import { useAddonFormBridge } from '@/components/addons/useAddonFormBridge';
 import { emitEvent, setAddonHostContext } from '@/lib/addons/host';
 import { getAddonFieldValues } from '@/lib/addons/contributionRegistry';
@@ -42,6 +43,7 @@ import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
 import { addonForm } from '@/lib/addons/formBridge';
 import AddSubtasksComposer, { type AddSubtasksRow } from '@/components/tasks/AddSubtasksComposer';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
+import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 
 interface TaskDetailModalProps {
   projectId: number;
@@ -302,7 +304,7 @@ export default function TaskDetailModal({
   const [uploadingFile, setUploadingFile] = useState(false);
   const [allocationsPage, setAllocationsPage] = useState(1);
   const [timeEntriesPage, setTimeEntriesPage] = useState(1);
-  const [hoursSubTab, setHoursSubTab] = useState<'planning' | 'allocations' | 'time'>('planning');
+  const [hoursSubTab, setHoursSubTab] = useState<string>('planning');
   const [expandedAllocationGroups, setExpandedAllocationGroups] = useState<Set<string>>(new Set());
   const [showTagSelector, setShowTagSelector] = useState(false);
   const [modalMessage, setModalMessage] = useState<
@@ -2186,13 +2188,39 @@ export default function TaskDetailModal({
   }, [activeTab, visibleTabKey, addonTabs]);
 
   const visibleHoursSubTabKey = visibleHoursSubTabs.join(',');
+  const nativeHoursPageTabs = React.useMemo(
+    () =>
+      visibleHoursSubTabs.map((tab) => ({
+        id: tab,
+        label:
+          tab === 'planning' ? 'Planning & Dependencies' :
+          tab === 'allocations' ? t('lit.plannedAllocations') :
+          t('lit.timeEntries'),
+      })),
+    // visibleHoursSubTabs is rebuilt each render; key captures membership.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- visibleHoursSubTabKey
+    [visibleHoursSubTabKey, t]
+  );
+  const {
+    tabs: hoursPageTabs,
+    isAddonSubTab: isHoursAddonSubTab,
+    region: hoursAddonRegion,
+  } = useNestedAddonPageTabs({
+    target: 'task.detail',
+    parentTabId: 'hours',
+    nativeTabs: nativeHoursPageTabs,
+    context: addonTaskContext,
+    activeId: hoursSubTab,
+  });
+
   useEffect(() => {
     if (visibleHoursSubTabs.length === 0) return;
-    if (!visibleHoursSubTabs.includes(hoursSubTab)) {
+    if (isHoursAddonSubTab) return;
+    if (!(visibleHoursSubTabs as readonly string[]).includes(hoursSubTab)) {
       setHoursSubTab(visibleHoursSubTabs[0]);
     }
      
-  }, [hoursSubTab, visibleHoursSubTabKey]);
+  }, [hoursSubTab, visibleHoursSubTabKey, isHoursAddonSubTab]);
 
   const mainPageTabs = [
     ...visibleTabs.map((tab) => ({
@@ -2212,14 +2240,6 @@ export default function TaskDetailModal({
       label: tab.label || tab.id,
     })),
   ];
-
-  const hoursPageTabs = visibleHoursSubTabs.map((tab) => ({
-    id: tab,
-    label:
-      tab === 'planning' ? 'Planning & Dependencies' :
-      tab === 'allocations' ? t('lit.plannedAllocations') :
-      t('lit.timeEntries'),
-  }));
 
   const handleExportTaskPdf = async () => {
     if (!task?.Id) {
@@ -3744,11 +3764,11 @@ export default function TaskDetailModal({
               </div>
             ) : (
             <div className="space-y-5">
-              {visibleHoursSubTabs.length > 0 ? (
+              {hoursPageTabs.length > 0 ? (
               <PageTabs
                 tabs={hoursPageTabs}
                 activeId={hoursSubTab}
-                onChange={(id) => setHoursSubTab(id as 'planning' | 'allocations' | 'time')}
+                onChange={(id) => setHoursSubTab(id)}
               />
               ) : (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -3756,6 +3776,15 @@ export default function TaskDetailModal({
                 </p>
               )}
 
+              {isHoursAddonSubTab ? (
+                <NestedAddonTabBody
+                  target="task.detail"
+                  region={hoursAddonRegion}
+                  activeTabId={hoursSubTab}
+                  context={addonTaskContext}
+                />
+              ) : (
+              <>
               {hoursSubTab === 'planning' && showHoursPlanningSubTab && (
                 <div className="space-y-4">
               {showSectionLabels && (isFieldVisible('parentTask') || isFieldVisible('dependsOn')) && (
@@ -4237,6 +4266,8 @@ export default function TaskDetailModal({
                   </>
                 )}
               </div>
+              )}
+              </>
               )}
             </div>
             )
