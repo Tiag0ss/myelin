@@ -2,7 +2,7 @@
 
 Comprehensive documentation of all features available in the application. Use this as the primary reference when implementing new features, writing tests, or onboarding new team members.
 
-**End-user manual (in-app):** `/docs` — step-by-step workflows, playbooks, and permission matrices.  
+**End-user manual (in-app):** `/docs` — Synapse vault manual under `docs/synapse-myelin-manual/` (markdown notes, wiki links, screenshots).  
 **Addon SDK (developers):** [ADDONS.md](ADDONS.md)  
 **Test scenarios:** [TESTING_SCENARIOS.md](../TESTING_SCENARIOS.md)  
 **Deploy/ops:** [README.md](../README.md), [DEPLOYMENT.md](../DEPLOYMENT.md)

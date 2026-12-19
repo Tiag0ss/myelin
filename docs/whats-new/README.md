@@ -9,7 +9,7 @@ Feature reference and end-user docs live elsewhere and should stay current even 
 | [`docs/FEATURES.md`](../FEATURES.md) | Engineer / agent feature SOT |
 | [`docs/ROLE_PERMISSIONS.md`](../ROLE_PERMISSIONS.md) | Permissions |
 | [`docs/mcp/`](../mcp/) | Remote MCP connect + Cursor rule |
-| [`docs/synapse-myelin-manual/`](../synapse-myelin-manual/) | Synapse vault end-user manual |
+| [`docs/synapse-myelin-manual/`](../synapse-myelin-manual/) | End-user manual source, served in-app at `/docs` |
 
 When you ship behaviour that users will notice, update **FEATURES** (and the Synapse manual when it is a user-facing flow) in the same change set as the code — do not wait for the next `whats-new:generate` pass.
 

@@ -29,7 +29,7 @@ Read this rule first. For depth, use scoped rules in `.cursor/rules/` and skills
 
 ```
 app/                   # App Router (shell via AuthenticatedAppGate)
-app/docs/               # In-app manual (frozen)
+app/docs/               # In-app manual (renders docs/synapse-myelin-manual)
 components/             # Live UI components
 lib/api/                # Frontend API clients + getApiUrl()
 server/modules/         # Live API domains (routes + helpers) — only mount

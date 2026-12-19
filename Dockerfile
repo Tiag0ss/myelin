@@ -106,6 +106,8 @@ COPY --from=builder /app/server/database ./dist/server/database
 COPY --from=builder /app/lib/i18n/locales ./lib/i18n/locales
 # What’s New changelog (static JSON; read at runtime by /api/whats-new).
 COPY --from=builder /app/docs/whats-new ./docs/whats-new
+# In-app user manual (Synapse vault markdown + screenshots), served at /docs.
+COPY --from=builder /app/docs/synapse-myelin-manual ./docs/synapse-myelin-manual
 
 # Copy production dependencies
 COPY --from=deps /app/node_modules ./node_modules

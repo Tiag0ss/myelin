@@ -48,9 +48,10 @@ Thumbs.db
 .gitignore
 .gitattributes
 
-# Documentation (not needed in container)
+# Documentation (keep the in-app Synapse manual markdown)
 *.md
 !README.md
+!docs/synapse-myelin-manual/**/*.md
 
 # CI/CD
 .github/

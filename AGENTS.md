@@ -16,7 +16,7 @@ Cursor agents: read **`.cursor/rules/myelin.mdc`** (always on) plus scoped rules
 | Addons SDK (developer) | [docs/ADDONS.md](docs/ADDONS.md) |
 | Permissions | [docs/ROLE_PERMISSIONS.md](docs/ROLE_PERMISSIONS.md) |
 | Manual test catalog | [TESTING_SCENARIOS.md](TESTING_SCENARIOS.md) |
-| End-user manual | `/docs` in app |
+| End-user manual | `/docs` in app (source: `docs/synapse-myelin-manual/`) |
 | Deploy / Redis / env | [README.md](README.md) |
 
 ## Layout

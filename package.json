@@ -58,6 +58,8 @@
     "ioredis": "^5.11.1",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.23.0",
+    "marked": "^18.4.2",
+    "mermaid": "^13.0.0",
     "mssql": "^11.0.1",
     "multer": "^2.0.2",
     "mysql2": "^3.16.3",
