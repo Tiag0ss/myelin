@@ -66,7 +66,7 @@ export const PREFERENCES_EARLY_APPLY_SCRIPT = `
     if (themeMode === 'system' || themeMode === 'light' || themeMode === 'dark') {
       root.setAttribute('data-theme-mode', themeMode);
     }
-    if (themePalette === 'synapse' || themePalette === 'catppuccin' || themePalette === 'ocean' || themePalette === 'forest') {
+    if (themePalette === 'synapse' || themePalette === 'catppuccin' || themePalette === 'ocean' || themePalette === 'forest' || themePalette === 'ledger' || themePalette === 'ember') {
       root.setAttribute('data-theme-palette', themePalette);
     } else {
       root.setAttribute('data-theme-palette', 'synapse');

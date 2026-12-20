@@ -1,8 +1,8 @@
 export type ThemeMode = 'system' | 'light' | 'dark';
 
-export type ThemePalette = 'synapse' | 'catppuccin' | 'ocean' | 'forest';
+export type ThemePalette = 'synapse' | 'catppuccin' | 'ocean' | 'forest' | 'ledger' | 'ember';
 
-export const THEME_PALETTES: ThemePalette[] = ['synapse', 'catppuccin', 'ocean', 'forest'];
+export const THEME_PALETTES: ThemePalette[] = ['synapse', 'catppuccin', 'ocean', 'forest', 'ledger', 'ember'];
 
 export const DEFAULT_THEME_PALETTE: ThemePalette = 'synapse';
 
@@ -14,6 +14,8 @@ export const THEME_PALETTE_META: Record<
   catppuccin: { label: 'Catppuccin', swatchLight: '#8839ef', swatchDark: '#cba6f7' },
   ocean: { label: 'Ocean', swatchLight: '#0369a1', swatchDark: '#38bdf8' },
   forest: { label: 'Forest', swatchLight: '#059669', swatchDark: '#34d399' },
+  ledger: { label: 'Ledger', swatchLight: '#0070f2', swatchDark: '#4db1ff' },
+  ember: { label: 'Ember', swatchLight: '#c2410c', swatchDark: '#fb923c' },
 };
 
 const THEME_STORAGE_KEY = 'themeMode';

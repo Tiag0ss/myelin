@@ -66,6 +66,8 @@ flowchart LR
 | **Catppuccin** | Alternate accent pack |
 | **Ocean** | Blue-forward accents |
 | **Forest** | Green-forward accents |
+| **Ledger** | Cool grey surfaces with a strong blue accent |
+| **Ember** | Warm paper / charcoal surfaces with an orange accent |
 
 3. Palettes work with both light and dark modes (`data-theme-palette` on the document).
 

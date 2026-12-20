@@ -126,6 +126,10 @@ class PmSettingsConfigurable : Configurable {
             "ocean-light",
             "forest-dark",
             "forest-light",
+            "ledger-dark",
+            "ledger-light",
+            "ember-dark",
+            "ember-light",
         )
 
         fun normalizeTheme(raw: String?): String {

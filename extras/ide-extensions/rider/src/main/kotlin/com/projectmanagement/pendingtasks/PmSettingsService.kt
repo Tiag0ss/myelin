@@ -19,7 +19,7 @@ data class PmSettingsState(
     var kanbanLayout: String = "horizontal",
     var kanbanHiddenStatuses: String = "",
     var kanbanMaxVisibleCards: Int = 2,
-    /** auto | synapse-dark | synapse-light | catppuccin-* | ocean-* | forest-* */
+    /** auto | synapse-dark | synapse-light | catppuccin-* | ocean-* | forest-* | ledger-* | ember-* */
     var kanbanTheme: String = "auto",
     var aiInProgressStatusId: Int = 0,
     /**

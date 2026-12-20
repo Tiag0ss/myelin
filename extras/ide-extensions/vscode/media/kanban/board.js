@@ -16,7 +16,7 @@
     ideDark: null,
   };
 
-  var THEME_PALETTES = { synapse: 1, catppuccin: 1, ocean: 1, forest: 1 };
+  var THEME_PALETTES = { synapse: 1, catppuccin: 1, ocean: 1, forest: 1, ledger: 1, ember: 1 };
 
   /**
    * @param {string} themeKey
@@ -32,7 +32,7 @@
       palette = 'synapse';
       mode = null;
     } else {
-      var m = key.match(/^(synapse|catppuccin|ocean|forest)-(light|dark)$/);
+      var m = key.match(/^(synapse|catppuccin|ocean|forest|ledger|ember)-(light|dark)$/);
       if (m) {
         palette = m[1];
         mode = /** @type {'light' | 'dark'} */ (m[2]);

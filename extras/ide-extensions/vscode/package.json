@@ -103,7 +103,11 @@
             "ocean-dark",
             "ocean-light",
             "forest-dark",
-            "forest-light"
+            "forest-light",
+            "ledger-dark",
+            "ledger-light",
+            "ember-dark",
+            "ember-light"
           ],
           "default": "auto",
           "description": "Myelin Kanban theme palette (auto = Synapse following the IDE color theme)"

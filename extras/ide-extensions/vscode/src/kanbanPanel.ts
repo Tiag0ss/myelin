@@ -58,6 +58,10 @@ const KANBAN_THEMES = new Set([
   'ocean-light',
   'forest-dark',
   'forest-light',
+  'ledger-dark',
+  'ledger-light',
+  'ember-dark',
+  'ember-light',
 ]);
 
 export function getKanbanTheme(): string {

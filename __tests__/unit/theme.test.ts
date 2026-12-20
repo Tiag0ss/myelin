@@ -87,6 +87,11 @@ describe('theme', () => {
       expect(getStoredThemePalette()).toBe('catppuccin');
     });
 
+    it.each(['ledger', 'ember'] as const)('returns stored palette %s', (palette) => {
+      localStorage.setItem('themePalette', palette);
+      expect(getStoredThemePalette()).toBe(palette);
+    });
+
     it('falls back to synapse for invalid values', () => {
       localStorage.setItem('themePalette', 'invalid');
       expect(getStoredThemePalette()).toBe(DEFAULT_THEME_PALETTE);
@@ -111,6 +116,12 @@ describe('theme', () => {
       setThemePalette('forest');
       expect(localStorage.getItem('themePalette')).toBe('forest');
       expect(mockRoot.setAttribute).toHaveBeenCalledWith('data-theme-palette', 'forest');
+    });
+
+    it.each(['ledger', 'ember'] as const)('persists and applies palette %s', (palette) => {
+      setThemePalette(palette);
+      expect(localStorage.getItem('themePalette')).toBe(palette);
+      expect(mockRoot.setAttribute).toHaveBeenCalledWith('data-theme-palette', palette);
     });
   });
 

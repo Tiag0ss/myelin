@@ -77,7 +77,7 @@ namespace ProjectManagement.PendingTasks
 
         [Category("Kanban")]
         [DisplayName("Theme")]
-        [Description("auto | synapse-dark | synapse-light | catppuccin-dark | catppuccin-light | ocean-dark | ocean-light | forest-dark | forest-light")]
+        [Description("auto | synapse-dark | synapse-light | catppuccin-dark | catppuccin-light | ocean-dark | ocean-light | forest-dark | forest-light | ledger-dark | ledger-light | ember-dark | ember-light")]
         public string KanbanTheme
         {
             get => _kanbanTheme;
@@ -127,6 +127,10 @@ namespace ProjectManagement.PendingTasks
             "ocean-light",
             "forest-dark",
             "forest-light",
+            "ledger-dark",
+            "ledger-light",
+            "ember-dark",
+            "ember-light",
         };
 
         internal static string NormalizeTheme(string? value)
