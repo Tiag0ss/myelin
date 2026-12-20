@@ -14,5 +14,25 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
   },
+  // marked is ESM-only; Jest's CJS runtime cannot load it unless we transform it.
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', {}],
+    '^.+\\.js$': [
+      'ts-jest',
+      {
+        tsconfig: {
+          allowJs: true,
+          checkJs: false,
+          module: 'commonjs',
+          esModuleInterop: true,
+          target: 'ES2020',
+        },
+      },
+    ],
+  },
+  transformIgnorePatterns: [
+    '/node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?marked/)',
+    '\\.pnp\\.[^\\/]+$',
+  ],
   setupFilesAfterEnv: ['<rootDir>/__tests__/setup.ts'],
 };
