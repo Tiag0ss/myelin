@@ -331,6 +331,18 @@
         "Nested PageTabs (organization statuses / integrations / expense taxonomy / agent docs, task Plan hours, application and product version detail, project reporting and sprints, administration settings) accept addon sub-tabs",
         "Opening a task from an addon (MyelinAddon.openTask) opens the task detail modal in place"
       ]
+    },
+    {
+      "version": "1.7.0",
+      "date": "2026-12-27",
+      "title": "TSUI controls, new palettes, and vault manual",
+      "items": [
+        "Login, forms, and screens now use TSUI floating-label fields, buttons, and matching themed scrollbars — Planning Gantt stays as it is",
+        "Ledger (cool grey, blue accent) and Ember (warm paper / charcoal, orange accent) palettes in the web app, docs, and IDE extensions",
+        "The in-app /docs manual renders the Synapse vault notes, with wiki links, screenshots, and Mermaid diagrams",
+        "Addons use the same TSUI fields and buttons; MyelinAddon.ui.tsui can mount any allowlisted TSUI component",
+        "Addon modals and drawers use the same Synapse panel colours as the rest of the app, and action buttons stay in a row"
+      ]
     }
   ]
 }

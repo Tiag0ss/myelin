@@ -1,6 +1,6 @@
 {
   "name": "myelin",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "main": "extras/desktop/main.js",
   "private": true,
   "scripts": {

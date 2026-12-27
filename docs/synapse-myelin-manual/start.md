@@ -1,7 +1,7 @@
 # Myelin manual (Synapse vault)
 
-**Manual version:** 1.6.1  
-**Date:** 2026-12-08  
+**Manual version:** 1.7.0  
+**Date:** 2026-12-27  
 **Language:** English
 
 This vault is the end-user and operator guide for **Myelin**. Import the ZIP into a Synapse vault, then replace screenshot placeholders under `media/` with real PNGs.
