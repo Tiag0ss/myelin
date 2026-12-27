@@ -12,4 +12,4 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAgeExclude:
-  - '@tiag0ss/tsui@0.1.1'
+  - '@tiag0ss/tsui@0.1.1 || 0.1.2'

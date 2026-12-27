@@ -46,6 +46,7 @@ describe('addon simpleMarkdown + contribution types', () => {
       'markdown',
       'json',
       'button',
+      'tsui',
       'panel',
     ]) {
       expect(types).toContain(t);

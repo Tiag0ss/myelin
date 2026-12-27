@@ -39,7 +39,7 @@ export const API_MEMBER_DOCS: Record<string, string> = {
   emit: 'Emit a client event (rare in addons).',
   getContext: 'Snapshot of user / org / open task / ticket / activeTab.',
   api: 'Session JWT HTTP helpers + `api.addonData` for Addon_* tables.',
-  ui: 'Host UI kit: toast, confirm, button, textField, numberField, dateField, textarea, select, multiselect, radioGroup, checkbox, file, helpText, heading, divider, badge, link, markdown, jsonField.',
+  ui: 'Host UI kit: toast, confirm, TSUI button/fields, helpText, heading, divider, badge, link, markdown, jsonField, tabs, modal, drawer, boards, tsui, tsuiComponents.',
   hostApi: 'Host major version (must match manifest `hostApi`).',
 };
 

@@ -1156,8 +1156,37 @@
                 render: function (panel) {
                   MyelinAddon.ui.helpText(
                     panel,
-                    'ui.modal, ui.drawer, i18n.t, and navigate.'
+                    'ui.modal, ui.drawer, i18n.t, navigate, and ui.tsui for any allowlisted TSUI component.'
                   );
+                  MyelinAddon.ui.tsui(panel, {
+                    component: 'Banner',
+                    props: { tone: 'info' },
+                    children: 'TSUI Banner mounted with MyelinAddon.ui.tsui',
+                  });
+                  var tsuiSelectValue = 'alpha';
+                  var tsuiSelectOptions = [
+                    { value: 'alpha', label: 'Alpha' },
+                    { value: 'beta', label: 'Beta' },
+                  ];
+                  function tsuiSelectSpec() {
+                    return {
+                      component: 'FloatLabel',
+                      props: { label: 'TSUI searchable', variant: 'in' },
+                      children: {
+                        component: 'SearchableSelect',
+                        props: {
+                          value: tsuiSelectValue,
+                          options: tsuiSelectOptions,
+                          onChange: function (value) {
+                            tsuiSelectValue = value;
+                            MyelinAddon.ui.toast({ type: 'info', message: 'TSUI select: ' + value });
+                            tsuiSelect.update(tsuiSelectSpec());
+                          },
+                        },
+                      },
+                    };
+                  }
+                  var tsuiSelect = MyelinAddon.ui.tsui(panel, tsuiSelectSpec());
                   var row = document.createElement('div');
                   row.className = 'flex flex-wrap gap-2 my-2';
                   panel.appendChild(row);

@@ -1,6 +1,6 @@
 {
   "hostApi": 2,
-  "generatedAt": "2026-12-08T22:52:00.899Z",
+  "generatedAt": "2026-12-27T04:02:11.332Z",
   "maxZipBytes": 26214400,
   "coreTables": [
     "ActiveTimers",
@@ -479,6 +479,10 @@
     {
       "id": "timeline",
       "documentation": "Activity timeline (items with at / title)"
+    },
+    {
+      "id": "tsui",
+      "documentation": "tsui"
     },
     {
       "id": "tab",

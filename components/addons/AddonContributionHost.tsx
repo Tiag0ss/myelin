@@ -4,8 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getAddonFieldValues,
   listContributions,
-  setAddonFieldValue,
-  subscribeRegistry,
+  subscribeRegistryAndCatchUp,
   type AddonContext,
   type ContributionDef,
 } from '@/lib/addons/contributionRegistry';
@@ -16,11 +15,11 @@ import {
   unregisterHostMount,
 } from '@/lib/addons/hostFocus';
 import { runWithAddonKey } from '@/lib/addons/apiClient';
-import {
-  badgeVariantClass,
-  buttonVariantClass,
-  renderSimpleMarkdown,
-} from '@/lib/addons/simpleMarkdown';
+import { renderSimpleMarkdown } from '@/lib/addons/simpleMarkdown';
+import AddonContributionField from '@/components/addons/AddonContributionField';
+import { AddonTsuiContribution } from '@/components/addons/AddonTsuiTree';
+import { AddonUiBadge, AddonUiButton } from '@/components/addons/AddonUiButton';
+import { Divider, Link } from '@tiag0ss/tsui';
 import AddonKanbanBoard from '@/components/addons/AddonKanbanBoard';
 import AddonGanttBoard from '@/components/addons/AddonGanttBoard';
 import AddonTableBoard from '@/components/addons/AddonTableBoard';
@@ -48,10 +47,6 @@ type Props = {
   activeTabOnly?: boolean;
 };
 
-const fieldInputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm';
-const fieldLabelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
-
 function isVisible(c: ContributionDef, ctx: AddonContext): boolean {
   if (!c.when) return true;
   try {
@@ -65,18 +60,6 @@ function resolveRegionList(region?: string, regions?: string[]): string[] {
   if (regions && regions.length > 0) return regions;
   if (region) return [region];
   return [];
-}
-
-function FieldLabel({ label }: { label?: string }) {
-  if (!label) return null;
-  return <label className={fieldLabelClass}>{label}</label>;
-}
-
-function runChange(c: ContributionDef, ctx: AddonContext, value: unknown) {
-  setAddonFieldValue(c.id, value);
-  void Promise.resolve(runWithAddonKey(c.addonKey, () => c.onChange?.(ctx, value))).catch((err) =>
-    console.error('[MyelinAddon] onChange failed', c.id, err)
-  );
 }
 
 function runClick(c: ContributionDef, ctx: AddonContext, value?: unknown) {
@@ -102,7 +85,7 @@ export default function AddonContributionHost({
   const regionList = resolveRegionList(region, regions);
   const regionKey = regionList.join('|');
 
-  useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
+  useEffect(() => subscribeRegistryAndCatchUp(() => bump((n) => n + 1)), []);
 
   useEffect(() => {
     const mountId = mountIdRef.current;
@@ -182,24 +165,21 @@ export default function AddonContributionHost({
       {items.map((c) => {
         if (c.type === 'button') {
           return (
-            <button
+            <AddonUiButton
               key={c.id}
-              type="button"
-              className={buttonVariantClass(c.variant)}
+              label={c.label || c.id}
+              variant={c.variant}
               onClick={() => runClick(c, ctx)}
-            >
-              {c.label || c.id}
-            </button>
+            />
           );
         }
 
         if (c.type === 'link') {
           const href = c.href || '#';
           return (
-            <a
+            <Link
               key={c.id}
               href={href}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
               onClick={(e) => {
                 if (c.onClick) {
                   e.preventDefault();
@@ -208,13 +188,13 @@ export default function AddonContributionHost({
               }}
             >
               {c.label || href}
-            </a>
+            </Link>
           );
         }
 
         if (c.type === 'help') {
           return (
-            <p key={c.id} className="text-sm text-gray-500 dark:text-gray-400">
+            <p key={c.id} className="text-sm text-[var(--pm-muted)]">
               {c.content || c.label || ''}
             </p>
           );
@@ -222,30 +202,23 @@ export default function AddonContributionHost({
 
         if (c.type === 'heading') {
           return (
-            <h3
-              key={c.id}
-              className="text-sm font-semibold text-gray-900 dark:text-gray-100"
-            >
+            <h3 key={c.id} className="text-sm font-semibold text-[var(--pm-text)]">
               {c.content || c.label || c.id}
             </h3>
           );
         }
 
         if (c.type === 'divider') {
-          return (
-            <hr
-              key={c.id}
-              className="border-0 border-t border-gray-200 dark:border-gray-700 my-1"
-              aria-hidden
-            />
-          );
+          return <Divider key={c.id} />;
         }
 
         if (c.type === 'badge') {
           return (
-            <span key={c.id} className={badgeVariantClass(c.variant)}>
-              {c.content || c.label || c.id}
-            </span>
+            <AddonUiBadge
+              key={c.id}
+              label={c.content || c.label || c.id}
+              variant={c.variant}
+            />
           );
         }
 
@@ -261,183 +234,31 @@ export default function AddonContributionHost({
           );
         }
 
-        if (c.type === 'text' || c.type === 'textarea' || c.type === 'number') {
-          const shared = {
-            className: fieldInputClass + (c.type === 'textarea' ? ' min-h-[80px]' : ''),
-            placeholder: c.placeholder,
-            defaultValue: String(getAddonFieldValues()[c.id] ?? c.content ?? ''),
-            min: c.min as number | string | undefined,
-            max: c.max as number | string | undefined,
-            step: c.step as number | string | undefined,
-            onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-              const raw = e.target.value;
-              const value = c.type === 'number' ? (raw === '' ? null : Number(raw)) : raw;
-              runChange(c, ctx, value);
-            },
-          };
-          return (
-            <div key={c.id}>
-              <FieldLabel label={c.label} />
-              {c.type === 'textarea' ? (
-                <textarea {...shared} />
-              ) : (
-                <input type={c.type === 'number' ? 'number' : 'text'} {...shared} />
-              )}
-            </div>
-          );
+        if (
+          c.type === 'text' ||
+          c.type === 'textarea' ||
+          c.type === 'number' ||
+          c.type === 'date' ||
+          c.type === 'datetime' ||
+          c.type === 'select' ||
+          c.type === 'multiselect' ||
+          c.type === 'radio' ||
+          c.type === 'checkbox' ||
+          c.type === 'file' ||
+          c.type === 'json'
+        ) {
+          return <AddonContributionField key={c.id} contribution={c} ctx={ctx} />;
         }
 
-        if (c.type === 'date' || c.type === 'datetime') {
+        if (c.type === 'tsui') {
           return (
-            <div key={c.id}>
-              <FieldLabel label={c.label} />
-              <input
-                type={c.type === 'datetime' ? 'datetime-local' : 'date'}
-                className={fieldInputClass}
-                defaultValue={String(getAddonFieldValues()[c.id] ?? c.content ?? '')}
-                min={c.min != null ? String(c.min) : undefined}
-                max={c.max != null ? String(c.max) : undefined}
-                onChange={(e) => runChange(c, ctx, e.target.value)}
-              />
-            </div>
-          );
-        }
-
-        if (c.type === 'select') {
-          return (
-            <div key={c.id}>
-              <FieldLabel label={c.label} />
-              <select
-                className={fieldInputClass}
-                defaultValue={String(getAddonFieldValues()[c.id] ?? '')}
-                onChange={(e) => runChange(c, ctx, e.target.value)}
-              >
-                {(c.options || []).map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          );
-        }
-
-        if (c.type === 'multiselect') {
-          const stored = getAddonFieldValues()[c.id];
-          const selected = Array.isArray(stored)
-            ? stored.map(String)
-            : typeof stored === 'string' && stored
-              ? stored.split(',')
-              : [];
-          return (
-            <div key={c.id}>
-              <FieldLabel label={c.label} />
-              <select
-                multiple
-                className={fieldInputClass + ' min-h-[88px]'}
-                defaultValue={selected}
-                onChange={(e) => {
-                  const values = Array.from(e.target.selectedOptions).map((o) => o.value);
-                  runChange(c, ctx, values);
-                }}
-              >
-                {(c.options || []).map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          );
-        }
-
-        if (c.type === 'radio') {
-          const current = String(getAddonFieldValues()[c.id] ?? c.content ?? '');
-          return (
-            <fieldset key={c.id} className="space-y-1.5">
-              {c.label && (
-                <legend className={fieldLabelClass}>{c.label}</legend>
-              )}
-              {(c.options || []).map((o) => (
-                <label
-                  key={o.value}
-                  className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"
-                >
-                  <input
-                    type="radio"
-                    name={c.id}
-                    value={o.value}
-                    defaultChecked={current === o.value}
-                    onChange={() => runChange(c, ctx, o.value)}
-                  />
-                  {o.label}
-                </label>
-              ))}
-            </fieldset>
-          );
-        }
-
-        if (c.type === 'checkbox') {
-          return (
-            <label
+            <AddonTsuiContribution
               key={c.id}
-              className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"
-            >
-              <input
-                type="checkbox"
-                defaultChecked={!!getAddonFieldValues()[c.id]}
-                onChange={(e) => runChange(c, ctx, e.target.checked)}
-              />
-              {c.label || c.id}
-            </label>
-          );
-        }
-
-        if (c.type === 'file') {
-          return (
-            <div key={c.id}>
-              <FieldLabel label={c.label} />
-              <input
-                type="file"
-                accept={c.accept}
-                multiple={!!c.multiple}
-                className="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-sm"
-                onChange={(e) => {
-                  const files = e.target.files ? Array.from(e.target.files) : [];
-                  const value = c.multiple ? files : files[0] || null;
-                  runChange(c, ctx, value);
-                }}
-              />
-            </div>
-          );
-        }
-
-        if (c.type === 'json') {
-          const stored = getAddonFieldValues()[c.id];
-          const initial =
-            typeof stored === 'string'
-              ? stored
-              : stored != null
-                ? JSON.stringify(stored, null, 2)
-                : c.content || '{\n  \n}';
-          return (
-            <div key={c.id}>
-              <FieldLabel label={c.label} />
-              <textarea
-                className={fieldInputClass + ' min-h-[120px] font-mono text-xs'}
-                placeholder={c.placeholder || '{ }'}
-                defaultValue={initial}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  try {
-                    const parsed = JSON.parse(raw);
-                    runChange(c, ctx, parsed);
-                  } catch {
-                    setAddonFieldValue(c.id, raw);
-                  }
-                }}
-              />
-            </div>
+              component={c.component}
+              props={c.props}
+              children={c.children}
+              content={c.content}
+            />
           );
         }
 
@@ -489,7 +310,7 @@ export default function AddonContributionHost({
 
 export function useAddonTabContributions(target: string, context?: AddonContext) {
   const [, bump] = useState(0);
-  useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
+  useEffect(() => subscribeRegistryAndCatchUp(() => bump((n) => n + 1)), []);
   const ctx = { ...getAddonHostContext(), ...(context || {}) };
   return listContributions(target, 'tabs').filter((c) => c.type === 'tab' && isVisible(c, ctx));
 }
@@ -501,7 +322,7 @@ export function useAddonContributions(
   context?: AddonContext
 ) {
   const [, bump] = useState(0);
-  useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
+  useEffect(() => subscribeRegistryAndCatchUp(() => bump((n) => n + 1)), []);
   const ctx = { ...getAddonHostContext(), ...(context || {}) };
   const regionList = Array.isArray(regions) ? regions : [regions];
   return regionList.flatMap((r) => listContributions(target, r).filter((c) => isVisible(c, ctx)));

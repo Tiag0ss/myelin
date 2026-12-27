@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
-import { getPage, subscribeRegistry } from '@/lib/addons/contributionRegistry';
+import { getPage, subscribeRegistryAndCatchUp } from '@/lib/addons/contributionRegistry';
 import { getAddonHostContext } from '@/lib/addons/host';
 import { runWithAddonKey } from '@/lib/addons/apiClient';
 
@@ -16,7 +16,7 @@ function AddonPageContent() {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [, bump] = useState(0);
 
-  useEffect(() => subscribeRegistry(() => bump((n) => n + 1)), []);
+  useEffect(() => subscribeRegistryAndCatchUp(() => bump((n) => n + 1)), []);
 
   const page = getPage(addonKey, subPath);
 

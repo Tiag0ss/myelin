@@ -81,16 +81,16 @@ export default function AddonHostActionsBridge() {
 
   if (overlay.kind === 'drawer') {
     return (
-      <div className="fixed inset-0 z-[200] flex justify-end">
+      <div className="pm-app fixed inset-0 z-[200] flex justify-end text-[var(--pm-text)]">
         <button type="button" className="absolute inset-0 bg-black/40" aria-label="Close" onClick={close} />
         <div
-          className={`relative h-full w-full ${panelWidth} bg-white dark:bg-gray-800 shadow-xl border-l border-gray-200 dark:border-gray-700 flex flex-col`}
+          className={`relative flex h-full w-full ${panelWidth} flex-col border-l border-[var(--pm-border)] bg-[var(--pm-panel)] shadow-xl`}
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{overlay.title}</h2>
+          <div className="flex items-center justify-between border-b border-[var(--pm-border)] px-4 py-3">
+            <h2 className="text-sm font-semibold text-[var(--pm-text)]">{overlay.title}</h2>
             <button
               type="button"
-              className="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 text-xl leading-none"
+              className="text-xl leading-none text-[var(--pm-muted)] hover:text-[var(--pm-text)]"
               onClick={close}
             >
               ×
@@ -103,16 +103,16 @@ export default function AddonHostActionsBridge() {
   }
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+    <div className="pm-app fixed inset-0 z-[200] flex items-center justify-center p-4 text-[var(--pm-text)]">
       <button type="button" className="absolute inset-0 bg-black/40" aria-label="Close" onClick={close} />
       <div
-        className={`relative w-full ${panelWidth} max-h-[90vh] overflow-hidden rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 flex flex-col`}
+        className={`relative flex w-full ${panelWidth} max-h-[90vh] flex-col overflow-hidden rounded-xl border border-[var(--pm-border)] bg-[var(--pm-panel)] shadow-xl`}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{overlay.title}</h2>
+        <div className="flex items-center justify-between border-b border-[var(--pm-border)] px-4 py-3">
+          <h2 className="text-sm font-semibold text-[var(--pm-text)]">{overlay.title}</h2>
           <button
             type="button"
-            className="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 text-xl leading-none"
+            className="text-xl leading-none text-[var(--pm-muted)] hover:text-[var(--pm-text)]"
             onClick={close}
           >
             ×

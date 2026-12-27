@@ -10,7 +10,7 @@ export type KnownContributionRegion =
   | 'actions' | 'tabs' | 'footer' | 'header' | 'details.afterTitle' | 'details.afterDescription' | 'details.beforeStatus' | 'details.afterAssignees' | 'details.afterEffort' | 'details.beforeCustomFields' | 'details.end' | 'sidebar' | 'fields' | 'tab.body'
   | `tab.${string}`;
 
-export type KnownContributionType = 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json' | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'kanban' | 'gantt' | 'table' | 'list' | 'chart' | 'emptyState' | 'metric' | 'tree' | 'timeline' | 'tab' | 'panel';
+export type KnownContributionType = 'button' | 'link' | 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json' | 'help' | 'heading' | 'divider' | 'badge' | 'markdown' | 'kanban' | 'gantt' | 'table' | 'list' | 'chart' | 'emptyState' | 'metric' | 'tree' | 'timeline' | 'tsui' | 'tab' | 'panel';
 
 export type AddonSaveEntity = 'task' | 'ticket' | 'time-entry' | 'call-record' | 'customer' | 'project' | 'timer' | 'allocation' | 'expense' | 'memo' | 'user' | 'organization' | 'application' | 'product';
 
@@ -62,6 +62,10 @@ export type ContributionDef<T extends string = string> = {
   content?: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
+  /** type: 'tsui' */
+  component?: string;
+  props?: Record<string, unknown>;
+  children?: unknown;
   tabId?: string;
   href?: string;
   variant?: 'primary' | 'secondary' | 'danger';
@@ -216,11 +220,11 @@ export type AddonUi = {
       className?: string;
       variant?: 'primary' | 'secondary' | 'danger';
     }
-  ) => HTMLButtonElement;
+  ) => HTMLElement;
   textField: (
     parent: HTMLElement,
     opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }
-  ) => HTMLInputElement;
+  ) => { value: string; element: HTMLElement };
   numberField: (
     parent: HTMLElement,
     opts: {
@@ -232,7 +236,7 @@ export type AddonUi = {
       step?: number;
       onChange?: (v: number | null) => void;
     }
-  ) => HTMLInputElement;
+  ) => { value: string; element: HTMLElement };
   dateField: (
     parent: HTMLElement,
     opts: {
@@ -241,11 +245,11 @@ export type AddonUi = {
       includeTime?: boolean;
       onChange?: (v: string) => void;
     }
-  ) => HTMLInputElement;
+  ) => { value: string; element: HTMLElement };
   textarea: (
     parent: HTMLElement,
     opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }
-  ) => HTMLTextAreaElement;
+  ) => { value: string; element: HTMLElement };
   select: (
     parent: HTMLElement,
     opts: {
@@ -254,7 +258,7 @@ export type AddonUi = {
       options: Array<{ value: string; label: string }>;
       onChange?: (v: string) => void;
     }
-  ) => HTMLSelectElement;
+  ) => { value: string; element: HTMLElement };
   multiselect: (
     parent: HTMLElement,
     opts: {
@@ -263,7 +267,7 @@ export type AddonUi = {
       options: Array<{ value: string; label: string }>;
       onChange?: (v: string[]) => void;
     }
-  ) => HTMLSelectElement;
+  ) => { value: string; values?: string[]; element: HTMLElement };
   radioGroup: (
     parent: HTMLElement,
     opts: {
@@ -273,11 +277,11 @@ export type AddonUi = {
       options: Array<{ value: string; label: string }>;
       onChange?: (v: string) => void;
     }
-  ) => HTMLFieldSetElement;
+  ) => { value: string; element: HTMLElement };
   checkbox: (
     parent: HTMLElement,
     opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }
-  ) => HTMLInputElement;
+  ) => { value: string; checked?: boolean; element: HTMLElement };
   file: (
     parent: HTMLElement,
     opts: {
@@ -286,14 +290,14 @@ export type AddonUi = {
       multiple?: boolean;
       onChange?: (files: File[]) => void;
     }
-  ) => HTMLInputElement;
+  ) => { value: string; element: HTMLElement };
   helpText: (parent: HTMLElement, text: string) => HTMLParagraphElement;
   heading: (parent: HTMLElement, text: string) => HTMLHeadingElement;
   divider: (parent: HTMLElement) => HTMLHRElement;
   badge: (
     parent: HTMLElement,
     opts: { label: string; variant?: 'primary' | 'secondary' | 'danger' }
-  ) => HTMLSpanElement;
+  ) => HTMLElement;
   link: (
     parent: HTMLElement,
     opts: { label: string; href: string; onClick?: () => void }
@@ -302,7 +306,12 @@ export type AddonUi = {
   jsonField: (
     parent: HTMLElement,
     opts: { label?: string; value?: unknown; onChange?: (v: unknown) => void }
-  ) => HTMLTextAreaElement;
+  ) => { value: string; element: HTMLElement };
+  tsuiComponents: () => string[];
+  tsui: (
+    parent: HTMLElement,
+    spec: { component: string; props?: Record<string, unknown>; children?: unknown }
+  ) => { element: HTMLElement; update: (partial: Record<string, unknown>) => void; destroy: () => void };
   modal: (opts: {
     title: string;
     render: (el: HTMLElement) => void | (() => void);

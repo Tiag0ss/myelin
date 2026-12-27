@@ -23,6 +23,12 @@ export type ContributionDef = {
   content?: string;
   placeholder?: string;
   options?: Array<{ value: string; label: string }>;
+  /** `type: 'tsui'` — allowlisted TSUI export name, e.g. `SearchableSelect`. */
+  component?: string;
+  /** Props forwarded to the TSUI component. Functions are allowed from addon JS. */
+  props?: Record<string, unknown>;
+  /** Nested TSUI nodes or text for `type: 'tsui'`. */
+  children?: unknown;
   tabId?: string;
   /** For type: 'link' (and optional button navigation). */
   href?: string;
@@ -220,6 +226,16 @@ function notify(): void {
 export function subscribeRegistry(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/**
+ * Subscribe and immediately notify so hosts that mount between a contribution
+ * write and the effect pass still pick up the current registry.
+ */
+export function subscribeRegistryAndCatchUp(listener: () => void): () => void {
+  const unsubscribe = subscribeRegistry(listener);
+  listener();
+  return unsubscribe;
 }
 
 export function getContribution(id: string): ContributionDef | undefined {

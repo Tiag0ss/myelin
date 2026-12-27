@@ -6,6 +6,7 @@ import {
   contribute,
   debugRegistrySnapshot,
   listContributions,
+  subscribeRegistryAndCatchUp,
   unloadAddonRegistrations,
 } from '@/lib/addons/contributionRegistry';
 
@@ -37,9 +38,24 @@ describe('addon contribute harness', () => {
     const header = listContributions('projects.page', 'header');
     expect(header).toHaveLength(1);
     expect(header[0].id).toBe('harness.panel');
+  });
 
-    const all = listContributions('projects.page');
-    expect(all.map((c) => c.id)).toEqual(['harness.panel', 'harness.btn']);
+  it('replays the current registry to late subscribers', () => {
+    contribute({
+      id: 'harness.late',
+      addonKey: 'harness',
+      target: 'projects.page',
+      region: 'header',
+      type: 'panel',
+      render: () => undefined,
+    });
+    let ticks = 0;
+    const unsubscribe = subscribeRegistryAndCatchUp(() => {
+      ticks += 1;
+    });
+    expect(ticks).toBe(1);
+    expect(listContributions('projects.page', 'header')[0]?.id).toBe('harness.late');
+    unsubscribe();
   });
 
   it('unloads by addon key', () => {

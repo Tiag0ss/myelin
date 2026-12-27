@@ -120,6 +120,8 @@ export const KNOWN_CONTRIBUTION_TYPES = [
   'metric',
   'tree',
   'timeline',
+  // Any allowlisted TSUI component (`component` + `props` / `children`)
+  'tsui',
   // Composite
   'tab',
   'panel',

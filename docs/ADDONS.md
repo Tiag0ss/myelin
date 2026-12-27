@@ -149,7 +149,7 @@ MyelinAddon.register({
 | `on(event, handler)` | Client event bus |
 | `api.get/post/put/patch/delete` | Session JWT `/api/...` (honours `permissions[]`) |
 | `api.addonData.*` | CRUD for this addon’s `Addon_*` tables |
-| `ui.*` | Host UI kit: toast, confirm, fields, layout, **tabs**, **modal**, **drawer**, boards (no `alert`/`confirm`) — see [Examples catalog](#examples-catalog-one-of-each) |
+| `ui.*` | Host UI kit: toast, confirm, TSUI fields/buttons, layout, **tabs**, **modal**, **drawer**, boards, plus `ui.tsui` for any allowlisted TSUI component (no `alert`/`confirm`) — see [Examples catalog](#examples-catalog-one-of-each) |
 | `form.*` | Allowlisted form bridge on the focused screen |
 | `navigate` / `openTask` / `openTicket` / `openProject` | In-app navigation |
 | `i18n.register` / `i18n.t` | Addon strings |
@@ -185,7 +185,7 @@ MyelinAddon.contribute({
       | 'select' | 'multiselect' | 'radio' | 'checkbox' | 'file' | 'json'
       | 'help' | 'heading' | 'divider' | 'badge' | 'markdown'
       | 'kanban' | 'gantt' | 'table' | 'list' | 'chart'
-      | 'emptyState' | 'metric' | 'tree' | 'timeline' | 'tab' | 'panel',
+      | 'emptyState' | 'metric' | 'tree' | 'timeline' | 'tsui' | 'tab' | 'panel',
   order: 10,
   label: '…',
   content: '…',          // help / heading / badge / markdown / json default
@@ -387,6 +387,22 @@ MyelinAddon.contribute({
   label: 'Metadata',
   content: '{\n  "owner": ""\n}',
   onChange(ctx, value) {}, // parsed object when JSON is valid
+});
+```
+
+#### `tsui`
+
+Mount any allowlisted TSUI component (`MyelinAddon.ui.tsuiComponents()`). Nested `children` may be text or more nodes.
+
+```js
+MyelinAddon.contribute({
+  id: 'demo.tsui',
+  target: 'task.detail',
+  region: 'details.end',
+  type: 'tsui',
+  component: 'Banner',
+  props: { tone: 'info' },
+  content: 'Rendered with the host TSUI kit.',
 });
 ```
 
@@ -783,6 +799,13 @@ MyelinAddon.contribute({
       value: { ok: true },
       onChange(v) {},
     });
+
+    MyelinAddon.ui.tsui(el, {
+      component: 'Banner',
+      props: { tone: 'info' },
+      children: 'Any allowlisted TSUI component via ui.tsui / type: tsui.',
+    });
+    MyelinAddon.ui.helpText(el, 'Components: ' + MyelinAddon.ui.tsuiComponents().slice(0, 8).join(', ') + ', …');
 
     MyelinAddon.ui.button(el, {
       label: 'Toast + confirm',

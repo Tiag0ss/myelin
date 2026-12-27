@@ -1,8 +1,6 @@
-import {
-  badgeVariantClass,
-  buttonVariantClass,
-  renderSimpleMarkdown,
-} from './simpleMarkdown';
+import { renderSimpleMarkdown } from './simpleMarkdown';
+import { listAddonTsuiComponents } from './tsuiAllowlist';
+import { mountReactWidget } from './mountWidget';
 import { addonHostActions } from './hostActions';
 import {
   addonUiTabButtonClass,
@@ -10,26 +8,86 @@ import {
   type AddonUiTabDef,
 } from './uiTabs';
 
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm';
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
+export type AddonUiFieldHandle = {
+  value: string;
+  checked?: boolean;
+  values?: string[];
+  element: HTMLElement;
+};
 
-function appendLabeled(
+function mountUiReact(
   parent: HTMLElement,
-  label: string | undefined,
-  control: HTMLElement
+  render: () => unknown,
+  className = 'mb-3 w-full min-w-0'
 ): HTMLElement {
   const wrap = document.createElement('div');
-  wrap.className = 'mb-3';
-  if (label) {
-    const lab = document.createElement('label');
-    lab.className = labelClass;
-    lab.textContent = label;
-    wrap.appendChild(lab);
-  }
-  wrap.appendChild(control);
+  wrap.className = className;
+  wrap.setAttribute('data-addon-ui', 'true');
   parent.appendChild(wrap);
+  mountReactWidget(wrap, render as () => import('react').ReactElement);
   return wrap;
+}
+
+function mountUiField(
+  parent: HTMLElement,
+  props: Record<string, unknown>
+): AddonUiFieldHandle {
+  const state = {
+    value: props.value == null ? '' : String(props.value),
+    checked: !!props.checked,
+    values: Array.isArray(props.value) ? (props.value as unknown[]).map(String) : [],
+  };
+  const wrap = mountUiReact(parent, () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const React = require('react') as typeof import('react');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Field = require('../../components/addons/AddonUiField').default;
+    return React.createElement(Field, {
+      ...props,
+      value: props.kind === 'multiselect' ? state.values : state.value,
+      checked: state.checked,
+      onTextChange: (value: string) => {
+        state.value = value;
+        (props.onTextChange as ((v: string) => void) | undefined)?.(value);
+      },
+      onNumberChange: (value: number | null) => {
+        state.value = value == null ? '' : String(value);
+        (props.onNumberChange as ((v: number | null) => void) | undefined)?.(value);
+      },
+      onListChange: (values: string[]) => {
+        state.values = values;
+        state.value = values[0] || '';
+        (props.onListChange as ((v: string[]) => void) | undefined)?.(values);
+      },
+      onCheckedChange: (checked: boolean) => {
+        state.checked = checked;
+        (props.onCheckedChange as ((v: boolean) => void) | undefined)?.(checked);
+      },
+      onFilesChange: props.onFilesChange,
+      onJsonChange: (value: unknown) => {
+        state.value = typeof value === 'string' ? value : JSON.stringify(value);
+        (props.onJsonChange as ((v: unknown) => void) | undefined)?.(value);
+      },
+    });
+  });
+  return {
+    get value() {
+      return state.value;
+    },
+    set value(next: string) {
+      state.value = next;
+    },
+    get checked() {
+      return state.checked;
+    },
+    set checked(next: boolean) {
+      state.checked = next;
+    },
+    get values() {
+      return state.values;
+    },
+    element: wrap,
+  };
 }
 
 export type ToastFn = (opts: { type: 'success' | 'error' | 'info'; message: string; title?: string }) => void;
@@ -55,24 +113,27 @@ export const addonUi = {
       variant?: 'primary' | 'secondary' | 'danger';
     }
   ) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = opts.className || buttonVariantClass(opts.variant);
-    btn.textContent = opts.label;
-    if (opts.onClick) btn.addEventListener('click', () => opts.onClick?.());
-    parent.appendChild(btn);
-    return btn;
+    const wrap = mountUiReact(
+      parent,
+      () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const React = require('react') as typeof import('react');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { AddonUiButton } = require('../../components/addons/AddonUiButton');
+        return React.createElement(AddonUiButton, opts);
+      },
+      'inline-flex max-w-full align-middle'
+    );
+    return wrap;
   },
-  textField: (parent: HTMLElement, opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }) => {
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = inputClass;
-    input.value = opts.value || '';
-    if (opts.placeholder) input.placeholder = opts.placeholder;
-    input.addEventListener('input', () => opts.onChange?.(input.value));
-    appendLabeled(parent, opts.label, input);
-    return input;
-  },
+  textField: (parent: HTMLElement, opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }) =>
+    mountUiField(parent, {
+      kind: 'text',
+      label: opts.label,
+      value: opts.value,
+      placeholder: opts.placeholder,
+      onTextChange: opts.onChange,
+    }),
   numberField: (
     parent: HTMLElement,
     opts: {
@@ -84,21 +145,17 @@ export const addonUi = {
       step?: number;
       onChange?: (v: number | null) => void;
     }
-  ) => {
-    const input = document.createElement('input');
-    input.type = 'number';
-    input.className = inputClass;
-    if (opts.value != null) input.value = String(opts.value);
-    if (opts.placeholder) input.placeholder = opts.placeholder;
-    if (opts.min != null) input.min = String(opts.min);
-    if (opts.max != null) input.max = String(opts.max);
-    if (opts.step != null) input.step = String(opts.step);
-    input.addEventListener('input', () => {
-      opts.onChange?.(input.value === '' ? null : Number(input.value));
-    });
-    appendLabeled(parent, opts.label, input);
-    return input;
-  },
+  ) =>
+    mountUiField(parent, {
+      kind: 'number',
+      label: opts.label,
+      value: opts.value,
+      placeholder: opts.placeholder,
+      min: opts.min,
+      max: opts.max,
+      step: opts.step,
+      onNumberChange: opts.onChange,
+    }),
   dateField: (
     parent: HTMLElement,
     opts: {
@@ -107,24 +164,21 @@ export const addonUi = {
       includeTime?: boolean;
       onChange?: (v: string) => void;
     }
-  ) => {
-    const input = document.createElement('input');
-    input.type = opts.includeTime ? 'datetime-local' : 'date';
-    input.className = inputClass;
-    if (opts.value) input.value = opts.value;
-    input.addEventListener('change', () => opts.onChange?.(input.value));
-    appendLabeled(parent, opts.label, input);
-    return input;
-  },
-  textarea: (parent: HTMLElement, opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }) => {
-    const input = document.createElement('textarea');
-    input.className = inputClass + ' min-h-[80px]';
-    input.value = opts.value || '';
-    if (opts.placeholder) input.placeholder = opts.placeholder;
-    input.addEventListener('input', () => opts.onChange?.(input.value));
-    appendLabeled(parent, opts.label, input);
-    return input;
-  },
+  ) =>
+    mountUiField(parent, {
+      kind: opts.includeTime ? 'datetime' : 'date',
+      label: opts.label,
+      value: opts.value,
+      onTextChange: opts.onChange,
+    }),
+  textarea: (parent: HTMLElement, opts: { label?: string; value?: string; placeholder?: string; onChange?: (v: string) => void }) =>
+    mountUiField(parent, {
+      kind: 'textarea',
+      label: opts.label,
+      value: opts.value,
+      placeholder: opts.placeholder,
+      onTextChange: opts.onChange,
+    }),
   select: (
     parent: HTMLElement,
     opts: {
@@ -133,20 +187,14 @@ export const addonUi = {
       options: Array<{ value: string; label: string }>;
       onChange?: (v: string) => void;
     }
-  ) => {
-    const select = document.createElement('select');
-    select.className = inputClass;
-    for (const o of opts.options) {
-      const opt = document.createElement('option');
-      opt.value = o.value;
-      opt.textContent = o.label;
-      select.appendChild(opt);
-    }
-    if (opts.value) select.value = opts.value;
-    select.addEventListener('change', () => opts.onChange?.(select.value));
-    appendLabeled(parent, opts.label, select);
-    return select;
-  },
+  ) =>
+    mountUiField(parent, {
+      kind: 'select',
+      label: opts.label,
+      value: opts.value,
+      options: opts.options,
+      onTextChange: opts.onChange,
+    }),
   multiselect: (
     parent: HTMLElement,
     opts: {
@@ -155,24 +203,14 @@ export const addonUi = {
       options: Array<{ value: string; label: string }>;
       onChange?: (v: string[]) => void;
     }
-  ) => {
-    const select = document.createElement('select');
-    select.className = inputClass + ' min-h-[88px]';
-    select.multiple = true;
-    const selected = new Set(opts.value || []);
-    for (const o of opts.options) {
-      const opt = document.createElement('option');
-      opt.value = o.value;
-      opt.textContent = o.label;
-      opt.selected = selected.has(o.value);
-      select.appendChild(opt);
-    }
-    select.addEventListener('change', () => {
-      opts.onChange?.(Array.from(select.selectedOptions).map((o) => o.value));
-    });
-    appendLabeled(parent, opts.label, select);
-    return select;
-  },
+  ) =>
+    mountUiField(parent, {
+      kind: 'multiselect',
+      label: opts.label,
+      value: opts.value,
+      options: opts.options,
+      onListChange: opts.onChange,
+    }),
   radioGroup: (
     parent: HTMLElement,
     opts: {
@@ -182,45 +220,22 @@ export const addonUi = {
       options: Array<{ value: string; label: string }>;
       onChange?: (v: string) => void;
     }
-  ) => {
-    const fieldset = document.createElement('fieldset');
-    fieldset.className = 'mb-3 space-y-1.5';
-    if (opts.label) {
-      const legend = document.createElement('legend');
-      legend.className = labelClass;
-      legend.textContent = opts.label;
-      fieldset.appendChild(legend);
-    }
-    for (const o of opts.options) {
-      const lab = document.createElement('label');
-      lab.className = 'flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = opts.name;
-      input.value = o.value;
-      input.checked = opts.value === o.value;
-      input.addEventListener('change', () => {
-        if (input.checked) opts.onChange?.(o.value);
-      });
-      lab.appendChild(input);
-      lab.appendChild(document.createTextNode(o.label));
-      fieldset.appendChild(lab);
-    }
-    parent.appendChild(fieldset);
-    return fieldset;
-  },
-  checkbox: (parent: HTMLElement, opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }) => {
-    const wrap = document.createElement('label');
-    wrap.className = 'flex items-center gap-2 mb-3 text-sm text-gray-700 dark:text-gray-300';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = !!opts.checked;
-    input.addEventListener('change', () => opts.onChange?.(input.checked));
-    wrap.appendChild(input);
-    wrap.appendChild(document.createTextNode(opts.label));
-    parent.appendChild(wrap);
-    return input;
-  },
+  ) =>
+    mountUiField(parent, {
+      kind: 'radio',
+      label: opts.label,
+      name: opts.name,
+      value: opts.value,
+      options: opts.options,
+      onTextChange: opts.onChange,
+    }),
+  checkbox: (parent: HTMLElement, opts: { label: string; checked?: boolean; onChange?: (v: boolean) => void }) =>
+    mountUiField(parent, {
+      kind: 'checkbox',
+      label: opts.label,
+      checked: opts.checked,
+      onCheckedChange: opts.onChange,
+    }),
   file: (
     parent: HTMLElement,
     opts: {
@@ -229,19 +244,14 @@ export const addonUi = {
       multiple?: boolean;
       onChange?: (files: File[]) => void;
     }
-  ) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.className =
-      'block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-sm';
-    if (opts.accept) input.accept = opts.accept;
-    if (opts.multiple) input.multiple = true;
-    input.addEventListener('change', () => {
-      opts.onChange?.(input.files ? Array.from(input.files) : []);
-    });
-    appendLabeled(parent, opts.label, input);
-    return input;
-  },
+  ) =>
+    mountUiField(parent, {
+      kind: 'file',
+      label: opts.label,
+      accept: opts.accept,
+      multiple: opts.multiple,
+      onFilesChange: opts.onChange,
+    }),
   helpText: (parent: HTMLElement, text: string) => {
     const p = document.createElement('p');
     p.className = 'text-sm text-gray-500 dark:text-gray-400 mb-2';
@@ -266,11 +276,17 @@ export const addonUi = {
     parent: HTMLElement,
     opts: { label: string; variant?: 'primary' | 'secondary' | 'danger' }
   ) => {
-    const span = document.createElement('span');
-    span.className = badgeVariantClass(opts.variant) + ' mb-2';
-    span.textContent = opts.label;
-    parent.appendChild(span);
-    return span;
+    return mountUiReact(
+      parent,
+      () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const React = require('react') as typeof import('react');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { AddonUiBadge } = require('../../components/addons/AddonUiButton');
+        return React.createElement(AddonUiBadge, opts);
+      },
+      'inline-flex max-w-full align-middle'
+    );
   },
   link: (parent: HTMLElement, opts: { label: string; href: string; onClick?: () => void }) => {
     const a = document.createElement('a');
@@ -293,31 +309,58 @@ export const addonUi = {
     parent.appendChild(div);
     return div;
   },
-    jsonField: (
+  jsonField: (
     parent: HTMLElement,
     opts: {
       label?: string;
       value?: unknown;
       onChange?: (v: unknown) => void;
     }
+  ) =>
+    mountUiField(parent, {
+      kind: 'json',
+      label: opts.label,
+      value: opts.value,
+      onJsonChange: opts.onChange,
+    }),
+  /** Allowlisted TSUI component names addons may pass to `ui.tsui` / `type: 'tsui'`. */
+  tsuiComponents: () => listAddonTsuiComponents(),
+  /**
+   * Mount any allowlisted TSUI component. Nested `children` may be text or more nodes.
+   * Example: `{ component: 'FloatLabel', props: { label: 'Title' }, children: { component: 'TextBox', props: { placeholder: ' ' } } }`
+   */
+  tsui: (
+    parent: HTMLElement,
+    spec: {
+      component: string;
+      props?: Record<string, unknown>;
+      children?: unknown;
+    }
   ) => {
-    const input = document.createElement('textarea');
-    input.className = inputClass + ' min-h-[120px] font-mono text-xs';
-    input.value =
-      typeof opts.value === 'string'
-        ? opts.value
-        : opts.value != null
-          ? JSON.stringify(opts.value, null, 2)
-          : '{\n  \n}';
-    input.addEventListener('input', () => {
-      try {
-        opts.onChange?.(JSON.parse(input.value));
-      } catch {
-        // keep typing until valid JSON
-      }
-    });
-    appendLabeled(parent, opts.label, input);
-    return input;
+    let current = spec;
+    const wrap = document.createElement('div');
+    wrap.className = 'mb-3 w-full min-w-0';
+    wrap.setAttribute('data-addon-ui', 'true');
+    parent.appendChild(wrap);
+    const render = () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const React = require('react') as typeof import('react');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Tree = require('../../components/addons/AddonTsuiTree').default;
+      return React.createElement(Tree, { node: current });
+    };
+    const mounted = mountReactWidget(wrap, render);
+    return {
+      element: wrap,
+      update: (partial: Partial<typeof spec>) => {
+        current = { ...current, ...partial };
+        mounted.rerender();
+      },
+      destroy: () => {
+        mounted.destroy();
+        wrap.remove();
+      },
+    };
   },
   modal: (opts: {
     title: string;

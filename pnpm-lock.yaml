@@ -18,8 +18,8 @@ importers:
         specifier: ^0.5.19
         version: 0.5.20(tailwindcss@4.3.1)
       '@tiag0ss/tsui':
-        specifier: ^0.1.1
-        version: 0.1.1(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        specifier: ^0.1.2
+        version: 0.1.2(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@tiptap/extension-image':
         specifier: ^3.19.0
         version: 3.27.1(@tiptap/core@3.27.1(@tiptap/pm@3.27.1))
@@ -1410,8 +1410,8 @@ packages:
   '@tediousjs/connection-string@0.5.0':
     resolution: {integrity: sha512-7qSgZbincDDDFyRweCIEvZULFAw5iz/DeunhvuxpL31nfntX3P4Yd4HkHBRg9H8CdqY1e5WFN1PZIz/REL9MVQ==}
 
-  '@tiag0ss/tsui@0.1.1':
-    resolution: {integrity: sha512-Uavbtq+9KyVkwsnTgOvWE4KhOQM9PQLX6Lrpys28TeQKEGZF5j5P4x+SpMVLsm+yf9zBvGhgn+kaF7Krcrk99A==}
+  '@tiag0ss/tsui@0.1.2':
+    resolution: {integrity: sha512-PMqPWzwy5/iw7C2ikRm6Hr4/CMVYh0kmcGZjw404djKS+3UId8xMLOxycmVx9roE86BVV8pYr20qmDq30BXgiw==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -7410,7 +7410,7 @@ snapshots:
 
   '@tediousjs/connection-string@0.5.0': {}
 
-  '@tiag0ss/tsui@0.1.1(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@tiag0ss/tsui@0.1.2(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
       '@mermaid-js/layout-elk': 0.2.3(mermaid@11.17.2)
       elkjs: 0.9.3

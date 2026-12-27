@@ -475,6 +475,13 @@ body:has(.pm-app).nav-left-fixed-collapsed {
   overflow-y: scroll;
 }
 
+/* Addon TSUI fields stretch in contribution slots and ui.* mounts. */
+[data-addon-host] .tsui-float-label,
+[data-addon-ui] .tsui-float-label {
+  width: 100%;
+  min-width: 0;
+}
+
 /* App screens, chrome, and dialogs use the TSUI scrollbar instead of the UA default. */
 * {
   scrollbar-width: thin;
