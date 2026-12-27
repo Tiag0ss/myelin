@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatSelectField, FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import React, { useState } from 'react';
@@ -106,36 +108,33 @@ sprints,
         <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-3">{t('lit.retrospectiveActions')}</h3>
         <form onSubmit={saveRetrospectiveAction} className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.sprint')}</label>
-            <select
+            <FloatSelectField 
               value={retroForm.sprintId}
               onChange={(e) => setRetroForm((prev) => ({ ...prev, sprintId: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              required
+             
+              required label={t('lit.sprint')}
             >
               <option value="">{t('lit.selectSprint')}</option>
               {sprints.map((sprint) => (
                 <option key={sprint.Id} value={sprint.Id}>{sprint.Name}</option>
               ))}
-            </select>
+            </FloatSelectField>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.action')}</label>
-            <input
+            <FloatTextField
               type="text"
               value={retroForm.title}
               onChange={(e) => setRetroForm((prev) => ({ ...prev, title: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              placeholder={t('lit.defineOneImprovementAction')}
-              required
-            />
+             
+             
+              required label={t('lit.action')}
+              />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.ownerOptional')}</label>
-            <select
+            <FloatSelectField 
               value={retroForm.ownerUserId}
-              onChange={(e) => setRetroForm((prev) => ({ ...prev, ownerUserId: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              onChange={(e) => setRetroForm((prev) => ({ ...prev, ownerUserId: e.target.value }))} label={t('lit.ownerOptional')}
+             
             >
               <option value="">{t('lit.unassigned')}</option>
               {retroUsers.map((userOption) => (
@@ -145,26 +144,24 @@ sprints,
                     : userOption.Username}
                 </option>
               ))}
-            </select>
+            </FloatSelectField>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.dueDateOptional')}</label>
-            <input
+            <FloatTextField
               type="date"
               value={retroForm.dueDate}
-              onChange={(e) => setRetroForm((prev) => ({ ...prev, dueDate: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+              onChange={(e) => setRetroForm((prev) => ({ ...prev, dueDate: e.target.value }))} label={t('lit.dueDateOptional')}
+             
+              />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.descriptionOptional')}</label>
-            <textarea
+            <FloatTextAreaField
               value={retroForm.description}
               onChange={(e) => setRetroForm((prev) => ({ ...prev, description: e.target.value }))}
-              rows={2}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              placeholder={t('lit.expectedImpactAndContext')}
-            />
+              rows={2} label={t('lit.descriptionOptional')}
+             
+             
+              />
           </div>
           <button
             type="submit"

@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatSelectField, FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
@@ -1434,22 +1436,19 @@ export function WebReportsExplorer({ embedded = false }: { embedded?: boolean })
 
                 {/* Data Source Selection */}
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.dataSource')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={dataSource}
                     onChange={(e) => {
                       setDataSource(e.target.value);
                       handleClearAll();
-                    }}
-                    className="w-full md:w-96 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    }} label={t('lit.dataSource')}
+                   
                   >
                     <option value="">{t('lit.selectADataSource2')}</option>
                     {dataSources.map(ds => (
                       <option key={ds.id} value={ds.id}>{ds.name}</option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                   {isLoadingData && (
                     <p className="mt-2 text-sm text-blue-600 dark:text-blue-400">{t('common.loading')}</p>
                   )}
@@ -2001,17 +2000,14 @@ export function WebReportsExplorer({ embedded = false }: { embedded?: boolean })
                   )}
 
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.reportName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={reportNameInput}
                       onChange={(e) => setReportNameInput(e.target.value)}
-                      placeholder={t('lit.enterReportName')}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      autoFocus
-                    />
+                     
+                     
+                      autoFocus label={t('lit.reportName')}
+                      />
                   </div>
 
                   <div className="text-sm text-gray-600 dark:text-gray-400 mb-4">
@@ -2141,16 +2137,12 @@ export function WebReportsExplorer({ embedded = false }: { embedded?: boolean })
 
                   {/* Search and Add Users */}
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.addUsers')}
-                    </label>
                     <div className="relative">
-                      <input
+                      <FloatTextField
                         type="text"
                         value={userSearchTerm}
                         onChange={(e) => setUserSearchTerm(e.target.value)}
-                        placeholder={t('lit.searchUsers')}
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        label={t('lit.addUsers')}
                       />
                       {userSearchTerm && (
                         <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg max-h-48 overflow-y-auto">

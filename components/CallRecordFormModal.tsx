@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatLabeledControl, FloatTextAreaField } from '@/components/FloatFields';
 import { t } from '@/lib/i18n/runtime';
 
 import { useI18n } from '@/lib/i18n/provider';
@@ -351,24 +353,18 @@ export default function CallRecordFormModal({
           <div className="space-y-4">
             {showDateField && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.date')}
-                </label>
-                <input
+                <FloatTextField
                   type="date"
                   value={formData.callDate}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, callDate: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  onChange={(e) => setFormData((prev) => ({ ...prev, callDate: e.target.value }))} label={t('lit.date')}
+                 
+                  />
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.startTime2')}
-                </label>
-                <input
+                <FloatTextField
                   type="time"
                   value={formData.startTime}
                   onChange={(e) => {
@@ -379,15 +375,12 @@ export default function CallRecordFormModal({
                       startTime: nextStartTime,
                       durationMinutes: nextDuration,
                     }));
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  }} label={t('lit.startTime2')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.endTime2')}
-                </label>
-                <input
+                <FloatTextField
                   type="time"
                   value={endTime}
                   onChange={(e) => {
@@ -396,18 +389,15 @@ export default function CallRecordFormModal({
                       ...prev,
                       durationMinutes: nextDuration,
                     }));
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  }} label={t('lit.endTime2')}
+                 
+                  />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.durationMin')}
-                </label>
-                <input
+                <FloatTextField
                   type="number"
                   min="1"
                   value={formData.durationMinutes}
@@ -417,107 +407,94 @@ export default function CallRecordFormModal({
                       ...prev,
                       durationMinutes: duration,
                     }));
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  }} label={t('lit.durationMin')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('common.type')}
-                </label>
-                <SearchableSelect
-                  options={callTypeOptions}
-                  value={formData.callType}
-                  onChange={(value) => setFormData((prev) => ({ ...prev, callType: value }))}
-                  placeholder={t('lit.selectCallType')}
-                  emptyText={t('lit.noCallTypesAvailable')}
-                  autoSelectSingleOption
-                />
+                <FloatLabeledControl label={t('common.type')} >
+  <SearchableSelect
+                    options={callTypeOptions}
+                    value={formData.callType}
+                    onChange={(value) => setFormData((prev) => ({ ...prev, callType: value }))}
+                    placeholder={t('lit.selectCallType')}
+                    emptyText={t('lit.noCallTypesAvailable')}
+                    autoSelectSingleOption
+                  />
+</FloatLabeledControl>
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('lit.subject')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.subject}
-                onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                placeholder={t('lit.meetingTopic')}
-              />
+                onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))} label={t('lit.subject')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('common.organization')}
-              </label>
-              <SearchableSelect
-                options={organizations.map((org) => ({ value: String(org.Id), label: org.Name }))}
-                value={formData.organizationId}
-                onChange={handleOrganizationChange}
-                placeholder={t('lit.selectOrganizationOptional')}
-                emptyText={t('lit.none')}
-                autoSelectSingleOption
-              />
+              <FloatLabeledControl label={t('common.organization')} >
+  <SearchableSelect
+                  options={organizations.map((org) => ({ value: String(org.Id), label: org.Name }))}
+                  value={formData.organizationId}
+                  onChange={handleOrganizationChange}
+                  placeholder={t('lit.selectOrganizationOptional')}
+                  emptyText={t('lit.none')}
+                  autoSelectSingleOption
+                />
+</FloatLabeledControl>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('common.project')}
-              </label>
-              <SearchableSelect
-                options={projects.map((project) => ({ value: String(project.Id), label: project.ProjectName }))}
-                value={formData.projectId}
-                onChange={handleProjectChange}
-                placeholder={t('lit.selectProjectOptional')}
-                emptyText={t('lit.none')}
-                disabled={!formData.organizationId}
-                autoSelectSingleOption
-              />
+              <FloatLabeledControl label={t('common.project')} >
+  <SearchableSelect
+                  options={projects.map((project) => ({ value: String(project.Id), label: project.ProjectName }))}
+                  value={formData.projectId}
+                  onChange={handleProjectChange}
+                  placeholder={t('lit.selectProjectOptional')}
+                  emptyText={t('lit.none')}
+                  disabled={!formData.organizationId}
+                  autoSelectSingleOption
+                />
+</FloatLabeledControl>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('common.task')}
-              </label>
-              <SearchableSelect
-                options={tasks.map((task) => ({
-                  value: String(task.Id),
-                  label: task.ProjectName ? `${task.ProjectName} - ${task.TaskName}` : task.TaskName,
-                }))}
-                value={formData.taskId}
-                onChange={(value) => setFormData((prev) => ({ ...prev, taskId: value }))}
-                placeholder={t('lit.selectTaskOptional')}
-                emptyText={t('lit.none')}
-                disabled={!formData.projectId}
-              />
+              <FloatLabeledControl label={t('common.task')} >
+  <SearchableSelect
+                  options={tasks.map((task) => ({
+                    value: String(task.Id),
+                    label: task.ProjectName ? `${task.ProjectName} - ${task.TaskName}` : task.TaskName,
+                  }))}
+                  value={formData.taskId}
+                  onChange={(value) => setFormData((prev) => ({ ...prev, taskId: value }))}
+                  placeholder={t('lit.selectTaskOptional')}
+                  emptyText={t('lit.none')}
+                  disabled={!formData.projectId}
+                />
+</FloatLabeledControl>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('lit.participants')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.participants}
-                onChange={(e) => setFormData((prev) => ({ ...prev, participants: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                placeholder={t('lit.johnMaryBob')}
-              />
+                onChange={(e) => setFormData((prev) => ({ ...prev, participants: e.target.value }))} label={t('lit.participants')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('lit.notes')}
-              </label>
-              <textarea
+              <FloatTextAreaField
                 value={formData.notes}
                 onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                placeholder={t('lit.meetingNotes')}
-              />
+                rows={3} label={t('lit.notes')}
+               
+               
+                />
             </div>
 
             <CustomFieldsFormSection

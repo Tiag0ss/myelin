@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatTextAreaField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import { useEffect, useState } from 'react';
@@ -136,81 +138,65 @@ export default function CustomerFormModal({
           <form onSubmit={handleSubmit}>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('common.name')} <span className="text-red-500">*</span>
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={values.Name}
                   onChange={(e) => setValues({ ...values, Name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  required
-                />
+                 
+                  required label={<>{t('common.name')} <span className="text-red-500">*</span></>}
+                  />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.externalName')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={values.ExternalName}
-                  onChange={(e) => setValues({ ...values, ExternalName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setValues({ ...values, ExternalName: e.target.value })} label={t('lit.externalName')}
+                 
+                  />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('auth.email')}
-                </label>
-                <input
+                <FloatTextField
                   type="email"
                   value={values.Email}
-                  onChange={(e) => setValues({ ...values, Email: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setValues({ ...values, Email: e.target.value })} label={t('auth.email')}
+                 
+                  />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.phone')}
-                </label>
-                <input
+                <FloatTextField
                   type="tel"
                   value={values.Phone}
-                  onChange={(e) => setValues({ ...values, Phone: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setValues({ ...values, Phone: e.target.value })} label={t('lit.phone')}
+                 
+                  />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.address')}
-                </label>
-                <textarea
+                <FloatTextAreaField
                   value={values.Address}
                   onChange={(e) => setValues({ ...values, Address: e.target.value })}
-                  rows={2}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  rows={2} label={t('lit.address')}
+                 
+                  />
               </div>
 
               {internalTicketsEnabled && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.defaultSupportUser')}
-                  </label>
-                  <SearchableSelect
-                    value={values.DefaultSupportUserId?.toString() || ''}
-                    onChange={(value) => setValues({ ...values, DefaultSupportUserId: value ? parseInt(value, 10) : null })}
-                    options={supportUsers.map((user) => ({
-                      value: user.Id,
-                      label: user.FirstName && user.LastName ? `${user.FirstName} ${user.LastName}` : user.Username
-                    }))}
-                    placeholder={t('lit.selectSupportUser')}
-                    emptyText={t('lit.noDefaultSupportUser')}
-                  />
+                  <FloatLabeledControl label={t('lit.defaultSupportUser')} >
+  <SearchableSelect
+                      value={values.DefaultSupportUserId?.toString() || ''}
+                      onChange={(value) => setValues({ ...values, DefaultSupportUserId: value ? parseInt(value, 10) : null })}
+                      options={supportUsers.map((user) => ({
+                        value: user.Id,
+                        label: user.FirstName && user.LastName ? `${user.FirstName} ${user.LastName}` : user.Username
+                      }))}
+                      placeholder={t('lit.selectSupportUser')}
+                      emptyText={t('lit.noDefaultSupportUser')}
+                    />
+</FloatLabeledControl>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     {t('lit.thisUserWillBeAutomaticallyAssignedToTicketsCreatedByThisCustomer')}
                   </p>
@@ -218,15 +204,12 @@ export default function CustomerFormModal({
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.notes')}
-                </label>
-                <textarea
+                <FloatTextAreaField
                   value={values.Notes}
                   onChange={(e) => setValues({ ...values, Notes: e.target.value })}
-                  rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  rows={3} label={t('lit.notes')}
+                 
+                  />
               </div>
 
               {mode === 'create' && (
@@ -244,16 +227,13 @@ export default function CustomerFormModal({
                   </label>
                   {values.CreateDefaultProject && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.projectName')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={values.DefaultProjectName}
-                        onChange={(e) => setValues({ ...values, DefaultProjectName: e.target.value })}
-                        placeholder={values.Name || t('lit.sameAsCustomerName')}
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        onChange={(e) => setValues({ ...values, DefaultProjectName: e.target.value })} label={t('lit.projectName')}
+                       
+                       
+                        />
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         {t('lit.leaveEmptyToUseCustomerName')}
                       </p>

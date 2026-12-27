@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatTextAreaField, FloatSelectField } from '@/components/FloatFields';
 import { t } from '@/lib/i18n/runtime';
 
 import { useI18n } from '@/lib/i18n/provider';
@@ -271,17 +273,17 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <FloatSelectField
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as ApprovalFilter)}
-            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-3 py-2"
+            label={t('common.status')}
           >
             <option value="pending">{t('lit.pendingApproval')}</option>
             <option value="approved">{t('pages.approvals.approved')}</option>
             <option value="rejected">{t('pages.approvals.rejected')}</option>
             <option value="all">{t('lit.allApproval')}</option>
-          </select>
-          <select
+          </FloatSelectField>
+          <FloatSelectField
             value={filterReimbursement}
             onChange={(e) => {
               const value = e.target.value as ReimbursementFilter;
@@ -290,7 +292,7 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
                 setFilterStatus('approved');
               }
             }}
-            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-3 py-2"
+            label={t('lit.allReimbursement')}
           >
             <option value="">{t('lit.allReimbursement')}</option>
             <option value="needs_reimbursement">{t('lit.needsReimbursement')}</option>
@@ -298,7 +300,7 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
             <option value="partial">{t('lit.partial')}</option>
             <option value="pending">{t('lit.reimbursementPending')}</option>
             <option value="not_required">{t('lit.notRequired')}</option>
-          </select>
+          </FloatSelectField>
           <span className="text-sm text-gray-500 dark:text-gray-400">
             {expenses.length} shown
             {filterStatus === 'pending' && !filterReimbursement ? ` · ${pending.length} pending` : ''}
@@ -495,9 +497,7 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
                     </div>
                   )}
               </div>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.amountToReimburseCap')}</span>
-                <input
+              <FloatTextField label={t('lit.amountToReimburseCap')}
                   type="number"
                   min="0"
                   step="0.01"
@@ -522,23 +522,19 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
                     const rem = nextCap - already;
                     if (Number.isFinite(rem) && rem > 0) setReimburseAmount(rem.toFixed(2));
                   }}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-                <span className="text-xs text-gray-500 dark:text-gray-400">
+<span className="text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.cannotExceedTheCategoryCapOrExpenseTotalLowerToSettleForLessThanTheInvoiceAmount')}
                 </span>
-              </label>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.thisPayment')}</span>
-                <input
+              <FloatTextField label={t('lit.thisPayment')}
                   type="number"
                   min="0.01"
                   step="0.01"
                   value={reimburseAmount}
                   onChange={(e) => setReimburseAmount(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
               <label className="inline-flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
                 <input
                   type="checkbox"
@@ -550,15 +546,12 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
                   {t('lit.markAsFullySettledAfterThisPaymentNoFurtherReimbursementOwedEvenIfBelowExpenseTo')}
                 </span>
               </label>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.notes')}</span>
-                <textarea
+              <FloatTextAreaField label={t('lit.notes')}
                   value={reimburseNotes}
                   onChange={(e) => setReimburseNotes(e.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
               {history.length > 0 && (
                 <div className="text-xs text-gray-500 space-y-1">
                   {history.map((p) => (
@@ -592,73 +585,58 @@ export default function ExpenseApprovalsPanel({ token }: Props) {
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('lit.correctExpenseFieldsIfSomethingIsWrong')}</p>
             </div>
             <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block text-sm sm:col-span-2">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.title')}</span>
-                <input
+              <div className="sm:col-span-2">
+<FloatTextField label={t('lit.title')}
                   value={adminForm.title}
                   onChange={(e) => setAdminForm((f) => ({ ...f, title: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.expenseTotal')}</span>
-                <input
+</div>
+              <FloatTextField label={t('lit.expenseTotal')}
                   type="number"
                   min="0.01"
                   step="0.01"
                   value={adminForm.amount}
                   onChange={(e) => setAdminForm((f) => ({ ...f, amount: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.amountToReimburse')}</span>
-                <input
+              <FloatTextField label={t('lit.amountToReimburse')}
                   type="number"
                   min="0"
                   step="0.01"
                   value={adminForm.reimbursableAmount}
                   onChange={(e) => setAdminForm((f) => ({ ...f, reimbursableAmount: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('common.date')}</span>
-                <input
+              <FloatTextField label={t('common.date')}
                   type="date"
                   value={adminForm.expenseDate}
                   onChange={(e) => setAdminForm((f) => ({ ...f, expenseDate: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.paidBy')}</span>
-                <select
+              <FloatSelectField label={t('lit.paidBy')}
                   value={adminForm.paidBy}
                   onChange={(e) => setAdminForm((f) => ({ ...f, paidBy: e.target.value as 'employee' | 'company' }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 >
                   <option value="employee">{t('lit.employee')}</option>
                   <option value="company">{t('lit.company')}</option>
-                </select>
-              </label>
-              <label className="block text-sm sm:col-span-2">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.vendor')}</span>
-                <input
+                </FloatSelectField>
+              <div className="sm:col-span-2">
+<FloatTextField label={t('lit.vendor')}
                   value={adminForm.vendor}
                   onChange={(e) => setAdminForm((f) => ({ ...f, vendor: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
-              <label className="block text-sm sm:col-span-2">
-                <span className="text-gray-700 dark:text-gray-300">{t('common.description')}</span>
-                <textarea
+</div>
+              <div className="sm:col-span-2">
+<FloatTextAreaField label={t('common.description')}
                   value={adminForm.description}
                   onChange={(e) => setAdminForm((f) => ({ ...f, description: e.target.value }))}
                   rows={3}
-                  className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                 
                 />
-              </label>
+</div>
             </div>
             <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-2">
               <button type="button" onClick={() => setAdminEdit(null)} className="h-10 px-4 rounded-lg text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200">

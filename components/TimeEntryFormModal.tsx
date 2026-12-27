@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatLabeledControl, FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useEffect, useMemo, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
@@ -403,17 +405,16 @@ export default function TimeEntryFormModal({
             {shouldUseOrgProjectFlow && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('common.organization')} <span className="text-red-500">*</span>
-                  </label>
-                  <SearchableSelect
-                    value={formData.organizationId}
-                    onChange={handleOrganizationChange}
-                    options={organizations.map((organization) => ({ value: String(organization.Id), label: organization.Name }))}
-                    placeholder={t('lit.selectOrganization2')}
-                    emptyText={t('lit.selectOrganization2')}
-                    autoSelectSingleOption
-                  />
+                  <FloatLabeledControl label={<>{t('common.organization')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                      value={formData.organizationId}
+                      onChange={handleOrganizationChange}
+                      options={organizations.map((organization) => ({ value: String(organization.Id), label: organization.Name }))}
+                      placeholder={t('lit.selectOrganization2')}
+                      emptyText={t('lit.selectOrganization2')}
+                      autoSelectSingleOption
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
@@ -435,18 +436,17 @@ export default function TimeEntryFormModal({
 
                 {!formData.unassigned && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('common.project')} <span className="text-red-500">*</span>
-                    </label>
-                    <SearchableSelect
-                      value={formData.projectId}
-                      onChange={handleProjectChange}
-                      options={projects.map((project) => ({ value: String(project.Id), label: project.ProjectName }))}
-                      placeholder={t('lit.selectProject')}
-                      emptyText={t('lit.selectProject')}
-                      disabled={!formData.organizationId}
-                      autoSelectSingleOption
-                    />
+                    <FloatLabeledControl label={<>{t('common.project')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                        value={formData.projectId}
+                        onChange={handleProjectChange}
+                        options={projects.map((project) => ({ value: String(project.Id), label: project.ProjectName }))}
+                        placeholder={t('lit.selectProject')}
+                        emptyText={t('lit.selectProject')}
+                        disabled={!formData.organizationId}
+                        autoSelectSingleOption
+                      />
+</FloatLabeledControl>
                   </div>
                 )}
               </>
@@ -454,44 +454,37 @@ export default function TimeEntryFormModal({
 
             {!formData.unassigned && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('common.task')} <span className="text-red-500">*</span>
-                </label>
-                <SearchableSelect
-                  value={formData.taskId}
-                  onChange={(value) => setFormData((prev) => ({ ...prev, taskId: value }))}
-                  options={resolvedTaskOptions.map((taskOption) => ({
-                    value: String(taskOption.value),
-                    label: taskOption.label,
-                  }))}
-                  placeholder={t('lit.selectTask')}
-                  emptyText={t('lit.selectTask')}
-                  disabled={shouldUseOrgProjectFlow ? !formData.projectId : false}
-                  autoSelectSingleOption
-                />
+                <FloatLabeledControl label={<>{t('common.task')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                    value={formData.taskId}
+                    onChange={(value) => setFormData((prev) => ({ ...prev, taskId: value }))}
+                    options={resolvedTaskOptions.map((taskOption) => ({
+                      value: String(taskOption.value),
+                      label: taskOption.label,
+                    }))}
+                    placeholder={t('lit.selectTask')}
+                    emptyText={t('lit.selectTask')}
+                    disabled={shouldUseOrgProjectFlow ? !formData.projectId : false}
+                    autoSelectSingleOption
+                  />
+</FloatLabeledControl>
               </div>
             )}
 
             {showDateField && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.workDate')} <span className="text-red-500">*</span>
-                </label>
-                <input
+                <FloatTextField
                   type="date"
                   value={formData.workDate}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, workDate: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  onChange={(e) => setFormData((prev) => ({ ...prev, workDate: e.target.value }))} label={<>{t('lit.workDate')} <span className="text-red-500">*</span></>}
+                 
+                  />
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.startTime')}
-                </label>
-                <input
+                <FloatTextField
                   type="time"
                   value={formData.startTime}
                   onChange={(e) => {
@@ -502,15 +495,12 @@ export default function TimeEntryFormModal({
                       startTime: nextStartTime,
                       hours: calculatedHours > 0 ? calculatedHours.toFixed(2) : '',
                     }));
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  }} label={t('lit.startTime')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.endTime')}
-                </label>
-                <input
+                <FloatTextField
                   type="time"
                   value={formData.endTime}
                   onChange={(e) => {
@@ -521,17 +511,14 @@ export default function TimeEntryFormModal({
                       endTime: nextEndTime,
                       hours: calculatedHours > 0 ? calculatedHours.toFixed(2) : '',
                     }));
-                  }}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                />
+                  }} label={t('lit.endTime')}
+                 
+                  />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Hours {formData.startTime && formData.endTime && `(calculated: ${calculateHours(formData.startTime, formData.endTime).toFixed(2)}h)`}
-              </label>
-              <input
+              <FloatTextField
                 type="number"
                 min="0"
                 step="0.25"
@@ -546,10 +533,10 @@ export default function TimeEntryFormModal({
                     hours: e.target.value,
                     endTime: nextEndTime,
                   }));
-                }}
-                placeholder={formData.startTime && formData.endTime ? calculateHours(formData.startTime, formData.endTime).toFixed(2) : '0.00'}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-              />
+                }} label={<>Hours {formData.startTime && formData.endTime && `(calculated: ${calculateHours(formData.startTime, formData.endTime).toFixed(2)}h)`}</>}
+               
+               
+                />
             </div>
 
             <div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { FloatSelectField } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { getApiUrl } from '@/lib/api/config';
@@ -909,35 +911,37 @@ export default function ProjectsPage() {
                 }
               >
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                  <div className="relative lg:col-span-2">
-                    <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <input
-                      type="text"
-                      placeholder={t('lit.searchProjects')}
-                      value={filterText}
-                      onChange={e => setFilterText(e.target.value)}
-                      className="w-full pl-9 pr-4 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
+                  <div className="lg:col-span-2">
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                      </InputGroupAddon>
+                      <TextBox
+                        type="search"
+                        placeholder={t('lit.searchProjects')}
+                        value={filterText}
+                        onChange={e => setFilterText(e.target.value)}
+                        aria-label={t('lit.searchProjects')}
+                      />
+                    </InputGroup>
                   </div>
-                  <select value={filterOrg} onChange={e => setFilterOrg(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                  <FloatSelectField value={filterOrg} onChange={e => setFilterOrg(e.target.value)} label={t('common.organization')}>
                     <option value="">{t('lit.allOrganisations')}</option>
                     {orgs.map(o => <option key={o} value={o}>{o}</option>)}
-                  </select>
-                  <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                  </FloatSelectField>
+                  <FloatSelectField value={filterStatus} onChange={e => setFilterStatus(e.target.value)} label={t('common.status')}>
                     <option value="">{t('lit.allStatuses2')}</option>
                     {statuses.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <select value={`${sortField}-${sortDirection}`}
+                  </FloatSelectField>
+                  <FloatSelectField value={`${sortField}-${sortDirection}`}
                     onChange={e => {
                       const [f, d] = e.target.value.split('-');
                       setSortField(f as ProjectSortField);
                       setSortDirection(d as SortDirection);
                     }}
-                    className="px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    label={t('lit.sortOrder')}>
                     <option value="name-asc">{t('lit.nameAZ')}</option>
                     <option value="name-desc">{t('lit.nameZA')}</option>
                     <option value="rag-asc">{t('lit.healthWorstFirst')}</option>
@@ -948,7 +952,7 @@ export default function ProjectsPage() {
                     {internalTicketsEnabled && <option value="tickets-desc">{t('lit.openTicketsMost')}</option>}
                     <option value="endDate-asc">{t('lit.endDateSoonest')}</option>
                     <option value="endDate-desc">{t('lit.endDateLatest')}</option>
-                  </select>
+                  </FloatSelectField>
                 </div>
                 <div className="mt-2">
                   <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 dark:text-gray-300">

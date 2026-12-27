@@ -377,9 +377,9 @@ body:has(.pm-app).nav-left-fixed-collapsed {
   border-radius: var(--pm-radius-sm) !important;
 }
 
-.pm-density input:not([type='checkbox']):not([type='radio']):not([type='range']),
-.pm-density select,
-.pm-density textarea {
+.pm-density input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.tsui-input),
+.pm-density select:not(.tsui-select),
+.pm-density textarea:not(.tsui-textarea) {
   border-radius: var(--pm-radius-sm);
   font-size: 0.875rem;
 }
@@ -405,4 +405,98 @@ body:has(.pm-app).nav-left-fixed-collapsed {
   padding-left: 0 !important;
   padding-right: 0 !important;
   max-width: none !important;
+}
+
+/* Keep TSUI palette / color-vision grids inside the account menu. */
+.pm-user-menu {
+  width: 18rem;
+  max-width: calc(100vw - 1.5rem);
+  overflow: hidden;
+}
+
+.pm-theme-picker .tsui-label {
+  display: none;
+}
+
+.pm-user-menu .tsui-theme-grid,
+.pm-theme-picker .tsui-theme-grid {
+  width: 100%;
+}
+
+.pm-user-menu .tsui-theme-grid .tsui-btn,
+.pm-theme-picker .tsui-theme-grid .tsui-btn {
+  min-width: 0;
+  width: 100%;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 0.4rem;
+  font-size: 0.7rem;
+}
+
+/* FloatLabel "in" keeps the caption above selects and always-filled controls. */
+.tsui-float-label.is-in .tsui-label {
+  top: 0.28rem;
+  transform: none;
+  font-size: 0.68rem;
+  color: var(--tsui-accent);
+}
+
+.tsui-float-label.is-in .tsui-select,
+.tsui-float-label.is-in .tsui-multiselect-trigger {
+  height: auto;
+  min-height: calc(var(--tsui-control-h) + 0.55rem);
+  padding-top: 1.05rem;
+  padding-bottom: 0.28rem;
+}
+
+/* InputGroup keeps the adornment in its own cell; FloatLabel stays on the field. */
+.tsui-input-group > .tsui-float-label {
+  flex: 1;
+  min-width: 0;
+}
+.tsui-input-group > .tsui-float-label .tsui-input {
+  width: 100%;
+  border-radius: 0;
+}
+.tsui-input-group > .tsui-float-label:first-child .tsui-input {
+  border-top-left-radius: var(--tsui-radius-sm);
+  border-bottom-left-radius: var(--tsui-radius-sm);
+}
+.tsui-input-group > .tsui-float-label:last-child .tsui-input {
+  border-top-right-radius: var(--tsui-radius-sm);
+  border-bottom-right-radius: var(--tsui-radius-sm);
+}
+
+/* Keep the shell nav clipped horizontally after tsui-scroll-area sets overflow: auto. */
+.pm-app aside nav.tsui-scroll-area {
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
+
+/* App screens, chrome, and dialogs use the TSUI scrollbar instead of the UA default. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tsui-muted) 55%, transparent) transparent;
+}
+*::-webkit-scrollbar {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--tsui-muted) 55%, transparent);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--tsui-muted) 80%, transparent);
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }

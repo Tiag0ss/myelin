@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 
@@ -250,21 +252,19 @@ export default function ActivityLogsManagement() {
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.action')}</label>
-            <input
+            <FloatTextField
               type="text"
               value={filters.action}
-              onChange={(e) => updateFilter('action', e.target.value)}
-              placeholder={t('lit.eGCreateUpdate')}
-              className={fieldClass}
-            />
+              onChange={(e) => updateFilter('action', e.target.value)} label={t('lit.action')}
+             
+             
+              />
           </div>
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.entityType')}</label>
-            <select
+            <FloatSelectField 
               value={filters.entityType}
-              onChange={(e) => updateFilter('entityType', e.target.value)}
-              className={fieldClass}
+              onChange={(e) => updateFilter('entityType', e.target.value)} label={t('lit.entityType')}
+             
             >
               <option value="">{t('lit.allTypes')}</option>
               <option value="User">{t('common.user')}</option>
@@ -273,35 +273,32 @@ export default function ActivityLogsManagement() {
               <option value="Ticket">{t('common.ticket')}</option>
               <option value="Organization">{t('common.organization')}</option>
               <option value="Customer">{t('common.customer')}</option>
-            </select>
+            </FloatSelectField>
           </div>
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('auth.username')}</label>
-            <input
+            <FloatTextField
               type="text"
               value={filters.username}
-              onChange={(e) => updateFilter('username', e.target.value)}
-              placeholder={t('auth.username')}
-              className={fieldClass}
-            />
+              onChange={(e) => updateFilter('username', e.target.value)} label={t('auth.username')}
+             
+             
+              />
           </div>
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.startDate')}</label>
-            <input
+            <FloatTextField
               type="date"
               value={filters.startDate}
-              onChange={(e) => updateFilter('startDate', e.target.value)}
-              className={fieldClass}
-            />
+              onChange={(e) => updateFilter('startDate', e.target.value)} label={t('common.startDate')}
+             
+              />
           </div>
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.endDate')}</label>
-            <input
+            <FloatTextField
               type="date"
               value={filters.endDate}
-              onChange={(e) => updateFilter('endDate', e.target.value)}
-              className={fieldClass}
-            />
+              onChange={(e) => updateFilter('endDate', e.target.value)} label={t('common.endDate')}
+             
+              />
           </div>
         </div>
       </div>

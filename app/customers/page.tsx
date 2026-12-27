@@ -1,5 +1,8 @@
 'use client';
 
+
+import { FloatSelectField } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { getApiUrl } from '@/lib/api/config';
@@ -910,57 +913,55 @@ export default function CustomersPage() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.search')}</label>
-              <div className="relative">
-                <input
-                  type="text"
+              <InputGroup>
+                <InputGroupAddon>
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </InputGroupAddon>
+                <TextBox
+                  type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t('lit.searchCustomers')}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  aria-label={t('common.search')}
                 />
-                <svg className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
+              </InputGroup>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.status')}</label>
-              <select
+              <FloatSelectField 
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as CustomerStatusFilter)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setStatusFilter(e.target.value as CustomerStatusFilter)} label={t('common.status')}
+               
               >
                 <option value="all">{t('lit.allStatuses')}</option>
                 <option value="active">{t('common.active')}</option>
                 <option value="inactive">{t('common.inactive')}</option>
-              </select>
+              </FloatSelectField>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.organization')}</label>
-              <select
+              <FloatSelectField 
                 value={organizationFilterId}
-                onChange={(e) => setOrganizationFilterId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setOrganizationFilterId(e.target.value)} label={t('common.organization')}
+               
               >
                 <option value="all">{t('lit.allOrganizations')}</option>
                 {organizations.map((organization) => (
                   <option key={organization.Id} value={String(organization.Id)}>{organization.Name}</option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('lit.openTickets')}</label>
-              <select
+              <FloatSelectField 
                 value={ticketFilter}
                 onChange={(e) => setTicketFilter(e.target.value as CustomerTicketFilter)}
-                disabled={!internalTicketsEnabled}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:opacity-50 focus:ring-2 focus:ring-blue-500"
+                disabled={!internalTicketsEnabled} label={t('lit.openTickets')}
+               
               >
                 <option value="all">{t('common.all')}</option>
                 <option value="with-open">{t('lit.withOpenTickets')}</option>
                 <option value="without-open">{t('lit.withoutOpenTickets')}</option>
-              </select>
+              </FloatSelectField>
             </div>
           </div>
           {(searchQuery || statusFilter !== 'all' || organizationFilterId !== 'all' || (internalTicketsEnabled && ticketFilter !== 'all')) && (

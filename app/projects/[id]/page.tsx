@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatSelectField, FloatTextField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { getApiUrl } from '@/lib/api/config';
@@ -3038,23 +3040,20 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {Array.from(new Set(jiraIssues.map(i => i.status).filter(Boolean))).map(jiraStatus => (
                               <div key={jiraStatus} className="bg-white dark:bg-gray-800 rounded p-3 border border-gray-200 dark:border-gray-700">
-                                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                  {jiraStatus}
-                                </label>
-                                <select
+                                <FloatSelectField 
                                   value={statusMapping[jiraStatus]}
                                   onChange={(e) => setStatusMapping({
                                     ...statusMapping,
                                     [jiraStatus]: e.target.value
-                                  })}
-                                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  })} label={jiraStatus}
+                                 
                                 >
                                   {taskStatuses.map(status => (
                                     <option key={status.StatusName} value={status.StatusName}>
                                       {status.StatusName}
                                     </option>
                                   ))}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             ))}
                           </div>
@@ -3081,23 +3080,20 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {Array.from(new Set(jiraIssues.map(i => i.issueType).filter(Boolean))).map(jiraIssueType => (
                               <div key={jiraIssueType} className="bg-white dark:bg-gray-800 rounded p-3 border border-gray-200 dark:border-gray-700">
-                                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                  {jiraIssueType}
-                                </label>
-                                <select
+                                <FloatSelectField 
                                   value={taskTypeMapping[jiraIssueType] || ''}
                                   onChange={(e) => setTaskTypeMapping({
                                     ...taskTypeMapping,
                                     [jiraIssueType]: e.target.value
-                                  })}
-                                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  })} label={jiraIssueType}
+                                 
                                 >
                                   {taskTypes.map(type => (
                                     <option key={type.Id} value={type.TypeName || type.StatusName || ''}>
                                       {type.TypeName || type.StatusName}
                                     </option>
                                   ))}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             ))}
                           </div>
@@ -3124,23 +3120,20 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {Array.from(new Set(jiraIssues.map(i => i.priority).filter(Boolean))).map(jiraPriority => (
                               <div key={jiraPriority} className="bg-white dark:bg-gray-800 rounded p-3 border border-gray-200 dark:border-gray-700">
-                                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                  {jiraPriority}
-                                </label>
-                                <select
+                                <FloatSelectField 
                                   value={priorityMapping[jiraPriority] || ''}
                                   onChange={(e) => setPriorityMapping({
                                     ...priorityMapping,
                                     [jiraPriority]: e.target.value
-                                  })}
-                                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  })} label={jiraPriority}
+                                 
                                 >
                                   {taskPriorities.map(priority => (
                                     <option key={priority.Id} value={priority.PriorityName || priority.StatusName || ''}>
                                       {priority.PriorityName || priority.StatusName}
                                     </option>
                                   ))}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             ))}
                           </div>
@@ -3167,10 +3160,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {Array.from(new Set(jiraIssues.map(i => String(i.assignee || '').trim()).filter(Boolean))).map(jiraAssignee => (
                               <div key={jiraAssignee} className="bg-white dark:bg-gray-800 rounded p-3 border border-gray-200 dark:border-gray-700">
-                                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                  {jiraAssignee}
-                                </label>
-                                <select
+                                <FloatSelectField 
                                   value={jiraBoardAssigneeMapping[jiraAssignee] || ''}
                                   onChange={(e) => {
                                     const value = e.target.value ? Number(e.target.value) : '';
@@ -3178,8 +3168,8 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                       ...prev,
                                       [jiraAssignee]: value,
                                     }));
-                                  }}
-                                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  }} label={jiraAssignee}
+                                 
                                 >
                                   <option value="">{t('lit.unassigned')}</option>
                                   {jiraImportUsers.map((userOption) => {
@@ -3188,7 +3178,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                       : userOption.Username;
                                     return <option key={userOption.Id} value={userOption.Id}>{label}</option>;
                                   })}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             ))}
                           </div>
@@ -3203,73 +3193,68 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {/* Search */}
                       <div className="lg:col-span-3">
-                        <input
+                        <FloatTextField
                           type="text"
-                          placeholder={t('lit.searchByKeySummaryOrDescription')}
                           value={jiraFilters.search}
                           onChange={(e) => setJiraFilters({ ...jiraFilters, search: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                          label={t('lit.searchByKeySummaryOrDescription')}
                         />
                       </div>
                       
                       {/* Status filter */}
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.status')}</label>
-                        <select
+                        <FloatSelectField 
                           value={jiraFilters.status}
-                          onChange={(e) => setJiraFilters({ ...jiraFilters, status: e.target.value })}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                          onChange={(e) => setJiraFilters({ ...jiraFilters, status: e.target.value })} label={t('common.status')}
+                         
                         >
                           <option value="">{t('lit.allStatuses2')}</option>
                           {Array.from(new Set(jiraIssues.map(i => i.status).filter(Boolean))).map(status => (
                             <option key={status} value={status}>{status}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                       </div>
                       
                       {/* Issue Type filter */}
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.issueType')}</label>
-                        <select
+                        <FloatSelectField 
                           value={jiraFilters.issueType}
-                          onChange={(e) => setJiraFilters({ ...jiraFilters, issueType: e.target.value })}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                          onChange={(e) => setJiraFilters({ ...jiraFilters, issueType: e.target.value })} label={t('lit.issueType')}
+                         
                         >
                           <option value="">{t('lit.allTypes2')}</option>
                           {Array.from(new Set(jiraIssues.map(i => i.issueType).filter(Boolean))).map(type => (
                             <option key={type} value={type}>{type}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                       </div>
                       
                       {/* Priority filter */}
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.priority')}</label>
-                        <select
+                        <FloatSelectField 
                           value={jiraFilters.priority}
-                          onChange={(e) => setJiraFilters({ ...jiraFilters, priority: e.target.value })}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                          onChange={(e) => setJiraFilters({ ...jiraFilters, priority: e.target.value })} label={t('common.priority')}
+                         
                         >
                           <option value="">{t('lit.allPriorities2')}</option>
                           {Array.from(new Set(jiraIssues.map(i => i.priority).filter(Boolean))).map(priority => (
                             <option key={priority} value={priority}>{priority}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                       </div>
 
                       {/* Assignee filter */}
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('pages.tickets.assignee')}</label>
-                        <select
+                        <FloatSelectField 
                           value={jiraFilters.assignee}
-                          onChange={(e) => setJiraFilters({ ...jiraFilters, assignee: e.target.value })}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                          onChange={(e) => setJiraFilters({ ...jiraFilters, assignee: e.target.value })} label={t('pages.tickets.assignee')}
+                         
                         >
                           <option value="">{t('lit.allAssignees2')}</option>
                           {Array.from(new Set(jiraIssues.map(i => String(i.assignee || '').trim()).filter(Boolean))).map(assignee => (
                             <option key={assignee} value={assignee}>{assignee}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                       </div>
                       
                       {/* Hierarchy filters */}
@@ -3553,17 +3538,14 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                 if (githubApps.length === 0) return null;
                 return (
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.application')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={gitHubImportApplicationId || ''}
                       onChange={(e) => {
                         const nextId = e.target.value ? Number(e.target.value) : 0;
                         setGitHubImportApplicationId(nextId);
                         if (nextId) void loadGitHubIssues(nextId);
-                      }}
-                      className="w-full max-w-md px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      }} label={t('lit.application')}
+                     
                     >
                       <option value="">{t('lit.selectApplication')}</option>
                       {githubApps.map((app: { Id: number; Name: string; RepositoryUrl?: string | null }) => (
@@ -3572,7 +3554,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           {app.RepositoryUrl ? ` — ${app.RepositoryUrl}` : ''}
                         </option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                 );
               })()}
@@ -3639,31 +3621,25 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                   {/* Filters Section */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('common.search')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={gitHubFilters.search}
-                        onChange={(e) => setGitHubFilters(prev => ({ ...prev, search: e.target.value }))}
-                        placeholder={t('lit.titleBodyOrNumber')}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        onChange={(e) => setGitHubFilters(prev => ({ ...prev, search: e.target.value }))} label={t('common.search')}
+                       
+                       
+                        />
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.state')}
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={gitHubFilters.state}
-                        onChange={(e) => setGitHubFilters(prev => ({ ...prev, state: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        onChange={(e) => setGitHubFilters(prev => ({ ...prev, state: e.target.value }))} label={t('lit.state')}
+                       
                       >
                         <option value="">{t('lit.allStates')}</option>
                         <option value="open">{t('common.open')}</option>
                         <option value="closed">{t('lit.closed')}</option>
-                      </select>
+                      </FloatSelectField>
                     </div>
 
                     <div className="flex items-center justify-between">
@@ -3874,17 +3850,14 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                 if (giteaApps.length === 0) return null;
                 return (
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.application')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={giteaImportApplicationId || ''}
                       onChange={(e) => {
                         const nextId = e.target.value ? Number(e.target.value) : 0;
                         setGiteaImportApplicationId(nextId);
                         if (nextId) void loadGiteaIssues(nextId);
-                      }}
-                      className="w-full max-w-md px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      }} label={t('lit.application')}
+                     
                     >
                       <option value="">{t('lit.selectApplication')}</option>
                       {giteaApps.map((app: { Id: number; Name: string; RepositoryUrl?: string | null }) => (
@@ -3893,7 +3866,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           {app.RepositoryUrl ? ` — ${app.RepositoryUrl}` : ''}
                         </option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                 );
               })()}
@@ -3960,46 +3933,37 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                   {/* Filters Section */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('common.search')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={giteaFilters.search}
-                        onChange={(e) => setGiteaFilters(prev => ({ ...prev, search: e.target.value }))}
-                        placeholder={t('lit.titleBodyOrNumber')}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        onChange={(e) => setGiteaFilters(prev => ({ ...prev, search: e.target.value }))} label={t('common.search')}
+                       
+                       
+                        />
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.state')}
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={giteaFilters.state}
-                        onChange={(e) => setGiteaFilters(prev => ({ ...prev, state: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        onChange={(e) => setGiteaFilters(prev => ({ ...prev, state: e.target.value }))} label={t('lit.state')}
+                       
                       >
                         <option value="">{t('lit.allStates')}</option>
                         <option value="open">{t('common.open')}</option>
                         <option value="closed">{t('lit.closed')}</option>
-                      </select>
+                      </FloatSelectField>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('common.type')}
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={giteaFilters.type}
-                        onChange={(e) => setGiteaFilters(prev => ({ ...prev, type: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        onChange={(e) => setGiteaFilters(prev => ({ ...prev, type: e.target.value }))} label={t('common.type')}
+                       
                       >
                         <option value="">{t('lit.issuesPrs')}</option>
                         <option value="issues">{t('lit.issuesOnly')}</option>
                         <option value="pulls">{t('lit.pullRequestsOnly')}</option>
-                      </select>
+                      </FloatSelectField>
                     </div>
 
                     <div className="flex items-end">
@@ -4525,11 +4489,10 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {jiraTicketIssueTypes.map((issueType) => (
                               <div key={issueType} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2">
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{issueType}</label>
-                                <select
+                                <FloatSelectField 
                                   value={jiraTicketTypeMapping[issueType] || ''}
-                                  onChange={(e) => setJiraTicketTypeMapping(prev => ({ ...prev, [issueType]: e.target.value }))}
-                                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  onChange={(e) => setJiraTicketTypeMapping(prev => ({ ...prev, [issueType]: e.target.value }))} label={issueType}
+                                 
                                 >
                                   <option value="">{t('lit.autoMap')}</option>
                                   {taskTypes.map(type => (
@@ -4537,7 +4500,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                       {type.TypeName || type.StatusName}
                                     </option>
                                   ))}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             ))}
                           </div>
@@ -4550,11 +4513,10 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {jiraTicketPriorities.map((priority) => (
                               <div key={priority} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2">
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{priority}</label>
-                                <select
+                                <FloatSelectField 
                                   value={jiraTicketPriorityMapping[priority] || ''}
-                                  onChange={(e) => setJiraTicketPriorityMapping(prev => ({ ...prev, [priority]: e.target.value }))}
-                                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  onChange={(e) => setJiraTicketPriorityMapping(prev => ({ ...prev, [priority]: e.target.value }))} label={priority}
+                                 
                                 >
                                   <option value="">{t('lit.autoMap')}</option>
                                   {taskPriorities.map(taskPriority => (
@@ -4562,7 +4524,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                       {taskPriority.PriorityName || taskPriority.StatusName}
                                     </option>
                                   ))}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             ))}
                           </div>
@@ -4576,10 +4538,10 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
 
               {/* Search */}
               <div className="mb-4">
-                <div className="flex gap-2">
-                  <input
+                <div className="flex items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                  <FloatTextField
                     type="text"
-                    placeholder={t('lit.searchJiraTickets')}
                     value={jiraSearchQuery}
                     onChange={(e) => setJiraSearchQuery(e.target.value)}
                     onKeyDown={(e) => {
@@ -4591,8 +4553,9 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                       }
                     }}
                     disabled={jiraTicketsLoading}
-                    className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+                    label={t('lit.searchJiraTickets')}
                   />
+                  </div>
                   <button
                     onClick={() => loadJiraTickets(
                       jiraSearchQuery,
@@ -4740,10 +4703,10 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                           {!isExisting && (
                             <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
                               <div>
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('common.customer')}</label>
                                 <div className="mb-1 text-[11px] text-gray-500 dark:text-gray-400">
                                   Jira Organizations: {Array.isArray(ticket.organizations) && ticket.organizations.length > 0 ? ticket.organizations.join(', ') : '—'}
                                 </div>
+                                <FloatLabeledControl label={t('common.customer')}>
                                 <SearchableSelect
                                   value={jiraTicketMappings[ticket.key]?.customerId}
                                   onChange={(value) => {
@@ -4770,14 +4733,15 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                   placeholder={t('lit.selectCustomer2')}
                                   emptyMessage={t('lit.noCustomersAvailable')}
                                 />
+                                </FloatLabeledControl>
                               </div>
                               <div>
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('pages.tickets.assignee')}</label>
                                 <div className="mb-1 text-[11px] text-gray-500 dark:text-gray-400">
                                   {ticket.developer || ticket.developerEmail
                                     ? `Jira Developer: ${ticket.developer || ticket.developerEmail}${ticket.developer && ticket.developerEmail ? ` (${ticket.developerEmail})` : ''}`
                                     : `Jira Assignee: ${ticket.assignee || ticket.assigneeEmail || t('lit.unassigned')}${ticket.assignee && ticket.assigneeEmail ? ` (${ticket.assigneeEmail})` : ''}`}
                                 </div>
+                                <FloatLabeledControl label={t('pages.tickets.assignee')}>
                                 <SearchableSelect
                                   value={jiraTicketMappings[ticket.key]?.assigneeId}
                                   onChange={(value) => {
@@ -4796,6 +4760,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                   placeholder={t('lit.selectAssignee2')}
                                   emptyMessage={t('lit.noUsersAvailable')}
                                 />
+                                </FloatLabeledControl>
                               </div>
                             </div>
                           )}
@@ -4952,25 +4917,26 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                             )}
                             {isSelected && (
                               <div className="mt-3">
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('pages.tickets.assignee')}</label>
-                                <SearchableSelect
-                                  value={outlookQueueMappings[item.Id]?.assigneeId ?? user?.id}
-                                  onChange={(value) => {
-                                    setOutlookQueueMappings((prev) => ({
-                                      ...prev,
-                                      [item.Id]: {
-                                        ...prev[item.Id],
-                                        assigneeId: value,
-                                      },
-                                    }));
-                                  }}
-                                  options={taskEditorUsers.map((u) => ({
-                                    id: u.Id,
-                                    label: `${u.Username}${u.FirstName && u.LastName ? ` (${u.FirstName} ${u.LastName})` : ''}`,
-                                  }))}
-                                  placeholder={t('lit.selectAssignee2')}
-                                  emptyMessage={t('lit.noUsersAvailable')}
-                                />
+                                <FloatLabeledControl label={t('pages.tickets.assignee')} >
+  <SearchableSelect
+                                    value={outlookQueueMappings[item.Id]?.assigneeId ?? user?.id}
+                                    onChange={(value) => {
+                                      setOutlookQueueMappings((prev) => ({
+                                        ...prev,
+                                        [item.Id]: {
+                                          ...prev[item.Id],
+                                          assigneeId: value,
+                                        },
+                                      }));
+                                    }}
+                                    options={taskEditorUsers.map((u) => ({
+                                      id: u.Id,
+                                      label: `${u.Username}${u.FirstName && u.LastName ? ` (${u.FirstName} ${u.LastName})` : ''}`,
+                                    }))}
+                                    placeholder={t('lit.selectAssignee2')}
+                                    emptyMessage={t('lit.noUsersAvailable')}
+                                  />
+</FloatLabeledControl>
                               </div>
                             )}
                           </div>
@@ -5149,8 +5115,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                               </div>
 
                               <div className="mt-2 max-w-xs">
-                                <label className="block text-[11px] text-gray-500 dark:text-gray-400 mb-1">{t('lit.targetStatusOverride')}</label>
-                                <select
+                                <FloatSelectField 
                                   value={jiraCheckStatusOverrides[ticket.issueKey] || ''}
                                   onChange={(e) => {
                                     const value = e.target.value;
@@ -5158,8 +5123,8 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                       ...prev,
                                       [ticket.issueKey]: value,
                                     }));
-                                  }}
-                                  className="w-full px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  }} label={t('lit.targetStatusOverride')}
+                                 
                                 >
                                   <option value="">{t('lit.useMappingDefault')}</option>
                                   {taskStatuses.map((statusValue) => (
@@ -5167,7 +5132,7 @@ function ProjectDetailPageContent({ params }: { params: Promise<{ id: string }> 
                                       {statusValue.StatusName}
                                     </option>
                                   ))}
-                                </select>
+                                </FloatSelectField>
                               </div>
                             </div>
                           </div>

@@ -1,5 +1,6 @@
-/** Top-bar tools for AppShell: search, timer, quick actions, notifications, user menu. */
 'use client';
+import { FloatLabeledControl, FloatTextField } from '@/components/FloatFields';
+/** Top-bar tools for AppShell: search, timer, quick actions, notifications, user menu. */
 
 import { getApiUrl } from '@/lib/api/config';
 
@@ -12,6 +13,7 @@ import { tasksApi, Task as ApiTask } from '@/lib/api/tasks';
 import { projectsApi, Project as ApiProject } from '@/lib/api/projects';
 import RichTextEditor from '@/components/RichTextEditor';
 import SearchableSelect from '@/components/SearchableSelect';
+import { InputGroup, InputGroupAddon, TextBox, ToolbarSelect } from '@tiag0ss/tsui';
 import CallRecordFormModal, { CallRecordFormValues } from '@/components/CallRecordFormModal';
 import TimeEntryFormModal, { TimeEntryFormValues } from '@/components/TimeEntryFormModal';
 import ProjectFormModal from '@/components/ProjectFormModal';
@@ -2164,7 +2166,7 @@ export default function AppChromeTools({
               )}
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
+            <nav className="tsui-scroll-area flex-1 overflow-y-auto p-2 space-y-0.5">
               {showOverviewSection && (
                 <div>
                   {canShowDashboardLink && (
@@ -2626,28 +2628,33 @@ export default function AppChromeTools({
               {/* Global Search - Hidden for customer users */}
               {!isCustomerUser && (
               <div className="relative hidden sm:block" ref={searchRef}>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    onFocus={() => searchQuery.length >= 2 && setSearchOpen(true)}
-                    placeholder={t('lit.search')}
-                    className="w-40 md:w-48 lg:w-64 px-4 py-2 pl-10 text-sm bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                  />
-                  <svg 
-                    className="absolute left-3 top-2.5 w-4 h-4 text-gray-400"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  {isSearching && (
-                    <div className="absolute right-3 top-2.5">
-                      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                    </div>
-                  )}
+                <div className="w-40 md:w-48 lg:w-64">
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                    </InputGroupAddon>
+                    <TextBox
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => handleSearch(e.target.value)}
+                      onFocus={() => searchQuery.length >= 2 && setSearchOpen(true)}
+                      placeholder={t('lit.search')}
+                      aria-label={t('lit.search')}
+                    />
+                    {isSearching && (
+                      <InputGroupAddon>
+                        <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--pm-accent)] border-t-transparent" />
+                      </InputGroupAddon>
+                    )}
+                  </InputGroup>
                 </div>
                 
                 {searchOpen && searchResults && (
@@ -2794,7 +2801,7 @@ export default function AppChromeTools({
                         </button>
                       )}
                     </div>
-                    <div className="overflow-y-auto max-h-72">
+                    <div className="tsui-scroll-area overflow-y-auto max-h-72">
                       {loadingNotifications ? (
                         <div className="p-4 text-center text-gray-500 dark:text-gray-400">{t('common.loading')}</div>
                       ) : notifications.length === 0 ? (
@@ -2913,7 +2920,7 @@ export default function AppChromeTools({
                 </button>
 
                 {dropdownOpen && toolsOnly && (
-                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-panel)] py-1 shadow-lg">
+                  <div className="pm-user-menu absolute right-0 z-50 mt-2 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-panel)] py-1 shadow-lg">
                     <Link
                       href="/profile"
                       className="flex items-center gap-2 px-4 py-2 text-sm text-[var(--pm-text)] hover:bg-[var(--pm-surface-2)]"
@@ -2966,8 +2973,8 @@ export default function AppChromeTools({
                       <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--pm-muted)]">
                         {t('chrome.language')}
                       </p>
-                      <select
-                        className="mb-3 w-full rounded border border-[var(--pm-border)] bg-[var(--pm-surface)] px-2 py-1 text-xs text-[var(--pm-text)]"
+                      <ToolbarSelect
+                        className="mb-3 w-full"
                         value={locale}
                         onChange={(e) => setLocale(e.target.value as Locale)}
                         aria-label={t('chrome.language')}
@@ -2977,7 +2984,7 @@ export default function AppChromeTools({
                             {LOCALE_LABELS[l]}
                           </option>
                         ))}
-                      </select>
+                      </ToolbarSelect>
                       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--pm-muted)]">
                         {t('chrome.theme')}
                       </p>
@@ -3028,7 +3035,7 @@ export default function AppChromeTools({
                 )}
 
                 {dropdownOpen && !toolsOnly && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
+                  <div className="pm-user-menu absolute right-0 z-50 mt-2 rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
                     <Link
                       href="/profile"
                       className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -3123,8 +3130,8 @@ export default function AppChromeTools({
                       <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
                         {t('chrome.language')}
                       </p>
-                      <select
-                        className="mb-3 w-full rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-xs text-gray-700 dark:text-gray-300"
+                      <ToolbarSelect
+                        className="mb-3 w-full"
                         value={locale}
                         onChange={(e) => setLocale(e.target.value as Locale)}
                         aria-label={t('chrome.language')}
@@ -3134,7 +3141,7 @@ export default function AppChromeTools({
                             {LOCALE_LABELS[l]}
                           </option>
                         ))}
-                      </select>
+                      </ToolbarSelect>
                       <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
                         {t('chrome.theme')}
                       </p>
@@ -3191,7 +3198,7 @@ export default function AppChromeTools({
             onClick={closeTopMobileNav}
             aria-hidden="true"
           />
-          <div className="md:hidden sticky top-16 z-[75] w-full bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          <div className="tsui-scroll-area md:hidden sticky top-16 z-[75] w-full bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto">
             <nav className="px-3 py-3 space-y-1" aria-label={t('lit.mobilePrimary')}>
               {canShowDashboardLink && (
                 <Link href="/dashboard" className={topMobileNavItemClass} onClick={closeTopMobileNav}>
@@ -3424,40 +3431,38 @@ export default function AppChromeTools({
                 </p>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('common.organization')} <span className="text-red-500">*</span>
-                  </label>
-                  <SearchableSelect
-                    value={selectedOrgId?.toString() || ''}
-                    onChange={(value) => handleOrgChange(parseInt(value) || 0)}
-                    options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
-                    placeholder={t('lit.selectOrganization2')}
-                    emptyText={t('lit.selectOrganization2')}
-                    disabled={isLoadingData}
-                    autoSelectSingleOption
-                  />
+                  <FloatLabeledControl label={<>{t('common.organization')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                      value={selectedOrgId?.toString() || ''}
+                      onChange={(value) => handleOrgChange(parseInt(value) || 0)}
+                      options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
+                      placeholder={t('lit.selectOrganization2')}
+                      emptyText={t('lit.selectOrganization2')}
+                      disabled={isLoadingData}
+                      autoSelectSingleOption
+                    />
+</FloatLabeledControl>
                 </div>
 
                 {/* Project */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('common.project')} <span className="text-red-500">*</span>
-                  </label>
-                  <SearchableSelect
-                    value={taskForm.projectId}
-                    onChange={(value) => {
-                      setTaskForm(prev => ({ ...prev, projectId: value }));
-                      const projectId = parseInt(value, 10);
-                      if (projectId > 0) {
-                        void openQuickTaskCreateDetails(projectId);
-                      }
-                    }}
-                    options={projects.map(project => ({ value: project.Id, label: project.ProjectName }))}
-                    placeholder={t('lit.selectProject')}
-                    emptyText={t('lit.selectProject')}
-                    disabled={!selectedOrgId || isLoadingData}
-                    autoSelectSingleOption
-                  />
+                  <FloatLabeledControl label={<>{t('common.project')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                      value={taskForm.projectId}
+                      onChange={(value) => {
+                        setTaskForm(prev => ({ ...prev, projectId: value }));
+                        const projectId = parseInt(value, 10);
+                        if (projectId > 0) {
+                          void openQuickTaskCreateDetails(projectId);
+                        }
+                      }}
+                      options={projects.map(project => ({ value: project.Id, label: project.ProjectName }))}
+                      placeholder={t('lit.selectProject')}
+                      emptyText={t('lit.selectProject')}
+                      disabled={!selectedOrgId || isLoadingData}
+                      autoSelectSingleOption
+                    />
+</FloatLabeledControl>
                 </div>
               </div>
 
@@ -3542,16 +3547,13 @@ export default function AppChromeTools({
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.organizationName')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={orgForm.name}
-                    onChange={(e) => setOrgForm(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder={t('lit.enterOrganizationName')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    onChange={(e) => setOrgForm(prev => ({ ...prev, name: e.target.value }))} label={<>{t('lit.organizationName')} <span className="text-red-500">*</span></>}
+                   
+                   
+                    />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">

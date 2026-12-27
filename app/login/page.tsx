@@ -7,15 +7,11 @@ import { getApiUrl } from '@/lib/api/config';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { Banner, Button, FloatLabel, Stack, TextBox } from '@tiag0ss/tsui';
 import { useAuth } from '@/contexts/AuthContext';
 import { prepareAuthEncryptionSession } from '@/lib/api/auth';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
-import AuthShell, {
-  authFieldClass,
-  authLabelClass,
-  authLinkClass,
-  authPrimaryButtonClass,
-} from '@/components/AuthShell';
+import AuthShell, { authLinkClass } from '@/components/AuthShell';
 
 function AuthPageLoading() {
   const { t } = useI18n();
@@ -29,6 +25,7 @@ function AuthPageLoading() {
 function LoginPageInner() {
   const { t } = useI18n();
 
+  const [step, setStep] = useState<'identity' | 'password'>('identity');
   const [username, setUsername] = useState('');
   const passwordRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
@@ -80,6 +77,22 @@ function LoginPageInner() {
     }
   };
 
+  const handleContinue = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username.trim()) {
+      setError(t('lit.enterYourUsernameOrEmail'));
+      return;
+    }
+    setError('');
+    setStep('password');
+  };
+
+  const handleBackToIdentity = () => {
+    clearPasswordInput(passwordRef);
+    setError('');
+    setStep('identity');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -101,14 +114,16 @@ function LoginPageInner() {
     }
   };
 
+  const identityStep = step === 'identity';
+
   return (
     <AuthShell
-      title={t('auth.loginTitle')}
-      description={t('auth.loginSubtitle')}
+      title={identityStep ? t('auth.loginTitle') : t('auth.password')}
+      description={identityStep ? t('auth.loginSubtitle') : username}
       companyName={companyName}
       companyLogoUrl={companyLogoUrl}
       footer={
-        allowPublicRegistration ? (
+        identityStep && allowPublicRegistration ? (
           <p>
             {registrationType === 'customer'
               ? t('lit.needCustomerAccess')
@@ -121,50 +136,58 @@ function LoginPageInner() {
       }
     >
       {error && (
-        <div className="mb-3 rounded border border-red-400 bg-red-100 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
-          {error}
+        <div className="mb-3">
+          <Banner tone="error">{error}</Banner>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <label htmlFor="username" className={authLabelClass}>
-            {t('auth.usernameOrEmail')}
-          </label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            className={authFieldClass}
-            placeholder={t('lit.enterYourUsernameOrEmail')}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className={authLabelClass}>
-            {t('auth.password')}
-          </label>
-          <PasswordInput
-            ref={passwordRef}
-            id="password"
-            name="password"
-            required
-            autoComplete="current-password"
-            placeholder={t('lit.enterYourPassword')}
-          />
-          <div className="mt-1.5 text-right">
-            <Link href="/forgot-password" className={`text-xs ${authLinkClass}`}>
-              {t('auth.forgotPassword')}
-            </Link>
-          </div>
-        </div>
-
-        <button type="submit" disabled={isLoading} className={authPrimaryButtonClass}>
-          {isLoading ? t('auth.signingIn') : t('auth.signIn')}
-        </button>
-      </form>
+      {identityStep ? (
+        <form onSubmit={handleContinue}>
+          <Stack gap={3}>
+            <FloatLabel label={t('auth.usernameOrEmail')} htmlFor="username">
+              <TextBox
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                autoComplete="username"
+                placeholder=" "
+              />
+            </FloatLabel>
+            <Button type="submit" variant="primary" className="w-full">
+              {t('lit.continue')}
+            </Button>
+          </Stack>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit}>
+          <Stack gap={3}>
+            <FloatLabel label={t('auth.password')} htmlFor="password">
+              <PasswordInput
+                ref={passwordRef}
+                id="password"
+                name="password"
+                required
+                autoFocus
+                autoComplete="current-password"
+                placeholder=" "
+              />
+            </FloatLabel>
+            <div className="text-right">
+              <Link href="/forgot-password" className={`text-xs ${authLinkClass}`}>
+                {t('auth.forgotPassword')}
+              </Link>
+            </div>
+            <Button type="submit" variant="primary" loading={isLoading} className="w-full">
+              {isLoading ? t('auth.signingIn') : t('auth.signIn')}
+            </Button>
+            <Button type="button" variant="ghost" className="w-full" onClick={handleBackToIdentity}>
+              {t('common.back')}
+            </Button>
+          </Stack>
+        </form>
+      )}
     </AuthShell>
   );
 }

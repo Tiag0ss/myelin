@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import { DM_Sans, Geist, Geist_Mono, IBM_Plex_Mono } from "next/font/google";
+import "@tiag0ss/tsui/styles.css";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PermissionsProvider } from "@/contexts/PermissionsContext";
@@ -9,6 +10,7 @@ import BrandingRuntime from "@/components/BrandingRuntime";
 import PreferencesRuntime from "@/components/PreferencesRuntime";
 import PwaRegister from "@/components/PwaRegister";
 import AuthenticatedAppGate from "@/components/AuthenticatedAppGate";
+import { AppProviders } from "@/components/AppProviders";
 import { PREFERENCES_EARLY_APPLY_SCRIPT } from "@/lib/colorVision";
 import { getPublicBranding, inferFaviconType } from "@/lib/branding/publicBranding.server";
 import { I18nProvider } from "@/lib/i18n/provider";
@@ -115,22 +117,24 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} ${ibmPlexMono.variable} antialiased`}
       >
-        <I18nProvider
-          initialLocale={locale}
-          initialLit={initialLit}
-          initialFallbackLit={initialFallbackLit}
-        >
-          <AuthProvider>
-            <PermissionsProvider>
-              <ToastProvider>
-                <PreferencesRuntime />
-                <BrandingRuntime />
-                <PwaRegister />
-                <AuthenticatedAppGate>{children}</AuthenticatedAppGate>
-              </ToastProvider>
-            </PermissionsProvider>
-          </AuthProvider>
-        </I18nProvider>
+        <AppProviders>
+          <I18nProvider
+            initialLocale={locale}
+            initialLit={initialLit}
+            initialFallbackLit={initialFallbackLit}
+          >
+            <AuthProvider>
+              <PermissionsProvider>
+                <ToastProvider>
+                  <PreferencesRuntime />
+                  <BrandingRuntime />
+                  <PwaRegister />
+                  <AuthenticatedAppGate>{children}</AuthenticatedAppGate>
+                </ToastProvider>
+              </PermissionsProvider>
+            </AuthProvider>
+          </I18nProvider>
+        </AppProviders>
       </body>
     </html>
   );

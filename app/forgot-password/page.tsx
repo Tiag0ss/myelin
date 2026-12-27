@@ -4,15 +4,11 @@
 import { useI18n } from '@/lib/i18n/provider';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Banner, Button, FloatLabel, Stack, TextBox } from '@tiag0ss/tsui';
 import { authApi } from '@/lib/api/auth';
 import { useToast } from '@/contexts/ToastContext';
 import { getApiUrl } from '@/lib/api/config';
-import AuthShell, {
-  authFieldClass,
-  authLabelClass,
-  authLinkClass,
-  authPrimaryButtonClass,
-} from '@/components/AuthShell';
+import AuthShell, { authLinkClass } from '@/components/AuthShell';
 
 export default function ForgotPasswordPage() {
   const { t } = useI18n();
@@ -77,36 +73,34 @@ export default function ForgotPasswordPage() {
       }
     >
       {error && (
-        <div className="mb-3 rounded border border-red-400 bg-red-100 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
-          {error}
+        <div className="mb-3">
+          <Banner tone="error">{error}</Banner>
         </div>
       )}
 
       {message && (
-        <div className="mb-3 rounded border border-green-400 bg-green-100 px-3 py-2 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-400">
-          {message}
+        <div className="mb-3">
+          <Banner tone="success">{message}</Banner>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <label htmlFor="email" className={authLabelClass}>
-            {t('auth.email')}
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className={authFieldClass}
-            placeholder={t('lit.enterYourEmail')}
-          />
-        </div>
+      <form onSubmit={handleSubmit}>
+        <Stack gap={3}>
+          <FloatLabel label={t('auth.email')} htmlFor="email">
+            <TextBox
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder=" "
+            />
+          </FloatLabel>
 
-        <button type="submit" disabled={isLoading} className={authPrimaryButtonClass}>
-          {isLoading ? t('auth.sending') : t('auth.sendReset')}
-        </button>
+          <Button type="submit" variant="primary" loading={isLoading} className="w-full">
+            {isLoading ? t('auth.sending') : t('auth.sendReset')}
+          </Button>
+        </Stack>
       </form>
     </AuthShell>
   );

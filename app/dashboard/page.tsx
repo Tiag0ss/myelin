@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatSelectField, FloatTextField, FloatLabeledControl } from '@/components/FloatFields';
 import { t } from '@/lib/i18n/runtime';
 import { htmlLang } from '@/lib/i18n/config';
 
@@ -706,20 +708,14 @@ function AssignedKanbanTab({
     >
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[180px] flex-1 sm:flex-none sm:min-w-[200px]">
-          <label
-            htmlFor="kanban-org-filter"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
-          >
-            {t('common.organization')}
-          </label>
-          <select
+          <FloatSelectField 
             id="kanban-org-filter"
             value={selectedOrganizationFilter === 'all' ? 'all' : String(selectedOrganizationFilter)}
             onChange={(e) => {
               const value = e.target.value;
               updateOrganizationFilter(value === 'all' ? 'all' : Number(value));
-            }}
-            className="w-full h-9 px-3 rounded-lg text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+            }} label={t('common.organization')}
+           
           >
             <option value="all">{t('lit.allOrganizations')}</option>
             {groupedTasksByOrganization.map((group) => (
@@ -727,24 +723,18 @@ function AssignedKanbanTab({
                 {group.organizationName} ({group.tasks.length})
               </option>
             ))}
-          </select>
+          </FloatSelectField>
         </div>
 
         <div className="min-w-[180px] flex-1 sm:flex-none sm:min-w-[200px]">
-          <label
-            htmlFor="kanban-project-filter"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
-          >
-            {t('common.project')}
-          </label>
-          <select
+          <FloatSelectField 
             id="kanban-project-filter"
             value={selectedProjectId ?? ''}
             onChange={(e) => {
               const value = e.target.value;
               setSelectedProjectId(value ? Number(value) : null);
-            }}
-            className="w-full h-9 px-3 rounded-lg text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+            }} label={t('common.project')}
+           
           >
             <option value="">{t('lit.allProjects')}</option>
             {projectsInFilterScope.map((project) => (
@@ -752,17 +742,11 @@ function AssignedKanbanTab({
                 {project.name}
               </option>
             ))}
-          </select>
+          </FloatSelectField>
         </div>
 
         <div className="min-w-[180px] flex-1 sm:flex-none sm:min-w-[200px]">
-          <label
-            htmlFor="kanban-sprint-filter"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
-          >
-            {t('lit.sprint')}
-          </label>
-          <select
+          <FloatSelectField 
             id="kanban-sprint-filter"
             value={
               selectedSprintFilter === 'all'
@@ -777,8 +761,8 @@ function AssignedKanbanTab({
               else if (value === 'backlog') setSelectedSprintFilter('backlog');
               else setSelectedSprintFilter(Number(value));
             }}
-            disabled={!selectedProjectId || loadingSprints}
-            className="w-full h-9 px-3 rounded-lg text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white disabled:opacity-60"
+            disabled={!selectedProjectId || loadingSprints} label={t('lit.sprint')}
+           
           >
             <option value="all">{t('lit.allSprints')}</option>
             <option value="backlog">{t('lit.backlogNoSprint')}</option>
@@ -788,7 +772,7 @@ function AssignedKanbanTab({
                 {sprint.Status === 'active' ? ' (active)' : ''}
               </option>
             ))}
-          </select>
+          </FloatSelectField>
         </div>
 
         <div className="relative min-w-[160px]">
@@ -817,24 +801,18 @@ function AssignedKanbanTab({
             <div className="absolute z-30 mt-1 w-72 max-h-72 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-lg p-2">
               {selectedOrganizationFilter === 'all' && groupedTasksByOrganization.length > 1 && (
                 <div className="mb-2">
-                  <label
-                    htmlFor="kanban-status-org"
-                    className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1"
-                  >
-                    {t('lit.organizationStatuses')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     id="kanban-status-org"
                     value={statusPickerOrganizationId}
-                    onChange={(e) => setStatusConfigOrgId(Number(e.target.value))}
-                    className="w-full h-8 px-2 rounded-md text-xs border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                    onChange={(e) => setStatusConfigOrgId(Number(e.target.value))} label={t('lit.organizationStatuses')}
+                   
                   >
                     {groupedTasksByOrganization.map((group) => (
                       <option key={`status-org-${group.organizationId}`} value={group.organizationId}>
                         {group.organizationName}
                       </option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
               )}
               <p className="px-1 pb-2 text-[11px] text-gray-500 dark:text-gray-400">
@@ -2850,16 +2828,16 @@ function DashboardContent() {
           <PageStickyChrome>
             {kpiEditMode && (
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <select
+                <FloatSelectField
                   value={kpiAddType}
                   onChange={(e) => setKpiAddType(e.target.value as DashboardKpiType | '')}
-                  className="h-8 rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-2 text-sm text-[var(--pm-text)]"
+                  label={t('lit.selectKpi')}
                 >
                   <option value="">{t('lit.selectKpi')}</option>
                   {selectableKpiTemplates.map((template) => (
                     <option key={template.type} value={template.type}>{template.label}</option>
                   ))}
-                </select>
+                </FloatSelectField>
                 <button
                   type="button"
                   onClick={handleAddWidget}
@@ -3031,7 +3009,7 @@ function DashboardContent() {
                           {kpiEditMode && (
                             <div className="mt-4 space-y-2">
                               <div className="grid grid-cols-1 gap-2">
-                                <input
+                                <FloatTextField
                                   type="text"
                                   value={widget.title || ''}
                                   onChange={(e) => handleWidgetFieldChange(widget.id, { title: e.target.value })}
@@ -3041,8 +3019,7 @@ function DashboardContent() {
                                       if (reportName) handleWidgetFieldChange(widget.id, { title: reportName });
                                     }
                                   }}
-                                  placeholder={t('lit.cardTitle')}
-                                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                  label={t('lit.cardTitle')}
                                 />
 
                                 {template?.requiresReport && (() => {
@@ -3051,6 +3028,7 @@ function DashboardContent() {
                                   const needsField = widget.reportAggFunc && widget.reportAggFunc !== '';
                                   return (
                                     <>
+                                      <FloatLabeledControl label={t('lit.selectReport')}>
                                       <SearchableSelect
                                         value={widget.reportId ?? ''}
                                         onChange={(v) => {
@@ -3068,40 +3046,40 @@ function DashboardContent() {
                                         emptyText={t('lit.noReport')}
                                         dropdownMode="portal"
                                       />
+                                      </FloatLabeledControl>
                                       {!widget.reportId && (
                                         <p className="text-xs text-amber-600 dark:text-amber-400">⚠ {t('lit.selectAReportToActivateThisKpi')}</p>
                                       )}
                                       {widget.reportId && (
-                                        <select
+                                        <FloatSelectField
                                           value={widget.reportAggFunc || ''}
                                           onChange={(e) => handleWidgetFieldChange(widget.id, { reportAggFunc: e.target.value || null, reportAggField: null })}
-                                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                          label={t('lit.countRowsDefault')}
                                         >
                                           <option value="">{t('lit.countRowsDefault')}</option>
                                           <option value="sum">{t('lit.sumOfColumn')}</option>
                                           <option value="avg">{t('lit.averageOfColumn')}</option>
                                           <option value="distinctCount">{t('lit.distinctCountOfColumn')}</option>
-                                        </select>
+                                        </FloatSelectField>
                                       )}
                                       {widget.reportId && needsField && columns.length > 0 && (
-                                        <select
+                                        <FloatSelectField
                                           value={widget.reportAggField || ''}
                                           onChange={(e) => handleWidgetFieldChange(widget.id, { reportAggField: e.target.value || null })}
-                                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                          label={t('lit.selectColumn')}
                                         >
                                           <option value="">{t('lit.selectColumn')}</option>
                                           {columns.map((col) => (
                                             <option key={col.key} value={col.key}>{col.label}</option>
                                           ))}
-                                        </select>
+                                        </FloatSelectField>
                                       )}
                                       {widget.reportId && needsField && columns.length === 0 && (
-                                        <input
+                                        <FloatTextField
                                           type="text"
                                           value={widget.reportAggField || ''}
                                           onChange={(e) => handleWidgetFieldChange(widget.id, { reportAggField: e.target.value || null })}
-                                          placeholder={t('lit.columnName')}
-                                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                          label={t('lit.columnName')}
                                         />
                                       )}
                                     </>
@@ -3109,7 +3087,7 @@ function DashboardContent() {
                                 })()}
 
                                 {template?.requiresOrganization && (
-                                  <select
+                                  <FloatSelectField
                                     value={widget.organizationId || ''}
                                     onChange={(e) => {
                                       const nextOrgId = e.target.value ? Number(e.target.value) : null;
@@ -3123,52 +3101,52 @@ function DashboardContent() {
                                         tagId: template.requiresTag ? (nextTags[0]?.Id || null) : null,
                                       });
                                     }}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    label={t('common.organization')}
                                   >
                                     <option value="">{t('lit.selectOrganization')}</option>
                                     {kpiMetadata.organizations.map((org) => (
                                       <option key={org.Id} value={org.Id}>{org.Name}</option>
                                     ))}
-                                  </select>
+                                  </FloatSelectField>
                                 )}
 
                                 {(template?.requiresStatus || template?.supportsOptionalTaskFilters) && (
-                                  <select
+                                  <FloatSelectField
                                     value={widget.statusValueId || ''}
                                     onChange={(e) => handleWidgetFieldChange(widget.id, { statusValueId: e.target.value ? Number(e.target.value) : null })}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    label={t('common.status')}
                                   >
                                     <option value="">{template?.requiresStatus ? t('lit.selectStatus') : t('lit.anyStatus')}</option>
                                     {statusOptions.map((status) => (
                                       <option key={status.Id} value={status.Id}>{status.StatusName}</option>
                                     ))}
-                                  </select>
+                                  </FloatSelectField>
                                 )}
 
                                 {(template?.requiresPriority || template?.supportsOptionalTaskFilters) && (
-                                  <select
+                                  <FloatSelectField
                                     value={widget.priorityValueId || ''}
                                     onChange={(e) => handleWidgetFieldChange(widget.id, { priorityValueId: e.target.value ? Number(e.target.value) : null })}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    label={t('common.priority')}
                                   >
                                     <option value="">{template?.requiresPriority ? t('lit.selectPriority2') : t('lit.anyPriority')}</option>
                                     {priorityOptions.map((priority) => (
                                       <option key={priority.Id} value={priority.Id}>{priority.PriorityName}</option>
                                     ))}
-                                  </select>
+                                  </FloatSelectField>
                                 )}
 
                                 {(template?.requiresTag || template?.supportsOptionalTaskFilters) && (
-                                  <select
+                                  <FloatSelectField
                                     value={widget.tagId || ''}
                                     onChange={(e) => handleWidgetFieldChange(widget.id, { tagId: e.target.value ? Number(e.target.value) : null })}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    label={t('lit.selectTag')}
                                   >
                                     <option value="">{template?.requiresTag ? t('lit.selectTag') : t('lit.anyTag')}</option>
                                     {tagOptions.map((tag) => (
                                       <option key={tag.Id} value={tag.Id}>{tag.Name}</option>
                                     ))}
-                                  </select>
+                                  </FloatSelectField>
                                 )}
                               </div>
 
@@ -3351,15 +3329,15 @@ function DashboardContent() {
                     <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded-full text-xs font-medium text-gray-600 dark:text-gray-300">
                       {sortedPendingTasks.length} visible
                     </span>
-                    <select
+                    <FloatSelectField
                       value={pendingSortBy}
                       onChange={(event) => setPendingSortBy(event.target.value as TaskSortOption)}
-                      className="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      label={t('lit.sortOrder')}
                     >
                       <option value="dueDate">{t('lit.sortDueDate')}</option>
                       <option value="priority">{t('lit.sortPriority')}</option>
                       <option value="project">{t('lit.sortProject')}</option>
-                    </select>
+                    </FloatSelectField>
                   </div>
                 </div>
 

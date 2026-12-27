@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatInputGroupField, FloatLabeledControl, FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 import { useEffect, useState } from 'react';
@@ -290,18 +292,17 @@ export default function ProjectFormModal({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.organization')}
-              </label>
-              <SearchableSelect
-                value={formData.organizationId > 0 ? formData.organizationId.toString() : ''}
-                onChange={(value) => setFormData({ ...formData, organizationId: parseInt(value) || 0 })}
-                options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
-                placeholder={t('lit.selectOrganization2')}
-                emptyText={t('lit.selectOrganization')}
-                disabled={!!project}
-                autoSelectSingleOption={!project}
-              />
+              <FloatLabeledControl label={t('lit.organization')} >
+  <SearchableSelect
+                  value={formData.organizationId > 0 ? formData.organizationId.toString() : ''}
+                  onChange={(value) => setFormData({ ...formData, organizationId: parseInt(value) || 0 })}
+                  options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
+                  placeholder={t('lit.selectOrganization2')}
+                  emptyText={t('lit.selectOrganization')}
+                  disabled={!!project}
+                  autoSelectSingleOption={!project}
+                />
+</FloatLabeledControl>
               {!project && organizations.length === 0 && (
                 <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
                   {t('lit.noOrganizationsAvailableYourMembershipNeedsCreateProjectsPermission')}
@@ -315,18 +316,17 @@ export default function ProjectFormModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('common.customer')}
-              </label>
-              <SearchableSelect
-                value={formData.customerId?.toString() || ''}
-                onChange={(value) => setFormData({ ...formData, customerId: value ? parseInt(value) : undefined })}
-                options={customers.map(customer => ({ value: customer.Id, label: customer.Name }))}
-                placeholder={t('lit.selectCustomer')}
-                emptyText={t('lit.noCustomer')}
-                disabled={!formData.organizationId || formData.organizationId === 0 || !!formData.isGlobal}
-                autoSelectSingleOption={!project}
-              />
+              <FloatLabeledControl label={t('common.customer')} >
+  <SearchableSelect
+                  value={formData.customerId?.toString() || ''}
+                  onChange={(value) => setFormData({ ...formData, customerId: value ? parseInt(value) : undefined })}
+                  options={customers.map(customer => ({ value: customer.Id, label: customer.Name }))}
+                  placeholder={t('lit.selectCustomer')}
+                  emptyText={t('lit.noCustomer')}
+                  disabled={!formData.organizationId || formData.organizationId === 0 || !!formData.isGlobal}
+                  autoSelectSingleOption={!project}
+                />
+</FloatLabeledControl>
               {formData.isGlobal && (
                 <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                   {t('lit.globalProjectsCannotHaveACustomerAssociation')}
@@ -341,15 +341,14 @@ export default function ProjectFormModal({
 
             {availableApplications.length > 0 && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('nav.applications')}
-                </label>
-                <SearchableMultiSelect
-                  values={formData.applicationIds || []}
-                  onChange={(values) => setFormData({ ...formData, applicationIds: values as number[] })}
-                  options={availableApplications.map(app => ({ value: app.Id, label: app.Name }))}
-                  placeholder={t('lit.selectApplications2')}
-                />
+                <FloatLabeledControl label={t('nav.applications')} >
+  <SearchableMultiSelect
+                    values={formData.applicationIds || []}
+                    onChange={(values) => setFormData({ ...formData, applicationIds: values as number[] })}
+                    options={availableApplications.map(app => ({ value: app.Id, label: app.Name }))}
+                    placeholder={t('lit.selectApplications2')}
+                  />
+</FloatLabeledControl>
               </div>
             )}
 
@@ -359,16 +358,12 @@ export default function ProjectFormModal({
                   <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.34V2.84A.84.84 0 0021.16 2zM2 11.53c2.4 0 4.35 1.97 4.35 4.35v1.78h1.7c2.4 0 4.34 1.94 4.34 4.34H2.84A.84.84 0 012 21.16z" />
                   </svg>
-                  <label className="block text-sm font-medium text-blue-700 dark:text-blue-300">
-                    {t('lit.jiraBoardId')}
-                  </label>
                 </div>
-                <input
+                <FloatTextField
+                  label={t('lit.jiraBoardId')}
                   type="text"
                   value={formData.jiraBoardId || ''}
                   onChange={(e) => setFormData({ ...formData, jiraBoardId: e.target.value || undefined })}
-                  className="w-full px-4 py-2 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder={t('lit.eG123FromBoardUrl')}
                 />
                 <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                   {t('lit.associateThisProjectWithAJiraBoardFindTheBoardIdInYourJiraBoardUrlBoards123')}
@@ -390,69 +385,54 @@ export default function ProjectFormModal({
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.projectName2')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.projectName}
                 onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
-                required
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.enterProjectName')}
-              />
+                required label={t('lit.projectName2')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('common.description')}
-              </label>
-              <textarea
+              <FloatTextAreaField
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.enterProjectDescription')}
-              />
+                rows={4} label={t('common.description')}
+               
+               
+                />
             </div>
 
             {canViewBudgetInfo && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.budgetType')}
-                  </label>
-                  <SearchableSelect
-                    value={formData.budgetType || 'monetary'}
-                    onChange={(value) => setFormData({ ...formData, budgetType: value === 'hours' ? 'hours' : 'monetary' })}
-                    options={[
-                      { value: 'monetary', label: t('lit.monetary') },
-                      { value: 'hours', label: t('lit.totalHours2') },
-                    ]}
-                    placeholder={t('lit.selectBudgetType')}
-                    emptyText={t('lit.noBudgetType')}
-                    autoSelectSingleOption
-                  />
+                  <FloatLabeledControl label={t('lit.budgetType')} >
+  <SearchableSelect
+                      value={formData.budgetType || 'monetary'}
+                      onChange={(value) => setFormData({ ...formData, budgetType: value === 'hours' ? 'hours' : 'monetary' })}
+                      options={[
+                        { value: 'monetary', label: t('lit.monetary') },
+                        { value: 'hours', label: t('lit.totalHours2') },
+                      ]}
+                      placeholder={t('lit.selectBudgetType')}
+                      emptyText={t('lit.noBudgetType')}
+                      autoSelectSingleOption
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.budget')}
-                  </label>
-                  <div className="relative">
-                    {formData.budgetType !== 'hours' && (
-                      <span className="absolute left-3 top-2 text-gray-500 dark:text-gray-400">$</span>
-                    )}
-                    <input
-                      type="number"
-                      min="0"
-                      step={formData.budgetType === 'hours' ? '0.5' : '0.01'}
-                      value={formData.budget ?? ''}
-                      onChange={(e) => setFormData({ ...formData, budget: e.target.value !== '' ? parseFloat(e.target.value) : undefined })}
-                      className={`w-full ${formData.budgetType === 'hours' ? 'pl-4' : 'pl-7'} pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                      placeholder={formData.budgetType === 'hours' ? '0.0' : '0.00'}
-                    />
-                  </div>
+                  <FloatInputGroupField
+                    label={t('lit.budget')}
+                    type="number"
+                    min="0"
+                    step={formData.budgetType === 'hours' ? '0.5' : '0.01'}
+                    value={formData.budget ?? ''}
+                    onChange={(e) => setFormData({ ...formData, budget: e.target.value !== '' ? parseFloat(e.target.value) : undefined })}
+                    addon={formData.budgetType === 'hours' ? undefined : '$'}
+                  />
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {formData.budgetType === 'hours'
                       ? t('lit.optionalProjectBudgetInTotalPlannedHours')
@@ -461,21 +441,15 @@ export default function ProjectFormModal({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.hourlyRate')}
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-2 text-gray-500 dark:text-gray-400">$</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={formData.hourlyRate ?? ''}
-                      onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value !== '' ? parseFloat(e.target.value) : undefined })}
-                      className="w-full pl-7 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      placeholder='0.00'
-                    />
-                  </div>
+                  <FloatInputGroupField
+                    label={t('lit.hourlyRate')}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={formData.hourlyRate ?? ''}
+                    onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value !== '' ? parseFloat(e.target.value) : undefined })}
+                    addon="$"
+                  />
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     Optional default rate for cost. Falls back to each user&apos;s hourly rate when unset. Task rates override this.
                   </p>
@@ -484,20 +458,19 @@ export default function ProjectFormModal({
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('common.status')}
-              </label>
-              <SearchableSelect
-                value={formData.status ?? ''}
-                onChange={(value) => setFormData({ ...formData, status: value ? parseInt(value, 10) : null })}
-                options={projectStatuses.map((status) => ({
-                  value: status.Id,
-                  label: status.StatusName,
-                }))}
-                placeholder={t('lit.selectStatus2')}
-                emptyText={t('lit.selectStatus2')}
-                disabled={!formData.organizationId || formData.organizationId === 0}
-              />
+              <FloatLabeledControl label={t('common.status')} >
+  <SearchableSelect
+                  value={formData.status ?? ''}
+                  onChange={(value) => setFormData({ ...formData, status: value ? parseInt(value, 10) : null })}
+                  options={projectStatuses.map((status) => ({
+                    value: status.Id,
+                    label: status.StatusName,
+                  }))}
+                  placeholder={t('lit.selectStatus2')}
+                  emptyText={t('lit.selectStatus2')}
+                  disabled={!formData.organizationId || formData.organizationId === 0}
+                />
+</FloatLabeledControl>
               {formData.organizationId > 0 && projectStatuses.length === 0 && (
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {t('lit.noProjectStatusesAvailableForThisOrganization')}
@@ -507,27 +480,21 @@ export default function ProjectFormModal({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.startDate')}
-                </label>
-                <input
+                <FloatTextField
                   type="date"
                   value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })} label={t('lit.startDate')}
+                 
+                  />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.endDate')}
-                </label>
-                <input
+                <FloatTextField
                   type="date"
                   value={formData.endDate}
-                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} label={t('lit.endDate')}
+                 
+                  />
               </div>
             </div>
 

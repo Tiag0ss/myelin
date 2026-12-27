@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useState, useEffect, useCallback } from 'react';
 import { getApiUrl } from '@/lib/api/config';
@@ -399,19 +401,17 @@ export default function CustomTablesManagement() {
 
             {showNewTableForm && (
               <form onSubmit={handleCreateTable} className="mb-4 space-y-2">
-                <input
+                <FloatTextField
                   type="text"
                   value={newTableName}
                   onChange={(e) => setNewTableName(e.target.value)}
-                  placeholder={t('lit.tableName')}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  label={t('lit.tableName')}
                 />
-                <input
+                <FloatTextField
                   type="text"
                   value={newTableDesc}
                   onChange={(e) => setNewTableDesc(e.target.value)}
-                  placeholder={t('lit.descriptionOptional')}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  label={t('lit.descriptionOptional')}
                 />
                 <div className="flex gap-2">
                   <button
@@ -476,22 +476,20 @@ export default function CustomTablesManagement() {
                 {editingMeta ? (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.name')}</label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={metaName}
-                        onChange={(e) => setMetaName(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setMetaName(e.target.value)} label={t('lit.name')}
+                       
+                        />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.description')}</label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={metaDesc}
-                        onChange={(e) => setMetaDesc(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setMetaDesc(e.target.value)} label={t('common.description')}
+                       
+                        />
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => setEditingMeta(false)} className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm">{t('common.cancel')}</button>
@@ -580,24 +578,22 @@ export default function CustomTablesManagement() {
                   <form onSubmit={handleAddColumn} className="border-t border-gray-200 dark:border-gray-700 pt-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.columnName2')}</label>
-                        <input
+                        <FloatTextField
                           type="text"
                           value={newColName}
-                          onChange={(e) => setNewColName(e.target.value)}
-                          placeholder={t('lit.eGCode')}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                        />
+                          onChange={(e) => setNewColName(e.target.value)} label={t('lit.columnName2')}
+                         
+                         
+                          />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.dataType')}</label>
-                        <select
+                        <FloatSelectField 
                           value={newColType}
-                          onChange={(e) => setNewColType(e.target.value)}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                          onChange={(e) => setNewColType(e.target.value)} label={t('lit.dataType')}
+                         
                         >
                           {COLUMN_DATA_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                        </select>
+                        </FloatSelectField>
                       </div>
                       <div className="flex items-end">
                         <label className="flex items-center gap-2 cursor-pointer pb-2">

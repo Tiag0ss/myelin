@@ -7,15 +7,11 @@ import { getApiUrl } from '@/lib/api/config';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Banner, Button, FloatLabel, Stack, TextBox } from '@tiag0ss/tsui';
 import { useAuth } from '@/contexts/AuthContext';
 import { prepareAuthEncryptionSession } from '@/lib/api/auth';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
-import AuthShell, {
-  authFieldClass,
-  authLabelClass,
-  authLinkClass,
-  authPrimaryButtonClass,
-} from '@/components/AuthShell';
+import AuthShell, { authLinkClass } from '@/components/AuthShell';
 
 export default function RegisterPage() {
   const { t } = useI18n();
@@ -131,109 +127,89 @@ export default function RegisterPage() {
       }
     >
       {error && (
-        <div className="mb-3 rounded border border-red-400 bg-red-100 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
-          {error}
+        <div className="mb-3">
+          <Banner tone="error">{error}</Banner>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <label htmlFor="username" className={authLabelClass}>
-            {t('auth.username')} *
-          </label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            value={formData.username}
-            onChange={handleChange}
-            required
-            className={authFieldClass}
-            placeholder={t('lit.chooseAUsername')}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="email" className={authLabelClass}>
-            {t('auth.email')} *
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            className={authFieldClass}
-            placeholder={t('lit.yourEmailCom')}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="firstName" className={authLabelClass}>
-              {t('lit.firstName')}
-            </label>
-            <input
-              id="firstName"
-              name="firstName"
+      <form onSubmit={handleSubmit}>
+        <Stack gap={3}>
+          <FloatLabel label={t('auth.username')} htmlFor="username">
+            <TextBox
+              id="username"
+              name="username"
               type="text"
-              value={formData.firstName}
+              value={formData.username}
               onChange={handleChange}
-              className={authFieldClass}
-              placeholder={t('lit.firstName')}
+              required
+              placeholder=" "
             />
+          </FloatLabel>
+
+          <FloatLabel label={t('auth.email')} htmlFor="email">
+            <TextBox
+              id="email"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              placeholder=" "
+            />
+          </FloatLabel>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <FloatLabel label={t('lit.firstName')} htmlFor="firstName">
+              <TextBox
+                id="firstName"
+                name="firstName"
+                type="text"
+                value={formData.firstName}
+                onChange={handleChange}
+                placeholder=" "
+              />
+            </FloatLabel>
+
+            <FloatLabel label={t('lit.lastName')} htmlFor="lastName">
+              <TextBox
+                id="lastName"
+                name="lastName"
+                type="text"
+                value={formData.lastName}
+                onChange={handleChange}
+                placeholder=" "
+              />
+            </FloatLabel>
           </div>
 
-          <div>
-            <label htmlFor="lastName" className={authLabelClass}>
-              {t('lit.lastName')}
-            </label>
-            <input
-              id="lastName"
-              name="lastName"
-              type="text"
-              value={formData.lastName}
-              onChange={handleChange}
-              className={authFieldClass}
-              placeholder={t('lit.lastName')}
+          <FloatLabel label={t('auth.password')} htmlFor="password">
+            <PasswordInput
+              ref={passwordRef}
+              id="password"
+              name="password"
+              required
+              autoComplete="new-password"
+              preventAutofill
+              placeholder=" "
             />
-          </div>
-        </div>
+          </FloatLabel>
 
-        <div>
-          <label htmlFor="password" className={authLabelClass}>
-            {t('auth.password')} *
-          </label>
-          <PasswordInput
-            ref={passwordRef}
-            id="password"
-            name="password"
-            required
-            autoComplete="new-password"
-            preventAutofill
-            placeholder={t('lit.atLeast6Characters')}
-          />
-        </div>
+          <FloatLabel label={t('auth.confirmPassword')} htmlFor="confirmPassword">
+            <PasswordInput
+              ref={confirmPasswordRef}
+              id="confirmPassword"
+              name="confirmPassword"
+              required
+              autoComplete="new-password"
+              preventAutofill
+              placeholder=" "
+            />
+          </FloatLabel>
 
-        <div>
-          <label htmlFor="confirmPassword" className={authLabelClass}>
-            {t('auth.confirmPassword')} *
-          </label>
-          <PasswordInput
-            ref={confirmPasswordRef}
-            id="confirmPassword"
-            name="confirmPassword"
-            required
-            autoComplete="new-password"
-            preventAutofill
-            placeholder={t('lit.reEnterPassword')}
-          />
-        </div>
-
-        <button type="submit" disabled={isLoading} className={authPrimaryButtonClass}>
-          {isLoading ? t('auth.creating') : t('auth.createAccount')}
-        </button>
+          <Button type="submit" variant="primary" loading={isLoading} className="w-full">
+            {isLoading ? t('auth.creating') : t('auth.createAccount')}
+          </Button>
+        </Stack>
       </form>
     </AuthShell>
   );

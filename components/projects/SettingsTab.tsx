@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatInputGroupField, FloatSelectField, FloatTextField, FloatTextAreaField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import React, { useEffect, useState } from 'react';
@@ -250,41 +252,35 @@ project,
 
         <form id="project-settings-form" onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('lit.organization')}
-            </label>
-            <select
+            <FloatSelectField 
               value={formData.organizationId}
               onChange={(e) => setFormData({ ...formData, organizationId: parseInt(e.target.value) })}
-              required
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              required label={t('lit.organization')}
+             
             >
               {organizations.map((org) => (
                 <option key={org.Id} value={org.Id}>
                   {org.Name} ({org.Role})
                 </option>
               ))}
-            </select>
+            </FloatSelectField>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               {t('lit.onlyOrganizationsWhereYouHaveAdminOrOwnerRoleAreShown')}
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('common.customer')}
-            </label>
-            <select
+            <FloatSelectField 
               value={formData.customerId || ''}
               onChange={(e) => setFormData({ ...formData, customerId: e.target.value ? parseInt(e.target.value) : undefined })}
-              disabled={formData.isGlobal}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              disabled={formData.isGlobal} label={t('common.customer')}
+             
             >
               <option value="">{t('lit.noCustomer')}</option>
               {customers.map((c) => (
                 <option key={c.Id} value={c.Id}>{c.Name}</option>
               ))}
-            </select>
+            </FloatSelectField>
             {formData.isGlobal && (
               <p className="mt-1 text-xs text-blue-600 dark:text-blue-400">
                 {t('lit.globalProjectsCannotHaveACustomerAssociation')}
@@ -293,64 +289,47 @@ project,
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('lit.projectName2')}
-            </label>
-            <input
+            <FloatTextField
               type="text"
               value={formData.projectName}
               onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
-              required
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+              required label={t('lit.projectName2')}
+             
+              />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('common.description')}
-            </label>
-            <textarea
+            <FloatTextAreaField
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+              rows={4} label={t('common.description')}
+             
+              />
           </div>
 
           {canViewBudgetInfo && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.budgetType')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={formData.budgetType}
-                  onChange={(e) => setFormData({ ...formData, budgetType: e.target.value === 'hours' ? 'hours' : 'monetary' })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  onChange={(e) => setFormData({ ...formData, budgetType: e.target.value === 'hours' ? 'hours' : 'monetary' })} label={t('lit.budgetType')}
+                 
                 >
                   <option value="monetary">{t('lit.monetary')}</option>
                   <option value="hours">{t('lit.totalHours2')}</option>
-                </select>
+                </FloatSelectField>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.budget')}
-                </label>
-                <div className="relative">
-                  {formData.budgetType !== 'hours' && (
-                    <span className="absolute left-3 top-2 text-gray-500 dark:text-gray-400">$</span>
-                  )}
-                  <input
-                    type="number"
-                    min="0"
-                    step={formData.budgetType === 'hours' ? '0.5' : '0.01'}
-                    value={formData.budget}
-                    onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                    className={`w-full ${formData.budgetType === 'hours' ? 'pl-4' : 'pl-7'} pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white`}
-                    placeholder={formData.budgetType === 'hours' ? '0.0' : '0.00'}
-                  />
-                </div>
+                <FloatInputGroupField
+                  label={t('lit.budget')}
+                  type="number"
+                  min="0"
+                  step={formData.budgetType === 'hours' ? '0.5' : '0.01'}
+                  value={formData.budget}
+                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                  addon={formData.budgetType === 'hours' ? undefined : '$'}
+                />
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {formData.budgetType === 'hours'
                     ? t('lit.optionalProjectBudgetInTotalPlannedHours')
@@ -361,13 +340,10 @@ project,
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('common.status')}
-            </label>
-            <select
+            <FloatSelectField 
               value={formData.status || ''}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value ? parseInt(e.target.value) : null })}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              onChange={(e) => setFormData({ ...formData, status: e.target.value ? parseInt(e.target.value) : null })} label={t('common.status')}
+             
             >
               {projectStatuses.length > 0 ? (
                 projectStatuses.sort((a, b) => a.SortOrder - b.SortOrder).map((status) => (
@@ -378,32 +354,26 @@ project,
               ) : (
                 <option value="">{t('lit.noStatusesAvailable')}</option>
               )}
-            </select>
+            </FloatSelectField>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.startDate')}
-              </label>
-              <input
+              <FloatTextField
                 type="date"
                 value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })} label={t('lit.startDate')}
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.endDate')}
-              </label>
-              <input
+              <FloatTextField
                 type="date"
                 value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} label={t('lit.endDate')}
+               
+                />
             </div>
           </div>
 
@@ -470,18 +440,17 @@ project,
 
           {availableApplications.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('nav.applications')}
-              </label>
-              <SearchableMultiSelect
-                values={formData.applicationIds || []}
-                onChange={(values) => setFormData({ ...formData, applicationIds: values as number[] })}
-                options={availableApplications.map(app => ({
-                  value: app.Id,
-                  label: app.Name
-                }))}
-                placeholder={t('lit.selectApplications2')}
-              />
+              <FloatLabeledControl label={t('nav.applications')} >
+  <SearchableMultiSelect
+                  values={formData.applicationIds || []}
+                  onChange={(values) => setFormData({ ...formData, applicationIds: values as number[] })}
+                  options={availableApplications.map(app => ({
+                    value: app.Id,
+                    label: app.Name
+                  }))}
+                  placeholder={t('lit.selectApplications2')}
+                />
+</FloatLabeledControl>
             </div>
           )}
 
@@ -491,16 +460,12 @@ project,
                 <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.34V2.84A.84.84 0 0021.16 2zM2 11.53c2.4 0 4.35 1.97 4.35 4.35v1.78h1.7c2.4 0 4.34 1.94 4.34 4.34H2.84A.84.84 0 012 21.16z" />
                 </svg>
-                <label className="block text-sm font-medium text-blue-700 dark:text-blue-300">
-                  {t('lit.jiraBoardId')}
-                </label>
               </div>
-              <input
+              <FloatTextField
+                label={t('lit.jiraBoardId')}
                 type="text"
                 value={formData.jiraBoardId}
                 onChange={(e) => setFormData({ ...formData, jiraBoardId: e.target.value })}
-                className="w-full px-4 py-2 border border-blue-300 dark:border-blue-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.eG123FromBoardUrl')}
               />
               <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
                 {t('lit.associateThisProjectWithAJiraBoardFindTheBoardIdInYourJiraBoardUrlBoards123')}

@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
@@ -774,34 +776,29 @@ export default function WorkSummaryPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.from')}</label>
-                        <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+                        <FloatTextField type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} label={t('common.from')}   />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.to')}</label>
-                        <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+                        <FloatTextField type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} label={t('common.to')}   />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.project')}</label>
-                        <select value={projectFilter} onChange={(e) => { setProjectFilter(e.target.value); setTaskFilter(''); }} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                        <FloatSelectField  value={projectFilter} onChange={(e) => { setProjectFilter(e.target.value); setTaskFilter(''); }} label={t('common.project')}>
                           <option value="">{t('lit.allProjects2')}</option>
                           {availableProjects.map(p => <option key={p} value={p}>{p}</option>)}
-                        </select>
+                        </FloatSelectField>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.task')}</label>
-                        <select value={taskFilter} onChange={(e) => setTaskFilter(e.target.value)} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                        <FloatSelectField  value={taskFilter} onChange={(e) => setTaskFilter(e.target.value)} label={t('common.task')}>
                           <option value="">{t('lit.allTasks')}</option>
                           {availableTasks.map(t => <option key={t} value={t}>{t}</option>)}
-                        </select>
+                        </FloatSelectField>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.type')}</label>
-                        <select value={entryTypeFilter} onChange={(e) => setEntryTypeFilter(e.target.value as any)} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                        <FloatSelectField  value={entryTypeFilter} onChange={(e) => setEntryTypeFilter(e.target.value as any)} label={t('common.type')}>
                           <option value="all">{t('common.all')}</option>
                           <option value="timeEntry">{t('lit.timeEntry')}</option>
                           <option value="callRecord">{t('lit.callRecord2')}</option>
-                        </select>
+                        </FloatSelectField>
                       </div>
                     </div>
 

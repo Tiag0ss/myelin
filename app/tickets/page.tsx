@@ -1,5 +1,8 @@
 'use client';
 
+
+import { FloatTextField, FloatLabeledControl, FloatSelectField } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
@@ -939,129 +942,134 @@ export default function TicketsPage() {
           <div className="space-y-3">
             {/* Search Row */}
             <div className="w-full">
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide">{t('common.search')}</label>
-              <div className="relative">
-                <input
-                  type="text"
+              <InputGroup>
+                <InputGroupAddon>
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </InputGroupAddon>
+                <TextBox
+                  type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t('lit.searchByTicketNumberTitleOrDescription')}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                  aria-label={t('common.search')}
                 />
-                <svg className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
+              </InputGroup>
             </div>
 
             {/* Main Filters Row */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide">{t('common.filters')}</label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
 
               {/* Organization Filter (not for customer users) */}
               {!isCustomerUser && (
-                <select
+                <FloatSelectField
                   value={filterOrg}
                   onChange={(e) => setFilterOrg(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                  label={t('common.organization')}
                 >
                   <option value="">{t('lit.allOrganizations2')}</option>
                   {organizations.map(org => (
                     <option key={org.Id} value={org.Id}>{org.Name}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               )}
 
               {/* Status Filter */}
-              <select
+              <FloatSelectField
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                label={t('common.status')}
               >
                 <option value="">{t('lit.allStatuses2')}</option>
                 {ticketStatuses.map(s => (
                   <option key={s.Id} value={s.StatusName}>{s.StatusName}</option>
                 ))}
-              </select>
+              </FloatSelectField>
 
               {/* Priority Filter */}
-              <select
+              <FloatSelectField
                 value={filterPriority}
                 onChange={(e) => setFilterPriority(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                label={t('common.priority')}
               >
                 <option value="">{t('lit.allPriorities2')}</option>
                 {ticketPriorities.map(p => (
                   <option key={p.Id} value={p.PriorityName}>{p.PriorityName}</option>
                 ))}
-              </select>
+              </FloatSelectField>
 
               {/* Category Filter */}
-              <select
+              <FloatSelectField
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
+                label={t('lit.category')}
               >
                 <option value="">{t('lit.allCategories2')}</option>
                 {CATEGORIES.map(category => (
                   <option key={category} value={category}>{category}</option>
                 ))}
-              </select>
+              </FloatSelectField>
               </div>
             </div>
 
             {/* People & Customer Filters Row */}
             {!isCustomerUser && (
               <div>
-                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">{t('lit.peopleCustomers')}</label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {/* Assignee Filter */}
                   <div>
-                    <SearchableSelect
-                      options={[
-                        { value: '', label: t('lit.allAssignees2') },
-                        ...users.map(u => ({
-                          value: u.Id.toString(),
-                          label: u.FirstName && u.LastName ? `${u.FirstName} ${u.LastName}` : u.Username
-                        }))
-                      ]}
-                      value={filterAssignee}
-                      onChange={setFilterAssignee}
-                      placeholder={t('lit.allAssignees2')}
-                    />
+                    <FloatLabeledControl label={t('pages.tickets.assignee')}>
+                      <SearchableSelect
+                        options={[
+                          { value: '', label: t('lit.allAssignees2') },
+                          ...users.map(u => ({
+                            value: u.Id.toString(),
+                            label: u.FirstName && u.LastName ? `${u.FirstName} ${u.LastName}` : u.Username
+                          }))
+                        ]}
+                        value={filterAssignee}
+                        onChange={setFilterAssignee}
+                        placeholder={t('lit.allAssignees2')}
+                      />
+                    </FloatLabeledControl>
                   </div>
 
                   {/* Developer Filter */}
                   <div>
-                    <SearchableSelect
-                      options={[
-                        { value: '', label: t('lit.allDevelopers') },
-                        ...users.map(u => ({
-                          value: u.Id.toString(),
-                          label: u.FirstName && u.LastName ? `${u.FirstName} ${u.LastName}` : u.Username
-                        }))
-                      ]}
-                      value={filterDeveloper}
-                      onChange={setFilterDeveloper}
-                      placeholder={t('lit.allDevelopers')}
-                    />
+                    <FloatLabeledControl label={t('lit.developer')}>
+                      <SearchableSelect
+                        options={[
+                          { value: '', label: t('lit.allDevelopers') },
+                          ...users.map(u => ({
+                            value: u.Id.toString(),
+                            label: u.FirstName && u.LastName ? `${u.FirstName} ${u.LastName}` : u.Username
+                          }))
+                        ]}
+                        value={filterDeveloper}
+                        onChange={setFilterDeveloper}
+                        placeholder={t('lit.allDevelopers')}
+                      />
+                    </FloatLabeledControl>
                   </div>
 
                   {/* Customer Filter */}
                   <div>
-                    <SearchableSelect
-                      options={[
-                        { value: '', label: t('lit.allCustomers2') },
-                        ...customers.map(c => ({
-                          value: c.Id.toString(),
-                          label: c.Name
-                        }))
-                      ]}
-                      value={filterCustomer}
-                      onChange={setFilterCustomer}
-                      placeholder={t('lit.allCustomers2')}
-                    />
+                    <FloatLabeledControl label={t('common.customer')}>
+                      <SearchableSelect
+                        options={[
+                          { value: '', label: t('lit.allCustomers2') },
+                          ...customers.map(c => ({
+                            value: c.Id.toString(),
+                            label: c.Name
+                          }))
+                        ]}
+                        value={filterCustomer}
+                        onChange={setFilterCustomer}
+                        placeholder={t('lit.allCustomers2')}
+                      />
+                    </FloatLabeledControl>
                   </div>
                 </div>
               </div>
@@ -1072,36 +1080,36 @@ export default function TicketsPage() {
               <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">{t('lit.dateRanges')}</label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap min-w-[80px]">{t('lit.created2')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={filterCreatedFrom}
-                    onChange={(e) => setFilterCreatedFrom(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
-                  />
+                    onChange={(e) => setFilterCreatedFrom(e.target.value)} label={t('lit.created2')}
+                   
+                    />
                   <span className="text-gray-400 text-sm">{t('lit.to')}</span>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={filterCreatedTo}
                     onChange={(e) => setFilterCreatedTo(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                    label={t('lit.to')}
+                    className="flex-1"
                   />
                 </div>
 
                 <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap min-w-[80px]">{t('lit.scheduled')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={filterScheduledFrom}
-                    onChange={(e) => setFilterScheduledFrom(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
-                  />
+                    onChange={(e) => setFilterScheduledFrom(e.target.value)} label={t('lit.scheduled')}
+                   
+                    />
                   <span className="text-gray-400 text-sm">{t('lit.to')}</span>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={filterScheduledTo}
                     onChange={(e) => setFilterScheduledTo(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                    label={t('lit.to')}
+                    className="flex-1"
                   />
                 </div>
               </div>
@@ -1375,39 +1383,37 @@ export default function TicketsPage() {
                   {/* Organization (not for customer users) */}
                   {!isCustomerUser && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('common.organization')} <span className="text-red-500">*</span>
-                      </label>
-                      <SearchableSelect
-                        value={createForm.organizationId}
-                        onChange={(value) => {
-                          setCreateForm(prev => ({ ...prev, organizationId: value, projectId: '', externalTicketId: '', priority: '' }));
-                          loadProjects(value);
-                          loadTicketStatusColors(value);
-                          loadJiraIntegration(value);
-                        }}
-                        options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
-                        placeholder={t('lit.selectOrganization2')}
-                        emptyText={t('lit.selectOrganization2')}
-                        autoSelectSingleOption
-                      />
+                      <FloatLabeledControl label={<>{t('common.organization')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                          value={createForm.organizationId}
+                          onChange={(value) => {
+                            setCreateForm(prev => ({ ...prev, organizationId: value, projectId: '', externalTicketId: '', priority: '' }));
+                            loadProjects(value);
+                            loadTicketStatusColors(value);
+                            loadJiraIntegration(value);
+                          }}
+                          options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
+                          placeholder={t('lit.selectOrganization2')}
+                          emptyText={t('lit.selectOrganization2')}
+                          autoSelectSingleOption
+                        />
+</FloatLabeledControl>
                     </div>
                   )}
 
                   {/* Customer (not for customer users) */}
                   {!isCustomerUser && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('common.customer')} <span className="text-red-500">*</span>
-                      </label>
-                      <SearchableSelect
-                        value={createForm.customerId}
-                        onChange={(value) => setCreateForm(prev => ({ ...prev, customerId: value, projectId: '' }))}
-                        options={customers.map(c => ({ value: c.Id.toString(), label: c.Name }))}
-                        placeholder={t('lit.selectCustomer')}
-                        emptyText={t('lit.selectCustomer')}
-                        autoSelectSingleOption
-                      />
+                      <FloatLabeledControl label={<>{t('common.customer')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                          value={createForm.customerId}
+                          onChange={(value) => setCreateForm(prev => ({ ...prev, customerId: value, projectId: '' }))}
+                          options={customers.map(c => ({ value: c.Id.toString(), label: c.Name }))}
+                          placeholder={t('lit.selectCustomer')}
+                          emptyText={t('lit.selectCustomer')}
+                          autoSelectSingleOption
+                        />
+</FloatLabeledControl>
                     </div>
                   )}
 
@@ -1429,7 +1435,7 @@ export default function TicketsPage() {
                       ) : (
                         <div className="space-y-2">
                           <div className="relative">
-                            <input
+                            <FloatTextField
                               type="text"
                               value={jiraSearchQuery}
                               onChange={(e) => {
@@ -1443,8 +1449,7 @@ export default function TicketsPage() {
                                   setJiraSearchError('');
                                 }
                               }}
-                              placeholder={t('lit.searchByJiraTicketNumberOrSummary')}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                              label={t('lit.searchByJiraTicketNumberOrSummary')}
                             />
                             {searchingJira && (
                               <div className="absolute right-3 top-2.5">
@@ -1557,33 +1562,29 @@ export default function TicketsPage() {
                   {/* Project (optional) */}
                   {!isCustomerUser && createForm.organizationId && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.projectOptional')}
-                      </label>
-                      <SearchableSelect
-                        value={createForm.projectId}
-                        onChange={(value) => setCreateForm(prev => ({ ...prev, projectId: value }))}
-                        options={createModalProjects.map(project => ({ value: project.Id.toString(), label: project.ProjectName }))}
-                        placeholder={t('lit.selectProject')}
-                        emptyText={createForm.customerId ? t('lit.noProjectForSelectedCustomer') : t('lit.noProject')}
-                        autoSelectSingleOption
-                      />
+                      <FloatLabeledControl label={t('lit.projectOptional')} >
+  <SearchableSelect
+                          value={createForm.projectId}
+                          onChange={(value) => setCreateForm(prev => ({ ...prev, projectId: value }))}
+                          options={createModalProjects.map(project => ({ value: project.Id.toString(), label: project.ProjectName }))}
+                          placeholder={t('lit.selectProject')}
+                          emptyText={createForm.customerId ? t('lit.noProjectForSelectedCustomer') : t('lit.noProject')}
+                          autoSelectSingleOption
+                        />
+</FloatLabeledControl>
                     </div>
                   )}
 
                   {/* Title */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.title')} <span className="text-red-500">*</span>
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={createForm.title}
                       onChange={(e) => setCreateForm(prev => ({ ...prev, title: e.target.value }))}
-                      placeholder={t('lit.briefSummaryOfTheIssue')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
+                     
+                     
+                      required label={<>{t('lit.title')} <span className="text-red-500">*</span></>}
+                      />
                   </div>
 
                   {/* Description */}
@@ -1601,34 +1602,28 @@ export default function TicketsPage() {
                   {/* Category and Priority */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.category')}
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={createForm.category}
-                        onChange={(e) => setCreateForm(prev => ({ ...prev, category: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                        onChange={(e) => setCreateForm(prev => ({ ...prev, category: e.target.value }))} label={t('lit.category')}
+                       
                       >
                         {CATEGORIES.map(cat => (
                           <option key={cat} value={cat}>{getCategoryIcon(cat)} {cat}</option>
                         ))}
-                      </select>
+                      </FloatSelectField>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('common.priority')} <span className="text-red-500">*</span>
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={createForm.priority}
                         onChange={(e) => setCreateForm(prev => ({ ...prev, priority: e.target.value }))}
-                        required
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                        required label={<>{t('common.priority')} <span className="text-red-500">*</span></>}
+                       
                       >
                         <option value="">{t('lit.selectPriority')}</option>
                         {ticketPriorities.map(p => (
                           <option key={p.Id} value={p.Id}>{p.PriorityName}</option>
                         ))}
-                      </select>
+                      </FloatSelectField>
                     </div>
                   </div>
 

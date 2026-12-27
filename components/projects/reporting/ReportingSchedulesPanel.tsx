@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatSelectField, FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import { useEffect, useState } from 'react';
@@ -290,42 +292,37 @@ projectId,
 
         {scheduleForm.frequency === 'weekly' ? (
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.dayOfWeek')}</label>
-            <select
+            <FloatSelectField 
               value={scheduleForm.dayOfWeek}
-              onChange={e => setScheduleForm(prev => ({ ...prev, dayOfWeek: parseInt(e.target.value) }))}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              onChange={e => setScheduleForm(prev => ({ ...prev, dayOfWeek: parseInt(e.target.value) }))} label={t('lit.dayOfWeek')}
+             
             >
               {['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d, i) => (
                 <option key={i} value={i}>{d}</option>
               ))}
-            </select>
+            </FloatSelectField>
           </div>
         ) : (
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.dayOfMonth128')}</label>
-            <input
+            <FloatTextField
               type="number"
               min={1}
               max={28}
               value={scheduleForm.dayOfMonth}
-              onChange={e => setScheduleForm(prev => ({ ...prev, dayOfMonth: Math.max(1, Math.min(28, parseInt(e.target.value) || 1)) }))}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+              onChange={e => setScheduleForm(prev => ({ ...prev, dayOfMonth: Math.max(1, Math.min(28, parseInt(e.target.value) || 1)) }))} label={t('lit.dayOfMonth128')}
+             
+              />
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            {t('lit.recipients')} <span className="text-gray-400">(comma-separated emails)</span>
-          </label>
-          <input
+          <FloatTextField
             type="text"
             value={scheduleForm.recipients}
-            onChange={e => setScheduleForm(prev => ({ ...prev, recipients: e.target.value }))}
-            placeholder={t('lit.managerExampleComCtoExampleCom')}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400"
-          />
+            onChange={e => setScheduleForm(prev => ({ ...prev, recipients: e.target.value }))} label={<>{t('lit.recipients')} <span className="text-gray-400">(comma-separated emails)</span></>}
+           
+           
+            />
         </div>
 
         <div>

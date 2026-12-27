@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { useEffect, useMemo, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
 import { CustomFieldDefinition, CustomFieldValues, normalizeCustomFieldInputValue } from '@/lib/customFields';
+import { FloatSelectField, FloatTextAreaField, FloatTextField } from '@/components/FloatFields';
 
 interface CustomFieldsFormSectionProps {
   tableName: string;
@@ -193,11 +194,11 @@ export default function CustomFieldsFormSection({
                     );
                   }
 
-                  const commonLabel = (
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  const fieldLabel = (
+                    <>
                       {field.DisplayName}
                       {isRequired && <span className="text-red-500 ml-1">*</span>}
-                    </label>
+                    </>
                   );
 
                   const commonHint = field.Description ? (
@@ -207,14 +208,13 @@ export default function CustomFieldsFormSection({
                   if (field.DataType === 'text') {
                     return (
                       <div key={field.Id} className="md:col-span-2">
-                        {commonLabel}
-                        <textarea
+                        <FloatTextAreaField
+                          label={fieldLabel}
                           value={typeof value === 'string' ? value : ''}
                           onChange={(event) => updateValue(field.FieldName, field.DataType, event.target.value)}
                           rows={3}
                           required={isRequired}
                           disabled={disabled}
-                          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         />
                         {commonHint}
                       </div>
@@ -237,19 +237,18 @@ export default function CustomFieldsFormSection({
                     const rows = tableRowsCache[field.CustomTableId] || [];
                     return (
                       <div key={field.Id}>
-                        {commonLabel}
-                        <select
+                        <FloatSelectField
+                          label={fieldLabel}
                           value={value === null || value === undefined ? '' : String(value)}
                           onChange={(event) => updateValue(field.FieldName, 'int', event.target.value ? Number(event.target.value) : null)}
                           required={isRequired}
                           disabled={disabled}
-                          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         >
                           <option value="">— Select —</option>
                           {rows.map((row) => (
                             <option key={row.Id} value={row.Id}>{row.Description}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                         {commonHint}
                       </div>
                     );
@@ -257,15 +256,14 @@ export default function CustomFieldsFormSection({
 
                   return (
                     <div key={field.Id}>
-                      {commonLabel}
-                      <input
+                      <FloatTextField
+                        label={fieldLabel}
                         type={inputType}
                         step={step}
                         value={value === null || value === undefined ? '' : String(value)}
                         onChange={(event) => updateValue(field.FieldName, field.DataType, event.target.value)}
                         required={isRequired}
                         disabled={disabled}
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                       />
                       {commonHint}
                     </div>

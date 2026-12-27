@@ -1,5 +1,6 @@
 'use client';
 
+import { FloatTextField } from '@/components/FloatFields';
 import React, { useEffect, useMemo, useState } from 'react';
 import CollapsibleFilterPanel from '@/components/CollapsibleFilterPanel';
 import SearchableMultiSelect from '@/components/SearchableMultiSelect';
@@ -324,12 +325,11 @@ export default function PlanningTasksTab({
       >
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <div className="xl:col-span-2">
-            <input
+            <FloatTextField
               type="text"
               value={filterText}
               onChange={(e) => setTaskFilters({ filterText: e.target.value })}
-              placeholder={t('lit.searchTaskDescriptionAssignee')}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              label={t('lit.searchTaskDescriptionAssignee')}
             />
           </div>
           <div>

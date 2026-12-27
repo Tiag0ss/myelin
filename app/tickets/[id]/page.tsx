@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatSelectField, FloatTextField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { getApiUrl } from '@/lib/api/config';
@@ -1144,11 +1146,11 @@ export default function TicketDetailPage() {
               </div>
               
               {isEditing ? (
-                <input
+                <FloatTextField
                   type="text"
                   value={editForm.title}
                   onChange={(e) => setEditForm(prev => ({ ...prev, title: e.target.value }))}
-                  className="w-full text-2xl font-bold px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  label={t('lit.title')}
                 />
               ) : (
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -1714,76 +1716,85 @@ export default function TicketDetailPage() {
               <dl className="space-y-4">
                 {/* Status */}
                 <div>
-                  <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.status')}</dt>
                   {isEditing && !isCustomerUser ? (
-                    <select
+                    <FloatSelectField
                       value={editForm.status}
                       onChange={(e) => setEditForm(prev => ({ ...prev, status: e.target.value }))}
-                      className="mt-1 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                      label={t('common.status')}
                     >
                       {ticketStatuses.map(s => <option key={s.Id} value={s.Id}>{s.StatusName}</option>)}
-                    </select>
+                    </FloatSelectField>
                   ) : (
+                    <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.status')}</dt>
                     <dd className="mt-1 inline-block px-2 py-1 text-sm rounded-full" style={getStatusStyle(ticket.Status)}>
                       {ticket.Status}
                     </dd>
+                    </>
                   )}
                 </div>
 
                 {/* Priority */}
                 <div>
-                  <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.priority')}</dt>
                   {isEditing && !isCustomerUser ? (
-                    <select
+                    <FloatSelectField
                       value={editForm.priority}
                       onChange={(e) => setEditForm(prev => ({ ...prev, priority: e.target.value }))}
-                      className="mt-1 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                      label={t('common.priority')}
                     >
                       {ticketPriorities.map(p => <option key={p.Id} value={p.Id}>{p.PriorityName}</option>)}
-                    </select>
+                    </FloatSelectField>
                   ) : (
+                    <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.priority')}</dt>
                     <dd className="mt-1 inline-block px-2 py-1 text-sm rounded-full" style={getPriorityStyle(ticket.Priority)}>
                       {ticket.Priority}
                     </dd>
+                    </>
                   )}
                 </div>
 
                 {/* Category */}
                 <div>
-                  <dt className="text-sm text-gray-500 dark:text-gray-400">{t('pages.expenses.category')}</dt>
                   {isEditing && !isCustomerUser ? (
-                    <select
+                    <FloatSelectField
                       value={editForm.category}
                       onChange={(e) => setEditForm(prev => ({ ...prev, category: e.target.value }))}
-                      className="mt-1 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                      label={t('pages.expenses.category')}
                     >
                       {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    </FloatSelectField>
                   ) : (
+                    <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('pages.expenses.category')}</dt>
                     <dd className="mt-1 inline-flex items-center gap-1.5 text-sm text-gray-900 dark:text-white">
                       <span aria-hidden>{getCategoryIcon(ticket.Category)}</span>
                       <span>{ticket.Category}</span>
                     </dd>
+                    </>
                   )}
                 </div>
 
                 {/* Organization (Manager/Admin only) */}
                 {(!!user?.isManager || !!user?.isAdmin) && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.organization')}</dt>
                     {isEditing ? (
-                      <SearchableSelect
-                        value={editForm.organizationId}
-                        onChange={handleOrganizationChange}
-                        options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
-                        placeholder={t('lit.selectOrganization2')}
-                        emptyText={t('lit.selectOrganization2')}
-                        className="mt-1"
-                      />
+                      <FloatLabeledControl label={t('common.organization')}>
+                        <SearchableSelect
+                          value={editForm.organizationId}
+                          onChange={handleOrganizationChange}
+                          options={organizations.map(org => ({ value: org.Id, label: org.Name }))}
+                          placeholder={t('lit.selectOrganization2')}
+                          emptyText={t('lit.selectOrganization2')}
+                        />
+                      </FloatLabeledControl>
                     ) : (
+                      <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.organization')}</dt>
                       <dd className="mt-1 text-sm text-gray-900 dark:text-white">
                         {ticket.OrganizationName || 'N/A'}
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -1791,20 +1802,23 @@ export default function TicketDetailPage() {
                 {/* Customer (Manager/Admin only) */}
                 {(!!user?.isManager || !!user?.isAdmin) && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.customer')}</dt>
                     {isEditing ? (
-                      <SearchableSelect
-                        value={editForm.customerId}
-                        onChange={(value) => setEditForm(prev => ({ ...prev, customerId: value }))}
-                        options={customers.map(customer => ({ value: customer.Id, label: customer.Name }))}
-                        placeholder={t('lit.selectCustomer')}
-                        emptyText={t('lit.noCustomer2')}
-                        className="mt-1"
-                      />
+                      <FloatLabeledControl label={t('common.customer')}>
+                        <SearchableSelect
+                          value={editForm.customerId}
+                          onChange={(value) => setEditForm(prev => ({ ...prev, customerId: value }))}
+                          options={customers.map(customer => ({ value: customer.Id, label: customer.Name }))}
+                          placeholder={t('lit.selectCustomer')}
+                          emptyText={t('lit.noCustomer2')}
+                        />
+                      </FloatLabeledControl>
                     ) : (
+                      <>
+                      <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.customer')}</dt>
                       <dd className="mt-1 text-sm text-gray-900 dark:text-white">
                         {ticket.CustomerName || 'N/A'}
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -1812,20 +1826,23 @@ export default function TicketDetailPage() {
                 {/* Project (Manager/Admin only) */}
                 {(!!user?.isManager || !!user?.isAdmin) && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.project')}</dt>
                     {isEditing ? (
-                      <SearchableSelect
-                        value={editForm.projectId}
-                        onChange={(value) => setEditForm(prev => ({ ...prev, projectId: value }))}
-                        options={projects.map(project => ({ value: project.Id, label: project.ProjectName }))}
-                        placeholder={t('lit.selectProject')}
-                        emptyText={t('lit.noProject')}
-                        className="mt-1"
-                      />
+                      <FloatLabeledControl label={t('common.project')}>
+                        <SearchableSelect
+                          value={editForm.projectId}
+                          onChange={(value) => setEditForm(prev => ({ ...prev, projectId: value }))}
+                          options={projects.map(project => ({ value: project.Id, label: project.ProjectName }))}
+                          placeholder={t('lit.selectProject')}
+                          emptyText={t('lit.noProject')}
+                        />
+                      </FloatLabeledControl>
                     ) : (
+                      <>
+                      <dt className="text-sm text-gray-500 dark:text-gray-400">{t('common.project')}</dt>
                       <dd className="mt-1 text-sm text-gray-900 dark:text-white">
                         {ticket.ProjectName || 'N/A'}
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -1833,20 +1850,22 @@ export default function TicketDetailPage() {
                 {/* Assignee */}
                 {!isCustomerUser && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('pages.tickets.assignee')}</dt>
                     {isEditing ? (
-                      <SearchableSelect
-                        value={editForm.assignedToUserId}
-                        onChange={(value) => setEditForm(prev => ({ ...prev, assignedToUserId: value }))}
-                        options={orgMembers.map(member => ({
-                          value: member.Id,
-                          label: getDisplayName(member.FirstName, member.LastName, member.Username)
-                        }))}
-                        placeholder={t('lit.selectAssignee')}
-                        emptyText={t('lit.unassigned')}
-                        className="mt-1"
-                      />
+                      <FloatLabeledControl label={t('pages.tickets.assignee')}>
+                        <SearchableSelect
+                          value={editForm.assignedToUserId}
+                          onChange={(value) => setEditForm(prev => ({ ...prev, assignedToUserId: value }))}
+                          options={orgMembers.map(member => ({
+                            value: member.Id,
+                            label: getDisplayName(member.FirstName, member.LastName, member.Username)
+                          }))}
+                          placeholder={t('lit.selectAssignee')}
+                          emptyText={t('lit.unassigned')}
+                        />
+                      </FloatLabeledControl>
                     ) : (
+                      <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('pages.tickets.assignee')}</dt>
                       <dd className="mt-1 text-sm text-gray-900 dark:text-white">
                         {ticket.AssigneeFirstName ? (
                           <div className="flex items-center gap-2">
@@ -1859,6 +1878,7 @@ export default function TicketDetailPage() {
                           <span className="text-gray-400 dark:text-gray-500">{t('lit.unassigned')}</span>
                         )}
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -1866,20 +1886,22 @@ export default function TicketDetailPage() {
                 {/* Developer */}
                 {!isCustomerUser && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('lit.developer')}</dt>
                     {isEditing ? (
-                      <SearchableSelect
-                        value={editForm.developerUserId}
-                        onChange={(value) => setEditForm(prev => ({ ...prev, developerUserId: value }))}
-                        options={orgMembers.map(member => ({
-                          value: member.Id,
-                          label: getDisplayName(member.FirstName, member.LastName, member.Username)
-                        }))}
-                        placeholder={t('lit.selectDeveloper')}
-                        emptyText={t('lit.noDeveloperAssigned')}
-                        className="mt-1"
-                      />
+                      <FloatLabeledControl label={t('lit.developer')}>
+                        <SearchableSelect
+                          value={editForm.developerUserId}
+                          onChange={(value) => setEditForm(prev => ({ ...prev, developerUserId: value }))}
+                          options={orgMembers.map(member => ({
+                            value: member.Id,
+                            label: getDisplayName(member.FirstName, member.LastName, member.Username)
+                          }))}
+                          placeholder={t('lit.selectDeveloper')}
+                          emptyText={t('lit.noDeveloperAssigned')}
+                        />
+                      </FloatLabeledControl>
                     ) : (
+                      <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('lit.developer')}</dt>
                       <dd className="mt-1 text-sm text-gray-900 dark:text-white">
                         {ticket.DeveloperFirstName ? (
                           <div className="flex items-center gap-2">
@@ -1892,6 +1914,7 @@ export default function TicketDetailPage() {
                           <span className="text-gray-400 dark:text-gray-500">{t('lit.noDeveloper')}</span>
                         )}
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -1899,15 +1922,16 @@ export default function TicketDetailPage() {
                 {/* Scheduled Date */}
                 {!isCustomerUser && (isEditing || hasMeaningfulTicketDate(ticket.ScheduledDate)) && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('lit.scheduledDate')}</dt>
                     {isEditing ? (
-                      <input
+                      <FloatTextField
                         type="date"
                         value={editForm.scheduledDate}
                         onChange={(e) => setEditForm(prev => ({ ...prev, scheduledDate: e.target.value }))}
-                        className="mt-1 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                        label={t('lit.scheduledDate')}
                       />
                     ) : (
+                      <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('lit.scheduledDate')}</dt>
                       <dd className="mt-1 text-sm text-gray-900 dark:text-white">
                         <span className="inline-flex items-center gap-1">
                           <span>📅</span>
@@ -1919,6 +1943,7 @@ export default function TicketDetailPage() {
                           })}
                         </span>
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -1926,23 +1951,25 @@ export default function TicketDetailPage() {
                 {/* Applications */}
                 {(!!user?.isManager || !!user?.isAdmin) && (
                   <div>
-                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('nav.applications')}</dt>
                     {isEditing ? (
-                      <SearchableMultiSelect
-                        values={editForm.applicationIds}
-                        onChange={(values) => setEditForm(prev => ({ 
-                          ...prev, 
-                          applicationIds: values.map(v => typeof v === 'string' ? parseInt(v) : v)
-                        }))}
-                        options={applications.map(app => ({
-                          value: app.Id,
-                          label: app.Name,
-                          subtitle: app.OrganizationName
-                        }))}
-                        placeholder={t('lit.selectApplications')}
-                        className="mt-1"
-                      />
+                      <FloatLabeledControl label={t('nav.applications')}>
+                        <SearchableMultiSelect
+                          values={editForm.applicationIds}
+                          onChange={(values) => setEditForm(prev => ({ 
+                            ...prev, 
+                            applicationIds: values.map(v => typeof v === 'string' ? parseInt(v) : v)
+                          }))}
+                          options={applications.map(app => ({
+                            value: app.Id,
+                            label: app.Name,
+                            subtitle: app.OrganizationName
+                          }))}
+                          placeholder={t('lit.selectApplications')}
+                        />
+                      </FloatLabeledControl>
                     ) : (
+                      <>
+                    <dt className="text-sm text-gray-500 dark:text-gray-400">{t('nav.applications')}</dt>
                       <dd className="mt-1">
                         {ticketApplications.length > 0 ? (
                           <div className="space-y-1">
@@ -1957,6 +1984,7 @@ export default function TicketDetailPage() {
                           <span className="text-sm text-gray-400 dark:text-gray-500">{t('lit.noApplications')}</span>
                         )}
                       </dd>
+                      </>
                     )}
                   </div>
                 )}
@@ -2069,25 +2097,23 @@ export default function TicketDetailPage() {
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.organization')}</label>
-                <select
+                <FloatSelectField 
                   value={selectedOrgId || ''}
-                  onChange={(e) => void handleOrgChange(e.target.value ? parseInt(e.target.value, 10) : 0)}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  onChange={(e) => void handleOrgChange(e.target.value ? parseInt(e.target.value, 10) : 0)} label={t('lit.organization')}
+                 
                 >
                   <option value="">{t('lit.selectOrganization2')}</option>
                   {organizations.map((org) => (
                     <option key={org.Id} value={org.Id}>{org.Name}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.project')}</label>
-                <select
+                <FloatSelectField 
                   value={pickerProjectId || ''}
                   onChange={(e) => setPickerProjectId(e.target.value ? parseInt(e.target.value, 10) : null)}
-                  disabled={!selectedOrgId || loadingProjects}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:opacity-60"
+                  disabled={!selectedOrgId || loadingProjects} label={t('lit.project')}
+                 
                 >
                   <option value="">
                     {loadingProjects ? 'Loading projects...' : !selectedOrgId ? t('lit.firstSelectAnOrganization') : t('lit.selectProject')}
@@ -2095,7 +2121,7 @@ export default function TicketDetailPage() {
                   {projects.map((project) => (
                     <option key={project.Id} value={project.Id}>{project.ProjectName}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
               <div className="flex gap-3 pt-2">
                 <button

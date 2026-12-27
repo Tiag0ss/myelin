@@ -1,5 +1,8 @@
 'use client';
 
+
+import { FloatTextField, FloatTextAreaField, FloatSelectField, FloatLabeledControl } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { getApiUrl } from '@/lib/api/config';
@@ -1000,46 +1003,50 @@ export default function ApplicationsPage() {
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               {/* Search - 2 columns on large screens */}
-              <div className="relative lg:col-span-1">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input
-                  type="text"
-                  placeholder={t('lit.searchApplications')}
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
+              <div className="lg:col-span-1">
+                <InputGroup>
+                  <InputGroupAddon>
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </InputGroupAddon>
+                  <TextBox
+                    type="search"
+                    placeholder={t('lit.searchApplications')}
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    aria-label={t('lit.searchApplications')}
+                  />
+                </InputGroup>
               </div>
               {/* Organization */}
-              <select
+              <FloatSelectField
                 value={filterOrg}
                 onChange={e => setFilterOrg(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                label={t('common.organization')}
               >
                 <option value="">{t('lit.allOrganisations')}</option>
                 {orgNames.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              </FloatSelectField>
               {/* Versions */}
-              <select
+              <FloatSelectField
                 value={filterVersions}
                 onChange={e => setFilterVersions(e.target.value as 'all' | 'with' | 'without')}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                label={t('lit.versions')}
               >
                 <option value="all">{t('lit.allApplications')}</option>
                 <option value="with">{t('lit.withVersions')}</option>
                 <option value="without">{t('lit.withoutVersions')}</option>
-              </select>
+              </FloatSelectField>
               {/* Sort */}
-              <select
+              <FloatSelectField
                 value={`${sortField}-${sortDirection}`}
                 onChange={e => {
                   const [f, d] = e.target.value.split('-');
                   setSortField(f as ApplicationSortField);
                   setSortDirection(d as SortDirection);
                 }}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                label={t('lit.sortOrder')}
               >
                 <option value="name-asc">{t('lit.nameAZ')}</option>
                 <option value="name-desc">{t('lit.nameZA')}</option>
@@ -1051,7 +1058,7 @@ export default function ApplicationsPage() {
                 <option value="versions-asc">{t('lit.versionsLeast')}</option>
                 <option value="customers-desc">{t('lit.customersMost')}</option>
                 <option value="customers-asc">{t('lit.customersLeast')}</option>
-              </select>
+              </FloatSelectField>
             </div>
           </CollapsibleFilterPanel>
         )}
@@ -1426,22 +1433,20 @@ export default function ApplicationsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.startDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={releaseNotesRange.startDate}
-                    onChange={(e) => setReleaseNotesRange((prev) => ({ ...prev, startDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setReleaseNotesRange((prev) => ({ ...prev, startDate: e.target.value }))} label={t('lit.startDate')}
+                   
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.endDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={releaseNotesRange.endDate}
-                    onChange={(e) => setReleaseNotesRange((prev) => ({ ...prev, endDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setReleaseNotesRange((prev) => ({ ...prev, endDate: e.target.value }))} label={t('lit.endDate')}
+                   
+                    />
                 </div>
               </div>
 
@@ -1631,35 +1636,26 @@ export default function ApplicationsPage() {
                 </div>
               )}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('common.name')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={formData.Name}
                     onChange={(e) => setFormData({ ...formData, Name: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    required
-                  />
+                   
+                    required label={<>{t('common.name')} <span className="text-red-500">*</span></>}
+                    />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('common.description')}
-                  </label>
-                  <textarea
+                  <FloatTextAreaField
                     value={formData.Description}
                     onChange={(e) => setFormData({ ...formData, Description: e.target.value })}
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    rows={3} label={t('common.description')}
+                   
+                    />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.repositoryUrl')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="url"
                     value={formData.RepositoryUrl}
                     onChange={(e) => {
@@ -1682,10 +1678,10 @@ export default function ApplicationsPage() {
                         }
                       }
                       setFormData({ ...formData, RepositoryUrl, ...cleared });
-                    }}
-                    placeholder='https://github.com/org/repo'
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    }} label={t('lit.repositoryUrl')}
+                   
+                   
+                    />
                 </div>
 
                 {formData.OrganizationId > 0 && (() => {
@@ -1735,10 +1731,7 @@ export default function ApplicationsPage() {
 
                   return (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {providerLabel} integration
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={selectedValue}
                         onChange={(e) => {
                           const raw = e.target.value;
@@ -1751,8 +1744,8 @@ export default function ApplicationsPage() {
                             else if (kind === 'bitbucket') next.BitbucketIntegrationId = id;
                           }
                           setFormData(next);
-                        }}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                        }} label={<>{providerLabel} integration</>}
+                       
                       >
                         <option value="">{t('common.none')}</option>
                         {options.map((opt) => (
@@ -1760,7 +1753,7 @@ export default function ApplicationsPage() {
                             {opt.label}
                           </option>
                         ))}
-                      </select>
+                      </FloatSelectField>
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         One repository URL uses one org credential instance
                         {provider
@@ -1845,39 +1838,35 @@ export default function ApplicationsPage() {
 
                 {!editingApp && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('common.organization')} <span className="text-red-500">*</span>
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={formData.OrganizationId}
                       onChange={(e) => setFormData({ ...formData, OrganizationId: parseInt(e.target.value) })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      required
+                     
+                      required label={<>{t('common.organization')} <span className="text-red-500">*</span></>}
                     >
                       <option value={0}>{t('lit.selectOrganization3')}</option>
                       {organizations.map((org) => (
                         <option key={org.Id} value={org.Id}>{org.Name}</option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.associatedCustomers')}
-                  </label>
-                  <SearchableMultiSelect
-                    values={formData.CustomerIds}
-                    onChange={(values) => {
-                      const numericValues = values.filter((v): v is number => typeof v === 'number');
-                      setFormData({ ...formData, CustomerIds: numericValues });
-                    }}
-                    options={customers.map(c => ({
-                      value: c.Id,
-                      label: c.Name
-                    }))}
-                    placeholder={t('lit.selectCustomers')}
-                  />
+                  <FloatLabeledControl label={t('lit.associatedCustomers')} >
+  <SearchableMultiSelect
+                      values={formData.CustomerIds}
+                      onChange={(values) => {
+                        const numericValues = values.filter((v): v is number => typeof v === 'number');
+                        setFormData({ ...formData, CustomerIds: numericValues });
+                      }}
+                      options={customers.map(c => ({
+                        value: c.Id,
+                        label: c.Name
+                      }))}
+                      placeholder={t('lit.selectCustomers')}
+                    />
+</FloatLabeledControl>
                 </div>
 
               </div>

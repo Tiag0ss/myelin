@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatSelectField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { getApiUrl } from '@/lib/api/config';
@@ -1751,12 +1753,11 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
                 <div className="xl:col-span-2">
-                  <input
+                  <FloatTextField
                     type="text"
                     value={taskFilterText}
                     onChange={(e) => setTaskFilterText(e.target.value)}
-                    placeholder={t('lit.searchTasks')}
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    label={t('lit.searchTasks')}
                   />
                 </div>
                 <SearchableSelect
@@ -2070,36 +2071,27 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
                 <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-4">{t('lit.basicInformation')}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.customerName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={settingsForm.Name}
                       onChange={(e) => setSettingsForm({ ...settingsForm, Name: e.target.value })}
-                      required
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      required label={t('lit.customerName')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.externalName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={settingsForm.ExternalName}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, ExternalName: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setSettingsForm({ ...settingsForm, ExternalName: e.target.value })} label={t('lit.externalName')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.projectManager')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={settingsForm.ProjectManagerId}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, ProjectManagerId: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      onChange={(e) => setSettingsForm({ ...settingsForm, ProjectManagerId: e.target.value })} label={t('lit.projectManager')}
+                     
                     >
                       <option value="">{t('lit.selectAProjectManager')}</option>
                       {projectManagers.map((pm) => (
@@ -2107,52 +2099,40 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
                           {pm.FirstName} {pm.LastName} (@{pm.Username})
                         </option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('auth.email')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="email"
                       value={settingsForm.Email}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, Email: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setSettingsForm({ ...settingsForm, Email: e.target.value })} label={t('auth.email')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.phone')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={settingsForm.Phone}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, Phone: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setSettingsForm({ ...settingsForm, Phone: e.target.value })} label={t('lit.phone')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.website')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="url"
                       value={settingsForm.Website}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, Website: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      placeholder='https://...'
-                    />
+                      onChange={(e) => setSettingsForm({ ...settingsForm, Website: e.target.value })} label={t('lit.website')}
+                     
+                     
+                      />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.address')}
-                    </label>
-                    <textarea
+                    <FloatTextAreaField
                       value={settingsForm.Address}
                       onChange={(e) => setSettingsForm({ ...settingsForm, Address: e.target.value })}
-                      rows={2}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      rows={2} label={t('lit.address')}
+                     
+                      />
                   </div>
                 </div>
               </div>
@@ -2180,31 +2160,28 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
                       <div key={`${contact.Id || 'new'}-${index}`} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                           <div className="md:col-span-3">
-                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('common.name')}</label>
-                            <input
+                            <FloatTextField
                               type="text"
                               value={contact.Name}
-                              onChange={(e) => updateContact(index, 'Name', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => updateContact(index, 'Name', e.target.value)} label={t('common.name')}
+                             
+                              />
                           </div>
                           <div className="md:col-span-3">
-                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('auth.email')}</label>
-                            <input
+                            <FloatTextField
                               type="email"
                               value={contact.Email}
-                              onChange={(e) => updateContact(index, 'Email', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => updateContact(index, 'Email', e.target.value)} label={t('auth.email')}
+                             
+                              />
                           </div>
                           <div className="md:col-span-3">
-                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.phone')}</label>
-                            <input
+                            <FloatTextField
                               type="text"
                               value={contact.Phone}
-                              onChange={(e) => updateContact(index, 'Phone', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => updateContact(index, 'Phone', e.target.value)} label={t('lit.phone')}
+                             
+                              />
                           </div>
                           <div className="md:col-span-2 flex items-center gap-2">
                             <input
@@ -2237,15 +2214,12 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.notes')}
-                </label>
-                <textarea
+                <FloatTextAreaField
                   value={settingsForm.Notes}
                   onChange={(e) => setSettingsForm({ ...settingsForm, Notes: e.target.value })}
-                  rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  rows={4} label={t('lit.notes')}
+                 
+                  />
               </div>
 
             </form>
@@ -2304,11 +2278,8 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
               
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.selectUser2')}
-                  </label>
                   <div className="relative">
-                    <input
+                    <FloatTextField
                       type="text"
                       value={userSearchQuery}
                       onChange={(e) => {
@@ -2317,8 +2288,7 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
                         if (!e.target.value) setSelectedUserId(0);
                       }}
                       onFocus={() => setUserDropdownOpen(true)}
-                      placeholder={t('lit.searchUsers')}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      label={t('lit.selectUser2')}
                     />
                     {selectedUserId > 0 && (
                       <button
@@ -2384,18 +2354,15 @@ function CustomerDetailPageContent({ params }: { params: Promise<{ id: string }>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.role')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={selectedUserRole}
-                    onChange={(e) => setSelectedUserRole(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    onChange={(e) => setSelectedUserRole(e.target.value)} label={t('lit.role')}
+                   
                   >
                     <option value="User">{t('common.user')}</option>
                     <option value="Manager">{t('lit.manager')}</option>
                     <option value="Admin">{t('nav.sectionAdmin')}</option>
-                  </select>
+                  </FloatSelectField>
                 </div>
               </div>
               

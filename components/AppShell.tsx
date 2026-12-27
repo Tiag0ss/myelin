@@ -511,7 +511,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--pm-muted)]">
                   {t('lit.visibleMenus')}
                 </p>
-                <div className="max-h-72 space-y-0.5 overflow-y-auto">
+                <div className="tsui-scroll-area max-h-72 space-y-0.5 overflow-y-auto">
                   {roleAllowedNav.map((item) => {
                     const locked = isNavMenuAlwaysVisible(item.href);
                     const checked = isNavMenuVisible(item.href);
@@ -557,7 +557,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-x-hidden overflow-y-scroll p-2" style={{ scrollbarGutter: 'stable' }}>
+        <nav className="tsui-scroll-area flex-1 overflow-x-hidden overflow-y-scroll p-2" style={{ scrollbarGutter: 'stable' }}>
           {groups.map((group, groupIndex) => (
             <div
               key={group.section ?? 'root'}

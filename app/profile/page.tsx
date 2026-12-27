@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatSelectField, FloatPasswordField, FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
 import { t } from '@/lib/i18n/runtime';
 import { LOCALES, LOCALE_LABELS, type Locale } from '@/lib/i18n/config';
 import { useI18n } from '@/lib/i18n/provider';
@@ -1271,21 +1273,18 @@ function ProfilePageContent() {
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--pm-muted)]">
                       {t('pages.profile.preferences')}
                     </p>
-                    <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                      {t('chrome.language')}
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                    <FloatSelectField 
+                     
                       value={locale}
                       onChange={(e) => setLocale(e.target.value as Locale)}
-                      aria-label={t('chrome.language')}
+                      aria-label={t('chrome.language')} label={t('chrome.language')}
                     >
                       {LOCALES.map((l) => (
                         <option key={l} value={l}>
                           {LOCALE_LABELS[l]}
                         </option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                     <p className="mt-1 text-[11px] text-[var(--pm-muted)]">{t('pages.profile.languageHint')}</p>
                   </div>
 
@@ -1299,57 +1298,62 @@ function ProfilePageContent() {
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.firstName2')}</label>
                       {isEditingProfile ? (
-                        <input
+                        <FloatTextField
+                          label={t('lit.firstName2')}
                           type="text"
                           value={profileForm.firstName}
                           onChange={(e) => setProfileForm(prev => ({ ...prev, firstName: e.target.value }))}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                         />
                       ) : (
-                        <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{user.firstName || t('lit.notSet')}</p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.firstName2')}</label>
+                          <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{user.firstName || t('lit.notSet')}</p>
+                        </>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.lastName2')}</label>
                       {isEditingProfile ? (
-                        <input
+                        <FloatTextField
+                          label={t('lit.lastName2')}
                           type="text"
                           value={profileForm.lastName}
                           onChange={(e) => setProfileForm(prev => ({ ...prev, lastName: e.target.value }))}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                         />
                       ) : (
-                        <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{user.lastName || t('lit.notSet')}</p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.lastName2')}</label>
+                          <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{user.lastName || t('lit.notSet')}</p>
+                        </>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('auth.email')}</label>
                       {isEditingProfile ? (
-                        <input
+                        <FloatTextField
+                          label={t('auth.email')}
                           type="email"
                           value={profileForm.email}
                           onChange={(e) => setProfileForm(prev => ({ ...prev, email: e.target.value }))}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                         />
                       ) : (
-                        <p className="truncate px-0.5 py-1.5 text-sm text-[var(--pm-text)]" title={user.email}>{user.email}</p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('auth.email')}</label>
+                          <p className="truncate px-0.5 py-1.5 text-sm text-[var(--pm-text)]" title={user.email}>{user.email}</p>
+                        </>
                       )}
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.azureAdObjectId')}</label>
                       {isEditingProfile ? (
                         <>
-                          <input
+                          <FloatTextField
+                            label={t('lit.azureAdObjectId')}
                             type="text"
                             value={profileForm.azureAdObjectId}
                             onChange={(e) => setProfileForm(prev => ({ ...prev, azureAdObjectId: e.target.value }))}
-                            placeholder="00000000-0000-0000-0000-000000000000"
-                            className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 font-mono text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                            className="font-mono"
                           />
                           <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                             Needed for Teams call import. Find &quot;oid&quot; at{' '}
@@ -1360,94 +1364,107 @@ function ProfilePageContent() {
                           </p>
                         </>
                       ) : (
-                        <p className="truncate px-0.5 py-1.5 font-mono text-sm text-[var(--pm-text)]">
-                          {profileForm.azureAdObjectId || <span className="italic text-[var(--pm-muted)]">{t('lit.notSet')}</span>}
-                        </p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.azureAdObjectId')}</label>
+                          <p className="truncate px-0.5 py-1.5 font-mono text-sm text-[var(--pm-text)]">
+                            {profileForm.azureAdObjectId || <span className="italic text-[var(--pm-muted)]">{t('lit.notSet')}</span>}
+                          </p>
+                        </>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.timezone')}</label>
                       {isEditingProfile ? (
-                        <select
+                        <FloatSelectField
+                          label={t('lit.timezone')}
                           value={profileForm.timezone}
                           onChange={(e) => setProfileForm(prev => ({ ...prev, timezone: e.target.value }))}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                         >
                           {TIMEZONES.map(tz => (
                             <option key={tz.value} value={tz.value}>{tz.label}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                       ) : (
-                        <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">
-                          {profileForm.timezone ? TIMEZONES.find(tz => tz.value === profileForm.timezone)?.label || profileForm.timezone : t('lit.systemDefault')}
-                        </p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.timezone')}</label>
+                          <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">
+                            {profileForm.timezone ? TIMEZONES.find(tz => tz.value === profileForm.timezone)?.label || profileForm.timezone : t('lit.systemDefault')}
+                          </p>
+                        </>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.country')}</label>
                       {isEditingProfile ? (
-                        <input
+                        <FloatTextField
+                          label={t('lit.country')}
                           type="text"
                           value={profileForm.countryCode}
                           onChange={(e) => {
                             const val = e.target.value.toUpperCase().slice(0, 2);
                             setProfileForm(prev => ({ ...prev, countryCode: val, regionCode: '' }));
                           }}
-                          placeholder={t('lit.eGPtDeUs')}
                           maxLength={2}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                         />
                       ) : (
-                        <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{profileForm.countryCode || '—'}</p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.country')}</label>
+                          <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{profileForm.countryCode || '—'}</p>
+                        </>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.regionSubdivision')}</label>
                       {isEditingProfile ? (
                         profileRegions.length > 0 ? (
-                          <select
+                          <FloatSelectField
+                            label={t('lit.regionSubdivision')}
                             value={profileForm.regionCode}
                             onChange={(e) => setProfileForm(prev => ({ ...prev, regionCode: e.target.value }))}
-                            className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                           >
                             <option value="">— National (no region) —</option>
                             {profileRegions.map((r) => (
                               <option key={r.code} value={r.code}>{r.name}</option>
                             ))}
-                          </select>
+                          </FloatSelectField>
                         ) : (
-                          <p className="px-0.5 py-1.5 text-sm italic text-[var(--pm-muted)]">
-                            {profileForm.countryCode
-                              ? t('lit.noRegionalHolidaysForThisCountry')
-                              : t('lit.setACountryFirst')}
-                          </p>
+                          <>
+                            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.regionSubdivision')}</label>
+                            <p className="px-0.5 py-1.5 text-sm italic text-[var(--pm-muted)]">
+                              {profileForm.countryCode
+                                ? t('lit.noRegionalHolidaysForThisCountry')
+                                : t('lit.setACountryFirst')}
+                            </p>
+                          </>
                         )
                       ) : (
-                        <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{profileForm.regionCode || '—'}</p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.regionSubdivision')}</label>
+                          <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">{profileForm.regionCode || '—'}</p>
+                        </>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.hoursDisplayFormat')}</label>
                       {isEditingProfile ? (
-                        <select
+                        <FloatSelectField
+                          label={t('lit.hoursDisplayFormat')}
                           value={profileForm.hoursDisplayFormat}
                           onChange={(e) => setProfileForm(prev => ({
                             ...prev,
                             hoursDisplayFormat: e.target.value === 'decimal' ? 'decimal' : 'hms',
                           }))}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
                         >
                           <option value="hms">{t('lit.hhMmSsEG013000')}</option>
                           <option value="decimal">{t('lit.decimalEG150h')}</option>
-                        </select>
+                        </FloatSelectField>
                       ) : (
-                        <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">
-                          {profileForm.hoursDisplayFormat === 'decimal' ? 'Decimal (e.g. 1.50h)' : 'hh:MM:ss (e.g. 01:30:00)'}
-                        </p>
+                        <>
+                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.hoursDisplayFormat')}</label>
+                          <p className="px-0.5 py-1.5 text-sm text-[var(--pm-text)]">
+                            {profileForm.hoursDisplayFormat === 'decimal' ? 'Decimal (e.g. 1.50h)' : 'hh:MM:ss (e.g. 01:30:00)'}
+                          </p>
+                        </>
                       )}
                     </div>
                   </div>
@@ -1483,47 +1500,38 @@ function ProfilePageContent() {
                     </h2>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('auth.currentPassword')}
-                      </label>
-                      <PasswordInput
+                      <FloatPasswordField 
                         ref={currentPasswordRef}
                         name="currentPassword"
                         onInput={syncPasswordFormState}
-                        autoComplete="current-password"
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        autoComplete="current-password" label={t('auth.currentPassword')}
+                       
+                        />
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('auth.newPassword')}
-                      </label>
-                      <PasswordInput
+                      <FloatPasswordField 
                         ref={newPasswordRef}
                         name="newPassword"
                         onInput={syncPasswordFormState}
                         autoComplete="new-password"
-                        preventAutofill
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        preventAutofill label={t('auth.newPassword')}
+                       
+                        />
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                         {t('lit.mustBeAtLeast6Characters')}
                       </p>
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('auth.confirmPassword')}
-                      </label>
-                      <PasswordInput
+                      <FloatPasswordField 
                         ref={confirmPasswordRef}
                         name="confirmPassword"
                         onInput={syncPasswordFormState}
                         autoComplete="new-password"
-                        preventAutofill
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        preventAutofill label={t('auth.confirmPassword')}
+                       
+                        />
                     </div>
                   </div>
                   {!isCustomerUser && token ? <McpPreferencesPanel token={token} /> : null}
@@ -1667,33 +1675,29 @@ function ProfilePageContent() {
                       <h3 className="mb-3 text-sm font-semibold text-[var(--pm-text)]">{t('lit.lunchBreakSettings')}</h3>
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                         <div>
-                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                            {t('lit.lunchTime')}
-                          </label>
-                          <input
+                          <FloatTextField
                             type="time"
                             value={lunchTime}
-                            onChange={(e) => setLunchTime(e.target.value)}
-                            className="box-border w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                          />
+                            onChange={(e) => setLunchTime(e.target.value)} label={t('lit.lunchTime')}
+                           
+                            />
                           <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                             {t('lit.whenYourLunchBreakTypicallyStarts')}
                           </p>
                         </div>
                         <div>
-                          <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                            {t('lit.lunchDuration')}
-                          </label>
                           <div className="flex w-full items-center gap-2">
-                            <input
-                              type="number"
-                              min="0"
-                              max="180"
-                              step="15"
-                              value={lunchDuration}
-                              onChange={(e) => setLunchDuration(parseInt(e.target.value) || 0)}
-                              className="box-border min-w-0 w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                            />
+                            <div className="min-w-0 flex-1">
+                              <FloatTextField
+                                label={t('lit.lunchDuration')}
+                                type="number"
+                                min="0"
+                                max="180"
+                                step="15"
+                                value={lunchDuration}
+                                onChange={(e) => setLunchDuration(parseInt(e.target.value) || 0)}
+                              />
+                            </div>
                             <span className="shrink-0 text-sm text-[var(--pm-muted)]">{t('lit.minutes')}</span>
                           </div>
                           <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
@@ -1931,45 +1935,41 @@ function ProfilePageContent() {
                     <h3 className="text-sm font-semibold text-[var(--pm-text)]">{t('lit.requestVacation')}</h3>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.startDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={vacationStartDate}
-                          onChange={(e) => setVacationStartDate(e.target.value)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
-                        />
+                          onChange={(e) => setVacationStartDate(e.target.value)} label={t('common.startDate')}
+                         
+                          />
                       </div>
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.endDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={vacationEndDate}
-                          onChange={(e) => setVacationEndDate(e.target.value)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
-                        />
+                          onChange={(e) => setVacationEndDate(e.target.value)} label={t('common.endDate')}
+                         
+                          />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.dayPortion')}</label>
-                        <select
+                        <FloatSelectField 
                           value={vacationDayPortion}
-                          onChange={(e) => setVacationDayPortion(e.target.value as LeaveDayPortion)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
+                          onChange={(e) => setVacationDayPortion(e.target.value as LeaveDayPortion)} label={t('lit.dayPortion')}
+                         
                         >
                           <option value="full">{t('lit.fullDayDefault')}</option>
                           <option value="half">{t('lit.halfDay')}</option>
-                        </select>
+                        </FloatSelectField>
                       </div>
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.notes')}</label>
-                        <input
+                        <FloatTextField
                           type="text"
                           value={vacationNotes}
-                          onChange={(e) => setVacationNotes(e.target.value)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
-                          placeholder={t('lit.optionalNotes')}
-                        />
+                          onChange={(e) => setVacationNotes(e.target.value)} label={t('lit.notes')}
+                         
+                         
+                          />
                       </div>
                     </div>
                     <button
@@ -2041,45 +2041,41 @@ function ProfilePageContent() {
                     <h3 className="text-sm font-semibold text-[var(--pm-text)]">{t('lit.requestOutOfOffice')}</h3>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.startDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={outOfOfficeStartDate}
-                          onChange={(e) => setOutOfOfficeStartDate(e.target.value)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
-                        />
+                          onChange={(e) => setOutOfOfficeStartDate(e.target.value)} label={t('common.startDate')}
+                         
+                          />
                       </div>
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.endDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={outOfOfficeEndDate}
-                          onChange={(e) => setOutOfOfficeEndDate(e.target.value)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
-                        />
+                          onChange={(e) => setOutOfOfficeEndDate(e.target.value)} label={t('common.endDate')}
+                         
+                          />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.dayPortion')}</label>
-                        <select
+                        <FloatSelectField 
                           value={outOfOfficeDayPortion}
-                          onChange={(e) => setOutOfOfficeDayPortion(e.target.value as LeaveDayPortion)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
+                          onChange={(e) => setOutOfOfficeDayPortion(e.target.value as LeaveDayPortion)} label={t('lit.dayPortion')}
+                         
                         >
                           <option value="full">{t('lit.fullDayDefault')}</option>
                           <option value="half">{t('lit.halfDay')}</option>
-                        </select>
+                        </FloatSelectField>
                       </div>
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.notes')}</label>
-                        <input
+                        <FloatTextField
                           type="text"
                           value={outOfOfficeNotes}
-                          onChange={(e) => setOutOfOfficeNotes(e.target.value)}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)]"
-                          placeholder={t('lit.optionalNotes')}
-                        />
+                          onChange={(e) => setOutOfOfficeNotes(e.target.value)} label={t('lit.notes')}
+                         
+                         
+                          />
                       </div>
                     </div>
                     <button
@@ -2144,41 +2140,32 @@ function ProfilePageContent() {
                       <div className="space-y-4">
                         {/* Title */}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('lit.title2')}
-                          </label>
-                          <input
+                          <FloatTextField
                             type="text"
                             value={recurringForm.title}
-                            onChange={(e) => setRecurringForm({ ...recurringForm, title: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            placeholder={t('lit.eGTeamMeetingGymTime')}
-                          />
+                            onChange={(e) => setRecurringForm({ ...recurringForm, title: e.target.value })} label={t('lit.title2')}
+                           
+                           
+                            />
                         </div>
 
                         {/* Description */}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('common.description')}
-                          </label>
-                          <textarea
+                          <FloatTextAreaField
                             value={recurringForm.description}
                             onChange={(e) => setRecurringForm({ ...recurringForm, description: e.target.value })}
-                            rows={2}
-                            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            placeholder={t('lit.optionalDescription')}
-                          />
+                            rows={2} label={t('common.description')}
+                           
+                           
+                            />
                         </div>
 
                         {/* Recurrence Type */}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('lit.recurrencePattern')}
-                          </label>
-                          <select
+                          <FloatSelectField 
                             value={recurringForm.recurrenceType}
-                            onChange={(e) => setRecurringForm({ ...recurringForm, recurrenceType: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            onChange={(e) => setRecurringForm({ ...recurringForm, recurrenceType: e.target.value })} label={t('lit.recurrencePattern')}
+                           
                           >
                             <option value="daily">{t('lit.everyDay')}</option>
                             <option value="weekly">{t('lit.everyWeek')}</option>
@@ -2187,22 +2174,19 @@ function ProfilePageContent() {
                             <option value="interval_days">{t('lit.everyXDays')}</option>
                             <option value="interval_weeks">{t('lit.everyXWeeks')}</option>
                             <option value="interval_months">{t('lit.everyXMonths')}</option>
-                          </select>
+                          </FloatSelectField>
                         </div>
 
                         {/* Interval (for interval_days/weeks/months) */}
                         {['interval_days', 'interval_weeks', 'interval_months'].includes(recurringForm.recurrenceType) && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('lit.interval')}
-                            </label>
-                            <input
+                            <FloatTextField
                               type="number"
                               min="1"
                               value={recurringForm.recurrenceInterval}
-                              onChange={(e) => setRecurringForm({ ...recurringForm, recurrenceInterval: parseInt(e.target.value) || 1 })}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => setRecurringForm({ ...recurringForm, recurrenceInterval: parseInt(e.target.value) || 1 })} label={t('lit.interval')}
+                             
+                              />
                           </div>
                         )}
 
@@ -2246,52 +2230,40 @@ function ProfilePageContent() {
                         {/* Time Range */}
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('lit.startTime2')}
-                            </label>
-                            <input
+                            <FloatTextField
                               type="time"
                               value={recurringForm.startTime}
-                              onChange={(e) => setRecurringForm({ ...recurringForm, startTime: e.target.value })}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => setRecurringForm({ ...recurringForm, startTime: e.target.value })} label={t('lit.startTime2')}
+                             
+                              />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('lit.endTime2')}
-                            </label>
-                            <input
+                            <FloatTextField
                               type="time"
                               value={recurringForm.endTime}
-                              onChange={(e) => setRecurringForm({ ...recurringForm, endTime: e.target.value })}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => setRecurringForm({ ...recurringForm, endTime: e.target.value })} label={t('lit.endTime2')}
+                             
+                              />
                           </div>
                         </div>
 
                         {/* Date Range */}
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('lit.startDate2')}
-                            </label>
-                            <input
+                            <FloatTextField
                               type="date"
                               value={recurringForm.startDate}
-                              onChange={(e) => setRecurringForm({ ...recurringForm, startDate: e.target.value })}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => setRecurringForm({ ...recurringForm, startDate: e.target.value })} label={t('lit.startDate2')}
+                             
+                              />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('lit.endDateOptional')}
-                            </label>
-                            <input
+                            <FloatTextField
                               type="date"
                               value={recurringForm.endDate}
-                              onChange={(e) => setRecurringForm({ ...recurringForm, endDate: e.target.value })}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                            />
+                              onChange={(e) => setRecurringForm({ ...recurringForm, endDate: e.target.value })} label={t('lit.endDateOptional')}
+                             
+                              />
                           </div>
                         </div>
 

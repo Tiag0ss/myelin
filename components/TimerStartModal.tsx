@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatLabeledControl, FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import SearchableSelect from './SearchableSelect';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
@@ -176,21 +178,20 @@ export default function TimerStartModal({
 
             {timerMode === 'task' ? (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('common.task')} <span className="text-red-500">*</span>
-                </label>
-                <SearchableSelect
-                  value={selectedTaskId?.toString() || ''}
-                  onChange={(value) => onTaskChange(value ? parseInt(value, 10) : null)}
-                  options={tasks.map((task) => ({
-                    value: task.Id,
-                    label: `${task.TaskName}${task.ProjectName ? ` — ${task.ProjectName}` : ''}`,
-                  }))}
-                  placeholder={isLoadingTasks ? t('lit.loadingTasks') : t('lit.selectTask')}
-                  emptyText={isLoadingTasks ? t('lit.loadingTasks') : t('lit.noTasksAvailable')}
-                  disabled={isLoadingTasks}
-                  autoSelectSingleOption
-                />
+                <FloatLabeledControl label={<>{t('common.task')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                    value={selectedTaskId?.toString() || ''}
+                    onChange={(value) => onTaskChange(value ? parseInt(value, 10) : null)}
+                    options={tasks.map((task) => ({
+                      value: task.Id,
+                      label: `${task.TaskName}${task.ProjectName ? ` — ${task.ProjectName}` : ''}`,
+                    }))}
+                    placeholder={isLoadingTasks ? t('lit.loadingTasks') : t('lit.selectTask')}
+                    emptyText={isLoadingTasks ? t('lit.loadingTasks') : t('lit.noTasksAvailable')}
+                    disabled={isLoadingTasks}
+                    autoSelectSingleOption
+                  />
+</FloatLabeledControl>
                 {!isLoadingTasks && tasks.length === 0 && (
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('lit.noTasksFoundInProjectsYouCanAccess')}</p>
                 )}
@@ -199,100 +200,98 @@ export default function TimerStartModal({
               <div className="space-y-4 rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-gray-50/60 dark:bg-gray-900/20">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.callType')}</label>
-                    <SearchableSelect
-                      value={callForm.callType}
-                      onChange={(value) => onCallFormChange({ callType: value })}
-                      options={callTypeOptions}
-                      placeholder={t('lit.selectCallType2')}
-                      emptyText={t('lit.noCallTypesAvailable')}
-                      autoSelectSingleOption
-                    />
+                    <FloatLabeledControl label={t('lit.callType')} >
+  <SearchableSelect
+                        value={callForm.callType}
+                        onChange={(value) => onCallFormChange({ callType: value })}
+                        options={callTypeOptions}
+                        placeholder={t('lit.selectCallType2')}
+                        emptyText={t('lit.noCallTypesAvailable')}
+                        autoSelectSingleOption
+                      />
+</FloatLabeledControl>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.organization')}</label>
-                    <SearchableSelect
-                      value={callForm.organizationId}
-                      onChange={(value) => onCallFormChange({ organizationId: value, projectId: '', taskId: '' })}
-                      options={organizations.map((organization) => ({ value: String(organization.Id), label: organization.Name }))}
-                      placeholder={t('lit.selectOrganization2')}
-                      emptyText={t('lit.noOrganizationsAvailable')}
-                      autoSelectSingleOption
-                    />
+                    <FloatLabeledControl label={t('common.organization')} >
+  <SearchableSelect
+                        value={callForm.organizationId}
+                        onChange={(value) => onCallFormChange({ organizationId: value, projectId: '', taskId: '' })}
+                        options={organizations.map((organization) => ({ value: String(organization.Id), label: organization.Name }))}
+                        placeholder={t('lit.selectOrganization2')}
+                        emptyText={t('lit.noOrganizationsAvailable')}
+                        autoSelectSingleOption
+                      />
+</FloatLabeledControl>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.project')}</label>
-                    <SearchableSelect
-                      value={callForm.projectId}
-                      onChange={(value) => onCallFormChange({ projectId: value, taskId: '' })}
-                      options={projects.map((project) => ({ value: String(project.Id), label: project.ProjectName }))}
-                      placeholder={callForm.organizationId && isLoadingCallProjects ? 'Loading projects...' : t('lit.selectProject')}
-                      emptyText={callForm.organizationId && isLoadingCallProjects ? 'Loading projects...' : t('lit.noProjectsAvailable')}
-                      disabled={!callForm.organizationId || isLoadingCallProjects}
-                      autoSelectSingleOption
-                    />
+                    <FloatLabeledControl label={t('common.project')} >
+  <SearchableSelect
+                        value={callForm.projectId}
+                        onChange={(value) => onCallFormChange({ projectId: value, taskId: '' })}
+                        options={projects.map((project) => ({ value: String(project.Id), label: project.ProjectName }))}
+                        placeholder={callForm.organizationId && isLoadingCallProjects ? 'Loading projects...' : t('lit.selectProject')}
+                        emptyText={callForm.organizationId && isLoadingCallProjects ? 'Loading projects...' : t('lit.noProjectsAvailable')}
+                        disabled={!callForm.organizationId || isLoadingCallProjects}
+                        autoSelectSingleOption
+                      />
+</FloatLabeledControl>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.task')}</label>
-                    <SearchableSelect
-                      value={callForm.taskId}
-                      onChange={(value) => onCallFormChange({ taskId: value })}
-                      options={callTasks.map((task) => ({ value: String(task.Id), label: task.TaskName }))}
-                      placeholder={callForm.projectId && isLoadingCallTasks ? 'Loading tasks...' : 'Select Task (optional)'}
-                      emptyText={callForm.projectId && isLoadingCallTasks ? 'Loading tasks...' : t('lit.noTasksAvailable')}
-                      disabled={!callForm.projectId || isLoadingCallTasks}
-                    />
+                    <FloatLabeledControl label={t('common.task')} >
+  <SearchableSelect
+                        value={callForm.taskId}
+                        onChange={(value) => onCallFormChange({ taskId: value })}
+                        options={callTasks.map((task) => ({ value: String(task.Id), label: task.TaskName }))}
+                        placeholder={callForm.projectId && isLoadingCallTasks ? 'Loading tasks...' : 'Select Task (optional)'}
+                        emptyText={callForm.projectId && isLoadingCallTasks ? 'Loading tasks...' : t('lit.noTasksAvailable')}
+                        disabled={!callForm.projectId || isLoadingCallTasks}
+                      />
+</FloatLabeledControl>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.subject')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={callForm.subject}
-                    onChange={(event) => onCallFormChange({ subject: event.target.value })}
-                    placeholder={t('lit.meetingTopic')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    onChange={(event) => onCallFormChange({ subject: event.target.value })} label={t('lit.subject')}
+                   
+                   
+                    />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.participants')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={callForm.participants}
-                    onChange={(event) => onCallFormChange({ participants: event.target.value })}
-                    placeholder={t('lit.johnDoeJaneDoe')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    onChange={(event) => onCallFormChange({ participants: event.target.value })} label={t('lit.participants')}
+                   
+                   
+                    />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.notes')}</label>
-                  <textarea
+                  <FloatTextAreaField
                     value={callForm.notes}
                     onChange={(event) => onCallFormChange({ notes: event.target.value })}
-                    rows={3}
-                    placeholder={t('lit.optionalNotesToSaveWhenTheCallEnds')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    rows={3} label={t('lit.notes')}
+                   
+                   
+                    />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('lit.startTime')} <span className="text-red-500">*</span>
-              </label>
-              <input
+              <FloatTextField
                 type="time"
                 value={startTime}
-                onChange={(event) => onStartTimeChange(event.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-              />
+                onChange={(event) => onStartTimeChange(event.target.value)} label={<>{t('lit.startTime')} <span className="text-red-500">*</span></>}
+               
+                />
             </div>
           </div>
 

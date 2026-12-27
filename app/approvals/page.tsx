@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatSelectField, FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -827,23 +829,21 @@ export default function ApprovalsPage() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.status')}</label>
-              <select
+              <FloatSelectField 
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setFilterStatus(e.target.value)} label={t('common.status')}
+               
               >
                 <option value="pending">{t('lit.pending')}</option>
                 <option value="approved">{t('lit.approved')}</option>
                 <option value="rejected">{t('lit.rejected')}</option>
-              </select>
+              </FloatSelectField>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('lit.teamMember2')}</label>
-              <select
+              <FloatSelectField 
                 value={filterUserId}
-                onChange={(e) => setFilterUserId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setFilterUserId(e.target.value)} label={t('lit.teamMember2')}
+               
               >
                 <option value="">{t('lit.allMembers')}</option>
                 {subordinates.map(s => (
@@ -851,38 +851,35 @@ export default function ApprovalsPage() {
                     {s.FirstName && s.LastName ? `${s.FirstName} ${s.LastName}` : s.Username}
                   </option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.project')}</label>
-              <select
+              <FloatSelectField 
                 value={filterProjectId}
-                onChange={(e) => setFilterProjectId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                onChange={(e) => setFilterProjectId(e.target.value)} label={t('common.project')}
+               
               >
                 <option value="">{t('lit.allProjects')}</option>
                 {uniqueProjects.map(p => (
                   <option key={p.Id} value={p.Id}>{p.Name}</option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.from')}</label>
-              <input
+              <FloatTextField
                 type="date"
                 value={filterDateFrom}
-                onChange={(e) => setFilterDateFrom(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-              />
+                onChange={(e) => setFilterDateFrom(e.target.value)} label={t('common.from')}
+               
+                />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.to')}</label>
-              <input
+              <FloatTextField
                 type="date"
                 value={filterDateTo}
-                onChange={(e) => setFilterDateTo(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-              />
+                onChange={(e) => setFilterDateTo(e.target.value)} label={t('common.to')}
+               
+                />
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between">
@@ -1338,22 +1335,20 @@ export default function ApprovalsPage() {
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('lit.year')}</label>
-                      <input
+                      <FloatTextField
                         type="number"
                         min="2000"
                         max="2100"
                         value={vacationYear}
-                        onChange={(e) => setVacationYear(parseInt(e.target.value || String(new Date().getFullYear()), 10))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setVacationYear(parseInt(e.target.value || String(new Date().getFullYear()), 10))} label={t('lit.year')}
+                       
+                        />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('lit.teamMember2')}</label>
-                      <select
+                      <FloatSelectField 
                         value={selectedMemberId}
-                        onChange={(e) => setSelectedMemberId(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                        onChange={(e) => setSelectedMemberId(e.target.value)} label={t('lit.teamMember2')}
+                       
                       >
                         <option value="">{t('lit.allUsers')}</option>
                         {vacationMembers.map((member) => (
@@ -1361,20 +1356,19 @@ export default function ApprovalsPage() {
                             {(member.FirstName && member.LastName) ? `${member.FirstName} ${member.LastName}` : member.Username}
                           </option>
                         ))}
-                      </select>
+                      </FloatSelectField>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.status')}</label>
-                      <select
+                      <FloatSelectField 
                         value={vacationStatusFilter}
-                        onChange={(e) => setVacationStatusFilter(e.target.value as 'all' | 'pending' | 'approved' | 'rejected')}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                        onChange={(e) => setVacationStatusFilter(e.target.value as 'all' | 'pending' | 'approved' | 'rejected')} label={t('common.status')}
+                       
                       >
                         <option value="all">{t('lit.allStatuses')}</option>
                         <option value="pending">{t('lit.pending')}</option>
                         <option value="approved">{t('lit.approved')}</option>
                         <option value="rejected">{t('lit.rejected')}</option>
-                      </select>
+                      </FloatSelectField>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between">
@@ -1622,14 +1616,13 @@ export default function ApprovalsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.teamMember2')}</label>
-                      <select
+                      <FloatSelectField 
                         value={selectedMemberId}
                         onChange={(e) => {
                           const memberId = e.target.value;
                           setSelectedMemberId(memberId);
-                        }}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        }} label={t('lit.teamMember2')}
+                       
                       >
                         <option value="">{t('lit.selectUser')}</option>
                         {vacationMembers.map((member) => (
@@ -1637,7 +1630,7 @@ export default function ApprovalsPage() {
                             {(member.FirstName && member.LastName) ? `${member.FirstName} ${member.LastName}` : member.Username}
                           </option>
                         ))}
-                      </select>
+                      </FloatSelectField>
                     </div>
 
                     {selectedVacationMember && (
@@ -1648,46 +1641,42 @@ export default function ApprovalsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.startDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={configStartDate}
-                          onChange={(e) => setConfigStartDate(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        />
+                          onChange={(e) => setConfigStartDate(e.target.value)} label={t('lit.startDate')}
+                         
+                          />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.endDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={configEndDate}
-                          onChange={(e) => setConfigEndDate(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        />
+                          onChange={(e) => setConfigEndDate(e.target.value)} label={t('lit.endDate')}
+                         
+                          />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.dayPortion')}</label>
-                      <select
+                      <FloatSelectField 
                         value={configDayPortion}
-                        onChange={(e) => setConfigDayPortion(e.target.value as LeaveDayPortion)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        onChange={(e) => setConfigDayPortion(e.target.value as LeaveDayPortion)} label={t('lit.dayPortion')}
+                       
                       >
                         <option value="full">{t('lit.fullDayDefault')}</option>
                         <option value="half">{t('lit.halfDay')}</option>
-                      </select>
+                      </FloatSelectField>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.notes')}</label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={configNotes}
-                        onChange={(e) => setConfigNotes(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        placeholder={t('lit.optionalNotes')}
-                      />
+                        onChange={(e) => setConfigNotes(e.target.value)} label={t('lit.notes')}
+                       
+                       
+                        />
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">

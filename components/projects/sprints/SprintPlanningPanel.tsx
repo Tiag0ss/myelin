@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatTextAreaField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import { useEffect, useState } from 'react';
@@ -595,57 +597,52 @@ projectId,
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.name')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={sprintForm.name}
-                    onChange={e => setSprintForm({ ...sprintForm, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    placeholder={t('lit.sprint1')}
-                  />
+                    onChange={e => setSprintForm({ ...sprintForm, name: e.target.value })} label={t('lit.name')}
+                   
+                   
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.goal')}</label>
-                  <textarea
+                  <FloatTextAreaField
                     value={sprintForm.goal}
                     onChange={e => setSprintForm({ ...sprintForm, goal: e.target.value })}
-                    rows={2}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    placeholder={t('lit.whatIsTheMainGoalOfThisSprint')}
-                  />
+                    rows={2} label={t('lit.goal')}
+                   
+                   
+                    />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.startDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={sprintForm.startDate}
-                      onChange={e => setSprintForm({ ...sprintForm, startDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                      onChange={e => setSprintForm({ ...sprintForm, startDate: e.target.value })} label={t('common.startDate')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.endDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={sprintForm.endDate}
-                      onChange={e => setSprintForm({ ...sprintForm, endDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                      onChange={e => setSprintForm({ ...sprintForm, endDate: e.target.value })} label={t('common.endDate')}
+                     
+                      />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.status')}</label>
-                  <select
+                  <FloatSelectField 
                     value={sprintForm.status}
-                    onChange={e => setSprintForm({ ...sprintForm, status: e.target.value as Sprint['Status'] })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    onChange={e => setSprintForm({ ...sprintForm, status: e.target.value as Sprint['Status'] })} label={t('common.status')}
+                   
                   >
                     <option value="planned">{t('lit.planned')}</option>
                     <option value="active">{t('common.active')}</option>
                     <option value="completed">{t('lit.completed')}</option>
                     <option value="cancelled">{t('lit.cancelled')}</option>
-                  </select>
+                  </FloatSelectField>
                 </div>
               </div>
               <div className="flex gap-3 mt-6">

@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatTextAreaField, FloatSelectField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import { sanitizeRichTextHtml } from '@/lib/sanitizeHtml';
@@ -1730,12 +1732,11 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <input
+                  <FloatTextField
                     type="text"
                     value={versionListSearch}
                     onChange={(e) => setVersionListSearch(e.target.value)}
-                    placeholder={t('lit.searchVersions')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    label={t('lit.searchVersions')}
                   />
                   {filteredApplicationVersions.length === 0 ? (
                     <div className="text-center py-6 bg-white dark:bg-gray-800 rounded-lg shadow text-sm text-gray-500 dark:text-gray-400">
@@ -2289,39 +2290,30 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
                 </div>
               ) : null}
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {t('common.name')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={editAppForm.Name}
                   onChange={(e) => setEditAppForm({ ...editAppForm, Name: e.target.value })}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  required
-                />
+                 
+                  required label={t('common.name')}
+                  />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {t('common.description')}
-                </label>
-                <textarea
+                <FloatTextAreaField
                   value={editAppForm.Description}
                   onChange={(e) => setEditAppForm({ ...editAppForm, Description: e.target.value })}
-                  rows={3}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                  rows={3} label={t('common.description')}
+                 
+                  />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {t('lit.repositoryUrl')}
-                </label>
-                <input
+                <FloatTextField
                   type="url"
                   value={editAppForm.RepositoryUrl}
-                  onChange={(e) => setEditAppForm({ ...editAppForm, RepositoryUrl: e.target.value })}
-                  placeholder="https://github.com/org/repo"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                  onChange={(e) => setEditAppForm({ ...editAppForm, RepositoryUrl: e.target.value })} label={t('lit.repositoryUrl')}
+                 
+                 
+                  />
               </div>
               <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                 <input
@@ -2382,57 +2374,45 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
               )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.versionNumber')} <span className="text-red-500">*</span>
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={versionForm.VersionNumber}
                       onChange={(e) => setVersionForm({ ...versionForm, VersionNumber: e.target.value })}
-                      placeholder={t('lit.eG100')}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      required
-                    />
+                     
+                     
+                      required label={<>{t('lit.versionNumber')} <span className="text-red-500">*</span></>}
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.versionName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={versionForm.VersionName}
-                      onChange={(e) => setVersionForm({ ...versionForm, VersionName: e.target.value })}
-                      placeholder={t('lit.eGSummerRelease')}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setVersionForm({ ...versionForm, VersionName: e.target.value })} label={t('lit.versionName')}
+                     
+                     
+                      />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('common.status')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={versionForm.Status}
-                      onChange={(e) => setVersionForm({ ...versionForm, Status: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      onChange={(e) => setVersionForm({ ...versionForm, Status: e.target.value })} label={t('common.status')}
+                     
                     >
                       {versionStatusOptions.map((s) => (
                         <option key={s} value={s}>{s}</option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.releaseDate')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={versionForm.ReleaseDate}
-                      onChange={(e) => setVersionForm({ ...versionForm, ReleaseDate: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setVersionForm({ ...versionForm, ReleaseDate: e.target.value })} label={t('lit.releaseDate')}
+                     
+                      />
                   </div>
                 </div>
 
@@ -2456,24 +2436,23 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
 
                 {versionForm.IsCustomerSpecific && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('common.customer')} <span className="text-red-500">*</span>
-                    </label>
-                    <SearchableSelect
-                      value={versionForm.CustomerId ?? ''}
-                      onChange={(value) =>
-                        setVersionForm({
-                          ...versionForm,
-                          CustomerId: value ? Number(value) : null,
-                        })
-                      }
-                      options={allCustomers.map((customer) => ({
-                        value: customer.Id,
-                        label: customer.Name,
-                      }))}
-                      placeholder={t('common.customer')}
-                      emptyText={t('lit.selectCustomer2')}
-                    />
+                    <FloatLabeledControl label={<>{t('common.customer')} <span className="text-red-500">*</span></>} >
+  <SearchableSelect
+                        value={versionForm.CustomerId ?? ''}
+                        onChange={(value) =>
+                          setVersionForm({
+                            ...versionForm,
+                            CustomerId: value ? Number(value) : null,
+                          })
+                        }
+                        options={allCustomers.map((customer) => ({
+                          value: customer.Id,
+                          label: customer.Name,
+                        }))}
+                        placeholder={t('common.customer')}
+                        emptyText={t('lit.selectCustomer2')}
+                      />
+</FloatLabeledControl>
                   </div>
                 )}
 
@@ -2765,26 +2744,20 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
               </p>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.startDate')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={printDateRange.startDate}
-                    onChange={(e) => setPrintDateRange({ ...printDateRange, startDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setPrintDateRange({ ...printDateRange, startDate: e.target.value })} label={t('lit.startDate')}
+                   
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.endDate')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={printDateRange.endDate}
-                    onChange={(e) => setPrintDateRange({ ...printDateRange, endDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setPrintDateRange({ ...printDateRange, endDate: e.target.value })} label={t('lit.endDate')}
+                   
+                    />
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-6">
@@ -2835,22 +2808,21 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.associatedCustomers')}
-                </label>
-                <SearchableMultiSelect
-                  values={selectedCustomerIds}
-                  onChange={(values) => {
-                    const numericValues = values.filter((v): v is number => typeof v === 'number');
-                    setSelectedCustomerIds(numericValues);
-                  }}
-                  options={allCustomers.map(c => ({
-                    value: c.Id,
-                    label: c.Name,
-                    subtitle: c.Email
-                  }))}
-                  placeholder={t('lit.selectCustomers')}
-                />
+                <FloatLabeledControl label={t('lit.associatedCustomers')} >
+  <SearchableMultiSelect
+                    values={selectedCustomerIds}
+                    onChange={(values) => {
+                      const numericValues = values.filter((v): v is number => typeof v === 'number');
+                      setSelectedCustomerIds(numericValues);
+                    }}
+                    options={allCustomers.map(c => ({
+                      value: c.Id,
+                      label: c.Name,
+                      subtitle: c.Email
+                    }))}
+                    placeholder={t('lit.selectCustomers')}
+                  />
+</FloatLabeledControl>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 mt-4 border-t border-gray-200 dark:border-gray-700">

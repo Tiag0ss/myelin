@@ -1,22 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { AuthShell as TsuiAuthShell, ToolbarSelect } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 import { LOCALES, LOCALE_LABELS, type Locale } from '@/lib/i18n/config';
 
-export const authFieldClass =
-  'w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none placeholder:text-[var(--pm-muted)] focus:border-[var(--pm-accent)]';
-
-export const authLabelClass = 'mb-0.5 block text-xs font-medium text-[var(--pm-muted)]';
-
-/** Prefer bg-blue-600 so .pm-app remaps apply; hex fallback if remaps miss. */
-export const authPrimaryButtonClass =
-  'inline-flex h-10 w-full items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50';
-
-export const authSecondaryButtonClass =
-  'inline-flex h-10 w-full items-center justify-center rounded-lg border border-[var(--pm-border)] bg-[var(--pm-surface-2)] px-4 text-sm font-medium text-[var(--pm-text)] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
-
-export const authLinkClass = 'text-blue-600 dark:text-blue-400 hover:underline';
+export const authLinkClass = 'tsui-link tsui-link-hover';
 
 type AuthShellProps = {
   title: string;
@@ -39,17 +28,15 @@ export default function AuthShell({
 }: AuthShellProps) {
   const { t, locale, setLocale } = useI18n();
   const brand = (companyName || '').trim() || 'Myelin';
-  const initial = brand.charAt(0).toUpperCase() || 'P';
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="relative">
       <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <label className="sr-only" htmlFor="auth-locale-select">
           {t('chrome.language')}
         </label>
-        <select
+        <ToolbarSelect
           id="auth-locale-select"
-          className="rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-2.5 py-1.5 text-xs text-[var(--pm-text)] shadow-sm outline-none focus:border-[var(--pm-accent)]"
           value={locale}
           onChange={(e) => setLocale(e.target.value as Locale)}
           aria-label={t('chrome.language')}
@@ -59,34 +46,18 @@ export default function AuthShell({
               {LOCALE_LABELS[l]}
             </option>
           ))}
-        </select>
+        </ToolbarSelect>
       </div>
-
-      <div className={`w-full ${maxWidthClassName}`}>
-        <div className="mb-5 flex flex-col items-center text-center">
-          {companyLogoUrl ? (
-            <img
-              src={companyLogoUrl}
-              alt={brand}
-              className="mb-3 h-10 w-10 rounded-md bg-[var(--pm-panel)] object-contain ring-1 ring-[var(--pm-border)]"
-            />
-          ) : (
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
-              {initial}
-            </div>
-          )}
-          <p className="text-sm font-semibold text-[var(--pm-text)]">{brand}</p>
-        </div>
-
-        <div className="rounded-[var(--pm-radius)] border border-[var(--pm-border)] bg-[var(--pm-panel)] p-5 shadow-sm sm:p-6">
-          <div className="mb-4">
-            <h1 className="text-lg font-semibold leading-tight text-[var(--pm-text)]">{title}</h1>
-            {description ? <p className="mt-1 text-xs text-[var(--pm-muted)]">{description}</p> : null}
-          </div>
+      <div className={maxWidthClassName === 'max-w-md' ? undefined : `mx-auto ${maxWidthClassName}`}>
+        <TsuiAuthShell
+          title={title}
+          description={description}
+          brand={brand}
+          logoUrl={companyLogoUrl}
+          footer={footer}
+        >
           {children}
-        </div>
-
-        {footer ? <div className="mt-4 text-center text-xs text-[var(--pm-muted)]">{footer}</div> : null}
+        </TsuiAuthShell>
       </div>
     </div>
   );

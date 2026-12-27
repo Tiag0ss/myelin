@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatInputGroupField, FloatTextField, FloatLabeledControl, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import { getApiUrl } from '@/lib/api/config';
@@ -2951,17 +2953,14 @@ export default function TaskDetailModal({
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.taskName2')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.taskName}
                   onChange={(e) => setFormData({ ...formData, taskName: e.target.value })}
-                  required
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder={t('lit.enterTaskName')}
-                />
+                  required label={t('lit.taskName2')}
+                 
+                 
+                  />
               </div>
 
               <AddonContributionHost
@@ -3003,19 +3002,21 @@ export default function TaskDetailModal({
                 </div>
                 {/* Language selector for Translate */}
                 {showLangInput && isAiAvailable && (
-                  <div className="flex items-center gap-2 mb-2">
-                    <select
-                      value={aiTargetLanguage}
-                      onChange={e => setAiTargetLanguage(e.target.value)}
-                      className="flex-1 px-3 py-1.5 text-sm border border-indigo-300 dark:border-indigo-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
-                    >
-                      <option value="">{t('lit.selectLanguage')}</option>
-                      <option value="English">{t('lit.englishEn')}</option>
-                      <option value="Portuguese (Portugal)">{t('lit.portuguesePt')}</option>
-                      <option value="Spanish">{t('lit.spanishEs')}</option>
-                      <option value="French">{t('lit.frenchFr')}</option>
-                      <option value="Italian">{t('lit.italianIt')}</option>
-                    </select>
+                  <div className="flex items-end gap-2 mb-2">
+                    <div className="min-w-0 flex-1">
+                      <FloatSelectField
+                        value={aiTargetLanguage}
+                        onChange={e => setAiTargetLanguage(e.target.value)}
+                        label={t('lit.selectLanguage')}
+                      >
+                        <option value="">{t('lit.selectLanguage')}</option>
+                        <option value="English">{t('lit.englishEn')}</option>
+                        <option value="Portuguese (Portugal)">{t('lit.portuguesePt')}</option>
+                        <option value="Spanish">{t('lit.spanishEs')}</option>
+                        <option value="French">{t('lit.frenchFr')}</option>
+                        <option value="Italian">{t('lit.italianIt')}</option>
+                      </FloatSelectField>
+                    </div>
                     <button
                       type="button"
                       onClick={() => { if (aiTargetLanguage) { setShowLangInput(false); handleAiTextAction('translate'); } }}
@@ -3150,14 +3151,14 @@ export default function TaskDetailModal({
                   <svg className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.34V2.84A.84.84 0 0021.16 2zM2 11.53c2.4 0 4.35 1.97 4.35 4.35v1.78h1.7c2.4 0 4.34 1.94 4.34 4.34H2.84A.84.84 0 012 21.16z" />
                   </svg>
-                  <input
-                    type="text"
-                    value={formData.jiraIssueKey || ''}
-                    onChange={(e) => setFormData({ ...formData, jiraIssueKey: e.target.value || undefined })}
-                    className="flex-1 min-w-[8rem] max-w-xs px-2.5 py-1 text-xs border border-purple-300 dark:border-purple-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500"
-                    placeholder={t('lit.jiraIssueKey')}
-                    aria-label={t('lit.jiraIssueKey')}
-                  />
+                  <div className="min-w-[8rem] max-w-xs flex-1">
+                    <FloatTextField
+                      type="text"
+                      value={formData.jiraIssueKey || ''}
+                      onChange={(e) => setFormData({ ...formData, jiraIssueKey: e.target.value || undefined })}
+                      label={t('lit.jiraIssueKey')}
+                    />
+                  </div>
                   {jiraIssueKeyValue && jiraIntegration?.JiraUrl ? (
                     <a
                       href={`${jiraIntegration.JiraUrl}/browse/${jiraIssueKeyValue}`}
@@ -3209,20 +3210,17 @@ export default function TaskDetailModal({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {showGitHubIssueSection && isFieldVisible('gitHubIssueNumber') && (
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.githubIssueId')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="1"
                       value={formData.gitHubIssueNumber ?? ''}
                       onChange={(e) => setFormData({
                         ...formData,
                         gitHubIssueNumber: e.target.value ? parseInt(e.target.value, 10) : null,
-                      })}
-                      className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder={t('lit.eG456')}
-                    />
+                      })} label={t('lit.githubIssueId')}
+                     
+                     
+                      />
                     {githubIssueUrl && (
                       <a
                         href={githubIssueUrl}
@@ -3239,20 +3237,17 @@ export default function TaskDetailModal({
 
                   {showGiteaIssueSection && isFieldVisible('giteaIssueNumber') && (
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.giteaIssueId')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="1"
                       value={formData.giteaIssueNumber ?? ''}
                       onChange={(e) => setFormData({
                         ...formData,
                         giteaIssueNumber: e.target.value ? parseInt(e.target.value, 10) : null,
-                      })}
-                      className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder={t('lit.eG789')}
-                    />
+                      })} label={t('lit.giteaIssueId')}
+                     
+                     
+                      />
                   </div>
                   )}
                 </div>
@@ -3273,10 +3268,8 @@ export default function TaskDetailModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('common.status')}
-                  </label>
-                  <TaskDetailSearchableSelect
+                  <FloatLabeledControl label={t('common.status')}>
+  <TaskDetailSearchableSelect
                     value={typeof formData.status === 'number' ? formData.status : undefined}
                     onChange={(value) => setFormData({ ...formData, status: value ?? null })}
                     options={taskStatuses.length > 0
@@ -3287,13 +3280,12 @@ export default function TaskDetailModal({
                     placeholder={taskStatuses.length > 0 ? t('lit.selectAStatus') : t('lit.noStatusesAvailable')}
                     emptyMessage={taskStatuses.length > 0 ? t('lit.selectAStatus') : t('lit.noStatusesAvailable')}
                   />
+</FloatLabeledControl>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('common.priority')}
-                  </label>
-                  <TaskDetailSearchableSelect
+                  <FloatLabeledControl label={t('common.priority')}>
+  <TaskDetailSearchableSelect
                     value={typeof formData.priority === 'number' ? formData.priority : undefined}
                     onChange={(value) => setFormData({ ...formData, priority: value ?? null })}
                     options={taskPriorities.length > 0
@@ -3304,14 +3296,13 @@ export default function TaskDetailModal({
                     placeholder={taskPriorities.length > 0 ? t('lit.selectAPriority') : t('lit.noPrioritiesAvailable')}
                     emptyMessage={taskPriorities.length > 0 ? t('lit.selectAPriority') : t('lit.noPrioritiesAvailable')}
                   />
+</FloatLabeledControl>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.taskType2')}
-                </label>
-                <TaskDetailSearchableSelect
+                <FloatLabeledControl label={t('lit.taskType2')}>
+  <TaskDetailSearchableSelect
                   value={typeof formData.taskType === 'number' ? formData.taskType : undefined}
                   onChange={(value) => setFormData({ ...formData, taskType: value ?? null })}
                   options={taskTypes.length > 0
@@ -3322,6 +3313,7 @@ export default function TaskDetailModal({
                   placeholder={taskTypes.length > 0 ? t('lit.selectATaskType') : t('lit.noTaskTypesAvailable')}
                   emptyMessage={taskTypes.length > 0 ? t('lit.selectATaskType') : t('lit.noTaskTypesAvailable')}
                 />
+</FloatLabeledControl>
               </div>
 
               {showSectionLabels && ((isGlobalProject && isFieldVisible('customerId')) || isFieldVisible('assignees')) && (
@@ -3332,11 +3324,8 @@ export default function TaskDetailModal({
               <div>
                 {isGlobalProject && isFieldVisible('customerId') && (
                   <div className="mb-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        {t('lit.customer')}
-                      </label>
-                      {typeof formData.customerId === 'number' && formData.customerId > 0 && (
+                    {typeof formData.customerId === 'number' && formData.customerId > 0 && (
+                      <div className="mb-2 flex justify-end">
                         <button
                           type="button"
                           onClick={() => router.push(`/customers/${formData.customerId}`)}
@@ -3346,19 +3335,21 @@ export default function TaskDetailModal({
                           {t('lit.openCustomer')}
                           <span aria-hidden>↗</span>
                         </button>
-                      )}
-                    </div>
-                    <TaskDetailSearchableSelect
-                      options={customers.map((customer) => ({
-                        id: customer.Id,
-                        label: customer.ExternalName?.trim() || customer.Name,
-                      }))}
-                      value={typeof formData.customerId === 'number' ? formData.customerId : undefined}
-                      onChange={(val: number | undefined) => setFormData({ ...formData, customerId: val ?? null })}
-                      placeholder={t('lit.selectCustomer2')}
-                      emptyMessage={t('lit.noCustomersFoundInThisOrganization')}
-                      autoSelectSingleOption={!task?.Id}
-                    />
+                      </div>
+                    )}
+                    <FloatLabeledControl label={t('lit.customer')}>
+                      <TaskDetailSearchableSelect
+                        options={customers.map((customer) => ({
+                          id: customer.Id,
+                          label: customer.ExternalName?.trim() || customer.Name,
+                        }))}
+                        value={typeof formData.customerId === 'number' ? formData.customerId : undefined}
+                        onChange={(val: number | undefined) => setFormData({ ...formData, customerId: val ?? null })}
+                        placeholder={t('lit.selectCustomer2')}
+                        emptyMessage={t('lit.noCustomersFoundInThisOrganization')}
+                        autoSelectSingleOption={!task?.Id}
+                      />
+                    </FloatLabeledControl>
                   </div>
                 )}
 
@@ -3366,10 +3357,8 @@ export default function TaskDetailModal({
                 <>
                 {/* Principal Assignee field (searchable) */}
                 <div className="mb-3">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.principalAssignee')}
-                  </label>
-                  <TaskDetailSearchableSelect
+                  <FloatLabeledControl label={t('lit.principalAssignee')}>
+  <TaskDetailSearchableSelect
                     options={organizationUsers.map((u) => ({
                       id: u.Id,
                       label: `${u.Username}${u.FirstName && u.LastName ? ` (${u.FirstName} ${u.LastName})` : ''}`
@@ -3392,35 +3381,40 @@ export default function TaskDetailModal({
                     placeholder={t('lit.selectPrincipalAssignee')}
                     autoSelectSingleOption={!task?.Id}
                   />
+</FloatLabeledControl>
                 </div>
 
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.assignees')}
-                </label>
                 {permissions?.canAssignTasks ? (
-                  <SearchableMultiSelect
-                    values={taskAssignees.map((assignee) => assignee.UserId)}
-                    onChange={handleAssigneesMultiSelectChange}
-                    options={organizationUsers.map((user) => ({
-                      value: user.Id,
-                      label: `${user.Username}${user.FirstName && user.LastName ? ` (${user.FirstName} ${user.LastName})` : ''}`,
-                    }))}
-                    placeholder={t('lit.selectAssignees')}
-                    dropdownMode="portal"
-                  />
-                ) : taskAssignees.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {taskAssignees.map((a) => (
-                      <span
-                        key={a.UserId}
-                        className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 rounded-full text-sm"
-                      >
-                        👤 {a.Username}{a.FirstName && a.LastName ? ` (${a.FirstName} ${a.LastName})` : ''}
-                      </span>
-                    ))}
-                  </div>
+                  <FloatLabeledControl label={t('lit.assignees')}>
+                    <SearchableMultiSelect
+                      values={taskAssignees.map((assignee) => assignee.UserId)}
+                      onChange={handleAssigneesMultiSelectChange}
+                      options={organizationUsers.map((user) => ({
+                        value: user.Id,
+                        label: `${user.Username}${user.FirstName && user.LastName ? ` (${user.FirstName} ${user.LastName})` : ''}`,
+                      }))}
+                      placeholder={t('lit.selectAssignees')}
+                      dropdownMode="portal"
+                    />
+                  </FloatLabeledControl>
                 ) : (
-                  <span className="text-sm text-gray-400 dark:text-gray-500 italic">{t('lit.noAssignees')}</span>
+                  <>
+                    <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{t('lit.assignees')}</p>
+                    {taskAssignees.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {taskAssignees.map((a) => (
+                          <span
+                            key={a.UserId}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 rounded-full text-sm"
+                          >
+                            👤 {a.Username}{a.FirstName && a.LastName ? ` (${a.FirstName} ${a.LastName})` : ''}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-sm text-gray-400 dark:text-gray-500 italic">{t('lit.noAssignees')}</span>
+                    )}
+                  </>
                 )}
                 </>
                 )}
@@ -3442,15 +3436,12 @@ export default function TaskDetailModal({
                 <div>
                   {isFieldVisible('dueDate') && (
                   <>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.dueDate')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={formData.dueDate}
-                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })} label={t('lit.dueDate')}
+                   
+                    />
                   </>
                   )}
                   {isFieldVisible('dueDateMandatory') && (
@@ -3480,44 +3471,30 @@ export default function TaskDetailModal({
 
                 {isFieldVisible('estimatedHours') && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Estimated Hours
-                    {hasSubtasks && (
-                      <span className="ml-2 text-xs text-blue-600 dark:text-blue-400">(Auto-calculated)</span>
-                    )}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     step="0.5"
                     min="0"
                     value={formData.estimatedHours || ''}
                     onChange={(e) => setFormData({ ...formData, estimatedHours: e.target.value ? parseFloat(e.target.value) : undefined })}
-                    disabled={hasSubtasks}
-                    className={`w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-white ${
-                      hasSubtasks ? 'bg-gray-100 dark:bg-gray-700 cursor-not-allowed opacity-75' : 'bg-white dark:bg-gray-700'
-                    }`}
-                    placeholder={t('lit.eG45')}
-                  />
+                    disabled={hasSubtasks} label={<>Estimated Hours {hasSubtasks && ( <span className="ml-2 text-xs text-blue-600 dark:text-blue-400">(Auto-calculated)</span> )}</>}
+                   
+                   
+                    />
                 </div>
                 )}
 
                 {showTaskHourlyRate && isFieldVisible('hourlyRate') && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.hourlyRate')}
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-2 text-gray-500 dark:text-gray-400">$</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={formData.hourlyRate ?? ''}
-                      onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value !== '' ? parseFloat(e.target.value) : undefined })}
-                      className="w-full pl-7 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      placeholder="0.00"
-                    />
-                  </div>
+                  <FloatInputGroupField
+                    label={t('lit.hourlyRate')}
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={formData.hourlyRate ?? ''}
+                    onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value !== '' ? parseFloat(e.target.value) : undefined })}
+                    addon="$"
+                  />
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {t('lit.optionalOverrideForThisTaskFallsBackToProjectRateThenUserRate')}
                   </p>
@@ -3526,18 +3503,15 @@ export default function TaskDetailModal({
 
                 {isFieldVisible('storyPoints') && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.storyPoints')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     step="0.5"
                     min="0"
                     value={formData.storyPoints || ''}
-                    onChange={(e) => setFormData({ ...formData, storyPoints: e.target.value ? parseFloat(e.target.value) : undefined })}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    placeholder={t('lit.eG3')}
-                  />
+                    onChange={(e) => setFormData({ ...formData, storyPoints: e.target.value ? parseFloat(e.target.value) : undefined })} label={t('lit.storyPoints')}
+                   
+                   
+                    />
                 </div>
                 )}
               </div>
@@ -3656,11 +3630,13 @@ export default function TaskDetailModal({
               </div>
 
               {/* Add new item */}
-              <div className="flex gap-2 mt-4">
-                <input
+              <div className="flex items-end gap-2 mt-4">
+                <div className="min-w-0 flex-1">
+                <FloatTextField
                   type="text"
                   value={newChecklistText}
                   onChange={(e) => setNewChecklistText(e.target.value)}
+                  label={t('lit.addChecklistItemPressEnter')}
                   onKeyDown={async (e) => {
                     if (e.key === 'Enter' && newChecklistText.trim()) {
                       e.preventDefault();
@@ -3680,9 +3656,8 @@ export default function TaskDetailModal({
                       finally { setAddingChecklist(false); }
                     }
                   }}
-                  placeholder={t('lit.addChecklistItemPressEnter')}
-                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                 />
+                </div>
                 <button
                   disabled={!newChecklistText.trim() || addingChecklist}
                   onClick={async () => {
@@ -3731,10 +3706,8 @@ export default function TaskDetailModal({
                 )}
                 {isFieldVisible('parentTask') && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.parentTaskOptional')}
-                  </label>
-                  <TaskDetailSearchableSelect
+                  <FloatLabeledControl label={t('lit.parentTaskOptional')}>
+  <TaskDetailSearchableSelect
                     value={typeof formData.parentTaskId === 'number' ? formData.parentTaskId : undefined}
                     onChange={(value) => setFormData({ ...formData, parentTaskId: value })}
                     options={getAvailableParentTasks()}
@@ -3742,15 +3715,14 @@ export default function TaskDetailModal({
                     emptyMessage={t('lit.noTasksAvailable')}
                     onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                   />
+</FloatLabeledControl>
                 </div>
                 )}
 
                 {isFieldVisible('dependsOn') && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.dependsOnOptional')}
-                  </label>
-                  <TaskDetailSearchableSelect
+                  <FloatLabeledControl label={t('lit.dependsOnOptional')}>
+  <TaskDetailSearchableSelect
                     value={typeof formData.dependsOnTaskId === 'number' ? formData.dependsOnTaskId : undefined}
                     onChange={(value) => setFormData({ ...formData, dependsOnTaskId: value })}
                     options={getAvailableDependencyTasks()}
@@ -3759,6 +3731,7 @@ export default function TaskDetailModal({
                     selectedLabelFallback={task?.DependsOnTaskName || undefined}
                     onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                   />
+</FloatLabeledControl>
                 </div>
                 )}
               </div>
@@ -3794,10 +3767,8 @@ export default function TaskDetailModal({
               )}
               {isFieldVisible('parentTask') && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  {t('lit.parentTaskOptional')}
-                </label>
-                <TaskDetailSearchableSelect
+                <FloatLabeledControl label={t('lit.parentTaskOptional')}>
+  <TaskDetailSearchableSelect
                   value={typeof formData.parentTaskId === 'number' ? formData.parentTaskId : undefined}
                   onChange={(value) => setFormData({ ...formData, parentTaskId: value })}
                   options={getAvailableParentTasks()}
@@ -3805,6 +3776,7 @@ export default function TaskDetailModal({
                   emptyMessage={t('lit.noTasksAvailable')}
                   onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                 />
+</FloatLabeledControl>
                 <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.selectAParentTaskToCreateASubtaskSupportsMultiLevelHierarchy')}
                 </p>
@@ -3813,10 +3785,8 @@ export default function TaskDetailModal({
 
               {isFieldVisible('dependsOn') && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  {t('lit.dependsOnOptional')}
-                </label>
-                <TaskDetailSearchableSelect
+                <FloatLabeledControl label={t('lit.dependsOnOptional')}>
+  <TaskDetailSearchableSelect
                   value={typeof formData.dependsOnTaskId === 'number' ? formData.dependsOnTaskId : undefined}
                   onChange={(value) => setFormData({ ...formData, dependsOnTaskId: value })}
                   options={getAvailableDependencyTasks()}
@@ -3825,6 +3795,7 @@ export default function TaskDetailModal({
                   selectedLabelFallback={task?.DependsOnTaskName || undefined}
                   onOpenSelected={onOpenTask ? openRelatedTask : undefined}
                 />
+</FloatLabeledControl>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.thisTaskCannotStartUntilTheSelectedTaskIsCompleted')}
                 </p>
@@ -4504,11 +4475,8 @@ export default function TaskDetailModal({
 
               {applications.length > 0 && isFieldVisible('application') && (
                 <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {t('lit.relatedApplications')}
-                    </label>
-                    {(formData.applicationIds || []).length === 1 && (
+                  {(formData.applicationIds || []).length === 1 && (
+                    <div className="mb-2 flex justify-end">
                       <button
                         type="button"
                         onClick={() => {
@@ -4533,49 +4501,48 @@ export default function TaskDetailModal({
                           : t('lit.openApplication')}
                         <span aria-hidden>↗</span>
                       </button>
-                    )}
-                  </div>
-                  <SearchableMultiSelect
-                    values={formData.applicationIds || []}
-                    onChange={(values) => {
-                      const nextIds = (values as number[]).map(Number).filter((id) => Number.isFinite(id) && id > 0);
-                      const selectedVersion = applicationVersions.find(
-                        (v) => v.Id === formData.releaseVersionId
-                      );
-                      const keepVersion = selectedVersion && nextIds.includes(selectedVersion.ApplicationId)
-                        ? formData.releaseVersionId
-                        : null;
-                      const nextPrimary = keepVersion
-                        ? (selectedVersion?.ApplicationId ?? null)
-                        : (formData.applicationId && nextIds.includes(formData.applicationId)
-                          ? formData.applicationId
-                          : (nextIds[0] ?? null));
-                      setFormData({
-                        ...formData,
-                        applicationIds: nextIds,
-                        applicationId: nextPrimary,
-                        releaseVersionId: keepVersion,
-                      });
-                      void loadRelatedApplicationVersions(nextIds, applications);
-                    }}
-                    options={applications.map((a) => ({ value: a.Id, label: a.Name }))}
-                    placeholder={t('lit.selectApplications2')}
-                  />
+                    </div>
+                  )}
+                  <FloatLabeledControl label={t('lit.relatedApplications')}>
+                    <SearchableMultiSelect
+                      values={formData.applicationIds || []}
+                      onChange={(values) => {
+                        const nextIds = (values as number[]).map(Number).filter((id) => Number.isFinite(id) && id > 0);
+                        const selectedVersion = applicationVersions.find(
+                          (v) => v.Id === formData.releaseVersionId
+                        );
+                        const keepVersion = selectedVersion && nextIds.includes(selectedVersion.ApplicationId)
+                          ? formData.releaseVersionId
+                          : null;
+                        const nextPrimary = keepVersion
+                          ? (selectedVersion?.ApplicationId ?? null)
+                          : (formData.applicationId && nextIds.includes(formData.applicationId)
+                            ? formData.applicationId
+                            : (nextIds[0] ?? null));
+                        setFormData({
+                          ...formData,
+                          applicationIds: nextIds,
+                          applicationId: nextPrimary,
+                          releaseVersionId: keepVersion,
+                        });
+                        void loadRelatedApplicationVersions(nextIds, applications);
+                      }}
+                      options={applications.map((a) => ({ value: a.Id, label: a.Name }))}
+                      placeholder={t('lit.selectApplications2')}
+                    />
+                  </FloatLabeledControl>
                 </div>
               )}
 
               {(formData.applicationIds || []).length > 0 && isFieldVisible('releaseVersion') && (
                 <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {t('lit.releaseVersionOptional')}
-                    </label>
-                    {(() => {
-                      const selected = applicationVersions.find(
-                        (v) => v.Id === formData.releaseVersionId
-                      );
-                      if (!selected) return null;
-                      return (
+                  {(() => {
+                    const selected = applicationVersions.find(
+                      (v) => v.Id === formData.releaseVersionId
+                    );
+                    if (!selected) return null;
+                    return (
+                      <div className="mb-2 flex justify-end">
                         <button
                           type="button"
                           onClick={() =>
@@ -4589,31 +4556,33 @@ export default function TaskDetailModal({
                           {t('lit.openVersion') || 'Open version'}
                           <span aria-hidden>↗</span>
                         </button>
-                      );
-                    })()}
-                  </div>
-                  <SearchableSelectComponent
-                    value={formData.releaseVersionId?.toString() ?? ''}
-                    onChange={(val) => {
-                      const versionId = val ? parseInt(val) : null;
-                      const selected = applicationVersions.find((v) => v.Id === versionId);
-                      setFormData({
-                        ...formData,
-                        releaseVersionId: versionId,
-                        applicationId: selected?.ApplicationId ?? formData.applicationId ?? null,
-                        applicationIds: selected?.ApplicationId && !(formData.applicationIds || []).includes(selected.ApplicationId)
-                          ? [...(formData.applicationIds || []), selected.ApplicationId]
-                          : (formData.applicationIds || []),
-                      });
-                    }}
-                    options={applicationVersions.map((v) => ({
-                      value: v.Id,
-                      label: `${v.VersionNumber}${v.VersionName ? ` – ${v.VersionName}` : ''} (${v.Status})`,
-                      group: v.ApplicationName,
-                    }))}
-                    placeholder={t('lit.selectVersion')}
-                    emptyText={t('lit.notYetReleased')}
-                  />
+                      </div>
+                    );
+                  })()}
+                  <FloatLabeledControl label={t('lit.releaseVersionOptional')}>
+                    <SearchableSelectComponent
+                      value={formData.releaseVersionId?.toString() ?? ''}
+                      onChange={(val) => {
+                        const versionId = val ? parseInt(val) : null;
+                        const selected = applicationVersions.find((v) => v.Id === versionId);
+                        setFormData({
+                          ...formData,
+                          releaseVersionId: versionId,
+                          applicationId: selected?.ApplicationId ?? formData.applicationId ?? null,
+                          applicationIds: selected?.ApplicationId && !(formData.applicationIds || []).includes(selected.ApplicationId)
+                            ? [...(formData.applicationIds || []), selected.ApplicationId]
+                            : (formData.applicationIds || []),
+                        });
+                      }}
+                      options={applicationVersions.map((v) => ({
+                        value: v.Id,
+                        label: `${v.VersionNumber}${v.VersionName ? ` – ${v.VersionName}` : ''} (${v.Status})`,
+                        group: v.ApplicationName,
+                      }))}
+                      placeholder={t('lit.selectVersion')}
+                      emptyText={t('lit.notYetReleased')}
+                    />
+                  </FloatLabeledControl>
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {t('lit.theVersionInWhichThisTaskWasOrWillBeReleased')}
                   </p>
@@ -4822,10 +4791,8 @@ export default function TaskDetailModal({
               <div className="space-y-4">
                 {/* User */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.user')}
-                  </label>
-                  <TaskDetailSearchableSelect
+                  <FloatLabeledControl label={t('lit.user')}>
+  <TaskDetailSearchableSelect
                     value={typeof manualAllocationModal.userId === 'number' ? manualAllocationModal.userId : undefined}
                     onChange={(value) => setManualAllocationModal((prev) => ({
                       ...prev,
@@ -4838,35 +4805,30 @@ export default function TaskDetailModal({
                     placeholder={t('lit.selectUser3')}
                     emptyMessage={t('lit.noUsersAvailable')}
                   />
+</FloatLabeledControl>
                 </div>
 
                 {/* Date */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.date')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={manualAllocationModal.allocationDate}
-                    onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocationDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocationDate: e.target.value }))} label={t('lit.date')}
+                   
+                    />
                 </div>
 
                 {/* Hours */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.hours')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     step="0.5"
                     min="0.5"
                     max="24"
                     value={manualAllocationModal.allocatedHours}
-                    onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocatedHours: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocatedHours: e.target.value }))} label={t('lit.hours')}
+                   
+                    />
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     Start/end times will be calculated automatically. If this crosses lunch time, it will be split into 2 allocations.
                   </p>
@@ -4928,16 +4890,13 @@ export default function TaskDetailModal({
                     A new project will be created in this organization, then the selected task and subtasks will be moved.
                   </p>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.newProjectName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={newProjectNameForMove}
-                      onChange={(e) => setNewProjectNameForMove(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      placeholder={t('lit.enterProjectName')}
-                    />
+                      onChange={(e) => setNewProjectNameForMove(e.target.value)} label={t('lit.newProjectName')}
+                     
+                     
+                      />
                   </div>
                 </div>
               )}

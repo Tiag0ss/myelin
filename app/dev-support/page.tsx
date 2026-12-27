@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { t } from '@/lib/i18n/runtime';
 
 import { useI18n } from '@/lib/i18n/provider';
@@ -230,22 +232,20 @@ export default function DevSupportManagementPage() {
           </p>
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.year')}</label>
-              <input
+              <FloatTextField
                 type="number"
                 min={2000}
                 max={2100}
                 value={year}
-                onChange={(e) => setYear(Number(e.target.value) || new Date().getFullYear())}
-                className="w-24 rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-              />
+                onChange={(e) => setYear(Number(e.target.value) || new Date().getFullYear())} label={t('lit.year')}
+               
+                />
             </div>
             <div className="min-w-[12rem] flex-1 sm:min-w-[14rem] sm:flex-none">
-              <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.teamMember')}</label>
-              <select
+              <FloatSelectField 
                 value={selectedMemberId}
-                onChange={(e) => setSelectedMemberId(e.target.value)}
-                className={fieldClass}
+                onChange={(e) => setSelectedMemberId(e.target.value)} label={t('lit.teamMember')}
+               
               >
                 <option value="">{t('lit.allUsers')}</option>
                 {members.map((member) => (
@@ -254,7 +254,7 @@ export default function DevSupportManagementPage() {
                     {Number(member.DevSupportDays || 0) === 1 ? '' : 's'})
                   </option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
             <button
               type="button"
@@ -385,46 +385,42 @@ export default function DevSupportManagementPage() {
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.teamMember')}</label>
-                <select value={addMemberId} onChange={(e) => setAddMemberId(e.target.value)} className={fieldClass}>
+                <FloatSelectField  value={addMemberId} onChange={(e) => setAddMemberId(e.target.value)} label={t('lit.teamMember')}>
                   {members.map((member) => (
                     <option key={member.Id} value={member.Id}>
                       {getMemberLabel(member)}
                     </option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.startDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className={fieldClass}
-                  />
+                    onChange={(e) => setStartDate(e.target.value)} label={t('common.startDate')}
+                   
+                    />
                 </div>
                 <div>
-                  <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.endDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className={fieldClass}
-                  />
+                    onChange={(e) => setEndDate(e.target.value)} label={t('common.endDate')}
+                   
+                    />
                 </div>
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.notes')}</label>
-                <input
+                <FloatTextField
                   type="text"
                   value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className={fieldClass}
-                  placeholder={t('lit.optionalNotes')}
-                />
+                  onChange={(e) => setNotes(e.target.value)} label={t('lit.notes')}
+                 
+                 
+                  />
               </div>
 
               <div className="flex justify-end gap-2 pt-1">

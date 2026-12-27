@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -360,38 +362,35 @@ export default function AllocationHeaderDetailModal({
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.startDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={startDate}
                     onChange={(event) => setStartDate(event.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    disabled={!canEdit}
-                  />
+                   
+                    disabled={!canEdit} label={t('common.startDate')}
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.totalHours2')}</label>
-                  <input
+                  <FloatTextField
                     type="number"
                     min="0"
                     step="0.25"
                     value={totalHours}
                     onChange={(event) => setTotalHours(event.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    disabled={!canEdit}
-                  />
+                   
+                    disabled={!canEdit} label={t('lit.totalHours2')}
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.hoursDay')}</label>
-                  <input
+                  <FloatTextField
                     type="number"
                     min="0"
                     step="0.25"
                     value={hoursPerDay}
                     onChange={(event) => setHoursPerDay(event.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    disabled={!canEdit}
-                  />
+                   
+                    disabled={!canEdit} label={t('lit.hoursDay')}
+                    />
                 </div>
                 <div className="flex items-end">
                   <div className="text-xs text-gray-500 dark:text-gray-400">

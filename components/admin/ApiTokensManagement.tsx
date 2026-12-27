@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -227,28 +229,22 @@ export default function ApiTokensManagement({ mode = 'self' }: ApiTokensManageme
           <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">{t('lit.newApiToken')}</h3>
           <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-3">
             <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('lit.tokenName')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={newTokenName}
                 onChange={e => setNewTokenName(e.target.value)}
-                placeholder={t('lit.eGCloudflareWorker')}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                autoFocus
-              />
+               
+               
+                autoFocus label={t('lit.tokenName')}
+                />
             </div>
             <div className="min-w-[180px]">
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('lit.expiresOptional')}
-              </label>
-              <input
+              <FloatTextField
                 type="date"
                 value={newTokenExpiry}
-                onChange={e => setNewTokenExpiry(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={e => setNewTokenExpiry(e.target.value)} label={t('lit.expiresOptional')}
+               
+                />
             </div>
             <div className="flex gap-2">
               <button

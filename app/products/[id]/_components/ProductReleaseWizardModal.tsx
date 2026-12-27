@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -673,45 +675,33 @@ export default function ProductReleaseWizardModal({
               {step === 1 && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <label className="block text-sm">
-                      <span className="text-gray-700 dark:text-gray-300">{t('lit.versionNumber')}</span>
-                      <input
+                    <FloatTextField label={t('lit.versionNumber')}
                         value={versionNumber}
                         onChange={(e) => setVersionNumber(e.target.value)}
-                        className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700"
+                       
                       />
-                    </label>
-                    <label className="block text-sm">
-                      <span className="text-gray-700 dark:text-gray-300">{t('lit.versionName')}</span>
-                      <input
+                    <FloatTextField label={t('lit.versionName')}
                         value={versionName}
                         onChange={(e) => setVersionName(e.target.value)}
-                        className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700"
+                       
                       />
-                    </label>
-                    <label className="block text-sm">
-                      <span className="text-gray-700 dark:text-gray-300">{t('lit.status')}</span>
-                      <select
+                    <FloatSelectField label={t('lit.status')}
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
-                        className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700"
+                       
                       >
                         {VERSION_STATUSES.map((s) => (
                           <option key={s} value={s}>
                             {s}
                           </option>
                         ))}
-                      </select>
-                    </label>
-                    <label className="block text-sm">
-                      <span className="text-gray-700 dark:text-gray-300">{t('lit.releaseDate')}</span>
-                      <input
+                      </FloatSelectField>
+                    <FloatTextField label={t('lit.releaseDate')}
                         type="date"
                         value={releaseDate}
                         onChange={(e) => setReleaseDate(e.target.value)}
-                        className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700"
+                       
                       />
-                    </label>
                   </div>
                   <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                     <input

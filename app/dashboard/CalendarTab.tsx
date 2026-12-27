@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { htmlLang } from '@/lib/i18n/config';
 import { getApiUrl } from '@/lib/api/config';
@@ -1853,54 +1855,42 @@ export default function CalendarTab({ tasks: _tasks, timeEntries, callRecords, t
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.startDate2')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="date"
                         value={vacationStartDate}
-                        onChange={(e) => setVacationStartDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setVacationStartDate(e.target.value)} label={t('lit.startDate2')}
+                       
+                        />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.endDate2')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="date"
                         value={vacationEndDate}
-                        onChange={(e) => setVacationEndDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setVacationEndDate(e.target.value)} label={t('lit.endDate2')}
+                       
+                        />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.dayPortion')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={leaveDayPortion}
-                      onChange={(e) => setLeaveDayPortion(e.target.value as LeaveDayPortion)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                      onChange={(e) => setLeaveDayPortion(e.target.value as LeaveDayPortion)} label={t('lit.dayPortion')}
+                     
                     >
                       <option value="full">{t('lit.fullDayDefault')}</option>
                       <option value="half">{t('lit.halfDay')}</option>
-                    </select>
+                    </FloatSelectField>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.notes')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={vacationNotes}
-                      onChange={(e) => setVacationNotes(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder={t('lit.optionalNotes')}
-                    />
+                      onChange={(e) => setVacationNotes(e.target.value)} label={t('lit.notes')}
+                     
+                     
+                      />
                   </div>
 
                   <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -1936,54 +1926,42 @@ export default function CalendarTab({ tasks: _tasks, timeEntries, callRecords, t
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.startDate2')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="date"
                         value={vacationStartDate}
-                        onChange={(e) => setVacationStartDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setVacationStartDate(e.target.value)} label={t('lit.startDate2')}
+                       
+                        />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {t('lit.endDate2')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="date"
                         value={vacationEndDate}
-                        onChange={(e) => setVacationEndDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setVacationEndDate(e.target.value)} label={t('lit.endDate2')}
+                       
+                        />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.dayPortion')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={leaveDayPortion}
-                      onChange={(e) => setLeaveDayPortion(e.target.value as LeaveDayPortion)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                      onChange={(e) => setLeaveDayPortion(e.target.value as LeaveDayPortion)} label={t('lit.dayPortion')}
+                     
                     >
                       <option value="full">{t('lit.fullDayDefault')}</option>
                       <option value="half">{t('lit.halfDay')}</option>
-                    </select>
+                    </FloatSelectField>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.notes')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={vacationNotes}
-                      onChange={(e) => setVacationNotes(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder={t('lit.optionalNotes')}
-                    />
+                      onChange={(e) => setVacationNotes(e.target.value)} label={t('lit.notes')}
+                     
+                     
+                      />
                   </div>
 
                   <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -2118,10 +2096,7 @@ export default function CalendarTab({ tasks: _tasks, timeEntries, callRecords, t
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.hours')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     step="0.5"
                     min="0.5"
@@ -2130,39 +2105,33 @@ export default function CalendarTab({ tasks: _tasks, timeEntries, callRecords, t
                       const hours = parseFloat(e.target.value) || 0.5;
                       const newEndTime = calculateEndTime(editingEntry.startTime, hours);
                       setEditingEntry({...editingEntry, hours: e.target.value, endTime: newEndTime});
-                    }}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    }} label={t('lit.hours')}
+                   
+                    />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.startTime2')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="time"
                       value={editingEntry.startTime}
                       onChange={(e) => {
                         const hours = calculateHoursDifference(e.target.value, editingEntry.endTime);
                         setEditingEntry({...editingEntry, startTime: e.target.value, hours: hours.toFixed(2)});
-                      }}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                      }} label={t('lit.startTime2')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.endTime2')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="time"
                       value={editingEntry.endTime}
                       onChange={(e) => {
                         const hours = calculateHoursDifference(editingEntry.startTime, e.target.value);
                         setEditingEntry({...editingEntry, endTime: e.target.value, hours: hours.toFixed(2)});
-                      }}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                      }} label={t('lit.endTime2')}
+                     
+                      />
                   </div>
                 </div>
 

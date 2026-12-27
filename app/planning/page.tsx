@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatSelectField, FloatTextAreaField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { htmlLang } from '@/lib/i18n/config';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
@@ -8083,8 +8085,7 @@ export default function PlanningPage() {
               
               {viewMode === 'custom' ? (
                 <div className="flex items-center gap-1.5 text-sm text-gray-900 dark:text-white">
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">{t('common.from')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={customStartDate}
                     onChange={(e) => {
@@ -8098,11 +8099,10 @@ export default function PlanningPage() {
                         parsedStart.setHours(0, 0, 0, 0);
                         setViewStartDate(parsedStart);
                       }
-                    }}
-                    className="h-8 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  />
-                  <label className="text-xs font-medium text-gray-700 dark:text-gray-300">{t('common.to')}</label>
-                  <input
+                    }} label={t('common.from')}
+                   
+                    />
+                  <FloatTextField
                     type="date"
                     value={customEndDate}
                     min={customStartDate}
@@ -8113,9 +8113,9 @@ export default function PlanningPage() {
                         return;
                       }
                       setCustomEndDate(value);
-                    }}
-                    className="h-8 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  />
+                    }} label={t('common.to')}
+                   
+                    />
                 </div>
               ) : (
                 <span className="text-sm font-medium text-gray-900 dark:text-white">
@@ -8123,14 +8123,11 @@ export default function PlanningPage() {
                 </span>
               )}
               <div className="flex items-center gap-1.5">
-                <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  {t('lit.subtaskLevels')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={maxVisibleLevel}
                   onChange={(e) => setMaxVisibleLevel(parseInt(e.target.value))}
-                  className="h-8 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  title={t('lit.maximumSubtaskLevelToShowInGantt')}
+                 
+                  title={t('lit.maximumSubtaskLevelToShowInGantt')} label={t('lit.subtaskLevels')}
                 >
                   <option value={0}>{t('common.none')}</option>
                   <option value={1}>{t('lit.level1Only')}</option>
@@ -8138,13 +8135,10 @@ export default function PlanningPage() {
                   <option value={3}>{t('lit.upToLevel3')}</option>
                   <option value={4}>{t('lit.upToLevel4')}</option>
                   <option value={99}>{t('lit.showAll')}</option>
-                </select>
+                </FloatSelectField>
               </div>
               <div className="flex items-center gap-1.5">
-                <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  {t('lit.viewMode')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={viewMode}
                   onChange={(e) => {
                     const nextViewMode = e.target.value as 'day' | 'week' | 'month' | 'year' | 'custom';
@@ -8156,32 +8150,29 @@ export default function PlanningPage() {
                         setViewStartDate(parsedStart);
                       }
                     }
-                  }}
-                  className="h-8 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  }} label={t('lit.viewMode')}
+                 
                 >
                   <option value="day">{t('lit.day')}</option>
                   <option value="week">{t('lit.week')}</option>
                   <option value="month">{t('lit.month')}</option>
                   <option value="year">{t('lit.year')}</option>
                   <option value="custom">{t('lit.custom')}</option>
-                </select>
+                </FloatSelectField>
               </div>
 
               <div className="flex items-center gap-1.5">
-                <label className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  {t('lit.groupBy2')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={ganttGroupBy}
                   onChange={(e) => setGanttGroupBy(e.target.value as 'resource' | 'customer' | 'project' | 'time-entries')}
-                  className="h-8 rounded-md border border-gray-300 bg-white px-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  title={t('lit.chooseHowRowsAreGroupedInGantt')}
+                 
+                  title={t('lit.chooseHowRowsAreGroupedInGantt')} label={t('lit.groupBy2')}
                 >
                   <option value="resource">{t('lit.resource')}</option>
                   <option value="customer">{t('common.customer')}</option>
                   <option value="project">{t('common.project')}</option>
                   <option value="time-entries">{t('lit.timeEntries')}</option>
-                </select>
+                </FloatSelectField>
               </div>
 
               <div className={`ml-auto flex flex-wrap items-center gap-1.5 ${showGanttViewOptions && isMobile ? 'w-full' : ''}`}>
@@ -10825,8 +10816,7 @@ export default function PlanningPage() {
 
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('common.startDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={shiftResizeSuggestionModal.plannedStartDate}
                       onChange={(e) => setShiftResizeSuggestionModal((prev) => {
@@ -10840,13 +10830,12 @@ export default function PlanningPage() {
                           error: '',
                         };
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      disabled={shiftResizeSuggestionModal.isSubmitting}
-                    />
+                     
+                      disabled={shiftResizeSuggestionModal.isSubmitting} label={t('common.startDate')}
+                      />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('common.endDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={shiftResizeSuggestionModal.plannedEndDate}
                       onChange={(e) => setShiftResizeSuggestionModal((prev) => {
@@ -10860,16 +10849,15 @@ export default function PlanningPage() {
                           error: '',
                         };
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      disabled={shiftResizeSuggestionModal.isSubmitting}
-                    />
+                     
+                      disabled={shiftResizeSuggestionModal.isSubmitting} label={t('common.endDate')}
+                      />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.totalHours')}</label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0.5"
                       step="0.5"
@@ -10885,13 +10873,12 @@ export default function PlanningPage() {
                           error: '',
                         };
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      disabled={shiftResizeSuggestionModal.isSubmitting}
-                    />
+                     
+                      disabled={shiftResizeSuggestionModal.isSubmitting} label={t('lit.totalHours')}
+                      />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('lit.hoursDaySuggested')}</label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0.5"
                       step="0.5"
@@ -10901,9 +10888,9 @@ export default function PlanningPage() {
                         hoursPerDayInput: String(roundToPlanningStep(Number(e.target.value || 0))),
                         error: '',
                       }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      disabled={shiftResizeSuggestionModal.isSubmitting}
-                    />
+                     
+                      disabled={shiftResizeSuggestionModal.isSubmitting} label={t('lit.hoursDaySuggested')}
+                      />
                     <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
                       {t('lit.suggested')}: {shiftResizeSuggestionModal.suggestedHoursPerDay} {t('lit.hDay')}
                     </p>
@@ -10953,34 +10940,28 @@ export default function PlanningPage() {
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.extraHoursToAdd')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0.5"
                       step="0.5"
                       value={extraTimeModal.extraHours}
                       onChange={(e) => setExtraTimeModal(prev => ({ ...prev, extraHours: e.target.value, error: '' }))}
-                      placeholder={t('lit.eG4')}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                     
+                     
                       disabled={extraTimeModal.isProcessing}
-                      autoFocus
-                    />
+                      autoFocus label={t('lit.extraHoursToAdd')}
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.maxHoursPerDay')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0.5"
                       step="0.5"
                       value={extraTimeModal.hoursPerDay}
                       onChange={(e) => setExtraTimeModal(prev => ({ ...prev, hoursPerDay: e.target.value, error: '' }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                      disabled={extraTimeModal.isProcessing}
-                    />
+                     
+                      disabled={extraTimeModal.isProcessing} label={t('lit.maxHoursPerDay')}
+                      />
                   </div>
                 </div>
 
@@ -11093,22 +11074,20 @@ export default function PlanningPage() {
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.startDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={forceDatesModal.startDate}
-                      onChange={(e) => setForceDatesModal((prev) => ({ ...prev, startDate: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                      onChange={(e) => setForceDatesModal((prev) => ({ ...prev, startDate: e.target.value }))} label={t('common.startDate')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.endDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={forceDatesModal.endDate}
-                      onChange={(e) => setForceDatesModal((prev) => ({ ...prev, endDate: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                    />
+                      onChange={(e) => setForceDatesModal((prev) => ({ ...prev, endDate: e.target.value }))} label={t('common.endDate')}
+                     
+                      />
                   </div>
                 </div>
               </div>
@@ -11157,34 +11136,31 @@ export default function PlanningPage() {
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.name')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={milestoneEditor.name}
                     onChange={(e) => setMilestoneEditor((prev) => ({ ...prev, name: e.target.value }))}
-                    disabled={!permissions?.canManageProjects}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
-                  />
+                    disabled={!permissions?.canManageProjects} label={t('common.name')}
+                   
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.dueDate')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={milestoneEditor.dueDate}
                       onChange={(e) => setMilestoneEditor((prev) => ({ ...prev, dueDate: e.target.value }))}
-                      disabled={!permissions?.canManageProjects}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
-                    />
+                      disabled={!permissions?.canManageProjects} label={t('lit.dueDate')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.type')}</label>
-                    <select
+                    <FloatSelectField 
                       value={milestoneEditor.milestoneTypeId}
                       onChange={(e) => setMilestoneEditor((prev) => ({ ...prev, milestoneTypeId: e.target.value ? Number(e.target.value) : '' }))}
-                      disabled={!permissions?.canManageProjects}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+                      disabled={!permissions?.canManageProjects} label={t('common.type')}
+                     
                     >
                       <option value="">{t('lit.noType')}</option>
                       {milestoneEditor.milestoneTypes.map((type) => (
@@ -11192,13 +11168,12 @@ export default function PlanningPage() {
                           {getMilestoneTypeLabel(type)}
                         </option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.assignee')}</label>
-                  <select
+                  <FloatSelectField 
                     value={milestoneEditor.assignedTo}
                     onChange={(e) =>
                       setMilestoneEditor((prev) => ({
@@ -11206,8 +11181,8 @@ export default function PlanningPage() {
                         assignedTo: e.target.value ? Number(e.target.value) : '',
                       }))
                     }
-                    disabled={!permissions?.canManageProjects}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+                    disabled={!permissions?.canManageProjects} label={t('lit.assignee')}
+                   
                   >
                     <option value="">{t('lit.unassigned')}</option>
                     {(allUsersRef.current.length > 0 ? allUsersRef.current : users).map((entry) => (
@@ -11215,18 +11190,17 @@ export default function PlanningPage() {
                         {entry.Username || `${entry.FirstName || ''} ${entry.LastName || ''}`.trim() || `#${entry.Id}`}
                       </option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.description')}</label>
-                  <textarea
+                  <FloatTextAreaField
                     value={milestoneEditor.description}
                     onChange={(e) => setMilestoneEditor((prev) => ({ ...prev, description: e.target.value }))}
                     disabled={!permissions?.canManageProjects}
-                    rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
-                  />
+                    rows={4} label={t('common.description')}
+                   
+                    />
                 </div>
 
                 <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
@@ -11414,52 +11388,44 @@ export default function PlanningPage() {
             >
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {t('common.from')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={allocationFilters.startDate}
-                    onChange={(e) => setAllocationFilters((prev) => ({ ...prev, startDate: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  />
+                    onChange={(e) => setAllocationFilters((prev) => ({ ...prev, startDate: e.target.value }))} label={t('common.from')}
+                   
+                    />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {t('common.to')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={allocationFilters.endDate}
-                    onChange={(e) => setAllocationFilters((prev) => ({ ...prev, endDate: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  />
+                    onChange={(e) => setAllocationFilters((prev) => ({ ...prev, endDate: e.target.value }))} label={t('common.to')}
+                   
+                    />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {t('common.user')}
-                  </label>
-                  <SearchableSelect
-                    options={users.map((u) => ({ value: String(u.Id), label: u.Username }))}
-                    value={allocationFilters.userId}
-                    onChange={(value) => setAllocationFilters((prev) => ({ ...prev, userId: value }))}
-                    placeholder={t('nav.users')}
-                    emptyText={t('lit.allUsers2')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('common.user')} >
+  <SearchableSelect
+                      options={users.map((u) => ({ value: String(u.Id), label: u.Username }))}
+                      value={allocationFilters.userId}
+                      onChange={(value) => setAllocationFilters((prev) => ({ ...prev, userId: value }))}
+                      placeholder={t('nav.users')}
+                      emptyText={t('lit.allUsers2')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {t('common.project')}
-                  </label>
-                  <SearchableSelect
-                    options={projects.map((p) => ({ value: String(p.Id), label: p.ProjectName }))}
-                    value={allocationFilters.projectId}
-                    onChange={(value) => setAllocationFilters((prev) => ({ ...prev, projectId: value }))}
-                    placeholder={t('nav.projects')}
-                    emptyText={t('lit.allProjects2')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('common.project')} >
+  <SearchableSelect
+                      options={projects.map((p) => ({ value: String(p.Id), label: p.ProjectName }))}
+                      value={allocationFilters.projectId}
+                      onChange={(value) => setAllocationFilters((prev) => ({ ...prev, projectId: value }))}
+                      placeholder={t('nav.projects')}
+                      emptyText={t('lit.allProjects2')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -11813,15 +11779,14 @@ export default function PlanningPage() {
                     {hoursPerDayModal.enableSplit && !(hoursPerDayModal.sourceUserId || hoursPerDayModal.sourceHeaderId || hoursPerDayModal.suppressDependentReplan) && (
                       <>
                         <div>
-                          <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.allocationMode')}</label>
-                          <select
+                          <FloatSelectField 
                             value={hoursPerDayModal.splitMode || 'parallel'}
-                            onChange={(e) => setHoursPerDayModal((prev) => ({ ...prev, splitMode: e.target.value === 'sequential' ? 'sequential' : 'parallel' }))}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            onChange={(e) => setHoursPerDayModal((prev) => ({ ...prev, splitMode: e.target.value === 'sequential' ? 'sequential' : 'parallel' }))} label={t('lit.allocationMode')}
+                           
                           >
                             <option value="parallel">{t('lit.parallel')}</option>
                             <option value="sequential">{t('lit.sequential')}</option>
-                          </select>
+                          </FloatSelectField>
                         </div>
 
                         <div className="space-y-2">
@@ -11829,30 +11794,30 @@ export default function PlanningPage() {
                             <div key={index} className="space-y-3 p-3 border border-gray-200 dark:border-gray-700 rounded">
                               <div className="grid grid-cols-1 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_40px] gap-3 items-start">
                               <div className="min-w-0">
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('common.user')}</label>
-                                <SearchableSelect
-                                  value={entry.userId || ''}
-                                  onChange={(value) => {
-                                    const parsedValue = parseInt(String(value || ''), 10) || 0;
-                                    setHoursPerDayModal((prev) => ({
-                                      ...prev,
-                                      splitEntries: (prev.splitEntries || []).map((row, rowIndex) => rowIndex === index ? { ...row, userId: parsedValue } : row)
-                                    }));
-                                  }}
-                                  dropdownMode="portal"
-                                  options={users.map((planningUser) => ({
-                                    value: planningUser.Id,
-                                    label: planningUser.FirstName && planningUser.LastName
-                                      ? `${planningUser.FirstName} ${planningUser.LastName} (${planningUser.Username})`
-                                      : planningUser.FirstName || planningUser.Username,
-                                  }))}
-                                  placeholder={t('common.user')}
-                                  emptyText={t('lit.selectUser')}
-                                />
+                                <FloatLabeledControl label={t('common.user')} >
+  <SearchableSelect
+                                    value={entry.userId || ''}
+                                    onChange={(value) => {
+                                      const parsedValue = parseInt(String(value || ''), 10) || 0;
+                                      setHoursPerDayModal((prev) => ({
+                                        ...prev,
+                                        splitEntries: (prev.splitEntries || []).map((row, rowIndex) => rowIndex === index ? { ...row, userId: parsedValue } : row)
+                                      }));
+                                    }}
+                                    dropdownMode="portal"
+                                    options={users.map((planningUser) => ({
+                                      value: planningUser.Id,
+                                      label: planningUser.FirstName && planningUser.LastName
+                                        ? `${planningUser.FirstName} ${planningUser.LastName} (${planningUser.Username})`
+                                        : planningUser.FirstName || planningUser.Username,
+                                    }))}
+                                    placeholder={t('common.user')}
+                                    emptyText={t('lit.selectUser')}
+                                  />
+</FloatLabeledControl>
                               </div>
                               <div className="min-w-0">
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('common.hours')}</label>
-                                <input
+                                <FloatTextField
                                   type="number"
                                   min="0.5"
                                   step="0.5"
@@ -11863,16 +11828,15 @@ export default function PlanningPage() {
                                       ...prev,
                                       splitEntries: (prev.splitEntries || []).map((row, rowIndex) => rowIndex === index ? { ...row, plannedHours: value } : row)
                                     }));
-                                  }}
-                                  className="w-full px-2 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                                />
+                                  }} label={t('common.hours')}
+                                 
+                                  />
                                 <p className={`mt-1 text-[11px] min-h-[16px] ${hoursPerDayModal.isParentTask ? 'text-gray-500 dark:text-gray-400' : 'invisible'}`}>
                                   {t('lit.autoFromSubtasksEditable')}
                                 </p>
                               </div>
                               <div className="min-w-0">
-                                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('lit.hDay')}</label>
-                                <input
+                                <FloatTextField
                                   type="number"
                                   min="0.5"
                                   step="0.5"
@@ -11883,9 +11847,9 @@ export default function PlanningPage() {
                                       ...prev,
                                       splitEntries: (prev.splitEntries || []).map((row, rowIndex) => rowIndex === index ? { ...row, hoursPerDay: value } : row)
                                     }));
-                                  }}
-                                  className="w-full px-2 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                                />
+                                  }} label={t('lit.hDay')}
+                                 
+                                  />
                               </div>
                               <div className="flex md:items-end justify-end h-full md:pb-1">
                                 <button
@@ -11907,51 +11871,52 @@ export default function PlanningPage() {
 
                               {hoursPerDayModal.isParentTask && (
                                 <div>
-                                  <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('lit.subtasks')}</label>
-                                  <SearchableMultiSelect
-                                    values={Array.isArray(entry.selectedLeafTaskIds) ? entry.selectedLeafTaskIds : []}
-                                    onChange={(values) => {
-                                      const parsedValues = values
-                                        .map((value) => Number(value))
-                                        .filter((value) => Number.isFinite(value) && value > 0);
-                                      setHoursPerDayModal((prev) => ({
-                                        ...prev,
-                                        splitEntries: (prev.splitEntries || []).map((row, rowIndex) => {
-                                          if (rowIndex !== index) {
-                                            return row;
-                                          }
-
-                                          const leafTasksById = new Map((prev.leafTasks || []).map((leafTask) => [leafTask.Id, leafTask]));
-                                          const suggestedHours = Number(parsedValues.reduce((sum, leafTaskId) => {
-                                            const fallbackEstimated = parseFloat(String(leafTasksById.get(leafTaskId)?.EstimatedHours || 0));
-                                            return sum + (leafTaskRemainingHoursById[leafTaskId] ?? fallbackEstimated);
-                                          }, 0).toFixed(2));
-
-                                          return {
-                                            ...row,
-                                            selectedLeafTaskIds: parsedValues,
-                                            plannedHours: suggestedHours,
-                                          };
+                                  <FloatLabeledControl label={t('lit.subtasks')} >
+  <SearchableMultiSelect
+                                      values={Array.isArray(entry.selectedLeafTaskIds) ? entry.selectedLeafTaskIds : []}
+                                      onChange={(values) => {
+                                        const parsedValues = values
+                                          .map((value) => Number(value))
+                                          .filter((value) => Number.isFinite(value) && value > 0);
+                                        setHoursPerDayModal((prev) => ({
+                                          ...prev,
+                                          splitEntries: (prev.splitEntries || []).map((row, rowIndex) => {
+                                            if (rowIndex !== index) {
+                                              return row;
+                                            }
+  
+                                            const leafTasksById = new Map((prev.leafTasks || []).map((leafTask) => [leafTask.Id, leafTask]));
+                                            const suggestedHours = Number(parsedValues.reduce((sum, leafTaskId) => {
+                                              const fallbackEstimated = parseFloat(String(leafTasksById.get(leafTaskId)?.EstimatedHours || 0));
+                                              return sum + (leafTaskRemainingHoursById[leafTaskId] ?? fallbackEstimated);
+                                            }, 0).toFixed(2));
+  
+                                            return {
+                                              ...row,
+                                              selectedLeafTaskIds: parsedValues,
+                                              plannedHours: suggestedHours,
+                                            };
+                                          })
+                                        }));
+                                      }}
+                                      options={(hoursPerDayModal.leafTasks || [])
+                                        .filter((leafTask) => {
+                                          // Exclude tasks already selected by other user rows
+                                          const selectedInOthers = new Set(
+                                            (hoursPerDayModal.splitEntries || [])
+                                              .flatMap((row, rowIndex) => rowIndex !== index ? (row.selectedLeafTaskIds || []) : [])
+                                          );
+                                          return !selectedInOthers.has(leafTask.Id);
                                         })
-                                      }));
-                                    }}
-                                    options={(hoursPerDayModal.leafTasks || [])
-                                      .filter((leafTask) => {
-                                        // Exclude tasks already selected by other user rows
-                                        const selectedInOthers = new Set(
-                                          (hoursPerDayModal.splitEntries || [])
-                                            .flatMap((row, rowIndex) => rowIndex !== index ? (row.selectedLeafTaskIds || []) : [])
-                                        );
-                                        return !selectedInOthers.has(leafTask.Id);
-                                      })
-                                      .map((leafTask) => ({
-                                        value: leafTask.Id,
-                                        label: leafTask.TaskName,
-                                        subtitle: `${(leafTaskRemainingHoursById[leafTask.Id] ?? parseFloat(String(leafTask.EstimatedHours || 0))).toFixed(1)}h remaining`
-                                      }))}
-                                    placeholder={t('lit.selectSubtasks')}
-                                    dropdownMode="portal"
-                                  />
+                                        .map((leafTask) => ({
+                                          value: leafTask.Id,
+                                          label: leafTask.TaskName,
+                                          subtitle: `${(leafTaskRemainingHoursById[leafTask.Id] ?? parseFloat(String(leafTask.EstimatedHours || 0))).toFixed(1)}h remaining`
+                                        }))}
+                                      placeholder={t('lit.selectSubtasks')}
+                                      dropdownMode="portal"
+                                    />
+</FloatLabeledControl>
 
                                   <div className="mt-2">
                                     {Array.isArray(entry.selectedLeafTaskIds) && entry.selectedLeafTaskIds.length > 0 ? (
@@ -12017,36 +11982,30 @@ export default function PlanningPage() {
               {!(hoursPerDayModal.enableSplit && !(hoursPerDayModal.sourceUserId || hoursPerDayModal.sourceHeaderId || hoursPerDayModal.suppressDependentReplan)) && (
                 <>
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.howManyHoursToPlan')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0.5"
                       max={hoursPerDayModal.totalEstimatedHours > 0 ? hoursPerDayModal.totalEstimatedHours : undefined}
                       step="0.5"
                       value={hoursPerDayModal.totalHours}
-                      onChange={(e) => setHoursPerDayModal(prev => ({ ...prev, totalHours: roundToPlanningStep(parseFloat(e.target.value) || 0) }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg font-semibold"
-                    />
+                      onChange={(e) => setHoursPerDayModal(prev => ({ ...prev, totalHours: roundToPlanningStep(parseFloat(e.target.value) || 0) }))} label={t('lit.howManyHoursToPlan')}
+                     
+                      />
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       Suggested: {suggestedPlanningHours.toFixed(1)}h {sliceSuggestedHours !== null ? '(current slice)' : '(estimated - worked)'}
                     </p>
                   </div>
 
                   <div className="mb-6">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.hoursPerDay')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0.5"
                       max={hoursPerDayModal.maxDailyHours}
                       step="0.5"
                       value={hoursPerDayModal.hoursPerDay}
-                      onChange={(e) => setHoursPerDayModal(prev => ({ ...prev, hoursPerDay: String(roundToPlanningStep(parseFloat(e.target.value) || 0)) }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
-                    />
+                      onChange={(e) => setHoursPerDayModal(prev => ({ ...prev, hoursPerDay: String(roundToPlanningStep(parseFloat(e.target.value) || 0)) }))} label={t('lit.hoursPerDay')}
+                     
+                      />
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       Your daily work capacity: {hoursPerDayModal.maxDailyHours} hours
                     </p>
@@ -12084,16 +12043,15 @@ export default function PlanningPage() {
               </div>
               <div className="p-4 space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.hoursToMove')}</label>
-                  <input
+                  <FloatTextField
                     type="number"
                     min="0.5"
                     step="0.5"
                     max={sliceTransferModal.totalHours}
                     value={sliceTransferModal.moveHours}
-                      onChange={(e) => setSliceTransferModal((prev) => ({ ...prev, moveHours: roundToPlanningStep(parseFloat(e.target.value) || 0) }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                      onChange={(e) => setSliceTransferModal((prev) => ({ ...prev, moveHours: roundToPlanningStep(parseFloat(e.target.value) || 0) }))} label={t('lit.hoursToMove')}
+                   
+                    />
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Total available in slice: {sliceTransferModal.totalHours.toFixed(2)}h
@@ -12101,49 +12059,50 @@ export default function PlanningPage() {
 
                 {sliceTransferModal.availableChildTaskIds.length > 0 && (
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.subtasksToMove')}</label>
-                    <SearchableMultiSelect
-                      values={sliceTransferModal.selectedChildTaskIds}
-                      onChange={(values) => {
-                        const parsed = values
-                          .map((value) => Number(value))
-                          .filter((value) => Number.isFinite(value) && value > 0);
-                        setSliceTransferModal((prev) => ({
-                          ...prev,
-                          selectedChildTaskIds: parsed,
-                          totalHours: prev.taskId
-                            ? roundToPlanningStep(calculateSliceHoursFromSelectedSubtasks(
-                                prev.taskId,
-                                parsed,
-                                prev.sourceAllocationDates,
-                                prev.sourceTotalHours,
-                                prev.availableChildTaskIds.length,
-                                prev.sourceHeaderId
-                              ))
-                            : 0,
-                          moveHours: prev.taskId
-                            ? roundToPlanningStep(calculateSliceHoursFromSelectedSubtasks(
-                                prev.taskId,
-                                parsed,
-                                prev.sourceAllocationDates,
-                                prev.sourceTotalHours,
-                                prev.availableChildTaskIds.length,
-                                prev.sourceHeaderId
-                              ))
-                            : 0,
-                        }));
-                      }}
-                      options={sliceTransferModal.availableChildTaskIds
-                        .map((taskId) => tasks.find((taskEntry) => Number(taskEntry.Id) === Number(taskId)))
-                        .filter((taskEntry): taskEntry is Task => Boolean(taskEntry))
-                        .map((taskEntry) => ({
-                          value: taskEntry.Id,
-                          label: taskEntry.TaskName,
-                          subtitle: `${parseFloat(String(taskEntry.EstimatedHours || 0)).toFixed(1)}h`,
-                        }))}
-                      placeholder={t('lit.selectSubtasks')}
-                      dropdownMode="portal"
-                    />
+                    <FloatLabeledControl label={t('lit.subtasksToMove')} >
+  <SearchableMultiSelect
+                        values={sliceTransferModal.selectedChildTaskIds}
+                        onChange={(values) => {
+                          const parsed = values
+                            .map((value) => Number(value))
+                            .filter((value) => Number.isFinite(value) && value > 0);
+                          setSliceTransferModal((prev) => ({
+                            ...prev,
+                            selectedChildTaskIds: parsed,
+                            totalHours: prev.taskId
+                              ? roundToPlanningStep(calculateSliceHoursFromSelectedSubtasks(
+                                  prev.taskId,
+                                  parsed,
+                                  prev.sourceAllocationDates,
+                                  prev.sourceTotalHours,
+                                  prev.availableChildTaskIds.length,
+                                  prev.sourceHeaderId
+                                ))
+                              : 0,
+                            moveHours: prev.taskId
+                              ? roundToPlanningStep(calculateSliceHoursFromSelectedSubtasks(
+                                  prev.taskId,
+                                  parsed,
+                                  prev.sourceAllocationDates,
+                                  prev.sourceTotalHours,
+                                  prev.availableChildTaskIds.length,
+                                  prev.sourceHeaderId
+                                ))
+                              : 0,
+                          }));
+                        }}
+                        options={sliceTransferModal.availableChildTaskIds
+                          .map((taskId) => tasks.find((taskEntry) => Number(taskEntry.Id) === Number(taskId)))
+                          .filter((taskEntry): taskEntry is Task => Boolean(taskEntry))
+                          .map((taskEntry) => ({
+                            value: taskEntry.Id,
+                            label: taskEntry.TaskName,
+                            subtitle: `${parseFloat(String(taskEntry.EstimatedHours || 0)).toFixed(1)}h`,
+                          }))}
+                        placeholder={t('lit.selectSubtasks')}
+                        dropdownMode="portal"
+                      />
+</FloatLabeledControl>
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {t('lit.selectOnlyTheSubtasksThatShouldMoveWithThisSlice')}
                     </p>
@@ -12373,94 +12332,78 @@ export default function PlanningPage() {
                   {manualAllocationModal.mode === 'add' && (
                     <>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          {t('common.task')}
-                        </label>
-                        <SearchableSelect
-                          value={manualAllocationModal.taskId ? manualAllocationModal.taskId.toString() : ''}
-                          onChange={(value) => setManualAllocationModal(prev => ({ ...prev, taskId: value ? parseInt(value) : undefined }))}
-                          options={tasks.map(t => {
-                            const project = projects.find(p => p.Id === t.ProjectId);
-                            return {
-                              value: t.Id,
-                              label: `${project?.ProjectName} - ${t.TaskName}`
-                            };
-                          })}
-                          placeholder={t('lit.selectTask')}
-                          emptyText={t('lit.selectTask')}
-                        />
+                        <FloatLabeledControl label={t('common.task')} >
+  <SearchableSelect
+                            value={manualAllocationModal.taskId ? manualAllocationModal.taskId.toString() : ''}
+                            onChange={(value) => setManualAllocationModal(prev => ({ ...prev, taskId: value ? parseInt(value) : undefined }))}
+                            options={tasks.map(t => {
+                              const project = projects.find(p => p.Id === t.ProjectId);
+                              return {
+                                value: t.Id,
+                                label: `${project?.ProjectName} - ${t.TaskName}`
+                              };
+                            })}
+                            placeholder={t('lit.selectTask')}
+                            emptyText={t('lit.selectTask')}
+                          />
+</FloatLabeledControl>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          {t('common.user')}
-                        </label>
-                        <select
+                        <FloatSelectField 
                           value={manualAllocationModal.userId || ''}
-                          onChange={(e) => setManualAllocationModal(prev => ({ ...prev, userId: parseInt(e.target.value) }))}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                          onChange={(e) => setManualAllocationModal(prev => ({ ...prev, userId: parseInt(e.target.value) }))} label={t('common.user')}
+                         
                         >
                           <option value="">{t('lit.selectUser2')}</option>
                           {users.map(u => (
                             <option key={u.Id} value={u.Id}>{u.Username}</option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                       </div>
                     </>
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('common.date')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={manualAllocationModal.allocationDate}
                       onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocationDate: e.target.value }))}
-                      disabled={manualAllocationModal.mode === 'edit'}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-                    />
+                      disabled={manualAllocationModal.mode === 'edit'} label={t('common.date')}
+                     
+                      />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('common.hours')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="number"
                       step="0.5"
                       min="0.5"
                       max="24"
                       value={manualAllocationModal.allocatedHours}
-                      onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocatedHours: String(roundToPlanningStep(parseFloat(e.target.value) || 0)) }))}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      placeholder={t('lit.eG45')}
-                    />
+                      onChange={(e) => setManualAllocationModal(prev => ({ ...prev, allocatedHours: String(roundToPlanningStep(parseFloat(e.target.value) || 0)) }))} label={t('common.hours')}
+                     
+                     
+                      />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        {t('lit.startTime')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="time"
                         value={manualAllocationModal.startTime}
-                        onChange={(e) => setManualAllocationModal(prev => ({ ...prev, startTime: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setManualAllocationModal(prev => ({ ...prev, startTime: e.target.value }))} label={t('lit.startTime')}
+                       
+                        />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        {t('lit.endTime')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="time"
                         value={manualAllocationModal.endTime}
-                        onChange={(e) => setManualAllocationModal(prev => ({ ...prev, endTime: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                      />
+                        onChange={(e) => setManualAllocationModal(prev => ({ ...prev, endTime: e.target.value }))} label={t('lit.endTime')}
+                       
+                        />
                     </div>
                   </div>
                 </div>
@@ -12511,29 +12454,27 @@ export default function PlanningPage() {
                   <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-3">{t('lit.takeNewSnapshot')}</h3>
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.name')} <span className="text-red-500">*</span></label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={snapshotModal.newName}
                         onChange={(e) => setSnapshotModal(prev => ({ ...prev, newName: e.target.value, error: '' }))}
                         onKeyDown={(e) => { if (e.key === 'Enter') handleCreateSnapshot(); }}
-                        placeholder={t('lit.eGBeforeSprint5Replanning')}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                       
+                       
                         disabled={snapshotModal.isSaving}
-                        maxLength={255}
-                      />
+                        maxLength={255} label={<>{t('common.name')} <span className="text-red-500">*</span></>}
+                        />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.descriptionOptional')}</label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={snapshotModal.newDescription}
                         onChange={(e) => setSnapshotModal(prev => ({ ...prev, newDescription: e.target.value }))}
-                        placeholder={t('lit.optionalNotesAboutThisSnapshot')}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                       
+                       
                         disabled={snapshotModal.isSaving}
-                        maxLength={500}
-                      />
+                        maxLength={500} label={t('lit.descriptionOptional')}
+                        />
                     </div>
                     {snapshotModal.error && (
                       <p className="text-sm text-red-600 dark:text-red-400">{snapshotModal.error}</p>

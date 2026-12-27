@@ -8,12 +8,9 @@ import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api/auth';
 import { useToast } from '@/contexts/ToastContext';
 import { getApiUrl } from '@/lib/api/config';
+import { Banner, Button, FloatLabel, Stack } from '@tiag0ss/tsui';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
-import AuthShell, {
-  authLabelClass,
-  authLinkClass,
-  authPrimaryButtonClass,
-} from '@/components/AuthShell';
+import AuthShell, { authLinkClass } from '@/components/AuthShell';
 
 export default function ResetPasswordPage() {
   const { t } = useI18n();
@@ -145,8 +142,8 @@ export default function ResetPasswordPage() {
       }
     >
       {error && (
-        <div className="mb-3 rounded border border-red-400 bg-red-100 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
-          {error}
+        <div className="mb-3">
+          <Banner tone="error">{error}</Banner>
         </div>
       )}
 
@@ -161,44 +158,46 @@ export default function ResetPasswordPage() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label htmlFor="newPassword" className={authLabelClass}>
-              {t('auth.newPassword')}
-            </label>
-            <PasswordInput
-              ref={newPasswordRef}
-              id="newPassword"
-              name="newPassword"
-              onInput={syncSubmitState}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              preventAutofill
-              placeholder={t('lit.atLeast8Characters')}
-            />
-          </div>
+        <form onSubmit={handleSubmit}>
+          <Stack gap={3}>
+            <FloatLabel label={t('auth.newPassword')} htmlFor="newPassword">
+              <PasswordInput
+                ref={newPasswordRef}
+                id="newPassword"
+                name="newPassword"
+                onInput={syncSubmitState}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                preventAutofill
+                placeholder=" "
+              />
+            </FloatLabel>
 
-          <div>
-            <label htmlFor="confirmPassword" className={authLabelClass}>
-              {t('auth.confirmPassword')}
-            </label>
-            <PasswordInput
-              ref={confirmPasswordRef}
-              id="confirmPassword"
-              name="confirmPassword"
-              onInput={syncSubmitState}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              preventAutofill
-              placeholder={t('lit.repeatNewPassword')}
-            />
-          </div>
+            <FloatLabel label={t('auth.confirmPassword')} htmlFor="confirmPassword">
+              <PasswordInput
+                ref={confirmPasswordRef}
+                id="confirmPassword"
+                name="confirmPassword"
+                onInput={syncSubmitState}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                preventAutofill
+                placeholder=" "
+              />
+            </FloatLabel>
 
-          <button type="submit" disabled={isSaving || !canSubmit} className={authPrimaryButtonClass}>
-            {isSaving ? t('lit.resetting') : t('auth.resetTitle')}
-          </button>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={isSaving}
+              disabled={isSaving || !canSubmit}
+              className="w-full"
+            >
+              {isSaving ? t('lit.resetting') : t('auth.resetTitle')}
+            </Button>
+          </Stack>
         </form>
       )}
     </AuthShell>

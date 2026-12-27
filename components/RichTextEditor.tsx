@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -426,9 +428,7 @@ export default function RichTextEditor({
             >
               {t('lit.insertLink') || 'Insert link'}
             </h3>
-            <label className="mt-3 block text-sm text-gray-700 dark:text-gray-300">
-              {t('lit.url') || 'URL'}
-              <input
+            <FloatTextField label={t('lit.url') || 'URL'}
                 type="url"
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
@@ -438,11 +438,10 @@ export default function RichTextEditor({
                     applyLink();
                   }
                 }}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                placeholder="https://"
+               
+               
                 autoFocus
               />
-            </label>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"

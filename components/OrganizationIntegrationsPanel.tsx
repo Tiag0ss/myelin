@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatTextAreaField, FloatPasswordField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
@@ -568,61 +570,46 @@ export default function OrganizationIntegrationsPanel({
                   </p>
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="block text-sm sm:col-span-2">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">
-                      {t('lit.jiraUrl')} <span className="text-red-500">*</span>
-                    </span>
-                    <input
+                  <div className="sm:col-span-2">
+<FloatTextField label={<>{t('lit.jiraUrl')} <span className="text-red-500">*</span></>}
                       type="url"
                       value={jiraForm.jiraUrl}
                       onChange={(e) => setJiraForm((f) => ({ ...f, jiraUrl: e.target.value }))}
-                      placeholder='https://your-domain.atlassian.net'
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
+                     
                     />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">
-                      {t('auth.email')} <span className="text-red-500">*</span>
-                    </span>
-                    <input
+</div>
+                  <FloatTextField label={<>{t('auth.email')} <span className="text-red-500">*</span></>}
                       type="email"
                       value={jiraForm.jiraEmail}
                       onChange={(e) => setJiraForm((f) => ({ ...f, jiraEmail: e.target.value }))}
-                      placeholder={t('lit.yourEmailCompanyCom')}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
+                     
                     />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">{t('lit.projectKey')}</span>
-                    <input
+                  <FloatTextField label={t('lit.projectKey')}
                       value={jiraForm.jiraProjectKey}
                       onChange={(e) => setJiraForm((f) => ({ ...f, jiraProjectKey: e.target.value }))}
-                      placeholder={t('lit.proj')}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
+                     
                     />
-                  </label>
-                  <label className="block text-sm sm:col-span-2">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">
-                      API token {jira ? <span className="font-normal text-gray-500">(leave blank to keep)</span> : <span className="text-red-500">*</span>}
-                    </span>
-                    <PasswordInput
+                  <div className="sm:col-span-2">
+<FloatPasswordField label={<>API token {jira ? <span className="font-normal text-gray-500">(leave blank to keep)</span> : <span className="text-red-500">*</span>}</>}
                       ref={jiraTokenRef}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
                     />
-                  </label>
-                  <label className="block text-sm sm:col-span-2">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">{t('lit.baseJqlFilter')}</span>
-                    <textarea
+</div>
+                  <div className="sm:col-span-2">
+<FloatTextAreaField label={t('lit.baseJqlFilter')}
                       value={jiraForm.jiraTicketsJqlFilter}
                       onChange={(e) => setJiraForm((f) => ({ ...f, jiraTicketsJqlFilter: e.target.value }))}
-                      placeholder={t('lit.eGStatusNotInDoneCancelledAndLabelsSupport')}
+                     
                       rows={3}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
                     />
-                    <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+<span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
                       {t('lit.appliedWhenImportingJiraTicketsIntoProjects')}
                     </span>
-                  </label>
+</div>
                   <label className="inline-flex items-start gap-2.5 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2">
                     <input
                       type="checkbox"
@@ -645,37 +632,25 @@ export default function OrganizationIntegrationsPanel({
                   </p>
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="block text-sm sm:col-span-2">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">{t('lit.projectsUrl')}</span>
-                    <input
+                  <div className="sm:col-span-2">
+<FloatTextField label={t('lit.projectsUrl')}
                       type="url"
                       value={jiraForm.jiraProjectsUrl}
                       onChange={(e) => setJiraForm((f) => ({ ...f, jiraProjectsUrl: e.target.value }))}
-                      placeholder='https://your-projects-domain.atlassian.net'
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
+                     
                     />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">{t('lit.projectsEmail')}</span>
-                    <input
+</div>
+                  <FloatTextField label={t('lit.projectsEmail')}
                       type="email"
                       value={jiraForm.jiraProjectsEmail}
                       onChange={(e) => setJiraForm((f) => ({ ...f, jiraProjectsEmail: e.target.value }))}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
                     />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">
-                      Projects API token{' '}
-                      <span className="font-normal text-gray-500">
-                        {jira?.JiraProjectsUrl ? '(leave blank to keep)' : '(optional)'}
-                      </span>
-                    </span>
-                    <PasswordInput
+                  <FloatPasswordField label={<>Projects API token{' '} <span className="font-normal text-gray-500"> {jira?.JiraProjectsUrl ? '(leave blank to keep)' : '(optional)'} </span></>}
                       ref={jiraProjectsTokenRef}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                     
                     />
-                  </label>
                 </div>
               </section>
 
@@ -717,54 +692,34 @@ export default function OrganizationIntegrationsPanel({
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
               {editingVcs ? t('common.edit') : t('common.add')} {tab === 'github' ? 'GitHub' : tab === 'gitea' ? t('lit.gitea') : t('lit.bitbucket')}
             </h3>
-            <label className="block text-sm">
-              <span className="text-gray-700 dark:text-gray-300">{t('common.name')}</span>
-              <input
+            <FloatTextField label={t('common.name')}
                 value={vcsForm.name}
                 onChange={(e) => setVcsForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder={t('lit.eGProductionGithub')}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+               
+               
               />
-            </label>
-            <label className="block text-sm">
-              <span className="text-gray-700 dark:text-gray-300">{t('lit.url')}</span>
-              <input
+            <FloatTextField label={t('lit.url')}
                 value={vcsForm.url}
                 onChange={(e) => setVcsForm((f) => ({ ...f, url: e.target.value }))}
-                placeholder={
-                  tab === 'github'
-                    ? 'https://api.github.com'
-                    : tab === 'gitea'
-                      ? 'https://gitea.example.com'
-                      : 'https://api.bitbucket.org'
-                }
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+               
+               
               />
-              {tab === 'github' && (
+{tab === 'github' && (
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Use the API base URL (https://api.github.com), not https://github.com.
                 </p>
               )}
-            </label>
             {tab === 'bitbucket' && (
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.usernameAtlassianEmail')}</span>
-                <input
+              <FloatTextField label={t('lit.usernameAtlassianEmail')}
                   value={vcsForm.username}
                   onChange={(e) => setVcsForm((f) => ({ ...f, username: e.target.value }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                 
                 />
-              </label>
             )}
-            <label className="block text-sm">
-              <span className="text-gray-700 dark:text-gray-300">
-                Token {editingVcs ? '(leave blank to keep)' : ''}
-              </span>
-              <PasswordInput
+            <FloatPasswordField label={<>Token {editingVcs ? '(leave blank to keep)' : ''}</>}
                 ref={vcsTokenRef}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+               
               />
-            </label>
             <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input
                 type="checkbox"

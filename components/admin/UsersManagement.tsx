@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatInputGroupField, FloatTextField, FloatSelectField, FloatPasswordField, FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -13,7 +15,7 @@ import { COUNTRY_OPTIONS, getCountryName } from '@/lib/constants/countries';
 import SearchableSelect from '@/components/SearchableSelect';
 import CustomFieldsFormSection from '@/components/custom-fields/CustomFieldsFormSection';
 import { CustomFieldValues, extractCustomFieldValues } from '@/lib/customFields';
-import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
+import { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import AddonModalChrome from '@/components/addons/AddonModalChrome';
 import { bridgeStateFields } from '@/components/addons/formBridgeBindings';
 import { runAddonSaveLifecycle } from '@/lib/addons/lifecycleEvents';
@@ -178,12 +180,11 @@ export default function UsersManagement() {
     <div className="space-y-3 p-4 sm:p-6">
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1 lg:max-w-xl">
-          <input
+          <FloatTextField
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={t('lit.searchByUsernameEmailNameCustomerCountryOrJiraId')}
-            className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none placeholder:text-[var(--pm-muted)] focus:border-[var(--pm-accent)]"
+            label={t('lit.searchByUsernameEmailNameCustomerCountryOrJiraId')}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -666,7 +667,7 @@ function CreateUserModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[100]">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full h-[calc(100vh-2rem)] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[calc(100vh-2rem)] overflow-y-auto">
         <div className="p-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('lit.createUser')}</h2>
@@ -701,36 +702,27 @@ function CreateUserModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.username')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  required
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  required label={t('lit.username')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Email {formData.userType !== 'fictitious' ? '*' : '(Optional)'}
-                </label>
-                <input
+                <FloatTextField
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required={formData.userType !== 'fictitious'}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  required={formData.userType !== 'fictitious'} label={<>Email {formData.userType !== 'fictitious' ? '*' : '(Optional)'}</>}
+                 
+                  />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.userType')}
-              </label>
-              <select
+              <FloatSelectField 
                 value={formData.userType}
                 onChange={(e) => {
                   const nextType = e.target.value as 'internal' | 'customer' | 'fictitious';
@@ -739,13 +731,13 @@ function CreateUserModal({
                     userType: nextType,
                     customerId: nextType === 'customer' ? formData.customerId : ''
                   });
-                }}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                }} label={t('lit.userType')}
+               
               >
                 <option value="internal">{t('lit.internalUser')}</option>
                 <option value="customer">{t('lit.customerUser')}</option>
                 <option value="fictitious">{t('lit.fictitiousUser')}</option>
-              </select>
+              </FloatSelectField>
               {formData.userType === 'fictitious' && (
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.fictitiousUsersAreResourcesForPlanningAndDoNotReceiveEmailAlerts')}
@@ -755,16 +747,13 @@ function CreateUserModal({
 
             {formData.userType !== 'fictitious' ? (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.password')}
-                </label>
-                <PasswordInput
+                <FloatPasswordField 
                   ref={passwordRef}
                   name="password"
                   required
                   autoComplete="new-password"
-                  preventAutofill
-                />
+                  preventAutofill label={t('lit.password')}
+                  />
               </div>
             ) : (
               <div className="p-3 bg-gray-50 dark:bg-gray-700/40 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-600 dark:text-gray-300">
@@ -774,89 +763,67 @@ function CreateUserModal({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.firstName2')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.firstName}
-                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} label={t('lit.firstName2')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.lastName2')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.lastName}
-                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} label={t('lit.lastName2')}
+                 
+                  />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.jiraId')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.jiraId}
-                onChange={(e) => setFormData({ ...formData, jiraId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, jiraId: e.target.value })} label={t('lit.jiraId')}
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Customer {formData.userType === 'customer' ? '*' : '(Optional)'}
-              </label>
-              <select
+              <FloatSelectField 
                 value={formData.customerId}
                 onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
-                required={formData.userType === 'customer'}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                required={formData.userType === 'customer'} label={<>Customer {formData.userType === 'customer' ? '*' : '(Optional)'}</>}
+               
               >
                 <option value="">{t('lit.noCustomer')}</option>
                 {customers.map((c) => (
                   <option key={c.Id} value={c.Id}>{c.Name}</option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.hourlyRate2')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(for budget calculations)</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm">$</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.hourlyRate}
-                  onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
-                  className="w-full pl-7 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder="0.00"
-                />
-              </div>
+              <FloatInputGroupField
+                label={<>{t('lit.hourlyRate2')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(for budget calculations)</span></>}
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.hourlyRate}
+                onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
+                addon="$"
+              />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.annualVacationDays')}
-              </label>
-              <input
+              <FloatTextField
                 type="number"
                 min="0"
                 step="0.5"
                 value={formData.annualVacationDays}
-                onChange={(e) => setFormData({ ...formData, annualVacationDays: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, annualVacationDays: e.target.value })} label={t('lit.annualVacationDays')}
+               
+                />
             </div>
 
             <div className="space-y-2">
@@ -913,14 +880,10 @@ function CreateUserModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.teamLeader')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(approves time entries)</span>
-              </label>
-              <select
+              <FloatSelectField 
                 value={formData.teamLeaderId}
-                onChange={(e) => setFormData({ ...formData, teamLeaderId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, teamLeaderId: e.target.value })} label={<>{t('lit.teamLeader')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(approves time entries)</span></>}
+               
               >
                 <option value="">{t('lit.noTeamLeader')}</option>
                 {allUsers.filter(u => (u.UserType || (u.CustomerId ? 'customer' : 'internal')) === 'internal').map(u => (
@@ -928,43 +891,37 @@ function CreateUserModal({
                     {u.FirstName && u.LastName ? `${u.FirstName} ${u.LastName} (@${u.Username})` : u.Username}
                   </option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.country')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(used for holiday calendar)</span>
-              </label>
-              <SearchableSelect
-                value={formData.countryCode}
-                onChange={(value) => {
-                  setFormData({ ...formData, countryCode: value, regionCode: '' });
-                  loadAvailableRegions(value);
-                }}
-                options={countryOptions}
-                placeholder={t('lit.country')}
-                emptyText={t('lit.noCountrySelected')}
-                className="w-full"
-              />
+              <FloatLabeledControl label={<>{t('lit.country')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(used for holiday calendar)</span></>} >
+  <SearchableSelect
+                  value={formData.countryCode}
+                  onChange={(value) => {
+                    setFormData({ ...formData, countryCode: value, regionCode: '' });
+                    loadAvailableRegions(value);
+                  }}
+                  options={countryOptions}
+                  placeholder={t('lit.country')}
+                  emptyText={t('lit.noCountrySelected')}
+                  className="w-full"
+                />
+</FloatLabeledControl>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.regionSubdivision')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(regional holidays)</span>
-              </label>
               {availableRegions.length > 0 ? (
-                <select
+                <FloatSelectField
+                  label={<>{t('lit.regionSubdivision')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(regional holidays)</span></>}
                   value={formData.regionCode}
                   onChange={(e) => setFormData({ ...formData, regionCode: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 >
                   <option value="">— National (no region) —</option>
                   {availableRegions.map((r) => (
                     <option key={r.code} value={r.code}>{r.name}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               ) : (
                 <p className="text-sm text-gray-400 dark:text-gray-500 italic">
                   {formData.countryCode ? t('lit.noRegionalHolidaysConfiguredForThisCountry') : t('lit.selectACountryFirst')}
@@ -1132,7 +1089,7 @@ function EditUserModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[100]">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full h-[calc(100vh-2rem)] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[calc(100vh-2rem)] overflow-y-auto">
         <div className="p-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('lit.editUser2')}</h2>
@@ -1167,36 +1124,27 @@ function EditUserModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.username')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                  required
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  required label={t('lit.username')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Email {formData.userType !== 'fictitious' ? '*' : '(Optional)'}
-                </label>
-                <input
+                <FloatTextField
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required={formData.userType !== 'fictitious'}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  required={formData.userType !== 'fictitious'} label={<>Email {formData.userType !== 'fictitious' ? '*' : '(Optional)'}</>}
+                 
+                  />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.userType')}
-              </label>
-              <select
+              <FloatSelectField 
                 value={formData.userType}
                 onChange={(e) => {
                   const nextType = e.target.value as 'internal' | 'customer' | 'fictitious';
@@ -1205,110 +1153,85 @@ function EditUserModal({
                     userType: nextType,
                     customerId: nextType === 'customer' ? formData.customerId : ''
                   });
-                }}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                }} label={t('lit.userType')}
+               
               >
                 <option value="internal">{t('lit.internalUser')}</option>
                 <option value="customer">{t('lit.customerUser')}</option>
                 <option value="fictitious">{t('lit.fictitiousUser')}</option>
-              </select>
+              </FloatSelectField>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.firstName2')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.firstName}
-                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} label={t('lit.firstName2')}
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('lit.lastName2')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.lastName}
-                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} label={t('lit.lastName2')}
+                 
+                  />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.jiraId')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.jiraId}
-                onChange={(e) => setFormData({ ...formData, jiraId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, jiraId: e.target.value })} label={t('lit.jiraId')}
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Customer {formData.userType === 'customer' ? '*' : '(Optional)'}
-              </label>
-              <select
+              <FloatSelectField 
                 value={formData.customerId}
                 onChange={(e) => setFormData({ ...formData, customerId: e.target.value })}
-                required={formData.userType === 'customer'}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                required={formData.userType === 'customer'} label={<>Customer {formData.userType === 'customer' ? '*' : '(Optional)'}</>}
+               
               >
                 <option value="">{t('lit.noCustomer')}</option>
                 {customers.map((c) => (
                   <option key={c.Id} value={c.Id}>{c.Name}</option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.hourlyRate2')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(for budget calculations)</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm">$</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.hourlyRate}
-                  onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
-                  className="w-full pl-7 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  placeholder="0.00"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.annualVacationDays')}
-              </label>
-              <input
+              <FloatInputGroupField
+                label={<>{t('lit.hourlyRate2')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(for budget calculations)</span></>}
                 type="number"
+                step="0.01"
                 min="0"
-                step="0.5"
-                value={formData.annualVacationDays}
-                onChange={(e) => setFormData({ ...formData, annualVacationDays: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                value={formData.hourlyRate}
+                onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
+                addon="$"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.teamLeader')} 
-              </label>
-              <select
+              <FloatTextField
+                type="number"
+                min="0"
+                step="0.5"
+                value={formData.annualVacationDays}
+                onChange={(e) => setFormData({ ...formData, annualVacationDays: e.target.value })} label={t('lit.annualVacationDays')}
+               
+                />
+            </div>
+
+            <div>
+              <FloatSelectField 
                 value={formData.teamLeaderId}
-                onChange={(e) => setFormData({ ...formData, teamLeaderId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, teamLeaderId: e.target.value })} label={t('lit.teamLeader')}
+               
               >
                 <option value="">{t('lit.noTeamLeader')}</option>
                 {allUsers.filter(u => (u.UserType || (u.CustomerId ? 'customer' : 'internal')) === 'internal' && u.Id !== user.Id).map(u => (
@@ -1316,43 +1239,37 @@ function EditUserModal({
                     {u.FirstName && u.LastName ? `${u.FirstName} ${u.LastName} (@${u.Username})` : u.Username}
                   </option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.country')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(used for holiday calendar)</span>
-              </label>
-              <SearchableSelect
-                value={formData.countryCode}
-                onChange={(value) => {
-                  setFormData({ ...formData, countryCode: value, regionCode: '' });
-                  loadAvailableRegions(value);
-                }}
-                options={countryOptions}
-                placeholder={t('lit.country')}
-                emptyText={t('lit.noCountrySelected')}
-                className="w-full"
-              />
+              <FloatLabeledControl label={<>{t('lit.country')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(used for holiday calendar)</span></>} >
+  <SearchableSelect
+                  value={formData.countryCode}
+                  onChange={(value) => {
+                    setFormData({ ...formData, countryCode: value, regionCode: '' });
+                    loadAvailableRegions(value);
+                  }}
+                  options={countryOptions}
+                  placeholder={t('lit.country')}
+                  emptyText={t('lit.noCountrySelected')}
+                  className="w-full"
+                />
+</FloatLabeledControl>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.regionSubdivision')}
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(regional holidays)</span>
-              </label>
               {availableRegions.length > 0 ? (
-                <select
+                <FloatSelectField
+                  label={<>{t('lit.regionSubdivision')} <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(regional holidays)</span></>}
                   value={formData.regionCode}
                   onChange={(e) => setFormData({ ...formData, regionCode: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 >
                   <option value="">— National (no region) —</option>
                   {availableRegions.map((r) => (
                     <option key={r.code} value={r.code}>{r.name}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               ) : (
                 <p className="text-sm text-gray-400 dark:text-gray-500 italic">
                   {formData.countryCode ? t('lit.noRegionalHolidaysConfiguredForThisCountry') : t('lit.selectACountryFirst')}
@@ -1519,29 +1436,23 @@ function ResetPasswordModal({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.newPassword')}
-              </label>
-              <PasswordInput
+              <FloatPasswordField 
                 ref={newPasswordRef}
                 name="newPassword"
                 required
                 autoComplete="new-password"
-                preventAutofill
-              />
+                preventAutofill label={t('lit.newPassword')}
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.confirmPassword')}
-              </label>
-              <PasswordInput
+              <FloatPasswordField 
                 ref={confirmPasswordRef}
                 name="confirmPassword"
                 required
                 autoComplete="new-password"
-                preventAutofill
-              />
+                preventAutofill label={t('lit.confirmPassword')}
+                />
             </div>
 
             <div className="flex gap-3 mt-6">

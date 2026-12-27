@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatLabeledControl, FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
@@ -862,26 +864,25 @@ function ReportingHubInner() {
             <div className="mt-4 flex flex-wrap gap-3 items-end">
               {(canManager || canCapacity) && activeTab !== 'explore' && (
                 <div className="min-w-[200px]">
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                    {t('common.organization')}
-                  </label>
-                  <SearchableSelect
-                    value={organizationId}
-                    onChange={(value) => {
-                      setOrganizationId(value ? Number(value) : '');
-                      setCustomerId('');
-                      setProjectId('');
-                      setExpenseGroupId('');
-                      setExpenseCategoryId('');
-                      setExpenseUserId('');
-                      setExpenseReimbFilter('');
-                      setExpenseInternalOnly(false);
-                    }}
-                    options={organizationFilterOptions}
-                    placeholder={t('common.organization')}
-                    emptyText=""
-                    className="text-sm"
-                  />
+                  <FloatLabeledControl label={t('common.organization')} >
+  <SearchableSelect
+                      value={organizationId}
+                      onChange={(value) => {
+                        setOrganizationId(value ? Number(value) : '');
+                        setCustomerId('');
+                        setProjectId('');
+                        setExpenseGroupId('');
+                        setExpenseCategoryId('');
+                        setExpenseUserId('');
+                        setExpenseReimbFilter('');
+                        setExpenseInternalOnly(false);
+                      }}
+                      options={organizationFilterOptions}
+                      placeholder={t('common.organization')}
+                      emptyText=""
+                      className="text-sm"
+                    />
+</FloatLabeledControl>
                 </div>
               )}
               {(activeTab === 'organization' ||
@@ -891,20 +892,19 @@ function ReportingHubInner() {
                 activeTab === 'expenses' ||
                 activeTab === 'extract') && (
                 <div className="min-w-[200px]">
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                    {t('lit.customer2')}
-                  </label>
-                  <SearchableSelect
-                    value={customerId}
-                    onChange={(value) => {
-                      setCustomerId(value ? Number(value) : '');
-                      setProjectId('');
-                    }}
-                    options={customerFilterOptions}
-                    placeholder={t('lit.allCustomers')}
-                    emptyText={t('lit.allCustomers')}
-                    className="text-sm"
-                  />
+                  <FloatLabeledControl label={t('lit.customer2')} >
+  <SearchableSelect
+                      value={customerId}
+                      onChange={(value) => {
+                        setCustomerId(value ? Number(value) : '');
+                        setProjectId('');
+                      }}
+                      options={customerFilterOptions}
+                      placeholder={t('lit.allCustomers')}
+                      emptyText={t('lit.allCustomers')}
+                      className="text-sm"
+                    />
+</FloatLabeledControl>
                 </div>
               )}
               {(activeTab === 'organization' ||
@@ -913,136 +913,133 @@ function ReportingHubInner() {
                 activeTab === 'expenses' ||
                 activeTab === 'extract') && (
                 <div className="min-w-[200px]">
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                    {t('common.project')}
-                  </label>
-                  <SearchableSelect
-                    value={projectId}
-                    onChange={(value) => setProjectId(value ? Number(value) : '')}
-                    options={projectFilterOptions}
-                    placeholder={t('lit.allProjects')}
-                    emptyText={t('lit.allProjects')}
-                    className="text-sm"
-                  />
+                  <FloatLabeledControl label={t('common.project')} >
+  <SearchableSelect
+                      value={projectId}
+                      onChange={(value) => setProjectId(value ? Number(value) : '')}
+                      options={projectFilterOptions}
+                      placeholder={t('lit.allProjects')}
+                      emptyText={t('lit.allProjects')}
+                      className="text-sm"
+                    />
+</FloatLabeledControl>
                 </div>
               )}
               {activeTab !== 'explore' && activeTab !== 'data-quality' && activeTab !== 'portfolio' && activeTab !== 'expenses' && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('common.from')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={dateFrom}
-                      onChange={(e) => setDateFrom(e.target.value)}
-                      className="h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                    />
+                      onChange={(e) => setDateFrom(e.target.value)} label={t('common.from')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('common.to')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={dateTo}
-                      onChange={(e) => setDateTo(e.target.value)}
-                      className="h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                    />
+                      onChange={(e) => setDateTo(e.target.value)} label={t('common.to')}
+                     
+                      />
                   </div>
                 </>
               )}
               {activeTab === 'portfolio' && (
                 <div className="min-w-[140px]">
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.rag')}</label>
-                  <SearchableSelect
-                    value={portfolioRagFilter}
-                    onChange={(value) =>
-                      setPortfolioRagFilter((value || 'all') as typeof portfolioRagFilter)
-                    }
-                    options={portfolioRagFilterOptions}
-                    placeholder={t('common.all')}
-                    emptyText=""
-                    className="text-sm"
-                  />
+                  <FloatLabeledControl label={t('lit.rag')} >
+  <SearchableSelect
+                      value={portfolioRagFilter}
+                      onChange={(value) =>
+                        setPortfolioRagFilter((value || 'all') as typeof portfolioRagFilter)
+                      }
+                      options={portfolioRagFilterOptions}
+                      placeholder={t('common.all')}
+                      emptyText=""
+                      className="text-sm"
+                    />
+</FloatLabeledControl>
                 </div>
               )}
               {activeTab === 'capacity' && (
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                    {t('lit.person')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="search"
                     value={capacitySearch}
-                    onChange={(e) => setCapacitySearch(e.target.value)}
-                    placeholder={t('lit.filterByName')}
-                    className="h-10 min-w-[180px] px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                  />
+                    onChange={(e) => setCapacitySearch(e.target.value)} label={t('lit.person')}
+                   
+                   
+                    />
                 </div>
               )}
               {activeTab === 'expenses' && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.expenseFrom')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={expenseDateFrom}
-                      onChange={(e) => setExpenseDateFrom(e.target.value)}
-                      className="h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                    />
+                      onChange={(e) => setExpenseDateFrom(e.target.value)} label={t('lit.expenseFrom')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.expenseTo')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={expenseDateTo}
-                      onChange={(e) => setExpenseDateTo(e.target.value)}
-                      className="h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                    />
+                      onChange={(e) => setExpenseDateTo(e.target.value)} label={t('lit.expenseTo')}
+                     
+                      />
                   </div>
                   <div className="min-w-[160px]">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.group')}</label>
-                    <SearchableSelect
-                      value={expenseGroupId}
-                      onChange={(value) => {
-                        setExpenseGroupId(value ? Number(value) : '');
-                        setExpenseCategoryId('');
-                      }}
-                      options={expenseGroupFilterOptions}
-                      placeholder={t('lit.allGroups')}
-                      emptyText={t('lit.allGroups')}
-                      className="text-sm"
-                    />
+                    <FloatLabeledControl label={t('lit.group')} >
+  <SearchableSelect
+                        value={expenseGroupId}
+                        onChange={(value) => {
+                          setExpenseGroupId(value ? Number(value) : '');
+                          setExpenseCategoryId('');
+                        }}
+                        options={expenseGroupFilterOptions}
+                        placeholder={t('lit.allGroups')}
+                        emptyText={t('lit.allGroups')}
+                        className="text-sm"
+                      />
+</FloatLabeledControl>
                   </div>
                   <div className="min-w-[180px]">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('pages.expenses.category')}</label>
-                    <SearchableSelect
-                      value={expenseCategoryId}
-                      onChange={(value) => setExpenseCategoryId(value ? Number(value) : '')}
-                      options={expenseCategoryFilterOptions}
-                      placeholder={t('lit.allCategories')}
-                      emptyText={t('lit.allCategories')}
-                      className="text-sm"
-                    />
+                    <FloatLabeledControl label={t('pages.expenses.category')} >
+  <SearchableSelect
+                        value={expenseCategoryId}
+                        onChange={(value) => setExpenseCategoryId(value ? Number(value) : '')}
+                        options={expenseCategoryFilterOptions}
+                        placeholder={t('lit.allCategories')}
+                        emptyText={t('lit.allCategories')}
+                        className="text-sm"
+                      />
+</FloatLabeledControl>
                   </div>
                   <div className="min-w-[160px]">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.submittedBy')}</label>
-                    <SearchableSelect
-                      value={expenseUserId}
-                      onChange={(value) => setExpenseUserId(value ? Number(value) : '')}
-                      options={expenseSubmitterFilterOptions}
-                      placeholder={t('lit.allUsers')}
-                      emptyText={t('lit.allUsers')}
-                      className="text-sm"
-                    />
+                    <FloatLabeledControl label={t('lit.submittedBy')} >
+  <SearchableSelect
+                        value={expenseUserId}
+                        onChange={(value) => setExpenseUserId(value ? Number(value) : '')}
+                        options={expenseSubmitterFilterOptions}
+                        placeholder={t('lit.allUsers')}
+                        emptyText={t('lit.allUsers')}
+                        className="text-sm"
+                      />
+</FloatLabeledControl>
                   </div>
                   <div className="min-w-[160px]">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('lit.reimbursement')}</label>
-                    <SearchableSelect
-                      value={expenseReimbFilter}
-                      onChange={setExpenseReimbFilter}
-                      options={expenseReimbFilterOptions}
-                      placeholder={t('common.all')}
-                      emptyText={t('common.all')}
-                      className="text-sm"
-                    />
+                    <FloatLabeledControl label={t('lit.reimbursement')} >
+  <SearchableSelect
+                        value={expenseReimbFilter}
+                        onChange={setExpenseReimbFilter}
+                        options={expenseReimbFilterOptions}
+                        placeholder={t('common.all')}
+                        emptyText={t('common.all')}
+                        className="text-sm"
+                      />
+</FloatLabeledControl>
                   </div>
                   <label className="inline-flex items-center gap-2 h-10 text-sm text-gray-700 dark:text-gray-300">
                     <input
@@ -1054,35 +1051,35 @@ function ReportingHubInner() {
                     {t('lit.internalOnly')}
                   </label>
                   <div className="min-w-[140px]">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('common.view')}</label>
-                    <SearchableSelect
-                      value={expenseBreakdown}
-                      onChange={(value) =>
-                        setExpenseBreakdown((value || 'rows') as typeof expenseBreakdown)
-                      }
-                      options={expenseBreakdownFilterOptions}
-                      placeholder={t('lit.expenseLines')}
-                      emptyText=""
-                      className="text-sm"
-                    />
+                    <FloatLabeledControl label={t('common.view')} >
+  <SearchableSelect
+                        value={expenseBreakdown}
+                        onChange={(value) =>
+                          setExpenseBreakdown((value || 'rows') as typeof expenseBreakdown)
+                        }
+                        options={expenseBreakdownFilterOptions}
+                        placeholder={t('lit.expenseLines')}
+                        emptyText=""
+                        className="text-sm"
+                      />
+</FloatLabeledControl>
                   </div>
                 </>
               )}
               {activeTab === 'delivery' && (
                 <div className="min-w-[160px]">
-                  <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                    {t('lit.focus')}
-                  </label>
-                  <SearchableSelect
-                    value={deliverySection}
-                    onChange={(value) =>
-                      setDeliverySection((value || 'sprints') as typeof deliverySection)
-                    }
-                    options={deliverySectionFilterOptions}
-                    placeholder={t('lit.activeSprints')}
-                    emptyText=""
-                    className="text-sm"
-                  />
+                  <FloatLabeledControl label={t('lit.focus')} >
+  <SearchableSelect
+                      value={deliverySection}
+                      onChange={(value) =>
+                        setDeliverySection((value || 'sprints') as typeof deliverySection)
+                      }
+                      options={deliverySectionFilterOptions}
+                      placeholder={t('lit.activeSprints')}
+                      emptyText=""
+                      className="text-sm"
+                    />
+</FloatLabeledControl>
                 </div>
               )}
               {activeTab !== 'explore' && (
@@ -1326,21 +1323,22 @@ function ReportingHubInner() {
                     {t('lit.scheduleAWeeklyOrMonthlyOrganizationOverviewEmailStructuredMetricsOnly')}
                   </p>
                   <div className="flex flex-wrap gap-2 items-end">
-                    <input
-                      type="text"
-                      value={digestRecipients}
-                      onChange={(e) => setDigestRecipients(e.target.value)}
-                      placeholder={t('lit.email1ExampleComEmail2')}
-                      className="h-10 flex-1 min-w-[220px] px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                    />
-                    <select
+                    <div className="min-w-[220px] flex-1">
+                      <FloatTextField
+                        type="text"
+                        value={digestRecipients}
+                        onChange={(e) => setDigestRecipients(e.target.value)}
+                        label={t('lit.email1ExampleComEmail2')}
+                      />
+                    </div>
+                    <FloatSelectField
                       value={digestFrequency}
                       onChange={(e) => setDigestFrequency(e.target.value as 'weekly' | 'monthly')}
-                      className="h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm"
+                      label={t('lit.frequency')}
                     >
                       <option value="weekly">{t('lit.weeklyMon')}</option>
                       <option value="monthly">{t('lit.monthlyDay1')}</option>
-                    </select>
+                    </FloatSelectField>
                     <button
                       type="button"
                       onClick={() => void createDigest()}
@@ -2040,19 +2038,18 @@ function ReportingHubInner() {
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                   <div className="w-full sm:w-auto sm:min-w-[240px] sm:max-w-sm">
-                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                      {t('lit.dataset')}
-                    </label>
-                    <SearchableSelect
-                      value={extractDataset}
-                      onChange={(value) => {
-                        if (value) setExtractDataset(value);
-                      }}
-                      options={extractDatasetFilterOptions}
-                      placeholder={t('lit.dataset')}
-                      emptyText=""
-                      className="text-sm w-full"
-                    />
+                    <FloatLabeledControl label={t('lit.dataset')} >
+  <SearchableSelect
+                        value={extractDataset}
+                        onChange={(value) => {
+                          if (value) setExtractDataset(value);
+                        }}
+                        options={extractDatasetFilterOptions}
+                        placeholder={t('lit.dataset')}
+                        emptyText=""
+                        className="text-sm w-full"
+                      />
+</FloatLabeledControl>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button

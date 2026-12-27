@@ -1,4 +1,5 @@
 'use client';
+import { FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import { useMemo, useState } from 'react';
@@ -67,12 +68,11 @@ export function ReportingByUserPanel({
         className="mb-0"
       >
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          <input
+          <FloatTextField
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('lit.allUsers')}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            label={t('lit.allUsers')}
           />
           <SearchableSelect
             value={userId}

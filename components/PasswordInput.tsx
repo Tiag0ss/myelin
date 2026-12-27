@@ -1,6 +1,8 @@
 'use client';
 
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef } from 'react';
+import { PasswordInput as TsuiPasswordInput } from '@tiag0ss/tsui';
+import { useI18n } from '@/lib/i18n/provider';
 
 export type PasswordInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -11,47 +13,27 @@ export type PasswordInputProps = Omit<
   preventAutofill?: boolean;
 };
 
-const defaultInputClass =
-  'w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none placeholder:text-[var(--pm-muted)] focus:border-[var(--pm-accent)]';
-
 /** Uncontrolled password field — secret is not kept in React state (not visible in React DevTools). */
 const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
   {
     autoComplete = 'current-password',
     preventAutofill = false,
     className,
-    onFocus,
-    readOnly,
-    name,
-    id,
     ...rest
   },
   ref
 ) {
-  const [editable, setEditable] = useState(!preventAutofill);
-
-  const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => {
-    if (preventAutofill && !editable) {
-      setEditable(true);
-    }
-    onFocus?.(event);
-  };
+  const { t } = useI18n();
 
   return (
-    <input
+    <TsuiPasswordInput
       {...rest}
       ref={ref}
-      id={id}
-      name={name}
-      type="password"
       autoComplete={autoComplete}
-      autoCorrect="off"
-      spellCheck={false}
-      data-lpignore="true"
-      data-1p-ignore="true"
-      readOnly={preventAutofill ? !editable || !!readOnly : readOnly}
-      onFocus={handleFocus}
-      className={className ?? defaultInputClass}
+      preventAutofill={preventAutofill}
+      className={className}
+      showLabel={t('lit.show')}
+      hideLabel={t('lit.hide')}
     />
   );
 });

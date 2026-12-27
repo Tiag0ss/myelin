@@ -6,13 +6,9 @@ import { getApiUrl } from '@/lib/api/config';
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { Banner, Button, FloatLabel, Stepper, TextArea, TextBox } from '@tiag0ss/tsui';
 import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
-import AuthShell, {
-  authFieldClass,
-  authLabelClass,
-  authPrimaryButtonClass,
-  authSecondaryButtonClass,
-} from '@/components/AuthShell';
+import AuthShell from '@/components/AuthShell';
 
 const API_URL = getApiUrl();
 
@@ -179,190 +175,155 @@ export default function InstallPage() {
         <p>{t('lit.thisSetupWizardOnlyAppearsWhenNoUsersExistInTheSystem')}</p>
       }
     >
-      <div className="mb-4 flex items-center justify-center gap-2 text-xs">
-        <span
-          className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-medium ${
-            step >= 1
-              ? 'bg-[var(--pm-accent)] text-[var(--pm-accent-fg)]'
-              : 'bg-[var(--pm-surface-2)] text-[var(--pm-muted)]'
-          }`}
-        >
-          {step > 1 ? '✓' : '1'}
-        </span>
-        <span className={step >= 1 ? 'text-[var(--pm-text)]' : 'text-[var(--pm-muted)]'}>
-          {t('nav.sectionAdmin')}
-        </span>
-        <span className={`h-px w-8 ${step >= 2 ? 'bg-[var(--pm-accent)]' : 'bg-[var(--pm-border)]'}`} />
-        <span
-          className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-medium ${
-            step >= 2
-              ? 'bg-[var(--pm-accent)] text-[var(--pm-accent-fg)]'
-              : 'bg-[var(--pm-surface-2)] text-[var(--pm-muted)]'
-          }`}
-        >
-          2
-        </span>
-        <span className={step >= 2 ? 'text-[var(--pm-text)]' : 'text-[var(--pm-muted)]'}>
-          {t('common.organization')}
-        </span>
+      <div className="mb-4">
+        <Stepper
+          steps={[
+            { id: 'admin', label: t('nav.sectionAdmin') },
+            { id: 'org', label: t('common.organization') },
+          ]}
+          activeStep={step - 1}
+          linear
+        />
       </div>
 
       {error && (
-        <div className="mb-3 whitespace-pre-wrap rounded border border-red-400 bg-red-100 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400">
-          {error}
+        <div className="mb-3 whitespace-pre-wrap">
+          <Banner tone="error">{error}</Banner>
         </div>
       )}
 
-      {step === 1 && (
-        <div className="space-y-3">
+      <div className={step === 1 ? 'space-y-3' : 'hidden'}>
           <p className="text-xs text-[var(--pm-muted)]">
             {t('lit.createTheMainAdministratorAccountWithFullSystemAccess')}
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className={authLabelClass}>{t('lit.firstName')}</label>
-              <input
+            <FloatLabel label={t('lit.firstName')} htmlFor="install-first-name">
+              <TextBox
+                id="install-first-name"
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder={t('lit.john')}
-                className={authFieldClass}
+                placeholder=" "
               />
-            </div>
-            <div>
-              <label className={authLabelClass}>{t('lit.lastName')}</label>
-              <input
+            </FloatLabel>
+            <FloatLabel label={t('lit.lastName')} htmlFor="install-last-name">
+              <TextBox
+                id="install-last-name"
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder={t('lit.doe')}
-                className={authFieldClass}
+                placeholder=" "
               />
-            </div>
+            </FloatLabel>
           </div>
 
-          <div>
-            <label className={authLabelClass}>
-              {t('auth.username')} <span className="text-red-500">*</span>
-            </label>
-            <input
+          <FloatLabel label={t('auth.username')} htmlFor="install-username">
+            <TextBox
+              id="install-username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder={t('lit.admin')}
-              className={authFieldClass}
+              placeholder=" "
               required
             />
-          </div>
+          </FloatLabel>
 
-          <div>
-            <label className={authLabelClass}>
-              {t('auth.email')} <span className="text-red-500">*</span>
-            </label>
-            <input
+          <FloatLabel label={t('auth.email')} htmlFor="install-email">
+            <TextBox
+              id="install-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={t('lit.adminExampleCom')}
-              className={authFieldClass}
+              placeholder=" "
               required
             />
-          </div>
+          </FloatLabel>
 
-          <div>
-            <label className={authLabelClass}>
-              {t('auth.password')} <span className="text-red-500">*</span>
-            </label>
+          <FloatLabel label={t('auth.password')} htmlFor="install-password">
             <PasswordInput
               ref={passwordRef}
+              id="install-password"
               name="password"
-              placeholder={t('lit.min6Characters')}
+              placeholder=" "
               required
               autoComplete="new-password"
               preventAutofill
             />
-          </div>
+          </FloatLabel>
 
-          <div>
-            <label className={authLabelClass}>
-              {t('auth.confirmPassword')} <span className="text-red-500">*</span>
-            </label>
+          <FloatLabel label={t('auth.confirmPassword')} htmlFor="install-confirm-password">
             <PasswordInput
               ref={confirmPasswordRef}
+              id="install-confirm-password"
               name="confirmPassword"
-              placeholder={t('lit.repeatPassword')}
+              placeholder=" "
               required
               autoComplete="new-password"
               preventAutofill
             />
-          </div>
+          </FloatLabel>
 
-          <button type="button" onClick={handleNextStep} className={authPrimaryButtonClass}>
+          <Button type="button" variant="primary" className="w-full" onClick={handleNextStep}>
             {t('lit.nextOrganization')}
-          </button>
-        </div>
-      )}
+          </Button>
+      </div>
 
-      {step === 2 && (
-        <div className="space-y-3">
+      <div className={step === 2 ? 'space-y-3' : 'hidden'}>
           <p className="text-xs text-[var(--pm-muted)]">
             {t('lit.createThePrimaryOrganizationYouCanAddMoreOrganizationsLater')}
           </p>
-          <div>
-            <label className={authLabelClass}>
-              {t('lit.organizationName')} <span className="text-red-500">*</span>
-            </label>
-            <input
+          <FloatLabel label={t('lit.organizationName')} htmlFor="install-org-name">
+            <TextBox
+              id="install-org-name"
               type="text"
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
-              placeholder={t('lit.myCompany')}
-              className={authFieldClass}
+              placeholder=" "
               required
             />
-          </div>
+          </FloatLabel>
 
           <div>
-            <label className={authLabelClass}>{t('lit.abbreviation')}</label>
-            <input
-              type="text"
-              value={organizationAbbreviation}
-              onChange={(e) => setOrganizationAbbreviation(e.target.value.toUpperCase())}
-              placeholder={t('lit.eGAcme')}
-              maxLength={10}
-              className={authFieldClass}
-            />
-            <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
+            <FloatLabel label={t('lit.abbreviation')} htmlFor="install-org-abbr">
+              <TextBox
+                id="install-org-abbr"
+                type="text"
+                value={organizationAbbreviation}
+                onChange={(e) => setOrganizationAbbreviation(e.target.value.toUpperCase())}
+                placeholder=" "
+                maxLength={10}
+              />
+            </FloatLabel>
+            <p className="mt-1 text-xs text-[var(--pm-muted)]">
               {t('lit.usedInTicketNumbersEGTktAcme1Max10Characters')}
             </p>
           </div>
 
-          <div>
-            <label className={authLabelClass}>{t('common.description')}</label>
-            <textarea
+          <FloatLabel label={t('common.description')} htmlFor="install-org-description">
+            <TextArea
+              id="install-org-description"
               value={organizationDescription}
               onChange={(e) => setOrganizationDescription(e.target.value)}
-              placeholder={t('lit.briefDescriptionOfTheOrganization')}
+              placeholder=" "
               rows={3}
-              className={`${authFieldClass} resize-none`}
             />
-          </div>
+          </FloatLabel>
 
           <div className="flex gap-2">
-            <button type="button" onClick={handlePrevStep} className={authSecondaryButtonClass}>
+            <Button type="button" variant="secondary" className="w-full" onClick={handlePrevStep}>
               {t('common.back')}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="primary"
+              className="w-full"
+              loading={isSubmitting}
               onClick={handleSubmit}
-              disabled={isSubmitting}
-              className={authPrimaryButtonClass}
             >
               {isSubmitting ? t('lit.installing') : t('lit.completeSetup')}
-            </button>
+            </Button>
           </div>
-        </div>
-      )}
+      </div>
     </AuthShell>
   );
 }

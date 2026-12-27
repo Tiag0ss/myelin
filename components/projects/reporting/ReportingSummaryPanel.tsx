@@ -1,4 +1,5 @@
 'use client';
+import { FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import React, { useMemo, useState } from 'react';
@@ -211,12 +212,11 @@ export function ReportingSummaryPanel({
             className="mb-0"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-              <input
+              <FloatTextField
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('lit.searchTasks2')}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                label={t('lit.searchTasks2')}
               />
               <SearchableSelect
                 value={statusId}

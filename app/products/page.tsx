@@ -1,5 +1,8 @@
 'use client';
 
+
+import { FloatTextField, FloatTextAreaField, FloatSelectField, FloatLabeledControl } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 import {
@@ -442,17 +445,24 @@ export default function ProductsPage() {
             bodyClassName="px-3 py-1.5 border-t border-gray-200 dark:border-gray-700"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <input
-                type="text"
-                placeholder={t('lit.searchProducts')}
-                value={searchQuery}
-                onChange={(e) => setListFilters({ searchQuery: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
-              <select
+              <InputGroup>
+                <InputGroupAddon>
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </InputGroupAddon>
+                <TextBox
+                  type="search"
+                  placeholder={t('lit.searchProducts')}
+                  value={searchQuery}
+                  onChange={(e) => setListFilters({ searchQuery: e.target.value })}
+                  aria-label={t('lit.searchProducts')}
+                />
+              </InputGroup>
+              <FloatSelectField
                 value={filterOrg}
                 onChange={(e) => setListFilters({ filterOrg: e.target.value })}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                label={t('common.organization')}
               >
                 <option value="">{t('lit.allOrganisations')}</option>
                 {orgNames.map((o) => (
@@ -460,26 +470,26 @@ export default function ProductsPage() {
                     {o}
                   </option>
                 ))}
-              </select>
-              <select
+              </FloatSelectField>
+              <FloatSelectField
                 value={sortField}
                 onChange={(e) => setListFilters({ sortField: e.target.value as ProductSortField })}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                label={t('lit.sortOrder')}
               >
                 <option value="name">{t('lit.name')}</option>
                 <option value="organization">{t('lit.organization')}</option>
                 <option value="applications">{t('lit.applications')}</option>
                 <option value="versions">{t('lit.versions')}</option>
                 <option value="customers">{t('lit.customers')}</option>
-              </select>
-              <select
+              </FloatSelectField>
+              <FloatSelectField
                 value={sortDirection}
                 onChange={(e) => setListFilters({ sortDirection: e.target.value as SortDirection })}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                label={t('lit.sortOrder')}
               >
                 <option value="asc">{t('lit.ascending')}</option>
                 <option value="desc">{t('lit.descending')}</option>
-              </select>
+              </FloatSelectField>
             </div>
           </CollapsibleFilterPanel>
         )}
@@ -660,30 +670,27 @@ export default function ProductsPage() {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.name')} *</label>
-                <input
+                <FloatTextField
                   type="text"
                   value={formData.Name}
                   onChange={(e) => setFormData({ ...formData, Name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  required
-                />
+                 
+                  required label={<>{t('lit.name')} *</>}
+                  />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.description')}</label>
-                <textarea
+                <FloatTextAreaField
                   value={formData.Description}
                   onChange={(e) => setFormData({ ...formData, Description: e.target.value })}
-                  rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                />
+                  rows={3} label={t('common.description')}
+                 
+                  />
               </div>
 
               {!editingProduct && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.organization')} *</label>
-                  <select
+                  <FloatSelectField 
                     value={formData.OrganizationId}
                     onChange={(e) =>
                       setFormData({
@@ -692,8 +699,8 @@ export default function ProductsPage() {
                         ApplicationIds: [],
                       })
                     }
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    required
+                   
+                    required label={<>{t('lit.organization')} *</>}
                   >
                     <option value={0}>{t('lit.selectOrganization')}</option>
                     {organizations.map((org) => (
@@ -701,7 +708,7 @@ export default function ProductsPage() {
                         {org.Name}
                       </option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
               )}
 
@@ -718,30 +725,28 @@ export default function ProductsPage() {
               {!editingProduct && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.productCatalog')}
-                    </label>
-                    <SearchableMultiSelect
-                      options={orgApplications.map((app) => ({ value: app.Id, label: app.Name }))}
-                      values={formData.ApplicationIds}
-                      onChange={(ids) =>
-                        setFormData({ ...formData, ApplicationIds: ids.map((id) => Number(id)) })
-                      }
-                      placeholder={t('lit.selectApplications')}
-                    />
+                    <FloatLabeledControl label={t('lit.productCatalog')} >
+  <SearchableMultiSelect
+                        options={orgApplications.map((app) => ({ value: app.Id, label: app.Name }))}
+                        values={formData.ApplicationIds}
+                        onChange={(ids) =>
+                          setFormData({ ...formData, ApplicationIds: ids.map((id) => Number(id)) })
+                        }
+                        placeholder={t('lit.selectApplications')}
+                      />
+</FloatLabeledControl>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('lit.customers')}
-                    </label>
-                    <SearchableMultiSelect
-                      options={customers.map((c) => ({ value: c.Id, label: c.Name }))}
-                      values={formData.CustomerIds}
-                      onChange={(ids) =>
-                        setFormData({ ...formData, CustomerIds: ids.map((id) => Number(id)) })
-                      }
-                      placeholder={t('lit.selectCustomers')}
-                    />
+                    <FloatLabeledControl label={t('lit.customers')} >
+  <SearchableMultiSelect
+                        options={customers.map((c) => ({ value: c.Id, label: c.Name }))}
+                        values={formData.CustomerIds}
+                        onChange={(ids) =>
+                          setFormData({ ...formData, CustomerIds: ids.map((id) => Number(id)) })
+                        }
+                        placeholder={t('lit.selectCustomers')}
+                      />
+</FloatLabeledControl>
                   </div>
                 </>
               )}

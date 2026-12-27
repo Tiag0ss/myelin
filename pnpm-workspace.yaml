@@ -10,3 +10,6 @@ allowBuilds:
   electron: true
   sharp: true
   unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - '@tiag0ss/tsui@0.1.1'

@@ -1,6 +1,9 @@
 'use client';
 
 
+
+import { FloatTextField, FloatTextAreaField, FloatLabeledControl, FloatSelectField } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import { getApiUrl } from '@/lib/api/config';
@@ -534,43 +537,34 @@ function OrganizationDetailPageContent({ params }: { params: Promise<{ id: strin
                 </h3>
                 <form id="organization-settings-form" onSubmit={handleSaveOrganization} className="max-w-xl space-y-4">
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {t('lit.name')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                      required
-                    />
+                     
+                      required label={t('lit.name')}
+                      />
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {t('lit.abbreviation')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={editForm.abbreviation}
                       onChange={(e) => setEditForm({ ...editForm, abbreviation: e.target.value })}
-                      maxLength={10}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                      placeholder={t('lit.eGAcme')}
-                    />
+                      maxLength={10} label={t('lit.abbreviation')}
+                     
+                     
+                      />
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {t('lit.abbreviationMustBe10CharactersOrLess')}
                     </p>
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      {t('common.description')}
-                    </label>
-                    <textarea
+                    <FloatTextAreaField
                       value={editForm.description}
                       onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                      rows={4}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
+                      rows={4} label={t('common.description')}
+                     
+                      />
                   </div>
                 </form>
               </div>
@@ -1385,41 +1379,40 @@ function AddMemberModal({ orgId, groups, onClose, onAdded, token }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.user')}</label>
-              <SearchableSelect
-                value={formData.userId || ''}
-                onChange={(value) => setFormData({ ...formData, userId: value ? parseInt(String(value), 10) : undefined })}
-                options={availableUsers.map((userItem) => ({ value: userItem.Id, label: `${userItem.Username} (${userItem.Email})` }))}
-                placeholder={t('common.user')}
-                emptyText={loadingUsers ? 'Loading users...' : (availableUsers.length === 0 ? t('lit.noAvailableUsers') : t('lit.selectUser'))}
-                disabled={loadingUsers || availableUsers.length === 0}
-              />
+              <FloatLabeledControl label={t('lit.user')} >
+  <SearchableSelect
+                  value={formData.userId || ''}
+                  onChange={(value) => setFormData({ ...formData, userId: value ? parseInt(String(value), 10) : undefined })}
+                  options={availableUsers.map((userItem) => ({ value: userItem.Id, label: `${userItem.Username} (${userItem.Email})` }))}
+                  placeholder={t('common.user')}
+                  emptyText={loadingUsers ? 'Loading users...' : (availableUsers.length === 0 ? t('lit.noAvailableUsers') : t('lit.selectUser'))}
+                  disabled={loadingUsers || availableUsers.length === 0}
+                />
+</FloatLabeledControl>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.role')}</label>
-              <select
+              <FloatSelectField 
                 value={formData.role}
-                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, role: e.target.value })} label={t('lit.role')}
+               
               >
                 <option value="Member">{t('lit.member')}</option>
                 <option value="Admin">{t('nav.sectionAdmin')}</option>
-              </select>
+              </FloatSelectField>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.permissionGroupOptional')}</label>
-              <select
+              <FloatSelectField 
                 value={formData.permissionGroupId || ''}
-                onChange={(e) => setFormData({ ...formData, permissionGroupId: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, permissionGroupId: e.target.value ? parseInt(e.target.value, 10) : undefined })} label={t('lit.permissionGroupOptional')}
+               
               >
                 <option value="">{t('common.none')}</option>
                 {groups.map((group) => (
                   <option key={group.Id} value={group.Id}>{group.GroupName}</option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div className="flex gap-3 mt-6">
@@ -1488,29 +1481,27 @@ function EditMemberModal({ orgId, member, groups, onClose, onUpdated, token }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.role')}</label>
-              <select
+              <FloatSelectField 
                 value={formData.role}
-                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, role: e.target.value })} label={t('lit.role')}
+               
               >
                 <option value="Member">{t('lit.member')}</option>
                 <option value="Admin">{t('nav.sectionAdmin')}</option>
-              </select>
+              </FloatSelectField>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.permissionGroupOptional')}</label>
-              <select
+              <FloatSelectField 
                 value={formData.permissionGroupId || ''}
-                onChange={(e) => setFormData({ ...formData, permissionGroupId: e.target.value ? parseInt(e.target.value, 10) : undefined })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, permissionGroupId: e.target.value ? parseInt(e.target.value, 10) : undefined })} label={t('lit.permissionGroupOptional')}
+               
               >
                 <option value="">{t('common.none')}</option>
                 {groups.map((group) => (
                   <option key={group.Id} value={group.Id}>{group.GroupName}</option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div className="flex gap-3 mt-6">
@@ -1919,29 +1910,23 @@ function PermissionGroupModal({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t('lit.groupName')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.groupName}
                 onChange={(e) => setFormData({ ...formData, groupName: e.target.value })}
                 required
-                readOnly={!!group?.IsSystemGroup}
-                className={`w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white ${group?.IsSystemGroup ? 'cursor-not-allowed opacity-60' : ''}`}
-              />
+                readOnly={!!group?.IsSystemGroup} label={t('lit.groupName')}
+               
+                />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t('common.description')}
-              </label>
-              <textarea
+              <FloatTextAreaField
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={2}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              />
+                rows={2} label={t('common.description')}
+               
+                />
             </div>
 
             <div>
@@ -2692,58 +2677,54 @@ function WorkflowPolicyModal({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.policyName')}</label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.policyName || ''}
-                onChange={(e) => setFormData({ ...formData, policyName: e.target.value })}
-                placeholder={t('lit.eGDodBeforeDone')}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, policyName: e.target.value })} label={t('lit.policyName')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.ruleType')}</label>
-              <select
+              <FloatSelectField 
                 value={formData.ruleType || t('lit.custom')}
-                onChange={(e) => setFormData({ ...formData, ruleType: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                onChange={(e) => setFormData({ ...formData, ruleType: e.target.value })} label={t('lit.ruleType')}
+               
               >
                 <option value="DoR">{t('lit.dor')}</option>
                 <option value="DoD">{t('lit.dod')}</option>
                 <option value="Custom">{t('lit.custom')}</option>
-              </select>
+              </FloatSelectField>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.fromStatus')}</label>
-                <select
+                <FloatSelectField 
                   value={formData.fromStatusId || ''}
                   onChange={(e) => setFormData({ ...formData, fromStatusId: Number(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  required
+                 
+                  required label={t('lit.fromStatus')}
                 >
                   <option value="">{t('lit.selectStatus')}</option>
                   {taskStatuses.map((status) => (
                     <option key={status.Id} value={status.Id}>{status.StatusName}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.toStatus')}</label>
-                <select
+                <FloatSelectField 
                   value={formData.toStatusId || ''}
                   onChange={(e) => setFormData({ ...formData, toStatusId: Number(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  required
+                 
+                  required label={t('lit.toStatus')}
                 >
                   <option value="">{t('lit.selectStatus')}</option>
                   {taskStatuses.map((status) => (
                     <option key={status.Id} value={status.Id}>{status.StatusName}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
             </div>
 
@@ -3009,29 +2990,23 @@ function StatusValueModal({ orgId, type, status, onClose, onSaved, token }: {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {isPriority ? t('lit.priority') : isTaskType ? t('lit.type2') : t('lit.status')} Name *
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.statusName}
                 onChange={(e) => setFormData({ ...formData, statusName: e.target.value })}
-                required
-                placeholder={isPriority ? 'e.g., Critical, High, Medium, Low' : isTaskType ? 'e.g., Feature, Bug, Improvement, Chore' : ''}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                required label={<>{isPriority ? t('lit.priority') : isTaskType ? t('lit.type2') : t('lit.status')} Name *</>}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.color')}
-              </label>
-              <input
+              <FloatTextField
                 type="color"
                 value={formData.colorCode}
-                onChange={(e) => setFormData({ ...formData, colorCode: e.target.value })}
-                className="w-full h-10 px-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700"
-              />
+                onChange={(e) => setFormData({ ...formData, colorCode: e.target.value })} label={t('lit.color')}
+               
+                />
             </div>
 
             {isTaskTypeOnly && (
@@ -3078,15 +3053,12 @@ function StatusValueModal({ orgId, type, status, onClose, onSaved, token }: {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.sortOrder2')}
-              </label>
-              <input
+              <FloatTextField
                 type="number"
                 value={formData.sortOrder}
-                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) })} label={t('lit.sortOrder2')}
+               
+                />
             </div>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -3113,18 +3085,15 @@ function StatusValueModal({ orgId, type, status, onClose, onSaved, token }: {
                   </span>
                 </label>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.linkedTaskStatus') || 'Linked task status'}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={formData.taskStatusId ?? ''}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
                         taskStatusId: e.target.value ? Number(e.target.value) : null,
                       })
-                    }
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    } label={t('lit.linkedTaskStatus') || 'Linked task status'}
+                   
                   >
                     <option value="">
                       {t('lit.doNotUpdateTasks') || 'Do not update tasks'}
@@ -3134,7 +3103,7 @@ function StatusValueModal({ orgId, type, status, onClose, onSaved, token }: {
                         {ts.StatusName}
                       </option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
               </>
             )}
@@ -3194,18 +3163,15 @@ function StatusValueModal({ orgId, type, status, onClose, onSaved, token }: {
 
                 {isTicketStatus && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.statusType')} <span className="text-xs text-gray-500">(used for statistics & automation)</span>
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={formData.statusType}
-                      onChange={(e) => setFormData({ ...formData, statusType: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                      onChange={(e) => setFormData({ ...formData, statusType: e.target.value })} label={<>{t('lit.statusType')} <span className="text-xs text-gray-500">(used for statistics & automation)</span></>}
+                     
                     >
                       {STATUS_TYPE_OPTIONS.map(o => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                 )}
               </>
@@ -3399,38 +3365,42 @@ function ProjectsTab({ orgId, canManage, token }: { orgId: number; canManage: bo
           }
         >
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="relative lg:col-span-2">
-              <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                value={filterText}
-                onChange={(e) => setFilterText(e.target.value)}
-                placeholder={t('lit.searchProjects2')}
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              />
+            <div className="lg:col-span-2">
+              <InputGroup>
+                <InputGroupAddon>
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </InputGroupAddon>
+                <TextBox
+                  type="search"
+                  value={filterText}
+                  onChange={(e) => setFilterText(e.target.value)}
+                  placeholder={t('lit.searchProjects2')}
+                  aria-label={t('lit.searchProjects2')}
+                />
+              </InputGroup>
             </div>
-            <select
+            <FloatSelectField
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              label={t('common.status')}
             >
               <option value="">{t('lit.allStatuses')}</option>
               {statusOptions.map((status) => (
                 <option key={status} value={status}>{status}</option>
               ))}
-            </select>
-            <select
+            </FloatSelectField>
+            <FloatSelectField
               value={filterCustomer}
               onChange={(e) => setFilterCustomer(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              label={t('common.customer')}
             >
               <option value="">{t('lit.allCustomers')}</option>
               {customerOptions.map((customer) => (
                 <option key={customer} value={customer}>{customer}</option>
               ))}
-            </select>
+            </FloatSelectField>
             <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 lg:col-span-4">
               <input
                 type="checkbox"
@@ -3615,13 +3585,10 @@ function ProjectsTab({ orgId, canManage, token }: { orgId: number; canManage: bo
             </p>
 
             <div className="mb-6">
-              <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                {t('lit.destinationOrganization')}
-              </label>
-              <select
+              <FloatSelectField 
                 value={selectedOrgId}
-                onChange={(e) => setSelectedOrgId(parseInt(e.target.value, 10))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-transparent focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                onChange={(e) => setSelectedOrgId(parseInt(e.target.value, 10))} label={t('lit.destinationOrganization')}
+               
               >
                 <option value={0}>{t('lit.selectOrganization2')}</option>
                 {organizations.map((org) => (
@@ -3629,7 +3596,7 @@ function ProjectsTab({ orgId, canManage, token }: { orgId: number; canManage: bo
                     {org.Name}
                   </option>
                 ))}
-              </select>
+              </FloatSelectField>
             </div>
 
             <div className="mb-6 rounded-lg border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-800 dark:bg-yellow-900/20">
@@ -4092,39 +4059,34 @@ function TagsTab({
 
               <form onSubmit={handleSubmit}>
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.tagName')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    placeholder={t('lit.eGKindBugReviewedConfirmedStatusBlocked')}
-                    maxLength={50}
-                  />
+                   
+                   
+                    maxLength={50} label={t('lit.tagName')}
+                    />
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {t('lit.use')} <span className="font-semibold">/</span> {t('lit.toCreateSegmentedLabelsVisuallyForExample')} <span className="font-semibold">{t('lit.kindBug')}</span>.
                   </p>
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.color')}
-                  </label>
-                  <div className="flex items-center gap-3 mb-2">
-                    <input
+                  <div className="flex items-end gap-3 mb-2">
+                    <FloatTextField
                       type="color"
                       value={formData.color}
                       onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                      className="w-10 h-10 rounded cursor-pointer border-0"
+                      label={t('lit.color')}
+                      className="w-14"
                     />
-                    <input
+                    <FloatTextField
                       type="text"
                       value={formData.color}
                       onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                      className="w-24 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                      placeholder='#6B7280'
+                      label={t('lit.color')}
+                      className="w-28"
                     />
                     <span
                       className="px-3 py-1 rounded-full text-sm font-medium"
@@ -4148,17 +4110,14 @@ function TagsTab({
                 </div>
 
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.descriptionOptional')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    placeholder={t('lit.briefDescriptionOfWhenToUseThisTag')}
-                    maxLength={255}
-                  />
+                   
+                   
+                    maxLength={255} label={t('lit.descriptionOptional')}
+                    />
                 </div>
 
                 <div className="flex gap-3">
@@ -4759,71 +4718,56 @@ function SlaTab({
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.ruleName2')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={form.name}
-                  onChange={e => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 text-sm"
-                  placeholder={t('lit.eGUrgentTicketsStandardSla')}
-                />
+                  onChange={e => setForm({ ...form, name: e.target.value })} label={t('lit.ruleName2')}
+                 
+                 
+                  />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.appliesToPriority')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={form.priorityId}
-                  onChange={e => setForm({ ...form, priorityId: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 text-sm"
+                  onChange={e => setForm({ ...form, priorityId: e.target.value })} label={t('lit.appliesToPriority')}
+                 
                 >
                   <option value="">{t('lit.allPrioritiesCatchAll')}</option>
                   {priorities.map(p => (
                     <option key={p.Id} value={p.Id}>{p.PriorityName}</option>
                   ))}
-                </select>
+                </FloatSelectField>
                 <p className="text-xs text-gray-400 mt-1">{t('lit.leaveEmptyToApplyToAllPrioritiesNotCoveredByAnotherRule')}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.firstResponseHours')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     min="0"
                     step="0.5"
                     value={form.firstResponseHours}
-                    onChange={e => setForm({ ...form, firstResponseHours: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 text-sm"
-                    placeholder={t('lit.eG4')}
-                  />
+                    onChange={e => setForm({ ...form, firstResponseHours: e.target.value })} label={t('lit.firstResponseHours')}
+                   
+                   
+                    />
                   <p className="text-xs text-gray-400 mt-1">{t('lit.maxHoursUntilFirstStaffReply')}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.resolutionHours')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     min="0"
                     step="0.5"
                     value={form.resolutionHours}
-                    onChange={e => setForm({ ...form, resolutionHours: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 text-sm"
-                    placeholder={t('lit.eG24')}
-                  />
+                    onChange={e => setForm({ ...form, resolutionHours: e.target.value })} label={t('lit.resolutionHours')}
+                   
+                   
+                    />
                   <p className="text-xs text-gray-400 mt-1">{t('lit.maxHoursUntilTicketIsResolved')}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.autoStatusChangeAfterHours')}
-                  </label>
-                  <input
+                  <FloatTextField
                     type="number"
                     min="0"
                     step="0.5"
@@ -4836,21 +4780,18 @@ function SlaTab({
                         // Clearing hours disables auto-transition
                         autoTransitionStatusId: autoTransitionHours.trim() ? form.autoTransitionStatusId : '',
                       });
-                    }}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 text-sm"
-                    placeholder={t('lit.eG8')}
-                  />
+                    }} label={t('lit.autoStatusChangeAfterHours')}
+                   
+                   
+                    />
                   <p className="text-xs text-gray-400 mt-1">{t('lit.optionalLeaveEmptyToDisableAutoTransition')}</p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.changeStatusTo')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={form.autoTransitionStatusId}
                     onChange={e => setForm({ ...form, autoTransitionStatusId: e.target.value })}
-                    disabled={!form.autoTransitionHours.trim()}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 text-sm disabled:opacity-50"
+                    disabled={!form.autoTransitionHours.trim()} label={t('lit.changeStatusTo')}
+                   
                   >
                     <option value="">
                       {form.autoTransitionHours.trim() ? 'Select status…' : 'Disabled (set hours first)'}
@@ -4858,7 +4799,7 @@ function SlaTab({
                     {statuses.map(s => (
                       <option key={s.Id} value={String(s.Id)}>{s.StatusName}</option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                   <p className="text-xs text-gray-400 mt-1">{t('lit.requiredOnlyWhenAutoTransitionHoursAreSet')}</p>
                 </div>
               </div>

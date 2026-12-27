@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatSelectField, FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getApiUrl } from '@/lib/api/config';
@@ -507,46 +509,34 @@ export default function ExpenseTaxonomyManager({ orgId, token, canManage, addonC
               {editingGroup || editingCategory ? t('common.edit') : t('lit.new2')} {mode === 'groups' ? t('lit.group') : t('lit.category')}
             </h3>
             {mode === 'categories' && (
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.group')}</span>
-                <select
+              <FloatSelectField label={t('lit.group')}
                   value={form.groupId}
                   onChange={(e) => setForm((f) => ({ ...f, groupId: Number(e.target.value) }))}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                 
                 >
                   <option value={0}>{t('lit.select')}</option>
                   {groups.map((g) => (
                     <option key={g.Id} value={g.Id}>{g.GroupName}</option>
                   ))}
-                </select>
-              </label>
+                </FloatSelectField>
             )}
-            <label className="block text-sm">
-              <span className="text-gray-700 dark:text-gray-300">{t('common.name')}</span>
-              <input
+            <FloatTextField label={t('common.name')}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+               
               />
-            </label>
-            <label className="block text-sm">
-              <span className="text-gray-700 dark:text-gray-300">{t('lit.color')}</span>
-              <input
+            <FloatTextField label={t('lit.color')}
                 type="color"
                 value={form.colorCode}
                 onChange={(e) => setForm((f) => ({ ...f, colorCode: e.target.value }))}
-                className="mt-1 h-10 w-full rounded-lg border border-gray-300 dark:border-gray-600"
+               
               />
-            </label>
-            <label className="block text-sm">
-              <span className="text-gray-700 dark:text-gray-300">{t('lit.sortOrder')}</span>
-              <input
+            <FloatTextField label={t('lit.sortOrder')}
                 type="number"
                 value={form.sortOrder}
                 onChange={(e) => setForm((f) => ({ ...f, sortOrder: Number(e.target.value) }))}
-                className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+               
               />
-            </label>
             <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input
                 type="checkbox"
@@ -556,21 +546,19 @@ export default function ExpenseTaxonomyManager({ orgId, token, canManage, addonC
               {t('lit.default')}
             </label>
             {mode === 'categories' && (
-              <label className="block text-sm">
-                <span className="text-gray-700 dark:text-gray-300">{t('lit.maxReimbursementOptional')}</span>
-                <input
+              <div>
+                <FloatTextField
+                  label={t('lit.maxReimbursementOptional')}
                   type="number"
                   min="0"
                   step="0.01"
                   value={form.maxReimbursementAmount}
                   onChange={(e) => setForm((f) => ({ ...f, maxReimbursementAmount: e.target.value }))}
-                  placeholder={t('lit.noCap')}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                 />
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                   {t('lit.maximumAmountThatCanBeReimbursedPerExpenseInThisCategory')}
                 </span>
-              </label>
+              </div>
             )}
             <div className="flex justify-end gap-2 pt-2">
               <button

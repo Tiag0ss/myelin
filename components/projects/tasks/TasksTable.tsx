@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatLabeledControl } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import React from 'react';
@@ -1214,75 +1216,81 @@ export function TasksTable({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.status')}</label>
-                  <SearchableSelect
-                    value={bulkEditData.statusId}
-                    onChange={(value) => setBulkEditData((prev) => ({ ...prev, statusId: value }))}
-                    options={statusOptions.map((status) => ({ id: status.id, label: status.name }))}
-                    placeholder={t('lit.doNotChange')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('common.status')} >
+  <SearchableSelect
+                      value={bulkEditData.statusId}
+                      onChange={(value) => setBulkEditData((prev) => ({ ...prev, statusId: value }))}
+                      options={statusOptions.map((status) => ({ id: status.id, label: status.name }))}
+                      placeholder={t('lit.doNotChange')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.assignee')}</label>
-                  <SearchableSelect
-                    value={bulkEditData.assignedToId}
-                    onChange={(value) => setBulkEditData((prev) => ({ ...prev, assignedToId: value }))}
-                    options={assigneeOptions.map((assignee) => ({ id: assignee.id, label: assignee.name }))}
-                    placeholder={t('lit.doNotChange')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('lit.assignee')} >
+  <SearchableSelect
+                      value={bulkEditData.assignedToId}
+                      onChange={(value) => setBulkEditData((prev) => ({ ...prev, assignedToId: value }))}
+                      options={assigneeOptions.map((assignee) => ({ id: assignee.id, label: assignee.name }))}
+                      placeholder={t('lit.doNotChange')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.application')}</label>
-                  <SearchableSelect
-                    value={bulkEditData.applicationId}
-                    onChange={(value) => setBulkEditData((prev) => ({
-                      ...prev,
-                      applicationId: value,
-                      releaseVersionId: undefined,
-                    }))}
-                    options={availableApplications.map((application) => ({ id: application.Id, label: application.Name }))}
-                    placeholder={t('lit.doNotChange')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('lit.application')} >
+  <SearchableSelect
+                      value={bulkEditData.applicationId}
+                      onChange={(value) => setBulkEditData((prev) => ({
+                        ...prev,
+                        applicationId: value,
+                        releaseVersionId: undefined,
+                      }))}
+                      options={availableApplications.map((application) => ({ id: application.Id, label: application.Name }))}
+                      placeholder={t('lit.doNotChange')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.version')}</label>
-                  <SearchableSelect
-                    value={bulkEditData.releaseVersionId}
-                    onChange={(value) => setBulkEditData((prev) => ({ ...prev, releaseVersionId: value }))}
-                    options={bulkApplicationVersions.map((version) => ({
-                      id: version.Id,
-                      label: `${version.VersionNumber}${version.VersionName ? ` - ${version.VersionName}` : ''} (${version.Status})`,
-                    }))}
-                    placeholder={bulkEditData.applicationId ? t('lit.doNotChange') : t('lit.selectApplicationFirst')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('lit.version')} >
+  <SearchableSelect
+                      value={bulkEditData.releaseVersionId}
+                      onChange={(value) => setBulkEditData((prev) => ({ ...prev, releaseVersionId: value }))}
+                      options={bulkApplicationVersions.map((version) => ({
+                        id: version.Id,
+                        label: `${version.VersionNumber}${version.VersionName ? ` - ${version.VersionName}` : ''} (${version.Status})`,
+                      }))}
+                      placeholder={bulkEditData.applicationId ? t('lit.doNotChange') : t('lit.selectApplicationFirst')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.parentTask')}</label>
-                  <SearchableSelect
-                    value={bulkEditData.parentTaskId}
-                    onChange={(value) => setBulkEditData((prev) => ({ ...prev, parentTaskId: value }))}
-                    options={bulkParentTaskOptions}
-                    placeholder={t('lit.doNotChange')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('lit.parentTask')} >
+  <SearchableSelect
+                      value={bulkEditData.parentTaskId}
+                      onChange={(value) => setBulkEditData((prev) => ({ ...prev, parentTaskId: value }))}
+                      options={bulkParentTaskOptions}
+                      placeholder={t('lit.doNotChange')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.tags')}</label>
-                  <SearchableMultiSelect
-                    values={bulkTagIds}
-                    onChange={(values) => setBulkTagIds(values.map((value) => Number(value)).filter((value) => Number.isFinite(value)))}
-                    options={tagFilterOptions}
-                    placeholder={t('lit.doNotChange')}
-                  />
+                  <FloatLabeledControl label={t('lit.tags')} >
+  <SearchableMultiSelect
+                      values={bulkTagIds}
+                      onChange={(values) => setBulkTagIds(values.map((value) => Number(value)).filter((value) => Number.isFinite(value)))}
+                      options={tagFilterOptions}
+                      placeholder={t('lit.doNotChange')}
+                    />
+</FloatLabeledControl>
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {t('lit.ifYouSelectTagsHereSelectedTasksWillHaveTheirTagsReplacedByThisSet')}
                   </p>

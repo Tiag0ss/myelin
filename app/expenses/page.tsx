@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatLabeledControl, FloatSelectField, FloatTextAreaField } from '@/components/FloatFields';
 import { t } from '@/lib/i18n/runtime';
 
 import { useI18n } from '@/lib/i18n/provider';
@@ -650,24 +652,22 @@ export default function ExpensesPage() {
           bodyClassName="px-3 py-1.5 border-t border-gray-200 dark:border-gray-700"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-2">
-          <label className="block text-sm lg:col-span-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('common.from')}</span>
-            <input
+          <div className="lg:col-span-1">
+<FloatTextField label={t('common.from')}
               type="date"
               value={filterDateFrom}
               onChange={(e) => setFilterDateFrom(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-3 py-2"
+             
             />
-          </label>
-          <label className="block text-sm lg:col-span-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('common.to')}</span>
-            <input
+</div>
+          <div className="lg:col-span-1">
+<FloatTextField label={t('common.to')}
               type="date"
               value={filterDateTo}
               onChange={(e) => setFilterDateTo(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-3 py-2"
+             
             />
-          </label>
+</div>
           <SearchableSelect
             value={filterOrg}
             onChange={(value) => {
@@ -708,16 +708,16 @@ export default function ExpensesPage() {
             emptyText={t('lit.allCategories')}
             className="text-sm"
           />
-          <select
+          <FloatSelectField
             value={filterApproval}
             onChange={(e) => setFilterApproval(e.target.value)}
-            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-3 py-2"
+            label={t('lit.allApproval')}
           >
             <option value="">{t('lit.allApproval')}</option>
             <option value="pending">{t('pages.approvals.pending')}</option>
             <option value="approved">{t('pages.approvals.approved')}</option>
             <option value="rejected">{t('pages.approvals.rejected')}</option>
-          </select>
+          </FloatSelectField>
           <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
             <input
               type="checkbox"
@@ -727,10 +727,11 @@ export default function ExpensesPage() {
             />
             {t('lit.internalOnly')}
           </label>
-          <select
+          <FloatSelectField
             value={filterReimbursement}
             onChange={(e) => setFilterReimbursement(e.target.value)}
-            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-3 py-2 md:col-span-2"
+            label={t('lit.allReimbursement')}
+            className="md:col-span-2"
           >
             <option value="">{t('lit.allReimbursement')}</option>
             <option value="needs_reimbursement">{t('lit.needsReimbursement')}</option>
@@ -738,7 +739,7 @@ export default function ExpensesPage() {
             <option value="partial">{t('lit.partial')}</option>
             <option value="reimbursed">{t('lit.reimbursed')}</option>
             <option value="not_required">{t('lit.notRequired')}</option>
-          </select>
+          </FloatSelectField>
           </div>
         </CollapsibleFilterPanel>
 
@@ -908,9 +909,8 @@ export default function ExpensesPage() {
                 </p>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300 mb-1 block">{t('common.organization')}</span>
-                  <SearchableSelect
+                <FloatLabeledControl label={t('common.organization')}>
+  <SearchableSelect
                     value={form.organizationId || ''}
                     onChange={(value) =>
                       setForm((f) => ({
@@ -926,14 +926,13 @@ export default function ExpensesPage() {
                     emptyText={t('lit.selectOrganization3')}
                     disabled={!!editing}
                   />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300 mb-1 block">{t('pages.expenses.category')}</span>
-                  <select
+</FloatLabeledControl>
+                <div>
+                  <FloatSelectField
+                    label={t('pages.expenses.category')}
                     value={form.categoryId}
                     onChange={(e) => setForm((f) => ({ ...f, categoryId: Number(e.target.value) }))}
                     disabled={!form.organizationId || isLimitedEditMode}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 disabled:opacity-50"
                   >
                     <option value={0}>{t('lit.select')}</option>
                     {categoriesByGroup.map(({ group, items }) => (
@@ -945,69 +944,55 @@ export default function ExpensesPage() {
                         ))}
                       </optgroup>
                     ))}
-                  </select>
+                  </FloatSelectField>
                   {selectedCategory?.MaxReimbursementAmount !== null &&
                     selectedCategory?.MaxReimbursementAmount !== undefined && (
                       <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
                         Category reimbursement cap: {formatMoney(selectedCategory.MaxReimbursementAmount)}
                       </p>
                     )}
-                </label>
-                <label className="block text-sm sm:col-span-2">
-                  <span className="text-gray-700 dark:text-gray-300">{t('lit.title')}</span>
-                  <input
+                </div>
+                <div className="sm:col-span-2">
+<FloatTextField label={t('lit.title')}
                     value={form.title}
                     onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                     disabled={isLimitedEditMode}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 disabled:opacity-50"
+                   
                   />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300">{t('pages.expenses.amount')}</span>
-                  <input
+</div>
+                <FloatTextField label={t('pages.expenses.amount')}
                     type="number"
                     min="0.01"
                     step="0.01"
                     value={form.amount}
                     onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
                     disabled={isLimitedEditMode}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 disabled:opacity-50"
+                   
                   />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300">{t('common.date')}</span>
-                  <input
+                <FloatTextField label={t('common.date')}
                     type="date"
                     value={form.expenseDate}
                     onChange={(e) => setForm((f) => ({ ...f, expenseDate: e.target.value }))}
                     disabled={isLimitedEditMode}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 disabled:opacity-50"
+                   
                   />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300">{t('lit.paidBy')}</span>
-                  <select
+                <FloatSelectField label={t('lit.paidBy')}
                     value={form.paidBy}
                     onChange={(e) => setForm((f) => ({ ...f, paidBy: e.target.value as 'employee' | 'company' }))}
                     disabled={isLimitedEditMode}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 disabled:opacity-50"
+                   
                   >
                     <option value="employee">{t('lit.employeeReimbursable')}</option>
                     <option value="company">{t('lit.company')}</option>
-                  </select>
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300">{t('lit.vendor')}</span>
-                  <input
+                  </FloatSelectField>
+                <FloatTextField label={t('lit.vendor')}
                     value={form.vendor}
                     onChange={(e) => setForm((f) => ({ ...f, vendor: e.target.value }))}
                     disabled={isLimitedEditMode}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 disabled:opacity-50"
+                   
                   />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300 mb-1 block">{t('lit.projectOptional')}</span>
-                  <SearchableSelect
+                <FloatLabeledControl label={t('lit.projectOptional')}>
+  <SearchableSelect
                     value={form.projectId || ''}
                     onChange={(value) =>
                       setForm((f) => ({
@@ -1021,10 +1006,9 @@ export default function ExpensesPage() {
                     emptyText={t('lit.internalNoProject')}
                     disabled={!form.organizationId || isLimitedEditMode}
                   />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-gray-700 dark:text-gray-300 mb-1 block">{t('lit.taskOptional')}</span>
-                  <SearchableSelect
+</FloatLabeledControl>
+                <FloatLabeledControl label={t('lit.taskOptional')}>
+  <SearchableSelect
                     value={form.taskId || ''}
                     onChange={(value) => setForm((f) => ({ ...f, taskId: value || '' }))}
                     options={taskOptions}
@@ -1032,16 +1016,15 @@ export default function ExpensesPage() {
                     emptyText={t('lit.noTask')}
                     disabled={!form.projectId || isLimitedEditMode}
                   />
-                </label>
-                <label className="block text-sm sm:col-span-2">
-                  <span className="text-gray-700 dark:text-gray-300">{t('common.description')}</span>
-                  <textarea
+</FloatLabeledControl>
+                <div className="sm:col-span-2">
+<FloatTextAreaField label={t('common.description')}
                     value={form.description}
                     onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                     rows={3}
-                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2"
+                   
                   />
-                </label>
+</div>
               </div>
 
               <div>

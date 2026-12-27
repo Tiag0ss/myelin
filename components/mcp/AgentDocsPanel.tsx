@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getApiUrl } from '@/lib/api/config';
 import { useI18n } from '@/lib/i18n/provider';
@@ -354,36 +356,27 @@ export default function AgentDocsPanel({
                     </div>
                   ) : null}
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                      {t('common.name')}
-                    </label>
-                    <input
-                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    <FloatTextField
+                     
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      autoFocus
-                    />
+                      autoFocus label={t('common.name')}
+                      />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                      {t('lit.mcpDocSlug')}
-                    </label>
-                    <input
-                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    <FloatTextField
+                     
                       value={slug}
-                      onChange={(e) => setSlug(e.target.value)}
-                      placeholder={t('lit.mcpDocSlugOptional')}
-                    />
+                      onChange={(e) => setSlug(e.target.value)} label={t('lit.mcpDocSlug')}
+                     
+                      />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                      {t('lit.content')}
-                    </label>
-                    <textarea
-                      className="min-h-[220px] w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    <FloatTextAreaField
+                      className="font-mono"
                       value={content}
-                      onChange={(e) => setContent(e.target.value)}
-                    />
+                      onChange={(e) => setContent(e.target.value)} label={t('lit.content')}
+                      />
                   </div>
                   <div className="flex justify-end gap-2 pt-2">
                     <button

@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatSelectField, FloatTextField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { getApiUrl } from '@/lib/api/config';
@@ -582,41 +584,38 @@ export default function CallRecordsPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.period')}</label>
-                    <select
+                    <FloatSelectField 
                       value={teamsImportPeriod}
-                      onChange={(e) => setTeamsImportPeriod(e.target.value as TeamsImportPeriod)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      onChange={(e) => setTeamsImportPeriod(e.target.value as TeamsImportPeriod)} label={t('lit.period')}
+                     
                     >
                       <option value="7d">{t('lit.last7Days')}</option>
                       <option value="30d">{t('lit.last30Days')}</option>
                       <option value="custom">{t('lit.customRange')}</option>
-                    </select>
+                    </FloatSelectField>
                   </div>
 
                   {teamsImportPeriod === 'custom' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.startDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={teamsCustomStartDate}
                           min={(() => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().split('T')[0]; })()}
                           max={new Date().toISOString().split('T')[0]}
-                          onChange={(e) => setTeamsCustomStartDate(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        />
+                          onChange={(e) => setTeamsCustomStartDate(e.target.value)} label={t('lit.startDate')}
+                         
+                          />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.endDate')}</label>
-                        <input
+                        <FloatTextField
                           type="date"
                           value={teamsCustomEndDate}
                           min={teamsCustomStartDate || (() => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().split('T')[0]; })()}
                           max={new Date().toISOString().split('T')[0]}
-                          onChange={(e) => setTeamsCustomEndDate(e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                        />
+                          onChange={(e) => setTeamsCustomEndDate(e.target.value)} label={t('lit.endDate')}
+                         
+                          />
                       </div>
                     </div>
                   )}

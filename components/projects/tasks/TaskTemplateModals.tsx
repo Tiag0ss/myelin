@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import React, { useEffect, useState } from 'react';
@@ -110,25 +112,23 @@ projectId: _projectId,
               </p>
               <form onSubmit={handleSave} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.templateName')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    required
-                    placeholder={t('lit.eGStandardSprintBugFixWorkflow')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    required label={t('lit.templateName')}
+                   
+                   
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.description')}</label>
-                  <textarea
+                  <FloatTextAreaField
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    rows={3}
-                    placeholder={t('lit.optionalDescriptionOfWhenToUseThisTemplate')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    rows={3} label={t('common.description')}
+                   
+                   
+                    />
                 </div>
                 <div className="flex gap-3 pt-2">
                   <button type="button" onClick={onClose} className="flex-1 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-4 py-2 rounded-lg transition-colors">

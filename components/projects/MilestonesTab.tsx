@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatSelectField, FloatLabeledControl, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { ProjectMilestone, SaveProjectMilestoneData, projectMilestonesApi } from '@/lib/api/projectMilestones';
@@ -283,22 +285,20 @@ export function MilestonesTab({
 
               <form onSubmit={handleSaveMilestone} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.name')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                    required
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    required label={t('lit.name')}
+                   
+                    />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.type')}</label>
-                  <select
+                  <FloatSelectField 
                     value={formData.milestoneTypeId ?? ''}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, milestoneTypeId: e.target.value ? Number(e.target.value) : null }))}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    onChange={(e) => setFormData((prev) => ({ ...prev, milestoneTypeId: e.target.value ? Number(e.target.value) : null }))} label={t('common.type')}
+                   
                   >
                     <option value="">{t('lit.noType')}</option>
                     {milestoneTypes.map((typeOption) => (
@@ -306,52 +306,50 @@ export function MilestonesTab({
                         {typeOption.TypeName}
                       </option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.dueDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={formData.dueDate}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, dueDate: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    onChange={(e) => setFormData((prev) => ({ ...prev, dueDate: e.target.value }))} label={t('lit.dueDate')}
+                   
+                    />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.assignee')}</label>
-                  <SearchableSelect
-                    value={formData.assignedTo}
-                    onChange={(value) => setFormData((prev) => ({ ...prev, assignedTo: value }))}
-                    options={orgUsers.map((user) => ({
-                      id: Number(user.Id),
-                      label: String(user.Username || '').trim() || `#${user.Id}`,
-                    }))}
-                    placeholder={t('lit.unassigned')}
-                    className="w-full"
-                  />
+                  <FloatLabeledControl label={t('lit.assignee')} >
+  <SearchableSelect
+                      value={formData.assignedTo}
+                      onChange={(value) => setFormData((prev) => ({ ...prev, assignedTo: value }))}
+                      options={orgUsers.map((user) => ({
+                        id: Number(user.Id),
+                        label: String(user.Username || '').trim() || `#${user.Id}`,
+                      }))}
+                      placeholder={t('lit.unassigned')}
+                      className="w-full"
+                    />
+</FloatLabeledControl>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('common.description')}</label>
-                  <textarea
+                  <FloatTextAreaField
                     value={formData.description}
                     onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                    rows={3} label={t('common.description')}
+                   
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('lit.sortOrder2')}</label>
-                    <input
+                    <FloatTextField
                       type="number"
                       value={formData.sortOrder}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, sortOrder: Number(e.target.value || 0) }))}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setFormData((prev) => ({ ...prev, sortOrder: Number(e.target.value || 0) }))} label={t('lit.sortOrder2')}
+                     
+                      />
                   </div>
                   <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 md:mt-8">
                     <input

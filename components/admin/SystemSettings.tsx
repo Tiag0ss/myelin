@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatPasswordField, FloatSelectField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 
@@ -612,30 +614,24 @@ export default function SystemSettings({
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--pm-muted)]">{t('lit.branding')}</h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.companyName')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={settings.companyName || ''}
-                  onChange={(e) => handleChange('companyName', e.target.value)}
-                  placeholder={t('lit.myelin')}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('companyName', e.target.value)} label={t('lit.companyName')}
+                 
+                 
+                  />
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.companyLogoUrl')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   inputMode="url"
                   value={settings.companyLogoUrl || ''}
-                  onChange={(e) => handleChange('companyLogoUrl', e.target.value)}
-                  placeholder='https://example.com/logo.png or /uploads/branding/…'
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('companyLogoUrl', e.target.value)} label={t('lit.companyLogoUrl')}
+                 
+                 
+                  />
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <input
                     ref={logoFileInputRef}
@@ -660,17 +656,14 @@ export default function SystemSettings({
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.faviconUrl')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   inputMode="url"
                   value={settings.faviconUrl || ''}
-                  onChange={(e) => handleChange('faviconUrl', e.target.value)}
-                  placeholder='https://example.com/favicon.ico or /uploads/branding/…'
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('faviconUrl', e.target.value)} label={t('lit.faviconUrl')}
+                 
+                 
+                  />
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <input
                     ref={faviconFileInputRef}
@@ -695,17 +688,14 @@ export default function SystemSettings({
               </div>
 
               <div className="md:col-span-2">
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.helpUrl')}
-                </label>
-                <input
+                <FloatTextField
                   type="url"
                   inputMode="url"
                   value={settings.helpUrl || ''}
-                  onChange={(e) => handleChange('helpUrl', e.target.value)}
-                  placeholder="https://docs.example.com/myelin or leave empty for /docs"
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('helpUrl', e.target.value)} label={t('lit.helpUrl')}
+                 
+                 
+                  />
                 <p className="mt-1 text-xs text-[var(--pm-muted)]">{t('lit.helpUrlHint')}</p>
               </div>
             </div>
@@ -718,98 +708,77 @@ export default function SystemSettings({
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--pm-muted)]">{t('lit.smtpConfiguration')}</h3>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.smtpHost')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={settings.smtpHost}
-                  onChange={(e) => handleChange('smtpHost', e.target.value)}
-                  placeholder={t('lit.smtpExampleCom')}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('smtpHost', e.target.value)} label={t('lit.smtpHost')}
+                 
+                 
+                  />
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.smtpPort')}
-                </label>
-                <input
+                <FloatTextField
                   type="number"
                   value={settings.smtpPort}
-                  onChange={(e) => handleChange('smtpPort', e.target.value)}
-                  placeholder="587"
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('smtpPort', e.target.value)} label={t('lit.smtpPort')}
+                 
+                 
+                  />
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.smtpUser')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={settings.smtpUser}
-                  onChange={(e) => handleChange('smtpUser', e.target.value)}
-                  placeholder={t('lit.userExampleCom')}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('smtpUser', e.target.value)} label={t('lit.smtpUser')}
+                 
+                 
+                  />
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.smtpPassword')}
-                </label>
-                <PasswordInput
+                <FloatPasswordField 
                   ref={smtpPasswordRef}
                   name="smtpPassword"
-                  placeholder=""
+                 
                   autoComplete="new-password"
-                  preventAutofill
-                />
+                  preventAutofill label={t('lit.smtpPassword')}
+                  />
                 <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                   {t('lit.leaveBlankToKeepTheExistingPasswordOnlyFillInToChangeIt')}
                 </p>
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.fromEmail')}
-                </label>
-                <input
+                <FloatTextField
                   type="email"
                   value={settings.smtpFrom}
-                  onChange={(e) => handleChange('smtpFrom', e.target.value)}
-                  placeholder={t('lit.noreplyExampleCom')}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('smtpFrom', e.target.value)} label={t('lit.fromEmail')}
+                 
+                 
+                  />
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.fromName')}
-                </label>
-                <input
+                <FloatTextField
                   type="text"
                   value={settings.smtpFromName}
-                  onChange={(e) => handleChange('smtpFromName', e.target.value)}
-                  placeholder={t('lit.myelin')}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                />
+                  onChange={(e) => handleChange('smtpFromName', e.target.value)} label={t('lit.fromName')}
+                 
+                 
+                  />
               </div>
 
               <div>
-                <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                  {t('lit.useTlsSsl')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={settings.smtpSecure}
-                  onChange={(e) => handleChange('smtpSecure', e.target.value)}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                  onChange={(e) => handleChange('smtpSecure', e.target.value)} label={t('lit.useTlsSsl')}
+                 
                 >
                   <option value="true">{t('lit.yesTlsSsl')}</option>
                   <option value="false">{t('lit.noPlain')}</option>
-                </select>
+                </FloatSelectField>
               </div>
             </div>
 
@@ -835,42 +804,33 @@ export default function SystemSettings({
                 {settings.outlookCalendarEnabled === 'true' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ml-0 md:ml-8">
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.azureTenantId')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={settings.outlookTenantId || ''}
-                        onChange={(e) => handleChange('outlookTenantId', e.target.value)}
-                        placeholder={t('lit.xxxxxxxxXxxxXxxxXxxxXxxxxxxxxxxx')}
-                        className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        onChange={(e) => handleChange('outlookTenantId', e.target.value)} label={t('lit.azureTenantId')}
+                       
+                       
+                        />
                     </div>
 
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.azureClientId')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={settings.outlookClientId || ''}
-                        onChange={(e) => handleChange('outlookClientId', e.target.value)}
-                        placeholder={t('lit.xxxxxxxxXxxxXxxxXxxxXxxxxxxxxxxx')}
-                        className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        onChange={(e) => handleChange('outlookClientId', e.target.value)} label={t('lit.azureClientId')}
+                       
+                       
+                        />
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.azureClientSecret')}
-                      </label>
-                      <PasswordInput
+                      <FloatPasswordField 
                         ref={outlookClientSecretRef}
                         name="outlookClientSecret"
-                        placeholder=""
+                       
                         autoComplete="new-password"
-                        preventAutofill
-                      />
+                        preventAutofill label={t('lit.azureClientSecret')}
+                        />
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {t('lit.leaveEmptyAndSaveToClearTheStoredOutlookClientSecret')}
                       </p>
@@ -927,18 +887,15 @@ export default function SystemSettings({
                 {settings.allowPublicRegistration === 'true' && (
                   <div className="ml-8 mt-4 space-y-4">
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.registrationType')}
-                      </label>
-                      <select
+                      <FloatSelectField 
                         value={settings.publicRegistrationType}
                         onChange={(e) => handleChange('publicRegistrationType', e.target.value)}
-                        required={settings.allowPublicRegistration === 'true'}
-                        className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                        required={settings.allowPublicRegistration === 'true'} label={t('lit.registrationType')}
+                       
                       >
                         <option value="internal">{t('lit.internalUser')}</option>
                         <option value="customer">{t('lit.customerUser')}</option>
-                      </select>
+                      </FloatSelectField>
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {settings.publicRegistrationType === 'internal'
                           ? t('lit.newUsersWillBeCreatedAsInternalUsers')
@@ -948,14 +905,11 @@ export default function SystemSettings({
 
                     {settings.publicRegistrationType === 'customer' && (
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                          {t('lit.defaultCustomer')}
-                        </label>
-                        <select
+                        <FloatSelectField 
                           value={settings.defaultCustomerId}
                           onChange={(e) => handleChange('defaultCustomerId', e.target.value)}
-                          required={settings.publicRegistrationType === 'customer'}
-                          className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                          required={settings.publicRegistrationType === 'customer'} label={t('lit.defaultCustomer')}
+                         
                         >
                           <option value="">{t('lit.selectACustomer')}</option>
                           {customers.map((customer) => (
@@ -963,7 +917,7 @@ export default function SystemSettings({
                               {customer.Name}
                             </option>
                           ))}
-                        </select>
+                        </FloatSelectField>
                         <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                           {t('lit.newUsersWillBeLinkedToThisCustomer')}
                         </p>
@@ -978,18 +932,15 @@ export default function SystemSettings({
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--pm-muted)]">{t('lit.timezoneSettings')}</h3>
               <div className="space-y-3">
                 <div>
-                  <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                    {t('lit.defaultSystemTimezone')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={settings.defaultTimezone}
-                    onChange={(e) => handleChange('defaultTimezone', e.target.value)}
-                    className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                    onChange={(e) => handleChange('defaultTimezone', e.target.value)} label={t('lit.defaultSystemTimezone')}
+                   
                   >
                     {timezones.map(tz => (
                       <option key={tz.value} value={tz.value}>{tz.label}</option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                   <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                     This timezone will be used as the default for all users who have not set their own timezone preference.
                   </p>
@@ -1189,22 +1140,19 @@ export default function SystemSettings({
                 </label>
 
                 <div>
-                  <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                    {t('lit.aiProvider')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={
                       settings.aiProvider === 'ollama' || settings.aiProvider === 'openrouter'
                         ? settings.aiProvider
                         : 'openai'
                     }
-                    onChange={(e) => handleChange('aiProvider', e.target.value)}
-                    className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                    onChange={(e) => handleChange('aiProvider', e.target.value)} label={t('lit.aiProvider')}
+                   
                   >
                     <option value="openai">{t('lit.openai')}</option>
                     <option value="openrouter">{t('lit.openrouter')}</option>
                     <option value="ollama">{t('lit.ollamaLocalSelfHosted')}</option>
-                  </select>
+                  </FloatSelectField>
                   <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                     {t('lit.usedByTheAssistantWidgetTaskTranslateSummarizeAndPatchNotesImprovement')}
                   </p>
@@ -1218,32 +1166,26 @@ export default function SystemSettings({
                 {settings.aiProvider === 'ollama' ? (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.ollamaBaseUrl')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={settings.ollamaBaseUrl || 'http://127.0.0.1:11434'}
-                        onChange={(e) => handleChange('ollamaBaseUrl', e.target.value)}
-                        placeholder="http://127.0.0.1:11434"
-                        className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        onChange={(e) => handleChange('ollamaBaseUrl', e.target.value)} label={t('lit.ollamaBaseUrl')}
+                       
+                       
+                        />
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {t('lit.fromDockerOnLinuxTry')} <code className="font-mono">http://172.17.0.1:11434</code>{' '}
                         {t('lit.orHostNetworking')}
                       </p>
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.ollamaModel')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={settings.ollamaModel || 'llama3.2'}
-                        onChange={(e) => handleChange('ollamaModel', e.target.value)}
-                        placeholder={t('lit.llama32')}
-                        className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        onChange={(e) => handleChange('ollamaModel', e.target.value)} label={t('lit.ollamaModel')}
+                       
+                       
+                        />
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {t('lit.mustAlreadyBePulledOllamaPullLlama32')}
                       </p>
@@ -1252,32 +1194,26 @@ export default function SystemSettings({
                 ) : settings.aiProvider === 'openrouter' ? (
                   <>
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.openrouterApiKey')}
-                      </label>
-                      <PasswordInput
+                      <FloatPasswordField 
                         ref={openRouterApiKeyRef}
                         name="openRouterApiKey"
-                        placeholder={t('lit.skOr')}
+                       
                         autoComplete="new-password"
-                        preventAutofill
-                        className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        preventAutofill label={t('lit.openrouterApiKey')}
+                       
+                        />
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {t('lit.leaveBlankToKeepTheExistingKeyOnlyFillInToChangeIt')}
                       </p>
                     </div>
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.openrouterModel')}
-                      </label>
-                      <input
+                      <FloatTextField
                         type="text"
                         value={settings.openRouterModel || 'openai/gpt-4o-mini'}
-                        onChange={(e) => handleChange('openRouterModel', e.target.value)}
-                        placeholder="openai/gpt-4o-mini"
-                        className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        onChange={(e) => handleChange('openRouterModel', e.target.value)} label={t('lit.openrouterModel')}
+                       
+                       
+                        />
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {t('lit.openrouterModelHint')}
                       </p>
@@ -1304,17 +1240,14 @@ export default function SystemSettings({
                 ) : (
                   <>
                     <div>
-                      <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                        {t('lit.openaiApiKey')}
-                      </label>
-                      <PasswordInput
+                      <FloatPasswordField 
                         ref={openAIApiKeyRef}
                         name="openAIApiKey"
-                        placeholder={t('lit.sk')}
+                       
                         autoComplete="new-password"
-                        preventAutofill
-                        className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                      />
+                        preventAutofill label={t('lit.openaiApiKey')}
+                       
+                        />
                       <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                         {t('lit.leaveBlankToKeepTheExistingKeyOnlyFillInToChangeIt')}
                       </p>
@@ -1322,19 +1255,16 @@ export default function SystemSettings({
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                          {t('lit.openaiModel')}
-                        </label>
-                        <select
+                        <FloatSelectField 
                           value={settings.openAIModel || 'gpt-4o-mini'}
-                          onChange={(e) => handleChange('openAIModel', e.target.value)}
-                          className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                          onChange={(e) => handleChange('openAIModel', e.target.value)} label={t('lit.openaiModel')}
+                         
                         >
                           <option value="gpt-4o-mini">{t('lit.gpt4oMiniDefault')}</option>
                           <option value="gpt-4.1-mini">{t('lit.gpt41Mini')}</option>
                           <option value="gpt-4.1">{t('lit.gpt41')}</option>
                           <option value="o4-mini">{t('lit.o4Mini')}</option>
-                        </select>
+                        </FloatSelectField>
                         <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                           {t('lit.selectTheModelUsedByTheAiAssistantBackend')}
                         </p>
@@ -1344,16 +1274,13 @@ export default function SystemSettings({
                 )}
 
                 <div>
-                    <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                      {t('lit.assistantBehavior')}
-                    </label>
-                    <textarea
+                    <FloatTextAreaField
                       value={settings.openAIBehavior || ''}
                       onChange={(e) => handleChange('openAIBehavior', e.target.value)}
-                      rows={3}
-                      placeholder={t('lit.exampleBeConciseUseBulletPointsAndIncludeActionableNextSteps')}
-                      className="w-full px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      rows={3} label={t('lit.assistantBehavior')}
+                     
+                     
+                      />
                     <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
                       {t('lit.optionalCustomInstructionAppendedToAssistantSystemBehavior')}
                     </p>
@@ -1392,16 +1319,13 @@ export default function SystemSettings({
                       ] as { key: keyof SystemSettings; label: string }[]
                     ).map(({ key, label }) => (
                       <div key={key}>
-                        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">
-                          {t('lit.sqlFor')} <code className="rounded bg-[var(--pm-panel)] px-1 font-mono text-[11px]">{label}</code>
-                        </label>
-                        <textarea
+                        <FloatTextAreaField
                           value={(settings[key] as string) || ''}
                           onChange={(e) => handleChange(key, e.target.value)}
                           rows={5}
-                          placeholder={t('lit.leaveEmptyToUseTheBuiltInDefaultSelect')}
-                          className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 font-mono text-xs text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                        />
+                         
+                          className="font-mono text-xs" label={<>{t('lit.sqlFor')} <code className="rounded bg-[var(--pm-panel)] px-1 font-mono text-[11px]">{label}</code></>}
+                          />
                       </div>
                     ))}
                   </div>

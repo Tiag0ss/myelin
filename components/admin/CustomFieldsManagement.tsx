@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatSelectField, FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useState, useEffect } from 'react';
 import { getApiUrl } from '@/lib/api/config';
@@ -355,64 +357,52 @@ export default function CustomFieldsManagement() {
                 </datalist>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.fieldName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={formData.fieldName}
                       onChange={(e) => setFormData({ ...formData, fieldName: e.target.value })}
-                      disabled={editingFieldId !== null}
-                      placeholder={t('lit.eGBudgetcode')}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white ${editingFieldId !== null ? 'border-gray-200 dark:border-gray-700 opacity-60 cursor-not-allowed' : 'border-gray-300 dark:border-gray-600'}`}
-                    />
+                      disabled={editingFieldId !== null} label={t('lit.fieldName')}
+                     
+                     
+                      />
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       Database name: U_{formData.fieldName}
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.displayName')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={formData.displayName}
-                      onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
-                      placeholder={t('lit.eGBudgetCode')}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setFormData({ ...formData, displayName: e.target.value })} label={t('lit.displayName')}
+                     
+                     
+                      />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.group')}
-                    </label>
-                    <input
+                    <FloatTextField
                       type="text"
                       value={formData.groupName}
                       onChange={(e) => setFormData({ ...formData, groupName: e.target.value })}
-                      placeholder={t('lit.eGReleaseTracking')}
-                      list="custom-field-groups"
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                     
+                      list="custom-field-groups" label={t('lit.group')}
+                     
+                      />
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('lit.optionalFieldsInTheSameGroupRenderTogetherInForms')}</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.dataType2')}
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={formData.customTableId ? 'int' : formData.dataType}
                       onChange={(e) => setFormData({ ...formData, dataType: e.target.value })}
-                      disabled={!!formData.customTableId || editingFieldId !== null}
-                      className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white ${(formData.customTableId || editingFieldId !== null) ? 'border-gray-200 dark:border-gray-700 opacity-60 cursor-not-allowed' : 'border-gray-300 dark:border-gray-600'}`}
+                      disabled={!!formData.customTableId || editingFieldId !== null} label={t('lit.dataType2')}
+                     
                     >
                       {AVAILABLE_DATA_TYPES.map((type) => (
                         <option key={type} value={type}>{type}</option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                     {editingFieldId !== null && (
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('lit.dataTypeCannotBeChangedAfterTheFieldIsCreated')}</p>
                     )}
@@ -438,37 +428,30 @@ export default function CustomFieldsManagement() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('common.description')}
-                  </label>
-                  <textarea
+                  <FloatTextAreaField
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder={t('lit.optionalDescriptionOfWhatThisFieldIsUsedFor')}
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                  />
+                   
+                    rows={3} label={t('common.description')}
+                   
+                    />
                 </div>
 
                 {customTables.length > 0 && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t('lit.linkToCustomTable')}
-                      <span className="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">(optional — renders a dropdown in forms)</span>
-                    </label>
-                    <select
+                    <FloatSelectField 
                       value={formData.customTableId ?? ''}
                       onChange={(e) => {
                         const val = e.target.value ? Number(e.target.value) : null;
                         setFormData({ ...formData, customTableId: val, dataType: editingFieldId !== null ? formData.dataType : (val ? 'int' : 'varchar(255)') });
-                      }}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      }} label={<>{t('lit.linkToCustomTable')} <span className="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">(optional — renders a dropdown in forms)</span></>}
+                     
                     >
                       <option value="">— None —</option>
                       {customTables.map((t) => (
                         <option key={t.Id} value={t.Id}>{t.Name}</option>
                       ))}
-                    </select>
+                    </FloatSelectField>
                   </div>
                 )}
 

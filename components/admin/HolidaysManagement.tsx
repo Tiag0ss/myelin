@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextField, FloatLabeledControl, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -331,24 +333,24 @@ export default function HolidaysManagement() {
         </p>
         <div className="flex flex-wrap items-end gap-2">
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.year')}</label>
-            <input
+            <FloatTextField
               type="number"
               value={holidayYear}
-              onChange={(e) => setHolidayYear(parseInt(e.target.value || String(new Date().getFullYear()), 10))}
-              className="w-24 rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-            />
+              onChange={(e) => setHolidayYear(parseInt(e.target.value || String(new Date().getFullYear()), 10))} label={t('lit.year')}
+             
+              />
           </div>
           <div className="min-w-[12rem]">
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.country')}</label>
-            <SearchableSelect
-              value={holidayCountryCode}
-              onChange={(value) => setHolidayCountryCode(value || 'PT')}
-              options={countryOptions}
-              placeholder={t('lit.country')}
-              emptyText=""
-              className="w-full"
-            />
+            <FloatLabeledControl label={t('lit.country')} >
+  <SearchableSelect
+                value={holidayCountryCode}
+                onChange={(value) => setHolidayCountryCode(value || 'PT')}
+                options={countryOptions}
+                placeholder={t('lit.country')}
+                emptyText=""
+                className="w-full"
+              />
+</FloatLabeledControl>
           </div>
         </div>
       </div>
@@ -421,10 +423,10 @@ export default function HolidaysManagement() {
                   {t('lit.noSubdivisionsAvailableForThisCountrySource')}
                 </p>
               ) : (
-                <select
+                <FloatSelectField
                   value={selectedSubdivision}
                   onChange={(e) => setSelectedSubdivision(e.target.value)}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+                  label={t('lit.regionalSubdivision')}
                 >
                   <option value="">— select a region —</option>
                   {subdivisions.map((s) => (
@@ -432,7 +434,7 @@ export default function HolidaysManagement() {
                       {s.name !== s.code ? `${s.name} (${s.code})` : s.code}
                     </option>
                   ))}
-                </select>
+                </FloatSelectField>
               )}
             </div>
             <button
@@ -456,27 +458,24 @@ export default function HolidaysManagement() {
         </div>
         <form onSubmit={handleAddHoliday} className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.date')}</label>
-            <input
+            <FloatTextField
               type="date"
               value={holidayDate}
-              onChange={(e) => setHolidayDate(e.target.value)}
-              className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-            />
+              onChange={(e) => setHolidayDate(e.target.value)} label={t('common.date')}
+             
+              />
           </div>
           <div className="lg:col-span-2">
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.holidayName')}</label>
-            <input
+            <FloatTextField
               type="text"
               value={holidayName}
-              onChange={(e) => setHolidayName(e.target.value)}
-              placeholder={t('lit.eGDiaDoMunicipioDeConstancia')}
-              className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-            />
+              onChange={(e) => setHolidayName(e.target.value)} label={t('lit.holidayName')}
+             
+             
+              />
           </div>
           <div>
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.regionSubdivision')}</label>
-            <select
+            <FloatSelectField 
               value={holidayRegionCode && subdivisions.find((s) => s.code === holidayRegionCode) ? holidayRegionCode : ''}
               onChange={(e) => {
                 const val = e.target.value;
@@ -485,8 +484,8 @@ export default function HolidaysManagement() {
                   setMunicipalitySelectValue('');
                   setMunicipalityNewText('');
                 }
-              }}
-              className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+              }} label={t('lit.regionSubdivision')}
+             
             >
               <option value="">{t('lit.nationalMunicipality')}</option>
               {subdivisions.map((s) => (
@@ -494,49 +493,50 @@ export default function HolidaysManagement() {
                   {s.name !== s.code ? `${s.name} (${s.code})` : s.code}
                 </option>
               ))}
-            </select>
+            </FloatSelectField>
           </div>
           <div className="md:col-span-2 lg:col-span-3">
-            <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('lit.municipalityOptional')}</label>
             {subdivisions.find((s) => s.code === holidayRegionCode) ? (
               <p className="py-1.5 text-xs italic text-[var(--pm-muted)]">
                 {t('lit.notApplicableWhenASubdivisionIsSelected')}
               </p>
             ) : (
               <div className="flex flex-col gap-1.5 sm:flex-row">
-                <select
-                  value={municipalitySelectValue}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setMunicipalitySelectValue(val);
-                    if (val === '__new__') {
-                      setHolidayRegionCode(municipalityNewText);
-                    } else {
-                      setHolidayRegionCode(val);
-                      setMunicipalityNewText('');
-                    }
-                  }}
-                  className="w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
-                >
-                  <option value="">— National (no municipality) —</option>
-                  {existingMunicipalities.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                  <option value="__new__">+ Add new municipality…</option>
-                </select>
+                <div className="min-w-0 flex-1">
+                  <FloatSelectField
+                    value={municipalitySelectValue}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setMunicipalitySelectValue(val);
+                      if (val === '__new__') {
+                        setHolidayRegionCode(municipalityNewText);
+                      } else {
+                        setHolidayRegionCode(val);
+                        setMunicipalityNewText('');
+                      }
+                    }}
+                    label={t('lit.municipalityOptional')}
+                  >
+                    <option value="">— National (no municipality) —</option>
+                    {existingMunicipalities.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                    <option value="__new__">+ Add new municipality…</option>
+                  </FloatSelectField>
+                </div>
                 {municipalitySelectValue === '__new__' && (
-                  <input
+                  <FloatTextField
                     type="text"
                     value={municipalityNewText}
                     onChange={(e) => {
                       setMunicipalityNewText(e.target.value);
                       setHolidayRegionCode(e.target.value);
                     }}
-                    placeholder={t('lit.eGConstancia')}
+                    label={t('lit.eGConstancia')}
                     autoFocus
-                    className="w-full rounded-md border border-[var(--pm-accent)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)] sm:max-w-xs"
+                    className="sm:max-w-xs"
                   />
                 )}
               </div>

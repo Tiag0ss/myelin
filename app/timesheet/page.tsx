@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatTextField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
@@ -1737,50 +1739,38 @@ export default function TimesheetPage() {
                       >
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('common.from')}
-                          </label>
-                          <input
+                          <FloatTextField
                             type="date"
                             value={historyDateFrom}
-                            onChange={(e) => setHistoryDateFrom(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          />
+                            onChange={(e) => setHistoryDateFrom(e.target.value)} label={t('common.from')}
+                           
+                            />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('common.to')}
-                          </label>
-                          <input
+                          <FloatTextField
                             type="date"
                             value={historyDateTo}
-                            onChange={(e) => setHistoryDateTo(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                          />
+                            onChange={(e) => setHistoryDateTo(e.target.value)} label={t('common.to')}
+                           
+                            />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('common.project')}
-                          </label>
-                          <select
+                          <FloatSelectField 
                             value={historyProjectFilter}
-                            onChange={(e) => { setHistoryProjectFilter(e.target.value); setHistoryTaskFilter(''); }}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            onChange={(e) => { setHistoryProjectFilter(e.target.value); setHistoryTaskFilter(''); }} label={t('common.project')}
+                           
                           >
                             <option value="">{t('lit.allProjects2')}</option>
                             {Array.from(new Set(timeEntries.map(e => e.ProjectName || '-'))).sort().map(projectName => (
                               <option key={projectName} value={projectName}>{projectName}</option>
                             ))}
-                          </select>
+                          </FloatSelectField>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            {t('common.task')}
-                          </label>
-                          <select
+                          <FloatSelectField 
                             value={historyTaskFilter}
-                            onChange={(e) => setHistoryTaskFilter(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            onChange={(e) => setHistoryTaskFilter(e.target.value)} label={t('common.task')}
+                           
                           >
                             <option value="">{t('lit.allTasks')}</option>
                             {Array.from(new Set(
@@ -1796,7 +1786,7 @@ export default function TimesheetPage() {
                                 <option key={task.id} value={String(task.id)}>{task.name}</option>
                               );
                             })}
-                          </select>
+                          </FloatSelectField>
                         </div>
                         </div>
                       </CollapsibleFilterPanel>
@@ -2301,44 +2291,40 @@ export default function TimesheetPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.date')}</label>
-                    <input
+                    <FloatTextField
                       type="date"
                       value={editEntry.workDate}
-                      onChange={(e) => setEditEntry({ ...editEntry, workDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setEditEntry({ ...editEntry, workDate: e.target.value })} label={t('common.date')}
+                     
+                      />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.startTime')}</label>
-                      <input
+                      <FloatTextField
                         type="time"
                         value={editEntry.startTime}
-                        onChange={(e) => handleEditTimeChange('startTime', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        onChange={(e) => handleEditTimeChange('startTime', e.target.value)} label={t('lit.startTime')}
+                       
+                        />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.endTime')}</label>
-                      <input
+                      <FloatTextField
                         type="time"
                         value={editEntry.endTime}
-                        onChange={(e) => handleEditTimeChange('endTime', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                      />
+                        onChange={(e) => handleEditTimeChange('endTime', e.target.value)} label={t('lit.endTime')}
+                       
+                        />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.hours')}</label>
-                    <input
+                    <FloatTextField
                       type="number"
                       min="0"
                       step="0.25"
                       value={editEntry.hours}
-                      onChange={(e) => setEditEntry({ ...editEntry, hours: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                    />
+                      onChange={(e) => setEditEntry({ ...editEntry, hours: e.target.value })} label={t('common.hours')}
+                     
+                      />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.description')}</label>

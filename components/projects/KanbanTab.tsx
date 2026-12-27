@@ -2,11 +2,14 @@
 import { useI18n } from '@/lib/i18n/provider';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@tiag0ss/tsui';
+import { KanbanBoard, type KanbanItem, type KanbanMovePayload } from '@tiag0ss/tsui/kanban';
 import { Task } from '@/lib/api/tasks';
 import { Project } from '@/lib/api/projects';
 import { statusValuesApi, StatusValue } from '@/lib/api/statusValues';
 import { tasksApi } from '@/lib/api/tasks';
 import { TaskTypeIconMark } from '@/lib/taskTypeIcons';
+import { decimalHoursToHMS } from '@/lib/formatHours';
 import {
   filterVisibleStatuses,
   getHiddenStatusIdsForOrg,
@@ -24,7 +27,7 @@ import { SearchableSelect } from '@/components/projects/ProjectInlineFields';
 import { useColorVision } from '@/hooks/useColorVision';
 
 export function KanbanTab({
-tasks,
+  tasks,
   project,
   onTaskUpdated,
   onError,
@@ -45,14 +48,10 @@ tasks,
   canManage: boolean;
 }) {
   const { t } = useI18n();
-
   const { pillStyle, borderLeftStyle } = useColorVision();
   const [taskStatuses, setTaskStatuses] = useState<StatusValue[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [draggedOverTask, setDraggedOverTask] = useState<number | null>(null);
-  // Local copy of tasks for optimistic drag-and-drop ordering
   const [localTasks, setLocalTasks] = useState<Task[]>(tasks);
-  const draggedTaskId = useRef<number | null>(null);
   const [hiddenStatusesByOrg, setHiddenStatusesByOrg] = useState<HiddenStatusesByOrg>({});
   const [statusPickerOpen, setStatusPickerOpen] = useState(false);
   const statusPickerRef = useRef<HTMLDivElement | null>(null);
@@ -60,7 +59,6 @@ tasks,
 
   const assigneeOptions = useMemo(() => buildKanbanAssigneeOptions(localTasks), [localTasks]);
 
-  // Sync when parent refreshes tasks
   useEffect(() => {
     setLocalTasks(tasks);
   }, [tasks]);
@@ -82,19 +80,18 @@ tasks,
   }, [statusPickerOpen]);
 
   useEffect(() => {
-    loadTaskStatuses();
-  }, [project.OrganizationId]);
-
-  const loadTaskStatuses = async () => {
-    try {
-      const res = await statusValuesApi.getTaskStatuses(project.OrganizationId, token);
-      setTaskStatuses(res.statuses);
-    } catch (err) {
-      console.error('Failed to load task statuses:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    const loadTaskStatuses = async () => {
+      try {
+        const res = await statusValuesApi.getTaskStatuses(project.OrganizationId, token);
+        setTaskStatuses(res.statuses);
+      } catch (err) {
+        console.error('Failed to load task statuses:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    void loadTaskStatuses();
+  }, [project.OrganizationId, token]);
 
   const toggleStatusVisibility = (statusId: number, visible: boolean) => {
     setHiddenStatusesByOrg((prev) => {
@@ -104,141 +101,86 @@ tasks,
     });
   };
 
-  const getTasksByStatus = (statusId: number) => {
-    return localTasks
-      .filter((task) => task.Status === statusId && taskMatchesKanbanAssignee(task, filterAssignee))
-      .sort((a, b) => a.DisplayOrder - b.DisplayOrder);
-  };
-
-  const handleDragStart = (e: React.DragEvent, taskId: number) => {
-    e.dataTransfer.setData('taskId', taskId.toString());
-    e.dataTransfer.effectAllowed = 'move';
-    draggedTaskId.current = taskId;
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-
-  const handleDragOverTask = (e: React.DragEvent, taskId: number) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDraggedOverTask(taskId);
-  };
-
-  const handleDragLeave = () => {
-    setDraggedOverTask(null);
-  };
-
-  // Drop onto a specific task card — reorder within column (or move + reorder cross-column)
-  const handleDropOnTask = async (e: React.DragEvent, targetTask: Task) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDraggedOverTask(null);
-
-    const srcId = parseInt(e.dataTransfer.getData('taskId'));
-    if (!srcId || srcId === targetTask.Id) return;
-
-    const srcTask = localTasks.find(t => t.Id === srcId);
+  const persistMove = async (payload: KanbanMovePayload) => {
+    const srcId = Number(payload.itemId);
+    const srcTask = localTasks.find((task) => task.Id === srcId);
     if (!srcTask) return;
 
-    const newStatus = targetTask.Status;
+    const newStatus = Number(payload.toColumnId);
+    const columnTasks = payload.items
+      .filter((item) => item.columnId === payload.toColumnId)
+      .map((item) => localTasks.find((task) => String(task.Id) === item.id))
+      .filter((task): task is Task => !!task);
 
-    // Build the new ordered list for the target column
-    const columnTasks = localTasks
-      .filter(t => t.Status === newStatus && t.Id !== srcId)
-      .sort((a, b) => a.DisplayOrder - b.DisplayOrder);
-
-    const targetIdx = columnTasks.findIndex(t => t.Id === targetTask.Id);
-    columnTasks.splice(targetIdx, 0, { ...srcTask, Status: newStatus });
-
-    // Assign clean gap-based display orders (10, 20, 30, …)
-    const updates = columnTasks.map((t, i) => ({
-      taskId: t.Id,
-      displayOrder: (i + 1) * 10,
-      status: newStatus ?? undefined,
+    const updates = columnTasks.map((task, index) => ({
+      taskId: task.Id,
+      displayOrder: (index + 1) * 10,
+      status: newStatus,
     }));
 
-    // Optimistic local update
     const prev = localTasks;
-    setLocalTasks(current => {
-      const updated = columnTasks.map((t, i) => ({ ...t, Status: newStatus, DisplayOrder: (i + 1) * 10 }));
-      return [...current.filter(t => t.Status !== newStatus && t.Id !== srcId), ...updated];
+    setLocalTasks((current) => {
+      const movedIds = new Set(columnTasks.map((task) => task.Id));
+      const updated = columnTasks.map((task, index) => ({
+        ...task,
+        Status: newStatus,
+        DisplayOrder: (index + 1) * 10,
+      }));
+      return [...current.filter((task) => !movedIds.has(task.Id)), ...updated];
     });
 
     try {
       await tasksApi.reorderKanban(updates, token);
       onError('');
-      // Only trigger full reload if status changed (so other views stay accurate)
       if (srcTask.Status !== newStatus) onTaskUpdated();
-    } catch (err: any) {
-      setLocalTasks(prev); // rollback
-      onError(err?.message || t('lit.failedToReorderTasks'));
-    }
-  };
-
-  // Drop onto empty column area — move card to end of that column
-  const handleDrop = async (e: React.DragEvent, newStatusId: number) => {
-    e.preventDefault();
-    setDraggedOverTask(null);
-
-    const srcId = parseInt(e.dataTransfer.getData('taskId'));
-    const srcTask = localTasks.find(t => t.Id === srcId);
-    if (!srcTask || srcTask.Status === newStatusId) return;
-
-    const colTasks = localTasks
-      .filter(t => t.Status === newStatusId)
-      .sort((a, b) => a.DisplayOrder - b.DisplayOrder);
-
-    const newOrder = (colTasks.length + 1) * 10;
-
-    // Optimistic local update
-    const prev = localTasks;
-    setLocalTasks(current =>
-      current.map(t => t.Id === srcId ? { ...t, Status: newStatusId, DisplayOrder: newOrder } : t)
-    );
-
-    try {
-      await tasksApi.reorderKanban([{ taskId: srcId, displayOrder: newOrder, status: newStatusId }], token);
-      onError('');
-      onTaskUpdated();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setLocalTasks(prev);
-      onError(err?.message || t('lit.failedToMoveTask'));
+      onError(err instanceof Error ? err.message : t('lit.failedToReorderTasks'));
     }
-  };
-
-  const getPriorityBorder = (task: Task) => {
-    return borderLeftStyle(task.PriorityColor) ?? { borderLeft: '4px solid #d1d5db' };
   };
 
   if (isLoading) {
-    return <div className="text-center py-12">{t('common.loading')}</div>;
+    return <div className="py-12 text-center">{t('common.loading')}</div>;
   }
 
   const allStatuses =
     taskStatuses.length > 0
       ? [...taskStatuses].sort((a, b) => a.SortOrder - b.SortOrder)
-      : ([{ Id: -1, StatusName: 'To Do', SortOrder: 0 }, { Id: -2, StatusName: 'In Progress', SortOrder: 1 }, { Id: -3, StatusName: 'Done', SortOrder: 2 }] as StatusValue[]);
+      : ([
+          { Id: -1, StatusName: 'To Do', SortOrder: 0 },
+          { Id: -2, StatusName: 'In Progress', SortOrder: 1 },
+          { Id: -3, StatusName: 'Done', SortOrder: 2 },
+        ] as StatusValue[]);
 
   const hiddenIds = getHiddenStatusIdsForOrg(hiddenStatusesByOrg, project.OrganizationId);
   const statuses = filterVisibleStatuses(allStatuses, hiddenIds);
   const hiddenCount = allStatuses.length - statuses.length;
-  const columnsPerRow = Math.min(Math.max(statuses.length, 1), 6);
+
+  const items: KanbanItem[] = localTasks
+    .filter((task) => task.Status != null && taskMatchesKanbanAssignee(task, filterAssignee))
+    .filter((task) => statuses.some((status) => status.Id === task.Status))
+    .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
+    .map((task) => ({
+      id: String(task.Id),
+      columnId: String(task.Status),
+      title: task.TaskName,
+      subtitle: task.Description ? task.Description.replace(/<[^>]*>/g, '').trim() : undefined,
+      color: task.PriorityColor || undefined,
+      meta: { task },
+    }));
 
   return (
-    <div className="h-[calc(100vh-220px)] min-h-[560px] flex flex-col">
+    <div className="flex h-[calc(100vh-220px)] min-h-[560px] flex-col">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
           <div ref={statusPickerRef} className="relative min-w-[160px]">
-            <span className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+            <span className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
               {t('lit.statuses')}
             </span>
             <button
               type="button"
               onClick={() => setStatusPickerOpen((open) => !open)}
-              className="w-full min-w-[10rem] h-9 px-3 rounded-lg text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-left"
+              className="h-9 w-full min-w-[10rem] rounded-lg border border-gray-300 bg-white px-3 text-left text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
               aria-expanded={statusPickerOpen}
               aria-haspopup="dialog"
             >
@@ -248,7 +190,7 @@ tasks,
               <div
                 role="dialog"
                 aria-label={t('lit.kanbanStatusVisibility')}
-                className="absolute z-30 mt-1 w-72 max-h-72 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-lg p-2"
+                className="absolute z-30 mt-1 max-h-72 w-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-600 dark:bg-gray-800"
               >
                 <p className="px-1 pb-2 text-[11px] text-gray-500 dark:text-gray-400">
                   {t('lit.chooseWhichStatusColumnsToShow')}
@@ -258,7 +200,7 @@ tasks,
                   return (
                     <label
                       key={`project-kanban-status-toggle-${status.Id}`}
-                      className="flex items-center gap-2 px-1 py-1.5 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/60 rounded cursor-pointer"
+                      className="flex cursor-pointer items-center gap-2 rounded px-1 py-1.5 text-sm text-gray-800 hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-gray-700/60"
                     >
                       <input
                         type="checkbox"
@@ -278,8 +220,8 @@ tasks,
             )}
           </div>
 
-          <div className="min-w-[12rem] w-56">
-            <span className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+          <div className="w-56 min-w-[12rem]">
+            <span className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
               {t('lit.assignee')}
             </span>
             <SearchableSelect
@@ -296,158 +238,114 @@ tasks,
         </div>
 
         {canCreate && (
-          <button
-            onClick={onCreateTask}
-            className="h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium inline-flex items-center gap-2"
-          >
-            <span className="text-base leading-none">+</span>
-            {t('lit.newTask')}
-          </button>
+          <Button onClick={onCreateTask}>
+            + {t('lit.newTask')}
+          </Button>
         )}
       </div>
 
       {statuses.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-gray-300 dark:border-gray-600 p-8 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-gray-300 p-8 text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400">
           {t('lit.noStatusColumnsVisibleUseStatusesToShowAtLeastOneColumn')}
         </div>
       ) : (
-      <div className="w-full overflow-x-auto flex-1 min-h-0">
-        <div
-          className="grid gap-4 h-full"
-          style={{ gridTemplateColumns: `repeat(${columnsPerRow}, minmax(260px, 1fr))` }}
-        >
-        {statuses.map((status) => (
-          <div
-            key={status.Id}
-            className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 h-full min-h-0 flex flex-col overflow-hidden"
-            onDragOver={handleDragOver}
-            onDrop={(e) => handleDrop(e, status.Id)}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-gray-900 dark:text-white"
-                style={status.ColorCode ? { color: status.ColorCode } : undefined}
-              >
-                {status.StatusName}
-              </h3>
-              <span className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-semibold px-2 py-1 rounded-full">
-                {getTasksByStatus(status.Id).length}
-              </span>
-            </div>
-
-            <div className="space-y-3 flex-1 overflow-y-auto pr-1">
-              {getTasksByStatus(status.Id).map((task) => {
-                const subtasks = tasks.filter(t => t.ParentTaskId === task.Id);
-                const completedSubtasks = subtasks.filter(t => t.StatusIsClosed === 1).length;
-                const parentTask = task.ParentTaskId ? tasks.find(t => t.Id === task.ParentTaskId) : null;
-                const isDraggedOver = draggedOverTask === task.Id;
-                
-                return (
-                  <div
-                    key={task.Id}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, task.Id)}
-                    onDragOver={(e) => handleDragOverTask(e, task.Id)}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDropOnTask(e, task)}
-                    onClick={canManage ? () => onEditTask(task) : undefined}
-                    className={`bg-white dark:bg-gray-700 rounded-lg p-3 shadow-sm ${canManage ? 'cursor-pointer hover:shadow-md' : 'cursor-default'} transition-all ${
-                      isDraggedOver ? 'border-2 border-blue-500 border-dashed' : ''
-                    }`}
-                    style={getPriorityBorder(task)}
-                  >
-                    {/* Parent Task Reference */}
-                    {parentTask && (
-                      <div className="mb-2 pb-2 border-b border-gray-200 dark:border-gray-600">
-                        <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                          <span>↳</span>
-                          <span className="font-medium">{t('lit.subtaskOf')}</span>
-                          <span className="text-blue-600 dark:text-blue-400 truncate">{parentTask.TaskName}</span>
-                        </div>
+        <div className="min-h-0 flex-1">
+          <KanbanBoard
+            columns={statuses.map((status) => ({
+              id: String(status.Id),
+              label: status.StatusName,
+              color: status.ColorCode || undefined,
+            }))}
+            items={items}
+            showToolbar={false}
+            showColumnPicker={false}
+            canDrag={() => canManage}
+            onItemClick={(item) => {
+              const task = localTasks.find((row) => String(row.Id) === item.id);
+              if (task && canManage) onEditTask(task);
+            }}
+            onItemMove={(payload) => {
+              void persistMove(payload);
+            }}
+            renderCard={(item) => {
+              const task = item.meta?.task as Task | undefined;
+              if (!task) return item.title;
+              const subtasks = tasks.filter((row) => row.ParentTaskId === task.Id);
+              const completedSubtasks = subtasks.filter((row) => row.StatusIsClosed === 1).length;
+              const parentTask = task.ParentTaskId ? tasks.find((row) => row.Id === task.ParentTaskId) : null;
+              return (
+                <div style={borderLeftStyle(task.PriorityColor) ?? { borderLeft: '4px solid #d1d5db' }}>
+                  {parentTask && (
+                    <div className="mb-2 border-b border-gray-200 pb-2 dark:border-gray-600">
+                      <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                        <span>↳</span>
+                        <span className="font-medium">{t('lit.subtaskOf')}</span>
+                        <span className="truncate text-blue-600 dark:text-blue-400">{parentTask.TaskName}</span>
                       </div>
-                    )}
-
-                    <h4 className="font-semibold text-gray-900 dark:text-white text-sm mb-2 flex items-center gap-1.5 min-w-0">
-                      <TaskTypeIconMark
-                        name={task.TaskTypeName}
-                        iconSvg={task.TaskTypeIconSvg}
-                        color={task.TaskTypeColor}
-                        className="w-3.5 h-3.5"
-                      />
-                      <span className="truncate">{task.TaskName}</span>
-                    </h4>
-                    
-                    {task.Description && (() => {
-                      const plainText = task.Description.replace(/<[^>]*>/g, '').trim();
-                      return plainText ? (
-                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-2 line-clamp-2">
-                          {plainText}
-                        </p>
-                      ) : null;
-                    })()}
-
-                    <div className="flex items-center flex-wrap gap-2 text-xs mb-2">
-                      <span className="px-2 py-1 rounded"
-                        style={pillStyle(task.PriorityColor, { alpha: '20' })}
-                      >
-                        {task.PriorityName || t('lit.noPriority')}
-                      </span>
-                      
-                      {task.EstimatedHours && (
-                        <span className="text-gray-500 dark:text-gray-400">
-                          ⏱️ {task.EstimatedHours}h
-                        </span>
-                      )}
-                      
-                      {task.DueDate && (
-                        <span className="text-gray-500 dark:text-gray-400">
-                          📅 {new Date(task.DueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                        </span>
-                      )}
                     </div>
-
-                    {/* Show subtask progress only for parent tasks */}
-                    {!task.ParentTaskId && subtasks.length > 0 && (
-                      <div className="mt-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-green-500 transition-all"
-                              style={{ width: `${(completedSubtasks / subtasks.length) * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">
-                            {completedSubtasks}/{subtasks.length}
-                          </span>
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          📌 {subtasks.length} subtask{subtasks.length !== 1 ? 's' : ''}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Assignees */}
-                    {(task.Assignees && task.Assignees.length > 0) ? (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {task.Assignees.map((a: any) => (
-                          <span key={a.UserId} className="inline-flex items-center text-xs text-gray-600 dark:text-gray-400">
-                            👤 {a.Username}
-                          </span>
-                        ))}
-                      </div>
-                    ) : task.AssigneeName ? (
-                      <div className="text-xs text-gray-600 dark:text-gray-400">
-                        👤 {task.AssigneeName}
-                      </div>
+                  )}
+                  <h4 className="mb-2 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white">
+                    <TaskTypeIconMark
+                      name={task.TaskTypeName}
+                      iconSvg={task.TaskTypeIconSvg}
+                      color={task.TaskTypeColor}
+                      className="h-3.5 w-3.5"
+                    />
+                    <span className="truncate">{task.TaskName}</span>
+                  </h4>
+                  {item.subtitle ? (
+                    <p className="mb-2 line-clamp-2 text-xs text-gray-600 dark:text-gray-400">{item.subtitle}</p>
+                  ) : null}
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded px-2 py-1" style={pillStyle(task.PriorityColor, { alpha: '20' })}>
+                      {task.PriorityName || t('lit.noPriority')}
+                    </span>
+                    {task.EstimatedHours ? (
+                      <span className="text-gray-500 dark:text-gray-400">
+                        {decimalHoursToHMS(Number(task.EstimatedHours))}
+                      </span>
                     ) : null}
-
+                    {task.DueDate ? (
+                      <span className="text-gray-500 dark:text-gray-400">
+                        {new Date(task.DueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      </span>
+                    ) : null}
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+                  {!task.ParentTaskId && subtasks.length > 0 && (
+                    <div className="mb-2 mt-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-600">
+                          <div
+                            className="h-full bg-green-500 transition-all"
+                            style={{ width: `${(completedSubtasks / subtasks.length) * 100}%` }}
+                          />
+                        </div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {completedSubtasks}/{subtasks.length}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  {task.Assignees && task.Assignees.length > 0 ? (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {task.Assignees.map((assignee) => (
+                        <span key={assignee.UserId} className="inline-flex items-center text-xs text-gray-600 dark:text-gray-400">
+                          {assignee.Username}
+                        </span>
+                      ))}
+                    </div>
+                  ) : task.AssigneeName ? (
+                    <div className="text-xs text-gray-600 dark:text-gray-400">{task.AssigneeName}</div>
+                  ) : null}
+                </div>
+              );
+            }}
+            labels={{
+              search: t('lit.search'),
+              allColumns: t('lit.allStatuses'),
+            }}
+          />
         </div>
-      </div>
       )}
     </div>
   );

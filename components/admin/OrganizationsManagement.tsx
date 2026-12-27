@@ -2,6 +2,9 @@
 
 
 
+
+import { FloatSelectField, FloatTextField, FloatTextAreaField } from '@/components/FloatFields';
+import { InputGroup, InputGroupAddon, TextBox } from '@tiag0ss/tsui';
 import { useI18n } from '@/lib/i18n/provider';
 import { getApiUrl } from '@/lib/api/config';
 
@@ -567,57 +570,55 @@ export default function OrganizationsManagement() {
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         <div>
-          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.search')}</label>
-          <div className="relative">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
+          <InputGroup>
+            <InputGroupAddon>
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </InputGroupAddon>
+            <TextBox
+              type="search"
               placeholder={t('lit.filterOrganizations')}
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              aria-label={t('common.search')}
             />
-          </div>
+          </InputGroup>
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('lit.role')}</label>
-          <select
+          <FloatSelectField 
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+            onChange={(e) => setRoleFilter(e.target.value)} label={t('lit.role')}
+           
           >
             <option value="all">{t('lit.allRoles')}</option>
             {availableRoles.map((role) => (
               <option key={role} value={role}>{role}</option>
             ))}
-          </select>
+          </FloatSelectField>
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('common.projects')}</label>
-          <select
+          <FloatSelectField 
             value={projectFilter}
-            onChange={(e) => setProjectFilter(e.target.value as OrgProjectFilter)}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+            onChange={(e) => setProjectFilter(e.target.value as OrgProjectFilter)} label={t('common.projects')}
+           
           >
             <option value="all">{t('common.all')}</option>
             <option value="with-projects">{t('lit.withProjects2')}</option>
             <option value="without-projects">{t('lit.withoutProjects')}</option>
-          </select>
+          </FloatSelectField>
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider">{t('lit.openTickets')}</label>
-          <select
+          <FloatSelectField 
             value={ticketFilter}
             onChange={(e) => setTicketFilter(e.target.value as OrgTicketFilter)}
-            disabled={!internalTicketsEnabled}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:opacity-50 focus:ring-2 focus:ring-blue-500"
+            disabled={!internalTicketsEnabled} label={t('lit.openTickets')}
+           
           >
             <option value="all">{t('common.all')}</option>
             <option value="with-open">{t('lit.withOpenTickets')}</option>
             <option value="without-open">{t('lit.withoutOpenTickets')}</option>
-          </select>
+          </FloatSelectField>
         </div>
       </div>
       {hasActiveFilters && (
@@ -1264,44 +1265,35 @@ function EditOrganizationModal({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.organizationName2')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.enterOrganizationName')}
-              />
+                required label={t('lit.organizationName2')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.abbreviation')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.abbreviation}
                 onChange={(e) => setFormData({ ...formData, abbreviation: e.target.value })}
-                maxLength={10}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.eGAcme')}
-              />
+                maxLength={10} label={t('lit.abbreviation')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('common.description')}
-              </label>
-              <textarea
+              <FloatTextAreaField
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.enterOrganizationDescription')}
-              />
+                rows={4} label={t('common.description')}
+               
+               
+                />
             </div>
 
             <CustomFieldsFormSection
@@ -1409,44 +1401,35 @@ function CreateOrganizationModal({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.organizationName2')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.enterOrganizationName')}
-              />
+                required label={t('lit.organizationName2')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('lit.abbreviation')}
-              </label>
-              <input
+              <FloatTextField
                 type="text"
                 value={formData.abbreviation}
                 onChange={(e) => setFormData({ ...formData, abbreviation: e.target.value })}
-                maxLength={10}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.eGAcme')}
-              />
+                maxLength={10} label={t('lit.abbreviation')}
+               
+               
+                />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('common.description')}
-              </label>
-              <textarea
+              <FloatTextAreaField
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder={t('lit.enterOrganizationDescription')}
-              />
+                rows={4} label={t('common.description')}
+               
+               
+                />
             </div>
 
             <CustomFieldsFormSection

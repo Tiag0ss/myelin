@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatTextAreaField, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { sanitizeRichTextHtml } from '@/lib/sanitizeHtml';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
@@ -1042,12 +1044,11 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
                 <p className="text-sm text-gray-500">{t('lit.noVersionsYet')}</p>
               ) : (
                 <div className="space-y-2">
-                  <input
+                  <FloatTextField
                     type="text"
                     value={versionListSearch}
                     onChange={(e) => setVersionListSearch(e.target.value)}
-                    placeholder={t('lit.searchVersions')}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    label={t('lit.searchVersions')}
                   />
                   {filteredProductVersions.length === 0 ? (
                     <p className="text-sm text-gray-500 py-4 text-center">{t('lit.noResultsFound')}</p>
@@ -1292,23 +1293,21 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
         {activeTab === 'settings' && permissions?.canManageProducts && (
           <form onSubmit={handleSaveSettings} className="max-w-xl bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('lit.name')}</label>
-              <input
+              <FloatTextField
                 type="text"
                 value={editForm.Name}
                 onChange={(e) => setEditForm({ ...editForm, Name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                required
-              />
+               
+                required label={t('lit.name')}
+                />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('common.description')}</label>
-              <textarea
+              <FloatTextAreaField
                 value={editForm.Description}
                 onChange={(e) => setEditForm({ ...editForm, Description: e.target.value })}
-                rows={4}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
+                rows={4} label={t('common.description')}
+               
+                />
             </div>
             <label className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input
@@ -1361,46 +1360,42 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium mb-1">{t('lit.versionNumber')} *</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={versionForm.VersionNumber}
                     onChange={(e) => setVersionForm({ ...versionForm, VersionNumber: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-                    required
-                  />
+                   
+                    required label={<>{t('lit.versionNumber')} *</>}
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">{t('lit.versionName')}</label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={versionForm.VersionName}
-                    onChange={(e) => setVersionForm({ ...versionForm, VersionName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-                  />
+                    onChange={(e) => setVersionForm({ ...versionForm, VersionName: e.target.value })} label={t('lit.versionName')}
+                   
+                    />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">{t('lit.status')}</label>
-                  <select
+                  <FloatSelectField 
                     value={versionForm.Status}
-                    onChange={(e) => setVersionForm({ ...versionForm, Status: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+                    onChange={(e) => setVersionForm({ ...versionForm, Status: e.target.value })} label={t('lit.status')}
+                   
                   >
                     {VERSION_STATUSES.map((status) => (
                       <option key={status} value={status}>
                         {status}
                       </option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">{t('lit.releaseDate')}</label>
-                  <input
+                  <FloatTextField
                     type="date"
                     value={versionForm.ReleaseDate}
-                    onChange={(e) => setVersionForm({ ...versionForm, ReleaseDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
-                  />
+                    onChange={(e) => setVersionForm({ ...versionForm, ReleaseDate: e.target.value })} label={t('lit.releaseDate')}
+                   
+                    />
                 </div>
               </div>
 

@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import TaskFormVisibilitySettingsPanel, {
@@ -80,11 +82,10 @@ export default function ProfileTaskFormVisibility({
   return (
     <div className="space-y-3">
       <div>
-        <label className="mb-0.5 block text-xs font-medium text-[var(--pm-muted)]">{t('common.organization')}</label>
-        <select
+        <FloatSelectField 
           value={organizationId ?? ''}
-          onChange={(e) => setOrganizationId(Number(e.target.value))}
-          className="w-full max-w-md rounded-md border border-[var(--pm-border)] bg-[var(--pm-surface)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]"
+          onChange={(e) => setOrganizationId(Number(e.target.value))} label={t('common.organization')}
+         
         >
           {organizations.map((org) => (
             <option key={org.Id} value={org.Id}>
@@ -92,7 +93,7 @@ export default function ProfileTaskFormVisibility({
               {org.Abbreviation ? ` (${org.Abbreviation})` : ''}
             </option>
           ))}
-        </select>
+        </FloatSelectField>
         <p className="mt-0.5 text-[11px] text-[var(--pm-muted)]">
           {t('lit.personalOverridesArePerOrganizationCascadeYourOverrideOrganizationGlobal')}
         </p>

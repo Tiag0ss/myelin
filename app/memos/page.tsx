@@ -1,5 +1,7 @@
 'use client';
 
+
+import { FloatTextField, FloatSelectField, FloatLabeledControl } from '@/components/FloatFields';
 /* Migrated into AppShell — Navbar removed; chrome from AuthenticatedAppGate */
 import { useAuth } from '@/contexts/AuthContext';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -520,13 +522,11 @@ function MemosPageContent() {
 
               {/* Visibility Filter */}
               <div className="mt-6">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{t('common.search')}</h3>
-                <input
+                <FloatTextField
                   type="text"
                   value={filterText}
                   onChange={(e) => setFilterText(e.target.value)}
-                  placeholder={t('lit.searchTitleContentTags')}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  label={t('lit.searchTitleContentTags')}
                 />
               </div>
 
@@ -850,32 +850,26 @@ function MemosPageContent() {
               <div className="space-y-4">
                 {/* Title */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.title')} <span className="text-red-500">*</span>
-                  </label>
-                  <input
+                  <FloatTextField
                     type="text"
                     value={memoForm.title}
-                    onChange={(e) => setMemoForm(prev => ({ ...prev, title: e.target.value }))}
-                    placeholder={t('lit.enterMemoTitle')}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-                  />
+                    onChange={(e) => setMemoForm(prev => ({ ...prev, title: e.target.value }))} label={<>{t('lit.title')} <span className="text-red-500">*</span></>}
+                   
+                   
+                    />
                 </div>
 
                 {/* Visibility */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.visibility')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={memoForm.visibility}
-                    onChange={(e) => setMemoForm(prev => ({ ...prev, visibility: e.target.value as any }))}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    onChange={(e) => setMemoForm(prev => ({ ...prev, visibility: e.target.value as any }))} label={t('lit.visibility')}
+                   
                   >
                     <option value="private">🔒 Private</option>
                     <option value="organizations">👥 My Organizations</option>
                     <option value="public">🌍 Public</option>
-                  </select>
+                  </FloatSelectField>
                 </div>
 
                 {/* Content */}
@@ -892,28 +886,27 @@ function MemosPageContent() {
 
                 {/* Tags */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.tags')}
-                  </label>
                   <div className="space-y-3">
-                    <SearchableMultiSelect
-                      values={memoForm.tags}
-                      onChange={(values) => {
-                        const normalized = Array.from(
-                          new Set(
-                            values
-                              .map((value) => normalizeMemoTag(String(value)))
-                              .filter(Boolean)
-                          )
-                        );
-                        setMemoForm(prev => ({ ...prev, tags: normalized }));
-                      }}
-                      options={memoTagOptions}
-                      placeholder={t('lit.selectExistingTags')}
-                      allowCreate
-                      createLabel={t('lit.addTag')}
-                      onCreateOption={addTag}
-                    />
+                    <FloatLabeledControl label={t('lit.tags')}>
+                      <SearchableMultiSelect
+                        values={memoForm.tags}
+                        onChange={(values) => {
+                          const normalized = Array.from(
+                            new Set(
+                              values
+                                .map((value) => normalizeMemoTag(String(value)))
+                                .filter(Boolean)
+                            )
+                          );
+                          setMemoForm(prev => ({ ...prev, tags: normalized }));
+                        }}
+                        options={memoTagOptions}
+                        placeholder={t('lit.selectExistingTags')}
+                        allowCreate
+                        createLabel={t('lit.addTag')}
+                        onCreateOption={addTag}
+                      />
+                    </FloatLabeledControl>
                   </div>
                   <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                     {t('lit.selectExistingTagsOrTypeInTheSearchBoxToAddANewOne')}
@@ -938,25 +931,24 @@ function MemosPageContent() {
 
                 {/* Related Memos */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    {t('lit.relatedMemos2')}
-                  </label>
                   <div className="space-y-3">
-                    <SearchableMultiSelect
-                      values={memoForm.relatedMemoIds.map((memoId) => String(memoId))}
-                      onChange={(values) => {
-                        const relatedMemoIds = Array.from(
-                          new Set(
-                            values
-                              .map((value) => Number(value))
-                              .filter((value) => Number.isInteger(value) && value > 0)
-                          )
-                        );
-                        setMemoForm(prev => ({ ...prev, relatedMemoIds }));
-                      }}
-                      options={relatedMemoOptions}
-                      placeholder={t('lit.selectRelatedMemos')}
-                    />
+                    <FloatLabeledControl label={t('lit.relatedMemos2')}>
+                      <SearchableMultiSelect
+                        values={memoForm.relatedMemoIds.map((memoId) => String(memoId))}
+                        onChange={(values) => {
+                          const relatedMemoIds = Array.from(
+                            new Set(
+                              values
+                                .map((value) => Number(value))
+                                .filter((value) => Number.isInteger(value) && value > 0)
+                            )
+                          );
+                          setMemoForm(prev => ({ ...prev, relatedMemoIds }));
+                        }}
+                        options={relatedMemoOptions}
+                        placeholder={t('lit.selectRelatedMemos')}
+                      />
+                    </FloatLabeledControl>
                   </div>
                   <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                     {t('lit.linkedMemosWillAppearBelowThisMemoAndCanBeClickedToOpen')}

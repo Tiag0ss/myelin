@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatLabeledControl, FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import PageLoadingSkeleton from '@/components/PageLoadingSkeleton';
 import AddonPageChrome from '@/components/addons/AddonPageChrome';
@@ -1052,51 +1054,44 @@ export default function UserDetailPage() {
             </div>
             <form onSubmit={handleAddMembership} className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.organization')}
-                </label>
-                <SearchableSelect
-                  value={addForm.organizationId}
-                  onChange={(value) => {
-                    setAddForm(prev => ({ ...prev, organizationId: value, permissionGroupId: '' }));
-                    if (value) loadPermissionGroups(parseInt(value));
-                  }}
-                  options={availableOrganizations.map(org => ({ value: org.Id, label: org.Name }))}
-                  placeholder={t('lit.selectOrganization3')}
-                  emptyText={t('lit.noOrganizationsAvailable')}
-                />
+                <FloatLabeledControl label={t('lit.organization')} >
+  <SearchableSelect
+                    value={addForm.organizationId}
+                    onChange={(value) => {
+                      setAddForm(prev => ({ ...prev, organizationId: value, permissionGroupId: '' }));
+                      if (value) loadPermissionGroups(parseInt(value));
+                    }}
+                    options={availableOrganizations.map(org => ({ value: org.Id, label: org.Name }))}
+                    placeholder={t('lit.selectOrganization3')}
+                    emptyText={t('lit.noOrganizationsAvailable')}
+                  />
+</FloatLabeledControl>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.role')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={addForm.role}
-                  onChange={(e) => setAddForm(prev => ({ ...prev, role: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  onChange={(e) => setAddForm(prev => ({ ...prev, role: e.target.value }))} label={t('lit.role')}
+                 
                 >
                   {ROLES.map(role => (
                     <option key={role} value={role}>{role}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
 
               {addForm.organizationId && permissionGroups[parseInt(addForm.organizationId)]?.length > 0 && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.permissionGroup')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={addForm.permissionGroupId}
-                    onChange={(e) => setAddForm(prev => ({ ...prev, permissionGroupId: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    onChange={(e) => setAddForm(prev => ({ ...prev, permissionGroupId: e.target.value }))} label={t('lit.permissionGroup')}
+                   
                   >
                     <option value="">{t('common.none')}</option>
                     {permissionGroups[parseInt(addForm.organizationId)]?.map(pg => (
                       <option key={pg.Id} value={pg.Id}>{pg.GroupName}</option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
               )}
 
@@ -1149,35 +1144,29 @@ export default function UserDetailPage() {
             </div>
             <form onSubmit={handleSaveMembership} className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  {t('lit.role')}
-                </label>
-                <select
+                <FloatSelectField 
                   value={editForm.role}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, role: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  onChange={(e) => setEditForm(prev => ({ ...prev, role: e.target.value }))} label={t('lit.role')}
+                 
                 >
                   {ROLES.map(role => (
                     <option key={role} value={role}>{role}</option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
 
               {permissionGroups[editingMembership.OrganizationId]?.length > 0 && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('lit.permissionGroup')}
-                  </label>
-                  <select
+                  <FloatSelectField 
                     value={editForm.permissionGroupId}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, permissionGroupId: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    onChange={(e) => setEditForm(prev => ({ ...prev, permissionGroupId: e.target.value }))} label={t('lit.permissionGroup')}
+                   
                   >
                     <option value="">{t('common.none')}</option>
                     {permissionGroups[editingMembership.OrganizationId]?.map(pg => (
                       <option key={pg.Id} value={pg.Id}>{pg.GroupName}</option>
                     ))}
-                  </select>
+                  </FloatSelectField>
                 </div>
               )}
 

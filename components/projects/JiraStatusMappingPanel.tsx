@@ -1,4 +1,6 @@
 'use client';
+
+import { FloatSelectField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 
 import React, { useState } from 'react';
@@ -51,11 +53,10 @@ export default function JiraStatusMappingPanel({
                 key={jiraStatus}
                 className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2"
               >
-                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{jiraStatus}</label>
-                <select
+                <FloatSelectField 
                   value={mapping[jiraStatus] || ''}
-                  onChange={(e) => onChange({ ...mapping, [jiraStatus]: e.target.value })}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  onChange={(e) => onChange({ ...mapping, [jiraStatus]: e.target.value })} label={jiraStatus}
+                 
                 >
                   <option value="">{t('lit.autoMap')}</option>
                   {taskStatuses.map((s) => (
@@ -63,7 +64,7 @@ export default function JiraStatusMappingPanel({
                       {s.StatusName}
                     </option>
                   ))}
-                </select>
+                </FloatSelectField>
               </div>
             ))}
           </div>

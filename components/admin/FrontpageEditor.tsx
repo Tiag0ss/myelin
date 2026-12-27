@@ -1,6 +1,8 @@
 'use client';
 
 
+
+import { FloatTextAreaField } from '@/components/FloatFields';
 import { useI18n } from '@/lib/i18n/provider';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -285,17 +287,14 @@ export default function FrontpageEditor() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Editor */}
         <div className="flex flex-col">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            {t('lit.htmlEditor')}
-          </label>
-          <textarea
+          <FloatTextAreaField
             value={content}
             onChange={(e) => setContent(e.target.value)}
             disabled={isDemoMode}
-            className="w-full h-[600px] px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm"
-            placeholder={t('lit.enterHtmlContent')}
-            spellCheck={false}
-          />
+            className="font-mono"
+           
+            spellCheck={false} label={t('lit.htmlEditor')}
+            />
         </div>
 
         {/* Live Preview */}
