@@ -9,7 +9,7 @@ import { getApiUrl } from '@/lib/api/config';
 import PageTabs from '@/components/PageTabs';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
-import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
+import { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import { useToast } from '@/contexts/ToastContext';
 import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 import type { AddonContext } from '@/lib/addons/contributionRegistry';

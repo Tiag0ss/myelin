@@ -2405,22 +2405,6 @@ export default function PlanningPage() {
     };
   };
 
-  const getTaskUserAllocationDates = (taskId: number, userId: number) => {
-    const taskAllocs = allAllocations
-      .filter((allocation) => allocation.TaskId === taskId && allocation.UserId === userId)
-      .map((allocation) => normalizeDateKey(allocation.AllocationDate))
-      .sort();
-
-    if (taskAllocs.length === 0) {
-      return null;
-    }
-
-    return {
-      startDate: taskAllocs[0],
-      endDate: taskAllocs[taskAllocs.length - 1],
-    };
-  };
-
   const getAllDescendantsRecursive = (parentId: number): Task[] => {
     const directChildren = tasks.filter((candidate) => candidate.ParentTaskId === parentId);
     let descendants: Task[] = [];

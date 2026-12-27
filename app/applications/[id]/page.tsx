@@ -53,7 +53,6 @@ import { statusValuesApi, type StatusValue } from '@/lib/api/statusValues';
 import VersionCommitsPickerModal from './_components/VersionCommitsPickerModal';
 import VersionTasksPickerModal from './_components/VersionTasksPickerModal';
 
-type Tab = 'overview' | 'versions' | 'commits' | 'agent-docs' | 'settings';
 const APPLICATION_DETAIL_TABS = ['overview', 'versions', 'commits', 'agent-docs', 'settings'] as const;
 
 interface RemoteCommit {
@@ -712,7 +711,6 @@ function ApplicationDetailPageContent({ params }: { params: Promise<{ id: string
     const target = application.Versions.find((version) => Number(version.Id) === versionId);
     if (!target) return;
     void loadVersionDetail(target, { syncUrl: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, token, application?.Versions, searchParams]);
 
   const loadAvailableTasks = async (excludeVersionId?: number) => {

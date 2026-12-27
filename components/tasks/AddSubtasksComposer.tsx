@@ -135,7 +135,7 @@ export default function AddSubtasksComposer({
       initialExistingSnapshotRef.current = snapshot;
     }
     wasOpenRef.current = true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only reset on open
+    // only reset on open
   }, [isOpen, mode, estimatedHours, existingChildCount, parentEstimateMode, initialRows]);
 
   useEffect(() => {

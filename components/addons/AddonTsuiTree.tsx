@@ -48,12 +48,12 @@ export default function AddonTsuiTree({ node }: { node: unknown }) {
 export function AddonTsuiContribution({
   component,
   props,
-  children,
+  childNodes,
   content,
 }: {
   component?: string;
   props?: Record<string, unknown>;
-  children?: unknown;
+  childNodes?: unknown;
   content?: string;
 }) {
   return (
@@ -61,7 +61,7 @@ export function AddonTsuiContribution({
       node={{
         component: component || '',
         props,
-        children: (children as AddonTsuiChild | undefined) ?? content,
+        children: (childNodes as AddonTsuiChild | undefined) ?? content,
       }}
     />
   );

@@ -125,7 +125,6 @@ export default function AddonContributionHost({
         return !activeTabOnly;
       })
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, regionKey, ctx, activeTabId, activeTabOnly, bump]);
 
   useEffect(() => {
@@ -256,7 +255,7 @@ export default function AddonContributionHost({
               key={c.id}
               component={c.component}
               props={c.props}
-              children={c.children}
+              childNodes={c.children}
               content={c.content}
             />
           );

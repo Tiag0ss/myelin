@@ -36,7 +36,6 @@ import { recordRecentNavAccess } from '@/lib/recentNavAccess';
 import { downloadCsv, toCsv } from '@/lib/csv';
 
 
-type TabType = 'overview' | 'tasks' | 'users' | 'settings' | 'attachments' | 'history';
 const CUSTOMER_DETAIL_TABS = ['overview', 'tasks', 'users', 'settings', 'attachments', 'history'] as const;
 
 interface Project {

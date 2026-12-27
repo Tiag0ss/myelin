@@ -62,7 +62,6 @@ import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';
 import PageStickyActions, { pageActionButtonClass } from '@/components/PageStickyActions';
 import ProductReleaseWizardModal from './_components/ProductReleaseWizardModal';
 
-type Tab = 'overview' | 'versions' | 'settings';
 const PRODUCT_DETAIL_TABS = ['overview', 'versions', 'settings'] as const;
 
 const VERSION_STATUSES = ['Planning', 'In Development', 'Testing', 'Released', 'Archived'];
@@ -305,7 +304,6 @@ function ProductDetailPageContent({ params }: { params: Promise<{ id: string }> 
     if (selectedVersion?.Id === versionId) return;
     if (!versions.some((version) => Number(version.Id) === versionId)) return;
     void loadVersionDetail(versionId, { syncUrl: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, token, versions, searchParams]);
 
   const handleOpenVersionTask = async (versionTask: ProductVersionTask) => {

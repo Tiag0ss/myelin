@@ -8,7 +8,7 @@ import { getApiUrl } from '@/lib/api/config';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
+import { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import PageTabs from '@/components/PageTabs';
 import NestedAddonTabBody from '@/components/addons/NestedAddonTabBody';
 import { useNestedAddonPageTabs } from '@/hooks/useNestedAddonPageTabs';

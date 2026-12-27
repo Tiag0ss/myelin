@@ -67,7 +67,6 @@ const ORGANIZATION_DETAIL_TABS = [
   'attachments',
   'history',
 ] as const;
-type OrganizationDetailTab = (typeof ORGANIZATION_DETAIL_TABS)[number];
 
 export default function OrganizationDetailPage(props: { params: Promise<{ id: string }> }) {
   return (

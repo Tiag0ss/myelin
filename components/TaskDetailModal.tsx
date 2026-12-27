@@ -2129,12 +2129,10 @@ export default function TaskDetailModal({
       void emitEvent('task:closed', addonTaskContext);
     };
     // Intentionally when modal mounts / task id changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task?.Id]);
 
   useEffect(() => {
     void emitEvent('task:tabChanged', { tab: activeTab, ...addonTaskContext });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
   const canDeleteTask = !!(task?.Id && permissions?.canDeleteTasks);
   const projectHasBudget = project?.Budget !== null && project?.Budget !== undefined && String(project.Budget) !== '';
@@ -2200,7 +2198,6 @@ export default function TaskDetailModal({
           t('lit.timeEntries'),
       })),
     // visibleHoursSubTabs is rebuilt each render; key captures membership.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- visibleHoursSubTabKey
     [visibleHoursSubTabKey, t]
   );
   const {

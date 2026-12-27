@@ -70,7 +70,7 @@ export function subdivideHeaderSlots(
 
   const targets = weights.map((w) => poolHours * w);
   // Fix rounding so targets sum exactly to poolHours
-  let targetsSum = targets.reduce((s, v) => s + v, 0);
+  const targetsSum = targets.reduce((s, v) => s + v, 0);
   if (targets.length > 0 && Math.abs(targetsSum - poolHours) > 1e-9) {
     targets[targets.length - 1] += poolHours - targetsSum;
   }
@@ -84,7 +84,6 @@ export function subdivideHeaderSlots(
 
     const slotStart = slot.startTime || null;
     const slotEnd = slot.endTime || null;
-    const slotMinutes = slotLeft * 60;
     let cursorMinutes: number | null = null;
     if (slotStart && /^\d{1,2}:\d{2}/.test(String(slotStart))) {
       const [hh, mm] = String(slotStart).split(':').map(Number);

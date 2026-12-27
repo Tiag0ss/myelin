@@ -999,13 +999,11 @@ export default function TicketDetailPage() {
     return () => {
       void emitEvent('ticket:closed', addonTicketContext);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ticket?.Id]);
 
   useEffect(() => {
     if (!ticket) return;
     void emitEvent('ticket:tabChanged', { tab: activeTab, ...addonTicketContext });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, ticket?.Id]);
 
   if (isLoading) {

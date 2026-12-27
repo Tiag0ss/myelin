@@ -215,9 +215,6 @@ export default function DevSupportManagementPage() {
     return null;
   }
 
-  const fieldClass =
-    'w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]';
-
   return (
     <div className="w-full">
       <main className="w-full space-y-3 p-4 sm:p-6">

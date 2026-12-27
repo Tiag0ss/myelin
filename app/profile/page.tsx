@@ -16,7 +16,7 @@ import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
-import PasswordInput, { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
+import { clearPasswordInput, readPasswordInput } from '@/components/PasswordInput';
 import ConfirmAlertModal from '@/components/ConfirmAlertModal';
 import ProfileTaskFormVisibility from '@/components/profile/ProfileTaskFormVisibility';
 import ApiTokensManagement from '@/components/admin/ApiTokensManagement';

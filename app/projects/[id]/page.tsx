@@ -69,7 +69,6 @@ const PROJECT_DETAIL_TABS = [
   'sprints',
   'milestones',
 ] as const;
-type ProjectDetailTab = (typeof PROJECT_DETAIL_TABS)[number];
 
 export default function ProjectDetailPage(props: { params: Promise<{ id: string }> }) {
   return (

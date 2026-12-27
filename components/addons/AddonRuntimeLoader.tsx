@@ -122,7 +122,6 @@ export default function AddonRuntimeLoader() {
             const code = await assetRes.text();
             if (cancelled) return;
             // Execute in a function scope with MyelinAddon available
-            // eslint-disable-next-line no-new-func
             const runner = new Function('MyelinAddon', `${code}\n;`);
             runner(window.MyelinAddon);
             loadedKeys.current.add(addon.addonKey);
@@ -212,7 +211,6 @@ export default function AddonRuntimeLoader() {
               credentials: 'include',
             });
             const code = await assetRes.text();
-            // eslint-disable-next-line no-new-func
             const runner = new Function('MyelinAddon', `${code}\n;`);
             runner(window.MyelinAddon);
             loadedKeys.current.add(addon.addonKey);

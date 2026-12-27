@@ -180,7 +180,6 @@ export default function ProductReleaseWizardModal({
   useEffect(() => {
     if (!isOpen) return;
     void bootstrap();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, mode, productVersionId]);
 
   useEffect(() => {
@@ -194,7 +193,6 @@ export default function ProductReleaseWizardModal({
       setPatchNotes(buildBaselinePatchNotes());
       setBaselineFingerprint(currentFingerprint);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, currentFingerprint, isOpen]);
 
   const bootstrap = async () => {

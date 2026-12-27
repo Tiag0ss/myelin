@@ -41,9 +41,6 @@ const EMPTY_FILTERS = {
   endDate: '',
 };
 
-const fieldClass =
-  'w-full rounded-md border border-[var(--pm-border)] bg-[var(--pm-panel)] px-3 py-1.5 text-sm text-[var(--pm-text)] outline-none focus:border-[var(--pm-accent)]';
-
 export default function ActivityLogsManagement() {
   const { t } = useI18n();
 
